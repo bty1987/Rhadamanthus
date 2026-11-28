@@ -37,11 +37,11 @@ import com.fanglin.information.po.MessageQueuingPO;
 import com.fanglin.payment.dao.AdvancePaymentDao;
 import com.fanglin.payment.dao.PaytranDao;
 import com.fanglin.payment.dao.SalesPaymentDao;
-import com.fanglin.payment.po.SalesPaymentDO;
 import com.fanglin.payment.dao.SalesReceiptDao;
 import com.fanglin.payment.po.AdvancePaymentPO;
 import com.fanglin.payment.po.PaymentPO;
 import com.fanglin.payment.po.PaytranPO;
+import com.fanglin.payment.po.SalesPaymentDO;
 import com.fanglin.payment.po.SalesPaymentPO;
 import com.fanglin.payment.po.SalesReceiptPO;
 import com.fanglin.payment.service.PaymentService;
@@ -648,7 +648,7 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 		salesPaymentVO.setReferMoney(salesPaymentPO.getReferMoney());
 
-		collectSalesPayment(salesPaymentVO, salesReceiptVO, null, null, null, userId, company);
+		collectSalesPayment(salesPaymentVO, salesReceiptVO, null, null, null, userId, salesPO.getDompany());
 
 		return 0;
 	}
@@ -898,9 +898,7 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 	}
 
 	/**
-	 * 阶梯券全退回退: 仅全退/倒单退款行(type 7定金退款/8非定金退款)触发, 部分退款(type 4/5/6)不回退, 装修单状态不判定;
-	 * 配比明细 status 0→1 + 券行 7→2 已领 + 轨迹; 调用点置于 updateDecorationForSaleScale 之前, 配比随本次重算自动修正;
-	 * 幂等/并发 = 只取 status=0 明细 + 券行仅 7 条件转移(行锁串行化), 重复/并发回退安全
+	 * 阶梯券全退回退: 仅全退/倒单退款行(type 7定金退款/8非定金退款)触发, 部分退款(type 4/5/6)不回退, 装修单状态不判定; 配比明细 status 0→1 + 券行 7→2 已领 + 轨迹; 调用点置于 updateDecorationForSaleScale 之前, 配比随本次重算自动修正; 幂等/并发 = 只取 status=0 明细 + 券行仅 7 条件转移(行锁串行化), 重复/并发回退安全
 	 */
 	private void restoreLadderScaleDetails(String orderId, String salesNo, short refundType, UserPO operater) throws FLException {
 

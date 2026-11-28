@@ -1018,7 +1018,7 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 			throw new FLException(150036, "款项状态不可操作");
 		}
 
-		decorationReceiptDao.delete(decorationPaymentPO);
+		decorationPaymentDao.delete(decorationPaymentPO);
 
 		return 0;
 	}
