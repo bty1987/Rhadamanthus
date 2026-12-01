@@ -171,6 +171,11 @@ public class ApprovalSalesRefundServiceImpl implements ApprovalSalesRefundServic
 
 		long sid = approvalSalesRefundVO.getSid();
 
+		// 退款类型闸: type仅限1退货/2全退/3倒单, 非法(缺省0)直拒——type=0会经审批通过传导到退款单与结算行onetype(2022-11的508076da43曾因前端常量路径错在此批量落0)
+		if (approvalSalesRefundVO.getType() == null || approvalSalesRefundVO.getType() < 1 || approvalSalesRefundVO.getType() > 3) {
+			throw new FLException(240092, "退款类型不正确");
+		}
+
 		List<Short> status = Arrays.asList(ApprovalPO.APPROVAL_STATUS_INIT_INT, ApprovalPO.APPROVAL_STATUS_APPROVE_INT, ApprovalPO.APPROVAL_STATUS_CONFIRM_INT, ApprovalPO.APPROVAL_STATUS_CONFIRMED_INT, ApprovalPO.APPROVAL_STATUS_REJECT_INT);
 
 		ApprovalPO approvalPO = approvalDao.queryApprovalByChange(status, ApprovalPO.APPROVAL_TYPE_SALESREFUND_PAYMENT_INT, String.valueOf(sid));
