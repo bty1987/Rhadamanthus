@@ -73,7 +73,7 @@ public class KeyManager {
      */
     public static String getLegacyKey() {
         try {
-            return SystemConfig.getString("encryptKey");
+            return SystemConfig.getString("encryptKey").trim();
         } catch (Exception e) {
             throw new FLException(110023, "旧版密钥配置缺失: sysconfig.properties 中缺少 encryptKey");
         }
@@ -85,7 +85,7 @@ public class KeyManager {
      */
     public static String getLegacyIv() {
         try {
-            return SystemConfig.getString("encryptIv");
+            return SystemConfig.getString("encryptIv").trim();
         } catch (Exception e) {
             throw new FLException(110031, "旧版密钥配置缺失: sysconfig.properties 中缺少 encryptIv");
         }
@@ -151,8 +151,8 @@ public class KeyManager {
             }
         }
 
-        cachedKey = key;
-        cachedIv  = iv;
+        cachedKey = key.trim();
+        cachedIv  = iv.trim();
         initialized = true;
 
         return "key".equals(type) ? cachedKey : cachedIv;
