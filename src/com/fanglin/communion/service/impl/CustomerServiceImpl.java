@@ -287,6 +287,9 @@ public class CustomerServiceImpl implements CustomerService {
 
 		BeanUtil.copyProperties(customerVO, customerPO);
 
+		// companyPhone 无显式加密覆盖(VO明文随拷贝入库), 此处补加密
+		customerPO.setCompanyPhone(SensitiveDataHelper.encrypt(customerVO.getCompanyPhone()));
+
 		String currentDate = DateUtil.current("yyyyMMdd").toString().substring(2);
 
 		int count = countingService.queryCountingByTypeDate(CountingPO.TYPE_CUSTOMER_INT, currentDate, company);
@@ -334,6 +337,10 @@ public class CustomerServiceImpl implements CustomerService {
 			CustomerPO customerPO = new CustomerPO();
 
 			BeanUtil.copyProperties(customerVO, customerPO);
+
+			// identity/companyPhone 无显式加密覆盖(VO明文随拷贝入库), 此处补加密
+			customerPO.setIdentity(SensitiveDataHelper.encrypt(customerVO.getIdentity()));
+			customerPO.setCompanyPhone(SensitiveDataHelper.encrypt(customerVO.getCompanyPhone()));
 
 			String currentDate = DateUtil.current("yyyyMMdd").toString().substring(2);
 			int count = countingService.queryCountingByTypeDate(CountingPO.TYPE_CUSTOMER_INT, currentDate, company);

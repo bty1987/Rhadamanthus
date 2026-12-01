@@ -47,7 +47,9 @@ import com.fanglin.decoration.vo.ActivityCostVO;
 import com.fanglin.information.dao.ActivityItemDao;
 import com.fanglin.information.dao.AwardStockDao;
 import com.fanglin.information.dao.MessageQueuingDao;
+import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.po.ActivityItemPO;
+import com.fanglin.information.po.ActivityPO;
 import com.fanglin.information.po.AwardStockPO;
 import com.fanglin.information.po.MessageCueuingPO;
 import com.fanglin.personel.dao.UserDao;
@@ -80,6 +82,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 	@Autowired
 	private DecorationDao decorationDao;
+
+	@Autowired
+	private ActivityDao activityDao;
 
 	@Autowired
 	private AwardStockDao awardStockDao;
@@ -130,11 +135,38 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 		int costItemCount = 0;
 
+		// 限量奖品(type=30/31)提交校验(2026-12-01 双时点之一, 审批通过再复查+扣减): 活动窗+库存数量+每单一张
+
+		for (DecorationActivityItemPO existed : decorationActivityItemDao.queryDecorationActivityItemByOrderId(orderId)) {
+			if ((existed.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) && existed.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
+				throw new FLException(140124, "该单已持有限量奖品");
+			}
+		}
+
 		for (ApprovalDecorationActivityItemVO approvalDecorationActivityItemVO : approvalDecorationActivityItemVOs) {
 
 			List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(approvalDecorationActivityItemVO.getAsid());
 
 			ActivityItemPO activityItemPO = activityItemPOs != null && activityItemPOs.size() > 0 ? activityItemPOs.get(0) : null;
+
+			if (activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
+
+				Date submitNow = DateUtil.getDateToTimestamp(new Date());
+
+				ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityVO.getActivityId());
+
+				if (limitActivityPO == null || (limitActivityPO.getStartTime() != null && submitNow.before(limitActivityPO.getStartTime())) || (limitActivityPO.getEndTime() != null && submitNow.after(limitActivityPO.getEndTime()))) {
+					throw new FLException(140116, "阶梯活动不在参与有效期");
+				}
+
+				AwardStockPO limitStockPO = awardStockDao.get(approvalDecorationActivityItemVO.getAsid());
+
+				long needMilli = (approvalDecorationActivityItemVO.getNum() == null ? 0 : approvalDecorationActivityItemVO.getNum()) * 1000L;
+
+				if (limitStockPO == null || limitStockPO.getNum() < needMilli) {
+					throw new FLException(140123, "奖品数量不足");
+				}
+			}
 
 			if (decorationActivityCostService.isCostItem(activityItemPO)) {
 				costItemCount++;
@@ -226,11 +258,93 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 		ActivityCostVO costSnapshot = costItemMap.size() > 0 ? decorationActivityCostService.queryActivityCost(decorationPO.getOrderId(), Arith.div(costAmountSum, 1000000L)) : null;
 
+		// 限量奖品(type=30限量券/31限量物品)公共校验(2026-12-01 申领审批直接生效制): 活动窗+每单一张, 提交链已校验过一次, 通过时复查拦截提交~通过间隙变化
+		boolean hasLimitItem = false;
+
+		for (ApprovalDecorationActivityItemPO approvalDecorationActivityItemPO : approvalDecorationActivityItemPOs) {
+			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
+				hasLimitItem = true;
+				break;
+			}
+		}
+
+		if (hasLimitItem) {
+
+			// 窗口校验: 活动窗内方可通过(窗在提交时已校验, 此处复查拦截跨窗审批)
+			ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityPO.getActivityId());
+
+			Date limitNow = DateUtil.getDateToTimestamp(new Date());
+
+			if (limitActivityPO == null || (limitActivityPO.getStartTime() != null && limitNow.before(limitActivityPO.getStartTime())) || (limitActivityPO.getEndTime() != null && limitNow.after(limitActivityPO.getEndTime()))) {
+				throw new FLException(140116, "阶梯活动不在参与有效期");
+			}
+
+			// 每单一张闸(30/31各自独立): 该单已存在非失效限量行(预占0/已领2/已抵扣7)即拦
+			for (DecorationActivityItemPO existed : decorationActivityItemDao.queryDecorationActivityItemByOrderId(decorationPO.getOrderId())) {
+				if ((existed.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) && existed.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
+					throw new FLException(140124, "该单已持有限量奖品");
+				}
+			}
+		}
+
 		for (ApprovalDecorationActivityItemPO approvalDecorationActivityItemPO : approvalDecorationActivityItemPOs) {
 
-			// 阶梯奖品(type=30): 预占委派settle引擎(参与窗口/每单一张/清零守卫在引擎内), 不落审批直插行; 已预占幂等返回0跳过
-			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-				decorationActivityItemService.settleLadderActivityItemForJoin(approvalDecorationActivityPO.getOrderId(), approvalDecorationActivityPO.getActivityId(), approvalPO.getSender().getUserId());
+			// 限量奖品(type=30限量券/31限量物品): 审批通过即生效扣减数量(无预占, 2026-12-01 拍板)——
+			// 30=扣awardstock数量(每份1000毫, deductAwardStockNum原子守卫num>=1000)+插行state=2已领(后续收款抵扣/核销链)+no=LD+daiId+轨迹;
+			// 31=同款扣数+插行state=0初始(后续走type=1物品同款领取/配送/退货操作链); 数量不足=审批通过失败(可重试/人工处理)
+			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
+
+				boolean isLadderCoupon = approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM;
+
+				if (awardStockDao.deductAwardStockNum(approvalDecorationActivityItemPO.getAsid()) <= 0) {
+					throw new FLException(140123, "奖品数量不足");
+				}
+
+				AwardStockPO limitStockPO = awardStockDao.get(approvalDecorationActivityItemPO.getAsid());
+
+				UserPO limitReceiver = approvalPO.getSender();
+
+				DecorationActivityItemPO limitItemPO = new DecorationActivityItemPO();
+
+				limitItemPO.setAid(approvalDecorationActivityPO.getActivityId());
+				limitItemPO.setOrderId(approvalDecorationActivityPO.getOrderId());
+				limitItemPO.setAsid(approvalDecorationActivityItemPO.getAsid());
+				limitItemPO.setActivityName(approvalDecorationActivityPO.getActivityName());
+				limitItemPO.setActivityItemName(limitStockPO.getName());
+				limitItemPO.setType(approvalDecorationActivityItemPO.getType());
+				limitItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
+				limitItemPO.setNum(1);
+				limitItemPO.setMoney(isLadderCoupon ? approvalDecorationActivityItemPO.getMoney() : 0);
+				limitItemPO.setExpendPrice(0);
+				limitItemPO.setDiscountPrice(0);
+				limitItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);
+				limitItemPO.setIsStock(DecorationActivityItemPO.ISSTOCK_UNCAL_INT);
+				limitItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
+				limitItemPO.setIsAffirm(DecorationActivityItemPO.ISAFFIRM_INIT_INT);
+				limitItemPO.setCreater(limitReceiver);
+				limitItemPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+
+				if (isLadderCoupon) {
+					// 30限量券: 直接已领(可收款抵扣), 领取人=申请人; 31限量物品: 初始态走物品链
+					limitItemPO.setState(DecorationActivityItemPO.STATUS_RECEIVE_INT);
+					limitItemPO.setReceiver(limitReceiver);
+					limitItemPO.setReceiveTime(DateUtil.getDateToTimestamp(new Date()));
+					limitItemPO.setContent(String.format("%s：限量奖品审批发放（审批通过即生效, 2026-12-01）", approvalDecorationActivityPO.getActivityName()));
+				} else {
+					limitItemPO.setState(DecorationActivityItemPO.STATUS_INIT_INT);
+					limitItemPO.setContent(String.format("%s：限量物品审批发放（审批通过即生效, 2026-12-01）", approvalDecorationActivityPO.getActivityName()));
+				}
+
+				decorationActivityItemDao.save(limitItemPO);
+
+				if (isLadderCoupon) {
+					// no=LD+daiId(阶梯券编号惯例, 引擎settleLadder同款)
+					limitItemPO.setNo(String.format("LD%08d", limitItemPO.getDaiId()));
+					decorationActivityItemDao.update(limitItemPO);
+				}
+
+				decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(limitItemPO.getAid(), limitItemPO, limitItemPO.getState(), limitReceiver, limitItemPO.getContent()));
+
 				continue;
 			}
 

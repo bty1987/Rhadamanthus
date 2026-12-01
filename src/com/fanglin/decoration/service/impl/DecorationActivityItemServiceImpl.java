@@ -167,33 +167,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			activityItemPO = activityItemPOs != null && activityItemPOs.size() > 0 ? activityItemPOs.get(0) : null;
 		}
 
-		// 阶梯奖品物品(type=30): 添加即参与预占(每单一张, 窗口/清零守卫在 settle 内); 真实档位由签约/领取结算按库存定, 选中的 aiid 仅作活动锚点
-		if (activityItemPO != null && activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT) {
-
-			List<Short> statuses = Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_PROSIGN_INT, DecorationPO.STATUS_RESIGNED_INT);
-			DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(decorationActivityItemVO.getOrderId());
-
-			if (decorationPO == null) {
-				throw new FLException(140013, "装修单不存在");
-			}
-
-			if (!statuses.contains(decorationPO.getStatus())) {
-				throw new FLException(140003, "装修单已签约");
-			}
-
-			if (settleLadderActivityItemForJoin(decorationActivityItemVO.getOrderId(), decorationActivityItemVO.getAid(), userId) == 0) {
-				return 0;
-			}
-
-			// 回填预占券行 VO 供前端渲染(该单该活动 type=30 预占行)
-			for (DecorationActivityItemPO ladderPreItem : decorationActivityItemDao.queryDecorationActivityItemByOrderId(decorationActivityItemVO.getOrderId())) {
-				if (ladderPreItem.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM && ladderPreItem.getState() == DecorationActivityItemPO.STATUS_INIT_INT && ladderPreItem.getAid() == decorationActivityItemVO.getAid()) {
-					BeanUtil.copyProperties(ladderPreItem, decorationActivityItemVO, Arrays.asList("creater", "receiver", "refunder"));
-					break;
-				}
-			}
-
-			return 0;
+		// 限量奖品(type=30限量券/31限量物品, 2026-12-01 拍板): 不允许直接添加(无预占/无直插生效), 统一走申领审批流程——
+		// 提交审批(submitApprovalForDecorationActivity)校验活动窗+库存数量, 审批通过即扣减数量生效(30=已领可抵扣/31=初始走物品链)
+		if (activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
+			throw new FLException(140125, "限量奖品请通过申领审批流程添加");
 		}
 
 		// 签约/决算装修单额度类奖品锁死(140111): 按配置 type 判定, 配置查不到视为非额度放行
@@ -908,11 +885,17 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		long net = paymentDao.amountPayment(orderId, PaymentPO.PAYMENT_PAYMENTTYPE_MATERIAL_INT, activityPO.getStartTime(), activityPO.getEndTime()) + oalesNet;
 
 		// 签约判定: 合同签约时间落在活动窗口内(重签单 contractTime 为原签约时间, 同样命中);
+		// 预签适配(2026-12-01): 预签时间(precontractTime, presignDecorationContract 写入)落窗同样视同签约触发——
+		// 预签即发签约赠, 后续正式签约再触发时 entitlement 不变, 差额机制(应得−已发)天然不重复发;
 		// 退单排除: 合同终止(6)/废单(5)/重签(4, 合同作废待重签)视同未签约 → 已发签约赠随应得数下降被自动回收;
 		// 重签完成后重新签约回到状态3且contractTime刷新在窗口内 → 再次触发时签约赠重新补发
 		boolean retired = Arrays.asList(DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_RESIGNED_INT).contains(decorationPO.getStatus());
 
-		boolean signed = !retired && decorationPO.getContractTime() != null && (activityPO.getStartTime() == null || !decorationPO.getContractTime().before(activityPO.getStartTime())) && (activityPO.getEndTime() == null || !decorationPO.getContractTime().after(activityPO.getEndTime()));
+		boolean contractInWindow = decorationPO.getContractTime() != null && (activityPO.getStartTime() == null || !decorationPO.getContractTime().before(activityPO.getStartTime())) && (activityPO.getEndTime() == null || !decorationPO.getContractTime().after(activityPO.getEndTime()));
+
+		boolean precontractInWindow = decorationPO.getPrecontractTime() != null && (activityPO.getStartTime() == null || !decorationPO.getPrecontractTime().before(activityPO.getStartTime())) && (activityPO.getEndTime() == null || !decorationPO.getPrecontractTime().after(activityPO.getEndTime()));
+
+		boolean signed = !retired && (contractInWindow || precontractInWindow);
 
 		// 应得券数 = Σ规则行: 1=签约赠 2=预存每满(可封顶) 3=预存阶梯; 顺手收集发放说明段
 		Set<Long> asids = new HashSet<Long>();

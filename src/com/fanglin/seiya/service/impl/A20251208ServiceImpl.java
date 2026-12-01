@@ -283,7 +283,11 @@ public class A20251208ServiceImpl implements A20251208Service {
 		userPO.setType(UserPO.TYPE_USER_INT);
 		userPO.setCompany(company);
 
-		BeanUtil.copyProperties(userVO, userPO, Arrays.asList("role", "dept", "duty", "uId", "userId", "loginId", "password", "role", "isLogin", "company", "extranet"));
+		BeanUtil.copyProperties(userVO, userPO, Arrays.asList("role", "dept", "duty", "uId", "userId", "loginId", "password", "role", "isLogin", "company", "extranet", "phone", "identity"));
+
+		userPO.setPhone(SensitiveDataHelper.encrypt(userVO.getPhone()));
+
+		userPO.setIdentity(SensitiveDataHelper.encrypt(userVO.getIdentity()));
 
 		userPO.setDept(departmentPO);
 
@@ -384,7 +388,11 @@ public class A20251208ServiceImpl implements A20251208Service {
 
 		userInfoDao.update(userInfoPO);
 
-		BeanUtil.copyProperties(userVO, userPO, Arrays.asList("role", "dept", "duty", "uId", "userId", "loginId", "password", "role", "isLogin", "company", "extranet"));
+		BeanUtil.copyProperties(userVO, userPO, Arrays.asList("role", "dept", "duty", "uId", "userId", "loginId", "password", "role", "isLogin", "company", "extranet", "phone", "identity"));
+
+		userPO.setPhone(SensitiveDataHelper.encrypt(userVO.getPhone()));
+
+		userPO.setIdentity(SensitiveDataHelper.encrypt(userVO.getIdentity()));
 
 		userPO.setDept(departmentPO);
 

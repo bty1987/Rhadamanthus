@@ -254,7 +254,8 @@ jQuery(function($) {
 
                 if (activityItem.type == 0 || activityItem.type == 10 || activityItem.type == 30) {
                     coupons.push(item);
-                } else if (activityItem.type == 1 || activityItem.type == 11) {
+                } else if (activityItem.type == 1 || activityItem.type == 11 || activityItem.type == 31) {
+                    // 31限量物品归入物品组(申领审批链同type=1)
                     things.push(item);
                 } else if (activityItem.type == 2 || activityItem.type == 12) {
                     papers.push(item);
@@ -519,7 +520,7 @@ jQuery(function($) {
             decorationUtils.addDecorationActivityForDiv(decorationDetail.activitys, decorationActivity, activityBtnMethod);
 
             // 阶梯奖品直领面板刷新(新参加的活动可能挂 type=30 物品); 2026-11-23 按拍板恢复(fb7ed57eb曾收敛至activity页)
-            decorationUtils.initLadderPanel("#activityLadderPanel", decorationDetail.orderId, null, false);
+            // 限量奖品直领面板已摘除(2026-12-01 审批申领制, 见 decoration4activity 同步说明)
         });
 
         decorationDetail.joinDecorationActivityModal.modal("hide");
@@ -1845,7 +1846,7 @@ jQuery(function($) {
                 decorationUtils.memberActivityItemInfo(decorationDetail.orderId, decorationDetail.memberActivityItems, decorationActivity, wizard);
 
                 // 阶梯奖品直领面板: 装修活动列表下方(activityLadderPanel); 2026-11-23 按拍板恢复(fb7ed57eb曾收敛至activity页)
-                decorationUtils.initLadderPanel("#activityLadderPanel", decorationDetail.orderId, null, false);
+                // 限量奖品直领面板已摘除(2026-12-01 审批申领制, 见 decoration4activity 同步说明)
 
                 initActivityIntegral(decorationDetail.orderId);
 
