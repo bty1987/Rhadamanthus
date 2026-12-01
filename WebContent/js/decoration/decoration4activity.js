@@ -501,7 +501,7 @@ jQuery(function($) {
             decorationUtils.addDecorationActivityForDiv(decorationActivityItem.items.decorationActivitys, decorationActivity, activityBtnMethod);
 
             // 阶梯奖品直领面板刷新(新参加的活动可能挂 type=30 物品)
-            decorationUtils.initLadderPanel("#ladderPanel", params.decoration.orderId);
+            // 限量奖品直领面板已摘除(2026-12-01 审批申领制): 限量券/物品统一走申领审批, 面板预占/直领入口废弃
         });
         decorationActivityItem.joinDecorationActivityModal.modal("hide");
     });
@@ -642,7 +642,7 @@ jQuery(function($) {
             decorationUtils.addActivityItemForDiv(decorationActivityItem.items.decorationActivityItems, res.decorationActivityItem, uiBtnMethod, decorationActivity, params.decoration.decorationActivityContent);
 
             // 阶梯奖品直领面板刷新(type=30 物品预占后状态变化)
-            decorationUtils.initLadderPanel("#ladderPanel", params.decoration.orderId);
+            // 限量奖品直领面板已摘除(2026-12-01 审批申领制): 限量券/物品统一走申领审批, 面板预占/直领入口废弃
 
             decorationActivityItem.addDecorationActivityItemModal.modal("hide");
         }, null, false);
@@ -949,5 +949,5 @@ jQuery(function($) {
     });
 
     // 阶梯奖品直领区(ladderPanel, 参加活动信息下方内联): 渲染逻辑见 decorationUtils.initLadderPanel
-    decorationUtils.initLadderPanel("#ladderPanel", params.decoration.orderId);
+    // 限量奖品直领面板已摘除(2026-12-01 审批申领制): 限量券/物品统一走申领审批, 面板预占/直领入口废弃
 });

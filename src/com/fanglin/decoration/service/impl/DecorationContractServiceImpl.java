@@ -853,8 +853,7 @@ public class DecorationContractServiceImpl implements DecorationContractService 
 			decorationPO.setContractTime(DateUtil.getDateToTimestamp(new Date()));
 		}
 
-		// 阶梯抽奖活动: 签约结算(以预占行aid锚定, 原子扣减降级循环; 数量不够保持初始等领取, 幂等可重入)
-		decorationActivityItemService.settleLadderActivityItemForContract(orderId, userId);
+		// 阶梯限量奖品生效已迁移至申领审批通过(2026-12-01, 无预占无需签约结算); 抽奖活动插桩保留(预签适配+差额补发)
 
 		if (decorationVO.getConpany() != null) {
 			decorationPO.setConpany(CompanyServiceImpl.decode(decorationVO.getDompany()));

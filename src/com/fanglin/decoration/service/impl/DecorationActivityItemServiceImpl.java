@@ -167,33 +167,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			activityItemPO = activityItemPOs != null && activityItemPOs.size() > 0 ? activityItemPOs.get(0) : null;
 		}
 
-		// 阶梯奖品物品(type=30): 添加即参与预占(每单一张, 窗口/清零守卫在 settle 内); 真实档位由签约/领取结算按库存定, 选中的 aiid 仅作活动锚点
-		if (activityItemPO != null && activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT) {
-
-			List<Short> statuses = Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_PROSIGN_INT, DecorationPO.STATUS_RESIGNED_INT);
-			DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(decorationActivityItemVO.getOrderId());
-
-			if (decorationPO == null) {
-				throw new FLException(140013, "装修单不存在");
-			}
-
-			if (!statuses.contains(decorationPO.getStatus())) {
-				throw new FLException(140003, "装修单已签约");
-			}
-
-			if (settleLadderActivityItemForJoin(decorationActivityItemVO.getOrderId(), decorationActivityItemVO.getAid(), userId) == 0) {
-				return 0;
-			}
-
-			// 回填预占券行 VO 供前端渲染(该单该活动 type=30 预占行)
-			for (DecorationActivityItemPO ladderPreItem : decorationActivityItemDao.queryDecorationActivityItemByOrderId(decorationActivityItemVO.getOrderId())) {
-				if (ladderPreItem.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM && ladderPreItem.getState() == DecorationActivityItemPO.STATUS_INIT_INT && ladderPreItem.getAid() == decorationActivityItemVO.getAid()) {
-					BeanUtil.copyProperties(ladderPreItem, decorationActivityItemVO, Arrays.asList("creater", "receiver", "refunder"));
-					break;
-				}
-			}
-
-			return 0;
+		// 限量奖品(type=30限量券/31限量物品, 2026-12-01 拍板): 不允许直接添加(无预占/无直插生效), 统一走申领审批流程——
+		// 提交审批(submitApprovalForDecorationActivity)校验活动窗+库存数量, 审批通过即扣减数量生效(30=已领可抵扣/31=初始走物品链)
+		if (activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
+			throw new FLException(140125, "限量奖品请通过申领审批流程添加");
 		}
 
 		// 签约/决算装修单额度类奖品锁死(140111): 按配置 type 判定, 配置查不到视为非额度放行
