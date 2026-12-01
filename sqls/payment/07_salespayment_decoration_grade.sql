@@ -29,8 +29,10 @@ FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM payment.paymentfunction WHERE `key` = 'propertyArr' AND value = 'decorationGrade' AND `group` = 8);
 
 -- 2. 配置到 salesPayment 五场景(幂等)
-INSERT INTO platform.paymentfunctionright (name, pfid, type)
-SELECT t.name, f.pfid, 8
+--    🔴 company 列 NOT NULL 无默认值必须显式给值(初版漏列报 "Field 'company' doesn't have a default value");
+--    代码侧查询/删除仅按 name+type(PaymentFunctionRightDaoImpl), company 不参与判定, 0=全局配置哨兵
+INSERT INTO platform.paymentfunctionright (name, pfid, type, company)
+SELECT t.name, f.pfid, 8, 0
 FROM (SELECT 'collect' name UNION SELECT 'common' UNION SELECT 'confirm' UNION SELECT 'history' UNION SELECT 'pos') t
 JOIN payment.paymentfunction f ON f.value = 'decorationGrade' AND f.`group` = 8
 WHERE NOT EXISTS (SELECT 1 FROM platform.paymentfunctionright r WHERE r.name = t.name AND r.type = 8 AND r.pfid = f.pfid);
