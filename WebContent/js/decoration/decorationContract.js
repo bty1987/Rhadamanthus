@@ -393,6 +393,15 @@ jQuery(function($) {
             viewContract(v.dcid);
         },
     }, {
+        name: "数据",
+        clazz: "btn-yellow",
+        handle: function(v) {
+
+            params.data.decorationContract = v;
+
+            com.popup4page("#layerPopUp", "/views/decoration/decorationContractDetail.html", "合同注入数据");
+        },
+    }, {
         name: "生成",
         clazz: "btn-yellow",
         handle: function(v) {

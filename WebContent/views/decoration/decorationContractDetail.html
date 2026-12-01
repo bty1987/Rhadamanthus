@@ -1,0 +1,44 @@
+<div id="decorationContractDetailContent" class="page-content">
+    <div class="row">
+        <div class="col-xs-12">
+
+            <div class="widget-box transparent">
+                <div class="widget-header">
+                    <h3><strong>合同注入数据</strong></h3>
+                    <div class="widget-toolbar no-border">
+                        <span id="detailMetaInfo" style="color: #999; font-size: 12px;"></span>
+                    </div>
+                </div>
+                <div class="widget-body">
+                    <div class="widget-main">
+                        <div id="detailDataList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget-box transparent" id="detailTableBox">
+                <div class="widget-header">
+                    <h3><strong id="detailTableTitle">项目列表</strong></h3>
+                </div>
+                <div class="widget-body">
+                    <div class="widget-main">
+                        <div id="detailTableWrap" style="overflow-x: auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top: 12px">
+                <div class="col-xs-12">
+                    <a class="btn btn-minier" id="detailBackBtn">
+                        <i class="icon-mail-forward bigger-110"></i>
+                        <span data-i18n="msg.back">返回</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $.loadScript(['js/decoration/decorationContractDetail.js']);
+</script>

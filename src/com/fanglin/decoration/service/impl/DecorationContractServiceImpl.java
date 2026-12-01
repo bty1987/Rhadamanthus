@@ -23,6 +23,7 @@ import com.fanglin.communion.vo.CustomerVO;
 import com.fanglin.construction.dao.ConstructionInfoDao;
 import com.fanglin.construction.po.ConstructionInfoPO;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.customer.dao.CustomerChanceDao;
 import com.fanglin.customer.dao.CustomerUserRuleDao;
@@ -43,6 +44,7 @@ import com.fanglin.decoration.service.DecorationActivityItemService;
 import com.fanglin.decoration.dao.DecorationAdditionDao;
 import com.fanglin.decoration.dao.DecorationBelongDao;
 import com.fanglin.decoration.dao.DecorationContractDao;
+import com.fanglin.decoration.dao.DecorationContractDetailDao;
 import com.fanglin.decoration.dao.DecorationContractRecordDao;
 import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.dao.DecorationOperateDao;
@@ -52,11 +54,13 @@ import com.fanglin.decoration.po.DecorationActivityPO;
 import com.fanglin.decoration.po.DecorationAdditionPO;
 import com.fanglin.decoration.po.DecorationBelongPO;
 import com.fanglin.decoration.po.DecorationContractPO;
+import com.fanglin.decoration.po.DecorationContractDetailPO;
 import com.fanglin.decoration.po.DecorationContractRecordPO;
 import com.fanglin.decoration.po.DecorationOperatePO;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.decoration.service.DecorationAccountStatusService;
 import com.fanglin.decoration.service.DecorationContractService;
+import com.fanglin.decoration.vo.DecorationContractDetailVO;
 import com.fanglin.decoration.vo.DecorationContractVO;
 import com.fanglin.decoration.vo.DecorationVO;
 import com.fanglin.elecsign.enums.ElecsignProvider;
@@ -107,6 +111,9 @@ public class DecorationContractServiceImpl implements DecorationContractService 
 
 	@Autowired
 	private DecorationContractRecordDao decorationContractRecordDao;
+
+	@Autowired
+	private DecorationContractDetailDao decorationContractDetailDao;
 
 	@Autowired
 	private DecorationDao decorationDao;
@@ -300,6 +307,81 @@ public class DecorationContractServiceImpl implements DecorationContractService 
 	}
 
 	@Override
+	public DecorationContractDetailVO queryDecorationContractDetailByDcid(DecorationContractVO decorationContractVO) throws FLException {
+
+		DecorationContractPO decorationContractPO = decorationContractDao.get(decorationContractVO.getDcid());
+
+		if (decorationContractPO == null) {
+			throw new FLException(140067, "合同不存在");
+		}
+
+		DecorationContractDetailPO dataPO = decorationContractDetailDao.queryDecorationContractDetailByDcid(decorationContractPO.getDcid());
+
+		// 存量合同生成于留档上线前, 空VO由前端提示
+		if (dataPO == null) {
+			return new DecorationContractDetailVO();
+		}
+
+		DecorationContractDetailVO dataVO = dataPO.ptv();
+
+		// 敏感槽位解密+脱敏后返回(响应无明文), 键名展示由前端字典映射
+		if (dataVO.getDataContent() != null) {
+
+			JSONObject dataContent = JSONObject.parseObject(dataVO.getDataContent());
+
+			if (dataContent != null) {
+
+				for (String key : Arrays.asList("con-customer-phone", "sin-customer-phone")) {
+					String value = dataContent.getString(key);
+					if (value != null && !value.isEmpty()) dataContent.put(key, SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(value)));
+				}
+
+				String identity = dataContent.getString("con-customer-ident");
+				if (identity != null && !identity.isEmpty()) dataContent.put("con-customer-ident", SensitiveDataHelper.maskIdentity(SensitiveDataHelper.decrypt(identity)));
+
+				dataVO.setDataContent(dataContent.toJSONString());
+			}
+		}
+
+		return dataVO;
+	}
+
+	// 注入数据留档: 存服务端最终params(电话/身份证槽位已被库值覆盖, 与合同文本一致); 克隆处理不污染generate用params——
+	// 剥离e签宝流程上下文(_flow_*系建流参数非合同正文), 敏感槽位(电话/身份证)ENC(V1:)加密禁明文; 重制覆盖=删旧插新
+	private void saveDecorationContractDetail(long dcid, JSONObject params, String table) {
+
+		decorationContractDetailDao.deleteDecorationContractDetailByDcid(dcid);
+
+		if (params == null && table == null) {
+			return;
+		}
+
+		DecorationContractDetailPO dataPO = new DecorationContractDetailPO(dcid);
+
+		if (params != null) {
+
+			JSONObject dataContent = new JSONObject();
+			dataContent.putAll(params);
+
+			for (String key : params.keySet()) {
+				if (key.startsWith("_flow_")) dataContent.remove(key);
+			}
+
+			for (String key : Arrays.asList("con-customer-phone", "sin-customer-phone", "con-customer-ident")) {
+				Object value = dataContent.get(key);
+				if (value != null) dataContent.put(key, SensitiveDataHelper.encrypt(String.valueOf(value)));
+			}
+
+			dataPO.setDataContent(dataContent.toJSONString());
+		}
+
+		dataPO.setTableContent(table);
+		dataPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+
+		decorationContractDetailDao.save(dataPO);
+	}
+
+	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int addDecorationContract(DecorationContractVO decorationContractVO, ContractVO contractVO, String data, String table, String userId) throws FLException {
 
@@ -406,6 +488,9 @@ public class DecorationContractServiceImpl implements DecorationContractService 
 
 		JSONArray tables = JSON.parseArray(table);
 
+		// 注入数据留档(generate前同事务落库, generate失败整体回滚)
+		saveDecorationContractDetail(decorationContractPO.getDcid(), params, table);
+
 		routeForCreate(decorationContractPO, contractPO.getCompany(), contractPO.getPath()).generate(decorationContractPO, params, tables);
 
 		return 0;
@@ -507,6 +592,9 @@ public class DecorationContractServiceImpl implements DecorationContractService 
 		}
 
 		JSONArray tables = JSON.parseArray(table);
+
+		// 注入数据留档(generate前同事务落库, generate失败整体回滚)
+		saveDecorationContractDetail(decorationContractPO.getDcid(), params, table);
 
 		routeForCreate(decorationContractPO, contractPO.getCompany(), contractPO.getPath()).generate(decorationContractPO, params, tables);
 

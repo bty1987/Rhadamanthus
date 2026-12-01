@@ -9,12 +9,15 @@ import com.fanglin.core.vo.Authentication;
 import com.fanglin.data.common.vo.ContractVO;
 import com.fanglin.data.common.vo.SignetVO;
 import com.fanglin.decoration.po.DecorationContractPO;
+import com.fanglin.decoration.vo.DecorationContractDetailVO;
 import com.fanglin.decoration.vo.DecorationContractVO;
 import com.fanglin.decoration.vo.DecorationVO;
 
 public interface DecorationContractService {
 
 	public List<DecorationContractVO> queryDecorationContractByOrderId(DecorationContractVO decorationContract) throws FLException;
+
+	public DecorationContractDetailVO queryDecorationContractDetailByDcid(DecorationContractVO decorationContractVO) throws FLException;
 
 	public List<DecorationContractPO> queryDecorationContractForFlowPatrol(Short provider, List<Short> status, Timestamp deadline, int limit) throws FLException;
 

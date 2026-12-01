@@ -214,6 +214,9 @@ $.extend(api, {
                 args: ["referMoney"]
             }]
         },
+        queryDecorationContractDetailByDcid: {
+            url: "queryDecorationContractDetailByDcid.do"
+        },
         queryElecsignAuthByCid: {
             url: "queryElecsignAuthByCid.do",
             type: "query"
