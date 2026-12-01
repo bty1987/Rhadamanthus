@@ -1,10 +1,14 @@
 ﻿jQuery(function($) {
 
+    // 双模式: 弹窗模式(项目库页"规格"按钮打开, params.data.quotationCtem 必带, 定位单项目) / 独立模式(规格库菜单, 全量分页)
+    var popupMode = params.data.quotationCtem != null;
+
     var quotationFormat = {
-        qcid: params.data.quotationCtem.qcid,
+        qcid: popupMode ? params.data.quotationCtem.qcid : null,
         qfid: null,
         quotationTypes: {},
         items: {
+            quotationCtemName: com.focusPage('#quotationCtemName', "#addQuotationFormatModal"),
             format: com.focusPage('#format', "#addQuotationFormatModal"),
             alias: com.focusPage('#alias', "#addQuotationFormatModal"),
             quotationType: com.focusPage('#quotationType', "#addQuotationFormatModal"),
@@ -39,6 +43,10 @@
         handle: function(v) {
 
             quotationFormat.qfid = v.qfid;
+
+            // 编辑不支持改所属项目(update服务不处理qcid), 字段恒隐藏避免困惑
+            quotationFormat.items.quotationCtemName.parents(".form-group").addClass("hide");
+
             quotationFormat.items.format.val(v.format);
             quotationFormat.items.alias.val(v.alias);
             quotationFormat.items.quotationType.val(v.type);
@@ -118,11 +126,37 @@
         }
     }];
 
-    searcher.set("quotationFormatCondList", "quotationFormatPagenation", "quotationFormatResultList", api.quotation.queryQuotationFormatByQcid, {
-        "quotationFormat.quotationCtem.qcid": quotationFormat.qcid
-    }, ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status"], null, "quotationFormats", true);
+    // 条件键: data.js 规则库已注册(quotation-format-*), 提交字段与 pageQuotationFormat/queryQuotationFormatByQcid 白名单对齐
+    var conditions = ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status"];
 
-    var lineprops = [{
+    if (popupMode) {
+
+        searcher.set("quotationFormatCondList", "quotationFormatPagenation", "quotationFormatResultList", api.quotation.queryQuotationFormatByQcid, {
+            "quotationFormat.quotationCtem.qcid": quotationFormat.qcid
+        }, conditions, null, "quotationFormats", true);
+
+    } else {
+
+        // 独立模式: 走 pageQuotationFormat 分页接口(base 模式 isPage 缺省=分页路径, 照quotationCtem家法)
+        searcher.base("quotationFormatCondList", "quotationFormatPagenation", "quotationFormatResultList", api.quotation.pageQuotationFormat).condition(conditions);
+
+        // 独立模式无弹窗来源, 返回按钮无意义隐藏
+        quotationFormat.btns.quotationFormatBackBtn.hide();
+    }
+
+    var lineprops = [];
+
+    if (!popupMode) {
+
+        lineprops.push({
+            field: "quotationCtem",
+            name: "项目",
+            prop: "quotationCtem.name",
+            clazz: "grey"
+        });
+    }
+
+    lineprops.push({
         field: "format",
         name: "规格",
         prop: "format",
@@ -178,7 +212,7 @@
         name: "信息",
         prop: "comment",
         clazz: "grey"
-    }];
+    });
 
     searcher.line("format", lineprops, linebtns).render();
 
@@ -190,6 +224,15 @@
     quotationFormat.btns.addQuotationFormatBtn.click(function() {
 
         quotationFormat.qfid = null;
+
+        // 独立模式需先选所属项目(弹窗模式项目上下文已定, 字段隐藏)
+        quotationFormat.items.quotationCtemName.parents(".form-group").toggleClass("hide", popupMode);
+
+        if (!popupMode) {
+            quotationFormat.items.quotationCtemName.val("");
+            quotationFormat.qcid = null;
+        }
+
         quotationFormat.items.format.val("");
         quotationFormat.items.alias.val("");
         quotationFormat.items.quotationType.val("");
@@ -224,10 +267,22 @@
             return false;
         }
 
+        // 独立模式下所属项目取 typeahead 选中项(qcid), 未选拦截; 编辑路径不受影响(qfid 更新无需项目)
+        if (!popupMode && quotationFormat.qfid == null) {
+
+            var selectQcid = com.typeahead(quotationFormat.items.quotationCtemName);
+
+            if (!selectQcid) {
+                com.showAlert(com.warning, "请选择所属项目");
+                return false;
+            }
+
+            quotationFormat.qcid = selectQcid;
+        }
+
         var url = api.quotation.addQuotationFormat;
 
         var option = {
-            "quotationFormat.quotationCtem.qcid": quotationFormat.qcid,
             "quotationFormat.format": quotationFormat.items.format.val(),
             "quotationFormat.alias": quotationFormat.items.alias.val(),
             "quotationFormat.type": quotationFormat.items.quotationType.val(),
@@ -244,6 +299,9 @@
         if (quotationFormat.qfid != null) {
             url = api.quotation.updateQuotationFormat;
             option["quotationFormat.qfid"] = quotationFormat.qfid;
+        } else {
+            // 添加路径必带项目: 弹窗模式=上下文qcid, 独立模式=typeahead已校验非空
+            option["quotationFormat.quotationCtem.qcid"] = quotationFormat.qcid;
         }
 
         com.post(url, option, function(e) {
@@ -262,6 +320,12 @@
     });
 
     // ---------- 基础数据 ----------
+
+    // 独立模式: 添加规格需选所属项目, typeahead 按项目名搜索(queryQuotationCtem 分页0/10, 与项目库页搜索同源)
+    if (!popupMode) {
+
+        com.initTypeahead(quotationFormat.items.quotationCtemName, api.quotation.queryQuotationCtem, "quotationCtem.name", {}, "quotationCtems", "qcid", "name", null);
+    }
 
     com.post(api.quotation.queryQuotationType, {}, function(res) {
 
