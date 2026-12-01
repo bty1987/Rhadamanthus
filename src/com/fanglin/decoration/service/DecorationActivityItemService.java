@@ -78,14 +78,12 @@ public interface DecorationActivityItemService {
 	 *
 	 * @return 1=预占成功/0=幂等跳过(已预占)
 	 */
-	public int settleLadderActivityItemForJoin(String orderId, long aid, String userId) throws FLException;
 
 	/**
 	 * 阶梯抽奖活动: 签约结算(以预占行aid锚定活动, 原子扣减降级循环——按剩余量沿面值降级, 数量不够保持初始等领取)
 	 *
 	 * @return 1=发放已领/0=全清零保持初始
 	 */
-	public int settleLadderActivityItemForContract(String orderId, String userId) throws FLException;
 
 	/**
 	 * 阶梯券选券数据源: 本装修单 type=30/state=2 已领的阶梯券行(销售收款选券抵扣用)

@@ -244,10 +244,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -351,10 +347,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -410,10 +402,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -457,10 +445,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -526,10 +510,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -577,10 +557,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -626,10 +602,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-		// 阶梯抽奖券: 领取走结算决策(实时判断剩余数量是否变化——有货发放已领/降级换行, 无货拒绝; 签约后领取闭环)
-		if (decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-			return settleLadderActivityItem(null, null, Long.valueOf(decorationActivityItemVO.getDaiId()), LADDER_SCENE_RECEIVE, userId);
-		}
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -1112,300 +1084,12 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 	// ==================== 阶梯抽奖活动(等级优先级+剩余量降级发放) ====================
 
-	private static final short LADDER_SCENE_JOIN = 0; // 参与: 预占
-	private static final short LADDER_SCENE_CONTRACT = 1; // 签约: 结算
-	private static final short LADDER_SCENE_RECEIVE = 2; // 领取: 结算
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public int settleLadderActivityItemForJoin(String orderId, long aid, String userId) throws FLException {
-		return settleLadderActivityItem(orderId, Long.valueOf(aid), null, LADDER_SCENE_JOIN, userId);
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public int settleLadderActivityItemForContract(String orderId, String userId) throws FLException {
-		return settleLadderActivityItem(orderId, null, null, LADDER_SCENE_CONTRACT, userId);
-	}
 
 	/**
 	 * 阶梯结算核心: 参与=按水位预占(只读不扣库存); 签约/领取=原子扣减降级循环
 	 * (🔴并发安全: UPDATE num-1 WHERE num>0 失败即降下一级, 原先查后扣两单并发抢最后一张会 num=−1 超发;
 	 *   活动定位: 参与=前端选定活动; 签约/领取=以预占行 aid 锚定——参与在窗内, 签约/领取可在窗外)
 	 */
-	private int settleLadderActivityItem(String orderId, Long joinAid, Long receiveDaiId, short scene, String userId) throws FLException {
-
-		DecorationActivityItemPO preItem = null;
-		long aid = 0;
-
-		if (scene == LADDER_SCENE_RECEIVE && receiveDaiId != null) {
-			// 领取: 按 daiId 直查(领取入口不持 orderId, 走 queryDecorationActivityItemByOrderId(null) 即 eq("orderId", null) 恒空集永不命中);
-			// 仅预占行(state=0)可结算, 已发放/已作废幂等返回 0, 防重复扣库存
-			preItem = decorationActivityItemDao.get(receiveDaiId.longValue());
-
-			if (preItem == null || preItem.getType() != DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM
-					|| preItem.getState() != DecorationActivityItemPO.STATUS_INIT_INT) {
-				return 0;
-			}
-
-			orderId = preItem.getOrderId();
-			aid = preItem.getAid();
-		} else {
-
-			List<DecorationActivityItemPO> orderItems = decorationActivityItemDao.queryDecorationActivityItemByOrderId(orderId);
-
-			for (DecorationActivityItemPO item : orderItems) {
-
-				if (item.getType() != DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
-					continue;
-				}
-
-				if (scene == LADDER_SCENE_JOIN) {
-					// 每单一张: 该单已存在任意非失效阶梯券行(预占0/已领2/已抵扣7)即拦——
-					// 原"仅拦state=0"存在领后再参与再领的多券漏洞; 失效(1,降级换行/作废)不拦可重新参与
-					if (item.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
-						return 0;
-					}
-					continue;
-				}
-
-				if (scene == LADDER_SCENE_CONTRACT && item.getState() == DecorationActivityItemPO.STATUS_INIT_INT) {
-					preItem = item;
-					aid = item.getAid();
-					break;
-				}
-			}
-
-			if (scene != LADDER_SCENE_JOIN && preItem == null) {
-				return 0; // 无预占(未参与/已发放/已作废) → 无操作
-			}
-		}
-
-		ActivityPO activityPO = activityDao.get(scene == LADDER_SCENE_JOIN ? joinAid.longValue() : preItem.getAid());
-
-		if (activityPO == null) {
-			return 0;
-		}
-
-		Timestamp now = DateUtil.getDateToTimestamp(new Date());
-
-		// 参与有效期校验(仅参与; 签约/领取以预占锚定不受窗口限制)
-		if (scene == LADDER_SCENE_JOIN) {
-			if (activityPO.getStartTime() != null && now.before(activityPO.getStartTime())) {
-				throw new FLException(140116, "阶梯活动不在参与有效期");
-			}
-			if (activityPO.getEndTime() != null && now.after(activityPO.getEndTime())) {
-				throw new FLException(140116, "阶梯活动不在参与有效期");
-			}
-		}
-
-		// 阶梯奖品行: 活动下 type=30 物品(activityitem, 配置页挂 awardstock), 按面值(money)降序分组展平, 同面值随机(面值即奖级)
-		List<ActivityItemPO> priorityRules = new ArrayList<ActivityItemPO>();
-		Map<Integer, List<ActivityItemPO>> priorityGroups = new TreeMap<Integer, List<ActivityItemPO>>(Collections.reverseOrder());
-
-		for (ActivityItemPO ladderItem : activityItemDao.queryActivityItemForLadder(scene == LADDER_SCENE_JOIN ? joinAid.longValue() : aid)) {
-			List<ActivityItemPO> group = priorityGroups.get(ladderItem.getMoney());
-			if (group == null) {
-				group = new ArrayList<ActivityItemPO>();
-				priorityGroups.put(ladderItem.getMoney(), group);
-			}
-			group.add(ladderItem);
-		}
-
-		for (List<ActivityItemPO> group : priorityGroups.values()) {
-			if (group.size() > 1) {
-				Collections.shuffle(group);
-			}
-			priorityRules.addAll(group);
-		}
-
-		if (priorityRules.isEmpty()) {
-			if (scene == LADDER_SCENE_JOIN) {
-				throw new FLException(140117, "活动奖品已清零,不可参与");
-			}
-			return 0;
-		}
-
-		UserPO operater = userDao.queryUserByUserId(userId);
-
-		// 物品级有效期过滤(startTime/endTime ?? 活动窗 逐边界兜底, null=不设限): 预占只圈窗内档(水位自动落窗内最高档), 生效跳窗外档降级
-		List<ActivityItemPO> windowRules = new ArrayList<ActivityItemPO>();
-
-		for (ActivityItemPO ladderItem : priorityRules) {
-
-			Timestamp effectiveStart = ladderItem.getStartTime() != null ? ladderItem.getStartTime() : activityPO.getStartTime();
-			Timestamp effectiveEnd = ladderItem.getEndTime() != null ? ladderItem.getEndTime() : activityPO.getEndTime();
-
-			if ((effectiveStart == null || !now.before(effectiveStart)) && (effectiveEnd == null || !now.after(effectiveEnd))) {
-				windowRules.add(ladderItem);
-			}
-		}
-
-		if (windowRules.isEmpty()) {
-
-			if (scene == LADDER_SCENE_JOIN) {
-				throw new FLException(140117, "活动奖品已清零,不可参与");
-			}
-
-			// 生效时窗内空集: 全窗已结束才收口(领取拒绝140121/签约预占行失效不阻断签约, 与数量不够保持初始同构幂等可重入);
-			// 尚有窗口未结束(未开始/窗内有货) → 保持预占行 state=0 等待
-			boolean allEnded = true;
-
-			for (ActivityItemPO ladderItem : priorityRules) {
-				Timestamp effectiveEnd = ladderItem.getEndTime() != null ? ladderItem.getEndTime() : activityPO.getEndTime();
-				if (effectiveEnd == null || !now.after(effectiveEnd)) {
-					allEnded = false;
-					break;
-				}
-			}
-
-			if (!allEnded) {
-				return 0;
-			}
-
-			if (scene == LADDER_SCENE_RECEIVE) {
-				throw new FLException(140121, "活动奖品不在有效期内,不可发放");
-			}
-
-			preItem.setState(DecorationActivityItemPO.STATUS_UNVALID_INT);
-			preItem.setContent((preItem.getContent() == null ? "" : preItem.getContent()) + "(有效期外失效)");
-
-			decorationActivityItemDao.update(preItem);
-
-			decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(preItem.getAid(), preItem, DecorationActivityItemPO.STATUS_UNVALID_INT, operater, "生效时有效期外失效"));
-
-			return 0;
-		}
-
-		priorityRules = windowRules;
-
-		// 参与: 按水位预占(只读不扣库存, 扣减发生在签约/领取结算)
-		if (scene == LADDER_SCENE_JOIN) {
-
-			for (ActivityItemPO ladderItem : priorityRules) {
-
-				AwardStockPO awardStockPO = awardStockDao.get(ladderItem.getAsid());
-
-				if (awardStockPO == null || awardStockPO.getNum() <= 0) {
-					continue;
-				}
-
-				String summary = "阶梯活动预占: " + activityPO.getName() + " " + ladderItem.getName();
-
-				DecorationActivityItemPO decorationActivityItemPO = new DecorationActivityItemPO();
-
-				decorationActivityItemPO.setAid(activityPO.getAid());
-				decorationActivityItemPO.setOrderId(orderId);
-				decorationActivityItemPO.setAsid(awardStockPO.getAsId());
-				decorationActivityItemPO.setActivityName(activityPO.getName());
-				decorationActivityItemPO.setActivityItemName(awardStockPO.getName());
-				decorationActivityItemPO.setType(DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM);
-				decorationActivityItemPO.setState(DecorationActivityItemPO.STATUS_INIT_INT);
-				decorationActivityItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
-				decorationActivityItemPO.setNum(1000); // 券行num按毫(1张=1000毫, tranargs÷1000显示1)
-				decorationActivityItemPO.setMoney(ladderItem.getMoney());
-				decorationActivityItemPO.setExpendPrice(0);
-				decorationActivityItemPO.setDiscountPrice(0);
-				decorationActivityItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);
-				decorationActivityItemPO.setIsStock(awardStockPO.getIsStock());
-				decorationActivityItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
-				decorationActivityItemPO.setCreater(operater);
-				decorationActivityItemPO.setCreateTime(now);
-				decorationActivityItemPO.setContent(summary);
-
-				decorationActivityItemDao.save(decorationActivityItemPO);
-
-				decorationActivityItemPO.setNo(String.format("LD%08d", decorationActivityItemPO.getDaiId()));
-
-				decorationActivityItemDao.update(decorationActivityItemPO);
-
-				decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(activityPO.getAid(), decorationActivityItemPO, DecorationActivityItemPO.STATUS_INIT_INT, operater, summary));
-
-				return 1;
-			}
-
-			throw new FLException(140117, "活动奖品已清零,不可参与");
-		}
-
-		// 签约/领取: 原子扣减降级循环
-		for (ActivityItemPO ladderItem : priorityRules) {
-
-			if (awardStockDao.deductAwardStockNum(ladderItem.getAsid()) <= 0) {
-				continue; // 该档被并发抢空, 降下一档
-			}
-
-			AwardStockPO awardStockPO = awardStockDao.get(ladderItem.getAsid());
-
-			String summary = "阶梯活动发放: " + activityPO.getName() + " " + ladderItem.getName();
-
-			// 原预占行结算(同档直转已领/异档失效换行)
-			if (preItem != null && preItem.getState() == DecorationActivityItemPO.STATUS_INIT_INT) {
-
-				if (preItem.getAsid() == ladderItem.getAsid()) {
-
-					preItem.setState(DecorationActivityItemPO.STATUS_RECEIVE_INT);
-					preItem.setReceiver(operater);
-					preItem.setReceiveTime(now);
-					preItem.setExpireTime(ladderItem.getEndTime()); // 物品级有效期: 生效时回写使用截止(空=不设限), 收款侧140122兜底
-					preItem.setContent(summary);
-
-					decorationActivityItemDao.update(preItem);
-
-					saveLadderRecords(preItem, awardStockPO, operater, summary);
-
-					return 1;
-				}
-
-				preItem.setState(DecorationActivityItemPO.STATUS_UNVALID_INT);
-				preItem.setContent((preItem.getContent() == null ? "" : preItem.getContent()) + "(预占档清零降级)");
-
-				decorationActivityItemDao.update(preItem);
-
-				decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(preItem.getAid(), preItem, DecorationActivityItemPO.STATUS_UNVALID_INT, operater, "预占档清零降级"));
-			}
-
-			DecorationActivityItemPO decorationActivityItemPO = new DecorationActivityItemPO();
-
-			decorationActivityItemPO.setAid(activityPO.getAid());
-			decorationActivityItemPO.setOrderId(orderId);
-			decorationActivityItemPO.setAsid(awardStockPO.getAsId());
-			decorationActivityItemPO.setActivityName(activityPO.getName());
-			decorationActivityItemPO.setActivityItemName(awardStockPO.getName());
-			decorationActivityItemPO.setType(DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM);
-			decorationActivityItemPO.setState(DecorationActivityItemPO.STATUS_RECEIVE_INT);
-			decorationActivityItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
-			decorationActivityItemPO.setNum(1000); // 券行num按毫(1张=1000毫)
-			decorationActivityItemPO.setMoney(ladderItem.getMoney());
-			decorationActivityItemPO.setExpireTime(ladderItem.getEndTime()); // 物品级有效期: 生效时回写使用截止(空=不设限), 收款侧140122兜底
-			decorationActivityItemPO.setExpendPrice(0);
-			decorationActivityItemPO.setDiscountPrice(0);
-			decorationActivityItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);
-			decorationActivityItemPO.setIsStock(awardStockPO.getIsStock());
-			decorationActivityItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
-			decorationActivityItemPO.setReceiver(operater);
-			decorationActivityItemPO.setReceiveTime(now);
-			decorationActivityItemPO.setCreater(operater);
-			decorationActivityItemPO.setCreateTime(now);
-			decorationActivityItemPO.setContent(summary);
-
-			decorationActivityItemDao.save(decorationActivityItemPO);
-
-			decorationActivityItemPO.setNo(String.format("LD%08d", decorationActivityItemPO.getDaiId()));
-
-			decorationActivityItemDao.update(decorationActivityItemPO);
-
-			saveLadderRecords(decorationActivityItemPO, awardStockPO, operater, summary);
-
-			return 1;
-		}
-
-		// 全清零: 签约=预占行保持 state=0 等待库存变化后领取; 领取=拒绝
-		if (scene == LADDER_SCENE_RECEIVE) {
-			throw new FLException(160038, "库存不足");
-		}
-
-		return 0;
-	}
 
 	private void saveLadderRecords(DecorationActivityItemPO item, AwardStockPO awardStockPO, UserPO operater, String summary) {
 
