@@ -25,6 +25,10 @@ public class ApprovalBelongTranItemVO implements java.io.Serializable {
 
 	private String userId; // 接手人userId
 
+	private String quitUserId; // 移交人userId(提交绑定用, 落库转ouid; 合批审批一人一张 abolished: 移交人下放明细级)
+
+	private Integer ouid; // 移交人uid(详情出参)
+
 	private Integer bdid;
 
 	private Integer brid;
@@ -35,6 +39,8 @@ public class ApprovalBelongTranItemVO implements java.io.Serializable {
 
 	// 详情展示装配字段
 	private String userName; // 接手人姓名
+
+	private String quitUserName; // 移交人姓名
 
 	private String deptName;
 
@@ -89,6 +95,30 @@ public class ApprovalBelongTranItemVO implements java.io.Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getQuitUserId() {
+		return quitUserId;
+	}
+
+	public void setQuitUserId(String quitUserId) {
+		this.quitUserId = quitUserId;
+	}
+
+	public Integer getOuid() {
+		return ouid;
+	}
+
+	public void setOuid(Integer ouid) {
+		this.ouid = ouid;
+	}
+
+	public String getQuitUserName() {
+		return quitUserName;
+	}
+
+	public void setQuitUserName(String quitUserName) {
+		this.quitUserName = quitUserName;
 	}
 
 	public Integer getBdid() {

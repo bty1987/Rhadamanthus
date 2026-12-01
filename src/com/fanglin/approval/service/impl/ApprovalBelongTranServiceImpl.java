@@ -87,12 +87,6 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 			throw new FLException(240086, "移交明细为空或单据归属与移交人不符");
 		}
 
-		UserPO quitUser = userDao.queryUserByUserId(approvalBelongTranVO.getUserId());
-
-		if (quitUser == null) {
-			throw new FLException(190005, "人员不存在");
-		}
-
 		UserPO receiver = userDao.queryUserByUserId(approvalVO.getReceiver().getUserId());
 
 		if (receiver == null) {
@@ -105,12 +99,12 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 			throw new FLException(190005, "人员不存在");
 		}
 
-		short tranType = approvalBelongTranVO.getTranType() != null ? approvalBelongTranVO.getTranType().shortValue() : ApprovalBelongTranPO.TRANTYPE_ALL_INT;
-
-		// 每组(orderId|belongType)默认人合计计数=保留行默认+明细默认, 终校必须恰一(240091)
+		// 合批审批语义: 一张审批包全部明细, 移交人下放明细级(quitUserId); 主表ouid/tranType仅存推导值作兼容展示
 		Map<String, Integer> defaultGroup = new HashMap<String, Integer>();
 		Set<String> pairKeys = new HashSet<String>();
 		Set<String> orderIds = new HashSet<String>();
+		Set<Integer> ouids = new HashSet<Integer>();
+		Short tranTypeSeg = null;
 
 		for (ApprovalBelongTranItemVO approvalBelongTranItemVO : approvalBelongTranItemVOs) {
 
@@ -125,10 +119,6 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 				throw new FLException(140014, "订单归属类型错误");
 			}
 
-			if (tranType != ApprovalBelongTranPO.TRANTYPE_ALL_INT && tranType != belongType.shortValue()) {
-				throw new FLException(110040, "请求参数格式不正确");
-			}
-
 			String pairKey = orderId + "|" + belongType;
 
 			if (!pairKeys.add(pairKey)) {
@@ -137,9 +127,21 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 
 			orderIds.add(orderId);
 
+			if (tranTypeSeg == null) tranTypeSeg = belongType.shortValue();
+			else if (tranTypeSeg.shortValue() != belongType.shortValue()) tranTypeSeg = Short.valueOf(ApprovalBelongTranPO.TRANTYPE_ALL_INT);
+
 			if (approvalBelongTranItemVO.getRate() == null || approvalBelongTranItemVO.getRate().intValue() < 0 || approvalBelongTranItemVO.getRate().intValue() > 1000 || approvalBelongTranItemVO.getDefaultFlag() == null) {
 				throw new FLException(110040, "请求参数格式不正确");
 			}
+
+			// 移交人按明细解析(原主VO userId口径废弃)
+			UserPO quitUser = userDao.queryUserByUserId(approvalBelongTranItemVO.getQuitUserId());
+
+			if (quitUser == null) {
+				throw new FLException(190005, "人员不存在");
+			}
+
+			ouids.add(Integer.valueOf((int) quitUser.getUid()));
 
 			// 状态复验: 防前端草稿陈旧(物化时刻还会复验一次)
 			DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(orderId);
@@ -157,7 +159,7 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 				throw new FLException(240089, "该装修单已有在途审批不可移交");
 			}
 
-			// 原移交人该类型现生效行复验 + 保留行默认计数
+			// 该明细移交人该类型现生效行复验 + 保留行默认计数
 			List<DecorationBelongPO> belongPOs = decorationBelongDao.queryDecorationBelong(orderId, belongType, DecorationBelongPO.STATUS_INVALID_INT);
 
 			boolean quitRow = false;
@@ -196,18 +198,19 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 		}
 
 		String firstOrderId = approvalBelongTranItemVOs.get(0).getOrderId();
-		String tranTypeText = tranType == ApprovalBelongTranPO.TRANTYPE_DESIGN_INT ? "设计" : (tranType == ApprovalBelongTranPO.TRANTYPE_SALESMAN_INT ? "业务" : "设计+业务");
+		short tranType = tranTypeSeg.shortValue();
 
-		String contents = String.format("人员:%s(%s)离职移交%d单,原因:%s", quitUser.getCurrentName(), tranTypeText, Integer.valueOf(orderIds.size()), approvalBelongTranVO.getReason() != null ? approvalBelongTranVO.getReason() : "");
+		String contents = String.format("归属移交%d单(%d名移交人),原因:%s", Integer.valueOf(orderIds.size()), Integer.valueOf(ouids.size()), approvalBelongTranVO.getReason() != null ? approvalBelongTranVO.getReason() : "");
 
-		ApprovalPO approvalPO = new ApprovalPO().init(sender, receiver, firstOrderId, String.valueOf(quitUser.getUid()), ApprovalPO.APPROVAL_TYPE_BELONG_TRAN_INT, contents, approvalVO.getComment(), company);
+		ApprovalPO approvalPO = new ApprovalPO().init(sender, receiver, firstOrderId, String.valueOf(ouids.iterator().next().intValue()), ApprovalPO.APPROVAL_TYPE_BELONG_TRAN_INT, contents, approvalVO.getComment(), company);
 
 		approvalDao.save(approvalPO);
 
 		ApprovalBelongTranPO approvalBelongTranPO = new ApprovalBelongTranPO();
 
 		approvalBelongTranPO.setAid(approvalPO.getAid());
-		approvalBelongTranPO.setOuid(quitUser.getUid());
+		// 主表ouid/tranType=首条明细推导值(合批后真实移交人在明细ouid), 兼容旧展示
+		approvalBelongTranPO.setOuid(userDao.queryUserByUserId(approvalBelongTranItemVOs.get(0).getQuitUserId()).getUid());
 		approvalBelongTranPO.setTranType(tranType);
 		approvalBelongTranPO.setReason(approvalBelongTranVO.getReason());
 		approvalBelongTranPO.setCompany(company);
@@ -224,6 +227,7 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 			approvalBelongTranItemPO.setAbtId(approvalBelongTranPO.getAbtId());
 			approvalBelongTranItemPO.setOrderId(approvalBelongTranItemVO.getOrderId());
 			approvalBelongTranItemPO.setBelongType(approvalBelongTranItemVO.getBelongType().shortValue());
+			approvalBelongTranItemPO.setOuid(userDao.queryUserByUserId(approvalBelongTranItemVO.getQuitUserId()).getUid());
 			approvalBelongTranItemPO.setBuid(newBelonger.getUid());
 
 			// 部门/大区快照按提交时实时部门记录(物化时刻会再次以实时部门为准)
@@ -263,12 +267,12 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 			throw new FLException(240086, "移交明细为空或单据归属与移交人不符");
 		}
 
-		// 按(orderId|belongType)分组逐组物化; 与外层同一事务(REQUIRED参与), 任一组失败整批回滚
+		// 按(orderId|belongType|ouid)分组逐组物化(合批审批移交人在明细级); 与外层同一事务(REQUIRED参与), 任一组失败整批回滚
 		Map<String, List<ApprovalBelongTranItemPO>> groups = new LinkedHashMap<String, List<ApprovalBelongTranItemPO>>();
 
 		for (ApprovalBelongTranItemPO approvalBelongTranItemPO : itemPOs) {
 
-			String key = approvalBelongTranItemPO.getOrderId() + "|" + approvalBelongTranItemPO.getBelongType();
+			String key = approvalBelongTranItemPO.getOrderId() + "|" + approvalBelongTranItemPO.getBelongType() + "|" + approvalBelongTranItemPO.getOuid();
 
 			if (!groups.containsKey(key)) groups.put(key, new ArrayList<ApprovalBelongTranItemPO>());
 
@@ -279,7 +283,8 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 
 			ApprovalBelongTranItemPO first = entry.getValue().get(0);
 
-			approvalDecorationBelongService.tranDecorationBelongForQuit(first.getOrderId(), Short.valueOf(first.getBelongType()), approvalBelongTranPO.getOuid(), entry.getValue(), approvalPO.getReceiver());
+			// 移交人取明细ouid(合批审批主表ouid仅首条兼容值)
+			approvalDecorationBelongService.tranDecorationBelongForQuit(first.getOrderId(), Short.valueOf(first.getBelongType()), first.getOuid(), entry.getValue(), approvalPO.getReceiver());
 		}
 
 		return 0;
@@ -343,6 +348,13 @@ public class ApprovalBelongTranServiceImpl implements ApprovalBelongTranService 
 			approvalBelongTranItemVO.setDefaultFlag(Short.valueOf(approvalBelongTranItemPO.getDefaultFlag()));
 			approvalBelongTranItemVO.setBelongTypeName(approvalBelongTranItemPO.getBelongType() == DecorationBelongPO.BELONGTYPE_DESIGN_INT ? "设计" : "业务");
 			approvalBelongTranItemVO.setDefaultFlagName(DecorationBelongPO.DEFAULTFLAG_TRUE_INT == approvalBelongTranItemPO.getDefaultFlag() ? "默认" : "否");
+
+			// 移交人回填(合批审批明细级)
+			approvalBelongTranItemVO.setOuid(Integer.valueOf(approvalBelongTranItemPO.getOuid()));
+
+			UserPO quitUserOfItem = userDao.get(Integer.valueOf(approvalBelongTranItemPO.getOuid()));
+
+			if (quitUserOfItem != null) approvalBelongTranItemVO.setQuitUserName(quitUserOfItem.getCurrentName());
 
 
 			UserPO newBelonger = userDao.get(Integer.valueOf(approvalBelongTranItemPO.getBuid()));

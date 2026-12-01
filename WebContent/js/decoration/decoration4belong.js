@@ -846,22 +846,22 @@ jQuery(function($) {
     function tranRenderSubmitSummary(groups) {
 
         var itemCount = 0;
+        var quitUsers = {};
 
         $.each(groups, function(i, g) {
             itemCount += g.items.length;
+            quitUsers[g.userId] = g.userName;
         });
 
         var $sum = $("#belongTranSubmitSummary").empty();
 
-        $sum.append('<div>共 <b>' + groups.length + '</b> 位移交人 / <b>' + itemCount + '</b> 条归属, 每位移交人一张审批, 通过后整批生效, 驳回零变更</div>');
+        $sum.append('<div>共 <b>' + itemCount + '</b> 条归属 / <b>' + Object.keys(quitUsers).length + '</b> 位移交人, <b>一张审批包裹全部明细</b>, 通过后整批生效, 驳回零变更</div>');
 
         $.each(groups, function(i, g) {
 
-            $sum.append('<div style="margin-top:6px"><b>' + g.userName + '</b> (' + (g.tranType == 0 ? "设计" : g.tranType == 1 ? "业务" : "设计+业务") + ' ' + g.items.length + ' 条)</div>');
-
             $.each(g.items, function(j, item) {
 
-                $sum.append('<div style="margin-left:12px">' + item.orderId + ' ' + (item.belongType == 0 ? "设计" : "业务") + '→' + item.userName + '(' + tranRateText(item.rate) + (item.defaultFlag == 1 ? ',默认' : '') + ')</div>');
+                $sum.append('<div style="margin-left:12px"><b>' + g.userName + '</b>: ' + item.orderId + ' ' + (item.belongType == 0 ? "设计" : "业务") + '→' + item.userName + '(' + tranRateText(item.rate) + (item.defaultFlag == 1 ? ',默认' : '') + ')</div>');
             });
         });
     }
@@ -905,7 +905,7 @@ jQuery(function($) {
         return value;
     });
 
-    // 逐组串行提交(api已配intercept绕过同端点5秒节流); 成功组即从缓存摘除, 失败组保留并逐组报错
+    // 合批提交: 一张审批包裹全部明细(各移交人经quitUserId下放到明细级), 后端推导tranType; 任一明细校验失败整单拒绝
     $("#belongTranSubmitOkBtn").on('click', function() {
 
         var receiverId = $("#belongTranApproveManSel").find('input:checked').attr("userid") || (tranSubmitState ? tranSubmitState.approverId : null);
@@ -917,53 +917,36 @@ jQuery(function($) {
 
         var groups = tranSubmitState.groups;
         var reason = $("#belongTranReasonInput").val() || "";
-        var successCount = 0;
-        var failMessages = [];
 
-        $("#belongTranSubmitOkBtn").prop("disabled", true);
+        var options = {
+            "approval.receiver.userId": receiverId,
+            "approvalBelongTran.reason": reason
+        };
 
-        function submitAt(index) {
+        var index = 0;
 
-            if (index >= groups.length) {
-
-                $("#belongTranSubmitOkBtn").prop("disabled", false);
-
-                tranPurgeExpired();
-                tranSaveConfigs();
-
-                $("#belongTranSubmitModal").modal("hide");
-
-                if (failMessages.length == 0) {
-                    com.showAlert(com.info, "移交审批已全部提交: " + successCount + " 张, 审批通过后生效");
-                } else {
-                    com.showAlert(com.error, "移交审批提交完成: 成功 " + successCount + " 张, 失败 " + failMessages.length + " 张(失败组配置已保留)<br>" + failMessages.join("<br>"));
-                }
-
-                searcher.doSearch();
-                return;
-            }
-
-            var g = groups[index];
-
-            var options = {
-                "approval.receiver.userId": receiverId,
-                "approvalBelongTran.userId": g.userId,
-                "approvalBelongTran.tranType": g.tranType,
-                "approvalBelongTran.reason": reason
-            };
+        $.each(groups, function(i, g) {
 
             $.each(g.items, function(j, item) {
 
-                options["approvalBelongTranItems[" + j + "].orderId"] = item.orderId;
-                options["approvalBelongTranItems[" + j + "].belongType"] = item.belongType;
-                options["approvalBelongTranItems[" + j + "].userId"] = item.userId;
-                options["approvalBelongTranItems[" + j + "].rate"] = item.rate;
-                options["approvalBelongTranItems[" + j + "].defaultFlag"] = item.defaultFlag;
+                options["approvalBelongTranItems[" + index + "].orderId"] = item.orderId;
+                options["approvalBelongTranItems[" + index + "].belongType"] = item.belongType;
+                options["approvalBelongTranItems[" + index + "].quitUserId"] = g.userId;
+                options["approvalBelongTranItems[" + index + "].userId"] = item.userId;
+                options["approvalBelongTranItems[" + index + "].rate"] = item.rate;
+                options["approvalBelongTranItems[" + index + "].defaultFlag"] = item.defaultFlag;
+
+                index++;
             });
+        });
 
-            com.post(api.approval.submitApprovalForBelongTran, options, function() {
+        $("#belongTranSubmitOkBtn").prop("disabled", true);
 
-                successCount++;
+        com.post(api.approval.submitApprovalForBelongTran, options, function() {
+
+            $("#belongTranSubmitOkBtn").prop("disabled", false);
+
+            $.each(groups, function(i, g) {
 
                 $.each(g.items, function(j, item) {
 
@@ -976,18 +959,23 @@ jQuery(function($) {
 
                     if (!config.design && !config.sales) delete tranConfigs[item.orderId];
                 });
-
-                submitAt(index + 1);
-
-            }, function(res) {
-
-                failMessages.push(g.userName + ": " + (res && res.errorCode != null ? (com.errorMap[res.errorCode] || res.errorMsg) : "提交失败"));
-
-                submitAt(index + 1);
             });
-        }
 
-        submitAt(0);
+            tranPurgeExpired();
+            tranSaveConfigs();
+
+            $("#belongTranSubmitModal").modal("hide");
+
+            com.showAlert(com.info, "移交审批已提交: " + index + " 条归属一张审批, 通过后整批生效");
+
+            searcher.doSearch();
+
+        }, function(res) {
+
+            $("#belongTranSubmitOkBtn").prop("disabled", false);
+
+            com.showAlert(com.error, (res && res.errorCode != null ? (com.errorMap[res.errorCode] || res.errorMsg) : "提交失败") + "(全部配置已保留)");
+        });
 
         return false;
     });

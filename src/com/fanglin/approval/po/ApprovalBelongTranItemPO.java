@@ -35,6 +35,9 @@ public class ApprovalBelongTranItemPO implements java.io.Serializable {
 
 	private short belongType;
 
+	// 移交人uid(合批审批语义: 一张审批包多明细, 移交人下放到明细级; 主表ouid仅存首条作兼容展示)
+	private int ouid;
+
 	private int buid;
 
 	private int bdid;
@@ -77,6 +80,15 @@ public class ApprovalBelongTranItemPO implements java.io.Serializable {
 	@Column(name = "belongType")
 	public short getBelongType() {
 		return this.belongType;
+	}
+
+	@Column(name = "ouid")
+	public int getOuid() {
+		return this.ouid;
+	}
+
+	public void setOuid(int ouid) {
+		this.ouid = ouid;
 	}
 
 	public void setBelongType(short belongType) {
