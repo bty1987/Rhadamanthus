@@ -28,6 +28,14 @@ public class QuotationFormatAction extends BaseListAction {
 
 	private QuotationFormatVO quotationFormat;
 
+	@Action(value = "pageQuotationFormat", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String pageQuotationFormat() throws FLException {
+
+		quotationFormatService.pageQuotationFormat(getPaging(), getFilters());
+
+		return SUCCESS;
+	}
+
 	@Action(value = "queryQuotationFormat", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryQuotationFormat() throws FLException {
 

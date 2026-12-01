@@ -9,6 +9,8 @@ import com.fanglin.utils.Paging;
 
 public interface QuotationFormatDao extends Dao<QuotationFormatPO> {
 
+	public List<QuotationFormatPO> pageQuotationFormat(Paging paging, List<Filter> filters);
+
 	public List<QuotationFormatPO> queryQuotationFormat(Paging paging, String pinyin);
 
 	public List<QuotationFormatPO> queryQuotationFormatByQcid(Long qcid, List<Filter> filters);

@@ -409,6 +409,15 @@ $.extend(api, {
             url: "deleteQuotationFormat.do"
         },
 
+        pageQuotationFormat: {
+            url: "pageQuotationFormat.do",
+            type: "query",
+            tranargs: [{
+                result: "paging-data",
+                args: ["price", "addPrice", "subPrice", "achePrice"]
+            }]
+        },
+
         pageQuotationItem: {
             url: "pageQuotationItem.do",
             demo: true,
