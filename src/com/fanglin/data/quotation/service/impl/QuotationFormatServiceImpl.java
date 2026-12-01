@@ -35,6 +35,21 @@ public class QuotationFormatServiceImpl implements QuotationFormatService {
 	public QuotationCtemDao quotationCtemDao;
 
 	@Override
+	public void pageQuotationFormat(Paging paging, List<Filter> filters) {
+
+		List<QuotationFormatPO> quotationFormatPOs = quotationFormatDao.pageQuotationFormat(paging, filters);
+
+		List<QuotationFormatVO> quotationFormatVOs = new ArrayList<QuotationFormatVO>();
+
+		for (QuotationFormatPO quotationFormatPO : quotationFormatPOs) {
+
+			quotationFormatVOs.add(quotationFormatPO.ptv(new QuotationFormatVO(new QuotationCtemVO(), new MeasurementUnitVO())));
+		}
+
+		paging.setData(quotationFormatVOs);
+	}
+
+	@Override
 	public List<QuotationFormatVO> queryQuotationFormat(QuotationFormatVO quotationFormatVO) {
 
 		Paging paging = new Paging(0, 10);

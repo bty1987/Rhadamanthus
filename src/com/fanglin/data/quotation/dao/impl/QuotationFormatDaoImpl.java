@@ -22,6 +22,18 @@ public class QuotationFormatDaoImpl extends DaoImpl<QuotationFormatPO> implement
 	}
 
 	@Override
+	public List<QuotationFormatPO> pageQuotationFormat(Paging paging, List<Filter> filters) {
+
+		PagingQuery<QuotationFormatPO> query = pagingQuery(paging, QuotationFormatPO.class);
+
+		queryFilterExcute(query, filters);
+
+		query.desc("qfid");
+
+		return query.list();
+	}
+
+	@Override
 	public List<QuotationFormatPO> queryQuotationFormat(Paging paging, String pinyin) {
 		PagingQuery<QuotationFormatPO> query = pagingQuery(paging, QuotationFormatPO.class);
 
@@ -70,6 +82,36 @@ public class QuotationFormatDaoImpl extends DaoImpl<QuotationFormatPO> implement
 	@SuppressWarnings("unchecked")
 	public List<QuotationFormatPO> queryQuotationFormatByQcidAndFormat(Long qcid, String format) {
 		return createCriteria(QuotationFormatPO.class).createAlias("quotationCtem", "quotationCtem").add(Restrictions.eq(QuotationFormatPO.COLUMN_QCID_STR, qcid)).add(Restrictions.eq("format", format)).list();
+	}
+
+	private void queryFilterExcute(PagingQuery<?> query, List<Filter> filters) {
+
+		if (filters == null) return;
+
+		for (Filter filter : filters) {
+
+			String field = filter.getField();
+			String data = filter.getData();
+			String op = filter.getOp();
+
+			if ("qcid".equals(field)) {
+				query.alias("quotationCtem", "quotationCtem");
+				query.add(query.getCriterion(QuotationFormatPO.COLUMN_QCID_STR, Long.valueOf(data), op));
+			} else if ("name".equals(field)) {
+				query.add(query.getCriterion("name", data, op));
+			} else if ("format".equals(field)) {
+				query.add(query.getCriterion("format", data, op));
+			} else if ("alias".equals(field)) {
+				query.add(query.getCriterion("alias", data, op));
+			} else if ("workType.id".equals(field)) {
+				query.alias("workType", "workType");
+				query.add(query.getCriterion("workType.id", Integer.parseInt(data), op));
+			} else if ("type".equals(field)) {
+				query.add(query.getCriterion("type", Short.parseShort(data), op));
+			} else if ("status".equals(field)) {
+				query.add(query.getCriterion(QuotationFormatPO.COLUMN_STATUS_STR, Short.parseShort(data), op));
+			}
+		}
 	}
 
 }
