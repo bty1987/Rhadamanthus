@@ -1066,6 +1066,10 @@ public class DecorationContractServiceImpl implements DecorationContractService 
 		// 生成消息提示数据
 		messageQueuingDao.save(new MessageCueuingPO().init(orderId, "presignDecorationContract", "{\"orderId\":\"" + orderId + "\",\"userId\":\"" + userId + "\",\"event\":\"CUSTOMER_STATUS_CHANGED\"" + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + buildCcidArgs(orderId) + "}"));
 
+		// 抽奖活动插桩(2026-12-01 预签适配): 预签视同签约触发发券(引擎 signed 判定含 precontractTime 在窗),
+		// 后续正式签约链(923/981)再触发时 entitlement 不变, 差额机制天然不重复发, 与签约链同款
+		decorationActivityItemService.issueDecorationActivityItemByOrderId(orderId, userId);
+
 		return 0;
 	}
 

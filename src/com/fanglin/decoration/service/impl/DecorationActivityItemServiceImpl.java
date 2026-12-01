@@ -908,11 +908,17 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		long net = paymentDao.amountPayment(orderId, PaymentPO.PAYMENT_PAYMENTTYPE_MATERIAL_INT, activityPO.getStartTime(), activityPO.getEndTime()) + oalesNet;
 
 		// 签约判定: 合同签约时间落在活动窗口内(重签单 contractTime 为原签约时间, 同样命中);
+		// 预签适配(2026-12-01): 预签时间(precontractTime, presignDecorationContract 写入)落窗同样视同签约触发——
+		// 预签即发签约赠, 后续正式签约再触发时 entitlement 不变, 差额机制(应得−已发)天然不重复发;
 		// 退单排除: 合同终止(6)/废单(5)/重签(4, 合同作废待重签)视同未签约 → 已发签约赠随应得数下降被自动回收;
 		// 重签完成后重新签约回到状态3且contractTime刷新在窗口内 → 再次触发时签约赠重新补发
 		boolean retired = Arrays.asList(DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_RESIGNED_INT).contains(decorationPO.getStatus());
 
-		boolean signed = !retired && decorationPO.getContractTime() != null && (activityPO.getStartTime() == null || !decorationPO.getContractTime().before(activityPO.getStartTime())) && (activityPO.getEndTime() == null || !decorationPO.getContractTime().after(activityPO.getEndTime()));
+		boolean contractInWindow = decorationPO.getContractTime() != null && (activityPO.getStartTime() == null || !decorationPO.getContractTime().before(activityPO.getStartTime())) && (activityPO.getEndTime() == null || !decorationPO.getContractTime().after(activityPO.getEndTime()));
+
+		boolean precontractInWindow = decorationPO.getPrecontractTime() != null && (activityPO.getStartTime() == null || !decorationPO.getPrecontractTime().before(activityPO.getStartTime())) && (activityPO.getEndTime() == null || !decorationPO.getPrecontractTime().after(activityPO.getEndTime()));
+
+		boolean signed = !retired && (contractInWindow || precontractInWindow);
 
 		// 应得券数 = Σ规则行: 1=签约赠 2=预存每满(可封顶) 3=预存阶梯; 顺手收集发放说明段
 		Set<Long> asids = new HashSet<Long>();
