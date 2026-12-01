@@ -47,6 +47,7 @@ import com.fanglin.decoration.vo.ActivityCostVO;
 import com.fanglin.information.dao.ActivityItemDao;
 import com.fanglin.information.dao.AwardStockDao;
 import com.fanglin.information.dao.MessageQueuingDao;
+import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.po.ActivityItemPO;
 import com.fanglin.information.po.ActivityPO;
 import com.fanglin.information.po.AwardStockPO;
@@ -81,6 +82,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 	@Autowired
 	private DecorationDao decorationDao;
+
+	@Autowired
+	private ActivityDao activityDao;
 
 	@Autowired
 	private AwardStockDao awardStockDao;
@@ -149,7 +153,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 				Date submitNow = DateUtil.getDateToTimestamp(new Date());
 
-				ActivityPO limitActivityPO = decorationActivityDao.get(approvalDecorationActivityVO.getActivityId());
+				ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityVO.getActivityId());
 
 				if (limitActivityPO == null || (limitActivityPO.getStartTime() != null && submitNow.before(limitActivityPO.getStartTime())) || (limitActivityPO.getEndTime() != null && submitNow.after(limitActivityPO.getEndTime()))) {
 					throw new FLException(140116, "阶梯活动不在参与有效期");
@@ -267,7 +271,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 		if (hasLimitItem) {
 
 			// 窗口校验: 活动窗内方可通过(窗在提交时已校验, 此处复查拦截跨窗审批)
-			ActivityPO limitActivityPO = decorationActivityDao.get(approvalDecorationActivityPO.getActivityId());
+			ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityPO.getActivityId());
 
 			Date limitNow = DateUtil.getDateToTimestamp(new Date());
 
