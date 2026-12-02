@@ -20,6 +20,9 @@
         window.notOperate = false;
         window.templateStyle = "ace";
 
+        // 新版视觉(css/arco-theme.css)直接开启: standalone 固定新样式, 不走 theme-arco.js 开关(不读用户选择/环境默认, 无切回旧样式)
+        document.documentElement.className += ' theme-arco';
+
         // standalone: 无框宿主页 — 仅承载目标页面内容区, 无顶栏/菜单/面包屑; CSS/JS/全局参数与 index.html 同源, 登录校验水位一致
         var server = './'
         var versionCode = '';
@@ -80,6 +83,9 @@
 
         csses += '<link rel="stylesheet" href="' + server + 'css/main.css" />';
 
+        /* 新版视觉: 规则挂在 html.theme-arco 下, 叠加在 main.css 之上(main.css 为底层基础样式, 不可去掉); 版本号与 index.html 同步递增 */
+        csses += '<link rel="stylesheet" href="' + server + 'css/arco-theme.css?v=20261202.7" />';
+
         document.write(csses);
 
         var jses = "";
@@ -90,6 +96,14 @@
 
         document.write(jses);
     </script>
+
+    <!-- standalone 无顶栏/无标签页: 新版视觉内容区按满屏高度, 内容区留 16px 边距(对齐 index.html 标签内容面板内边距) -->
+    <style type="text/css">
+        @media screen {
+            html.theme-arco .main-content { min-height: 100vh; }
+            html.theme-arco #standalonePane { padding: 16px; }
+        }
+    </style>
 
 </head>
 
