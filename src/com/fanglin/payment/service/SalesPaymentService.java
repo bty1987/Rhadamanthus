@@ -43,9 +43,9 @@ public interface SalesPaymentService {
 
 	public int affirmSalesPayment(SalesPaymentVO salesPayment, String securityCode, String verifyCode, String phoneCode, String company) throws FLException;
 
-	public int cancelSalesPaymentForDeposit(SalesPaymentVO salesPaymentVO) throws FLException;
+	public int cancelSalesPaymentForDeposit(SalesPaymentVO salesPaymentVO, String userId) throws FLException;
 
-	public int cancelSalesPaymentForFullpay(SalesPaymentVO salesPaymentVO) throws FLException;
+	public int cancelSalesPaymentForFullpay(SalesPaymentVO salesPaymentVO, String userId) throws FLException;
 
 	public int refundSalesPaymentForDeposit(SalesPaymentVO salesPaymentVO, String userId) throws FLException;
 

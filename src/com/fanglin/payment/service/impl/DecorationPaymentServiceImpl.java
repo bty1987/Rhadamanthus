@@ -15,12 +15,15 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.alibaba.fastjson.JSON;
 import com.fanglin.common.dao.ServiceRecordDao;
 import com.fanglin.common.po.ServiceRecordPO;
 import com.fanglin.communion.po.CustomerPO;
@@ -696,9 +699,9 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 
 		decorationService.sendMessage(decorationPaymentPO.getDecoration().getOrderId(), "装修单", String.format("装修交款金额%.3f元", Arith.div(decorationPaymentPO.getReferMoney(), 1000.0)), String.format("pages/payment/receipt/receipt?orderId=%s&rid=%s&paymentType=1", decorationPaymentPO.getDecoration().getOrderId(), decorationReceiptPO.getDrId()));
 
-		// 生成消息队列数据: 每笔收款双写(Queuing 内部队列 + Cueing 外部业务通知), event=PAYMENT_COLLECTED
+		// 消息队列: messagequeuing 走款项事件口径(PAYMENT_PAID, 见 queuePaymentEvent); messagecueuing 保持原口径(event=PAYMENT_COLLECTED)不变
 		String paymentArgs = "{\"orderId\":\"" + orderId + "\",\"dpid\":" + decorationPaymentVO.getDpid() + ",\"userId\":\"" + userId + "\",\"event\":\"PAYMENT_COLLECTED\",\"paymentType\":\"" + paymentType + "\",\"referMoney\":" + decorationPaymentPO.getReferMoney() + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + buildCcidArgs(orderId) + "}";
-		messageQueuingDao.save(new MessageQueuingPO().init(orderId, "collectDecorationPayment", paymentArgs));
+		queuePaymentEvent(decorationPaymentPO, "collectDecorationPayment", MessageQueuingPO.EVENT_PAYMENT_PAID_STR, userId);
 		messageQueuingDao.save(new MessageCueuingPO().init(orderId, "collectDecorationPayment", paymentArgs));
 
 		// 收款成功即自动确认(收款+确认同事务原子完成; confirmDecorationPayment 仅已收态执行, 其余静默跳过)
@@ -788,9 +791,9 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 
 		decorationService.sendMessage(decorationPaymentPO.getDecoration().getOrderId(), "装修单", String.format("装修退款金额%.3f元", Arith.div(decorationPaymentPO.getReferMoney(), 1000.0)), String.format("pages/payment/receipt/receipt?orderId=%s&rid=%s&paymentType=1", decorationPaymentPO.getDecoration().getOrderId(), decorationReceiptPO.getDrId()));
 
-		// 生成消息队列数据: 减项/退款款双写(Queuing 内部队列 + Cueing 外部业务通知), event=PAYMENT_REFUNDED (口径同collectDecorationPayment)
+		// 消息队列: messagequeuing 走款项事件口径(PAYMENT_PAID, 见 queuePaymentEvent); messagecueuing 保持原口径(event=PAYMENT_REFUNDED)不变
 		String refundArgs = "{\"orderId\":\"" + decorationPO.getOrderId() + "\",\"dpid\":" + decorationPaymentVO.getDpid() + ",\"userId\":\"" + userId + "\",\"event\":\"PAYMENT_REFUNDED\",\"paymentType\":\"" + decorationPaymentPO.getPaymentType() + "\",\"referMoney\":" + decorationPaymentPO.getReferMoney() + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + buildCcidArgs(decorationPO.getOrderId()) + "}";
-		messageQueuingDao.save(new MessageQueuingPO().init(decorationPO.getOrderId(), "refundDecorationPayment", refundArgs));
+		queuePaymentEvent(decorationPaymentPO, "refundDecorationPayment", MessageQueuingPO.EVENT_PAYMENT_PAID_STR, userId);
 		messageQueuingDao.save(new MessageCueuingPO().init(decorationPO.getOrderId(), "refundDecorationPayment", refundArgs));
 
 		return 0;
@@ -913,6 +916,8 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 			decorationPaymentPO.setPaymentStatus(DecorationPaymentPO.PAYMENTSTATUS_CONFIRM_INT);
 
 			decorationPaymentDao.update(decorationPaymentPO);
+
+			queuePaymentEvent(decorationPaymentPO, "confirmDecorationPayment", MessageQueuingPO.EVENT_PAYMENT_CONFIRMED_STR, confirmUserId);
 		}
 
 		return 0;
@@ -1006,7 +1011,7 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int deleteDecorationPayment(DecorationPaymentVO decorationPaymentVO) throws FLException {
+	public int deleteDecorationPayment(DecorationPaymentVO decorationPaymentVO, String userId) throws FLException {
 
 		DecorationPaymentPO decorationPaymentPO = decorationPaymentDao.get(decorationPaymentVO.getDpid());
 
@@ -1017,6 +1022,9 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 		if (decorationPaymentPO.getPaymentStatus() != DecorationPaymentPO.PAYMENTSTATUS_UNPAY_INT) {
 			throw new FLException(150036, "款项状态不可操作");
 		}
+
+		// 删除前取数入队(删除后款项行不存在)
+		queuePaymentEvent(decorationPaymentPO, "deleteDecorationPayment", MessageQueuingPO.EVENT_PAYMENT_CANCELLED_STR, userId);
 
 		decorationPaymentDao.delete(decorationPaymentPO);
 
@@ -1062,6 +1070,35 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 		String orderId = decorationPaymentPO.getDecoration().getOrderId();
 
 		decorationService.sendMessage(orderId, "装修收款", String.format("装修待付款金额%.3f元", Arith.div(decorationPaymentPO.getReferMoney(), 1000.0)), String.format("pages/payment/confirm/confirm?orderId=%s&pid=%s&paymentType=1", orderId, decorationPaymentPO.getDpid()));
+	}
+
+	// 装修款事件入队(information.messagequeuing): args 统一含 operation/event/款项主键 dpid, 由 fastjson 生成保证转义
+	private void queuePaymentEvent(DecorationPaymentPO decorationPaymentPO, String operation, String event, String userId) {
+
+		DecorationPO decorationPO = decorationPaymentPO.getDecoration();
+		String orderId = decorationPO.getOrderId();
+
+		Map<String, Object> args = new LinkedHashMap<String, Object>();
+
+		args.put("operation", operation);
+		args.put("event", event);
+		args.put("dpid", decorationPaymentPO.getDpid());
+		args.put("orderId", orderId);
+		args.put("paymentType", decorationPaymentPO.getPaymentType());
+		args.put("referMoney", decorationPaymentPO.getReferMoney());
+		args.put("userId", userId);
+
+		if (decorationPO.getBusitype() != null) {
+			args.put("busiTypeName", decorationPO.getBusitype().getName());
+		}
+
+		CustomerChancePO customerChancePO = orderId != null ? customerChanceDao.queryCustomerChance(orderId) : null;
+
+		if (customerChancePO != null) {
+			args.put("ccid", customerChancePO.getCcid());
+		}
+
+		messageQueuingDao.save(new MessageQueuingPO().init(orderId, operation, JSON.toJSONString(args)));
 	}
 
 	private String buildCcidArgs(String orderId) {

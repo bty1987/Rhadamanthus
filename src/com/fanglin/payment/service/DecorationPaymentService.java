@@ -61,6 +61,6 @@ public interface DecorationPaymentService {
 
 	public int updateDecorationPayment(DecorationPaymentVO decorationPaymentVO) throws FLException;
 
-	public int deleteDecorationPayment(DecorationPaymentVO decorationPaymentVO) throws FLException;
+	public int deleteDecorationPayment(DecorationPaymentVO decorationPaymentVO, String userId) throws FLException;
 
 }

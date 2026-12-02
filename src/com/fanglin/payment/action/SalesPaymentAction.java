@@ -114,7 +114,7 @@ public class SalesPaymentAction extends BaseListAction {
 	@Action(value = "cancelSalesPaymentForDeposit", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String cancelSalesPaymentForDeposit() throws FLException {
 
-		salesPaymentService.cancelSalesPaymentForDeposit(salesPayment);
+		salesPaymentService.cancelSalesPaymentForDeposit(salesPayment, queryUserId());
 
 		return SUCCESS;
 	}
@@ -122,7 +122,7 @@ public class SalesPaymentAction extends BaseListAction {
 	@Action(value = "cancelSalesPaymentForFullpay", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String cancelSalesPaymentForFullpay() throws FLException {
 
-		salesPaymentService.cancelSalesPaymentForFullpay(salesPayment);
+		salesPaymentService.cancelSalesPaymentForFullpay(salesPayment, queryUserId());
 
 		return SUCCESS;
 	}

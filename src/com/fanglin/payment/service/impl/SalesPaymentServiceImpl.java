@@ -4,7 +4,9 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,7 @@ import com.fanglin.decoration.po.DecorationScaleDetailPO;
 import com.fanglin.decoration.service.DecorationAccountStatusService;
 import com.fanglin.decoration.service.DecorationAdditionService;
 import com.fanglin.decoration.vo.DecorationVO;
+import com.alibaba.fastjson.JSON;
 import com.fanglin.information.dao.MessageQueuingDao;
 import com.fanglin.information.po.MessageCueuingPO;
 import com.fanglin.information.po.MessageQueuingPO;
@@ -613,6 +616,8 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 		decorationService.sendMessage("PAYMENT_SALES_MESSAGE_FLAG", sales.getOrderId(), "主材单", String.format("主材交款金额%.3f元", Arith.div(salesPayment.getReferMoney(), 1000.0)), String.format("pages/payment/receipt/receipt?orderId=%s&rid=%s&paymentType=3", sales.getOrderId(), salesReceiptPO.getSrId()), collecter);
 
+		queuePaymentEvent(salesPayment, "collectSalesPayment", MessageQueuingPO.EVENT_PAYMENT_PAID_STR, userId);
+
 		// 落款之后执行一步确认(2026-11-13需求): 收款+确认同事务原子完成, 全类型无条件自动确认
 		confirmSalesPayment(Arrays.asList(salesPayment.getSpid()), userId);
 
@@ -796,6 +801,8 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 			}
 
 			totalMoney = Arith.add(totalMoney, salesPayment.getReferMoney());
+
+			queuePaymentEvent(salesPayment, "collectSalesPayments", MessageQueuingPO.EVENT_PAYMENT_PAID_STR, userId);
 		}
 
 		if (salesReceiptVO.getAdvanceType() != null) {
@@ -1003,9 +1010,9 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 		decorationService.sendMessage(sales.getOrderId(), "主材单", String.format("主材退款金额%.3f元", Arith.div(salesPayment.getReferMoney(), 1000.0)), String.format("pages/payment/receipt/receipt?orderId=%s&rid=%s&paymentType=3", sales.getOrderId(), salesReceiptPO.getSrId()));
 
-		// 生成消息队列数据: 销售退款双写(Queuing 内部队列 + Cueing 外部业务通知), event=PAYMENT_REFUNDED (口径同refundDecorationPayment)
+		// 消息队列: messagequeuing 走款项事件口径(PAYMENT_PAID, 见 queuePaymentEvent); messagecueuing 保持原口径(event=PAYMENT_REFUNDED)不变
 		String refundArgs = "{\"orderId\":\"" + sales.getOrderId() + "\",\"sid\":" + sales.getSid() + ",\"spid\":" + salesPayment.getSpid() + ",\"userId\":\"" + userId + "\",\"event\":\"PAYMENT_REFUNDED\",\"paymentType\":\"" + salesPayment.getType() + "\",\"referMoney\":" + salesPayment.getReferMoney() + "}";
-		messageQueuingDao.save(new MessageQueuingPO().init(sales.getOrderId(), "refundSalesPayment", refundArgs));
+		queuePaymentEvent(salesPayment, "refundSalesPayment", MessageQueuingPO.EVENT_PAYMENT_PAID_STR, userId);
 		messageQueuingDao.save(new MessageCueuingPO().init(sales.getOrderId(), "refundSalesPayment", refundArgs));
 
 		return 0;
@@ -1071,6 +1078,8 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 			salesPayment.setStatus(SalesPaymentPO.STATUS_CONFIRMED_INT);
 			salesPaymentDao.update(salesPayment);
+
+			queuePaymentEvent(salesPayment, "confirmSalesPayment", MessageQueuingPO.EVENT_PAYMENT_CONFIRMED_STR, userId);
 
 			SalesReceiptPO salesReceiptPO = salesPayment.getSalesReceipt();
 			salesReceiptPO.setConfirmTime(new Timestamp(System.currentTimeMillis()));
@@ -1169,7 +1178,7 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 	// 撤销定金销售款
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int cancelSalesPaymentForDeposit(SalesPaymentVO salesPaymentVO) throws FLException {
+	public int cancelSalesPaymentForDeposit(SalesPaymentVO salesPaymentVO, String userId) throws FLException {
 
 		long sid = salesPaymentVO.getSales().getSid();
 
@@ -1203,6 +1212,9 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 		salesDao.update(salesPO);
 
+		// 删除前取数入队(删除后款项行不存在)
+		queuePaymentEvent(depositSalesPaymentPO, "cancelSalesPaymentForDeposit", MessageQueuingPO.EVENT_PAYMENT_CANCELLED_STR, userId);
+
 		salesPaymentDao.delete(depositSalesPaymentPO);
 
 		return 0;
@@ -1211,7 +1223,7 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 	// 撤销补款销售款
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int cancelSalesPaymentForFullpay(SalesPaymentVO salesPaymentVO) throws FLException {
+	public int cancelSalesPaymentForFullpay(SalesPaymentVO salesPaymentVO, String userId) throws FLException {
 
 		long sid = salesPaymentVO.getSales().getSid();
 
@@ -1238,6 +1250,9 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 		salesPO.setFullpayStatus(SalesPO.FULLPAYSTATUS_INIT_SHORT);
 
 		salesDao.update(salesPO);
+
+		// 删除前取数入队(删除后款项行不存在)
+		queuePaymentEvent(salesPayment, "cancelSalesPaymentForFullpay", MessageQueuingPO.EVENT_PAYMENT_CANCELLED_STR, userId);
 
 		salesPaymentDao.delete(salesPayment);
 
@@ -1408,4 +1423,22 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 		decorationService.sendMessage(orderId, "销售收款", String.format("销售待付款金额%.3f元", Arith.div(salesPaymentPO.getReferMoney(), 1000.0)), String.format("pages/payment/confirm/confirm?orderId=%s&pid=%s&paymentType=3", orderId, salesPaymentPO.getSpid()));
 	}
 
+	// 主材款事件入队(information.messagequeuing): args 统一含 operation/event/款项主键 spid, 由 fastjson 生成保证转义
+	private void queuePaymentEvent(SalesPaymentPO salesPayment, String operation, String event, String userId) {
+
+		SalesPO sales = salesPayment.getSales();
+
+		Map<String, Object> args = new LinkedHashMap<String, Object>();
+
+		args.put("operation", operation);
+		args.put("event", event);
+		args.put("spid", salesPayment.getSpid());
+		args.put("sid", sales.getSid());
+		args.put("orderId", sales.getOrderId());
+		args.put("paymentType", salesPayment.getType());
+		args.put("referMoney", salesPayment.getReferMoney());
+		args.put("userId", userId);
+
+		messageQueuingDao.save(new MessageQueuingPO().init(sales.getOrderId(), operation, JSON.toJSONString(args)));
+	}
 }

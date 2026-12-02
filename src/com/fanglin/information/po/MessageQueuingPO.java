@@ -25,6 +25,11 @@ public class MessageQueuingPO implements Serializable {
 
 	public static final short STATUS_PROCESSED_INT = 1; // 已处理
 
+	// 款项事件(装修款/主材款): 收款、退款均为付款事件, 由 args.operation 区分收退方向
+	public static final String EVENT_PAYMENT_PAID_STR = "PAYMENT_PAID"; // 付款(收款/退款落款)
+	public static final String EVENT_PAYMENT_CONFIRMED_STR = "PAYMENT_CONFIRMED"; // 确认
+	public static final String EVENT_PAYMENT_CANCELLED_STR = "PAYMENT_CANCELLED"; // 撤销(删除未付款款项)
+
 	private long mqid;
 
 	private String operation;

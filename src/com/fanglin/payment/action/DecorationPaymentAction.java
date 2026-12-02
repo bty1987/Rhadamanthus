@@ -196,7 +196,7 @@ public class DecorationPaymentAction extends BaseListAction {
 	@Action(value = "deleteDecorationPayment", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String deleteDecorationPayment() throws FLException {
 
-		decorationPaymentService.deleteDecorationPayment(decorationPayment);
+		decorationPaymentService.deleteDecorationPayment(decorationPayment, queryUserId());
 
 		return SUCCESS;
 	}
