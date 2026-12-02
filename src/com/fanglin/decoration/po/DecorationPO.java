@@ -729,6 +729,9 @@ public class DecorationPO implements Serializable {
 
 		getHouse().ptv(decorationVO.getHouse());
 
+		// 楼号脱敏收口: decoration链列表/详情楼号maskFully(明文走queryHouseNumberForPlaintext独立口, 权限+留痕)
+		decorationVO.getHouse().setHouseNumber(com.fanglin.core.security.SensitiveDataHelper.maskFully(decorationVO.getHouse().getHouseNumber()));
+
 		if (getCustomer() != null) decorationVO.setCustomer(getCustomer().ptv(new CustomerVO()));
 
 		decorationVO.setBusitype(this.getBusitype().getDbid());

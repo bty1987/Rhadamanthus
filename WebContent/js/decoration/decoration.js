@@ -914,7 +914,13 @@ $(function() {
                 clazz: "grey",
                 click: function($this, v) {
 
-                    tools.house.info($this, v.house.hid);
+                    com.post(api.data.queryHouseNumberForPlaintext, {
+                        "house.hid": v.house.hid,
+                        "orderId": v.orderId
+                    }, function(res) {
+
+                        com.showAlert(com.info, "楼号: " + (res.houseNumber || "无"));
+                    });
                 },
                 show: function(v) {
 
