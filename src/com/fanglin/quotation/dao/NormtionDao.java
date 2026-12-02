@@ -14,4 +14,7 @@ public interface NormtionDao extends Dao<NormtionPO> {
 
 	public NormtionPO queryNormtion(long qid);
 
+	// 某来源(sid=拓展eid/增减arId, type=1拓展/2增减)在本报价下已有的定额明细行数(工费+材料+工时, 含禁用行)
+	public int countNormItemBySource(int index, long qid, long sid, short type);
+
 }

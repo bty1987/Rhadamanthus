@@ -72,6 +72,31 @@ $(function() {
         }
     };
 
+    // 回退拆单: 解除拆单锁定, 之后可按基础数据重新生成定额(手改数量会被覆盖); 页面配置unsplit + 接口强权限双重控制, 暂不开放
+    var btnUnsplit = {
+        name: "回退拆单",
+        clazz: "btn-danger",
+        show: function(v) {
+
+            return v.split == 1 && norm.pageConfig.pageBtn.contains("unsplit");
+        },
+        handle: function(v) {
+
+            com.showConfirm("回退后可按基础数据重新生成定额, 拆单时手工修改的数量会被覆盖, 是否继续?", function() {
+
+                com.post(api.quotation.unsplitNormtion, {
+                    "normtion.nid": v.nid
+                }, function(res) {
+
+                    com.showAlert(com.info, "已回退拆单");
+                    searcher.doSearch();
+                });
+            });
+
+            return false;
+        }
+    };
+
     // 变更记录按钮: 按报价单qid查定额变更记录时间线(工费/材料验证相关变更)
     var changeRecordBtn = {
         name: "变更记录",
@@ -93,6 +118,7 @@ $(function() {
     if (norm.pageConfig.pageBtn.contains("view"))
         cardbtns.push(btnView);
     cardbtns.push(btnSplit);
+    cardbtns.push(btnUnsplit);
     cardbtns.push(changeRecordBtn);
 
     var searcher = new Searcher();
@@ -260,6 +286,16 @@ $(function() {
         show: function(v) {
 
             return norm.pageConfig.propertyArr.contains("status");
+        }
+    }, {
+        field: "split",
+        name: "拆单",
+        prop: "split",
+        clazz: "orange",
+        dataset: { 0: "未拆单", 1: "已拆单" },
+        show: function(v) {
+
+            return v.split == 1;
         }
     }];
 

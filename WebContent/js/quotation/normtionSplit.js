@@ -5,7 +5,8 @@
  * 数据链: queryQuotationFunctionAreaByQuotationId(区骨架+报价项) + queryExtensionByOrderId/queryExtensionItemByEid(拓展项)
  *         + queryAddReduceByOrderId/queryAddReduceItemByAddReduceId(增减项) + queryNormxxxItem(明细, 已滤禁用行)
  * 写链: updateNormriceItemForNum / updateNormoodItemForNum / updateNormtimeItemForNum (数量千倍换算走 tranargs)
- * 说明: makeNormtion 全量重算会把 type=0/1/2 行数量重置回报价口径, 手工调整属临时修正(方案A);
+ * 拆单锁: 进入本页即调 splitNormtion 置 normtion.split=1, 之后 makeNormtion 不再覆盖已有定额行(整单重算拒绝, 已有来源跳过, 新拓展/增减照常生成);
+ *         回退拆单(unsplitNormtion, 强权限)后才可重新按基础数据生成.
  *       工费项(type=3)已确认行改数量后端自动回退待确认重走确认流.
  */
 var NormtionSplit = (function () {
@@ -479,6 +480,11 @@ var NormtionSplit = (function () {
                 com.switchPage(split.historyPage);
                 return false;
             }
+
+            // 进入拆单页即锁定: 之后不再按基础数据覆盖已有定额行(新拓展/增减单照常生成)
+            com.post(api.quotation.splitNormtion, {
+                "normtion.qid": split.quotationId
+            }, null, null, false);
 
             com.post(api.decoration.queryDecorationForCommonByOrderId, {
                 "decoration.orderId": split.orderid

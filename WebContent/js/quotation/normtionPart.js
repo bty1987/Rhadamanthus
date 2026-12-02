@@ -930,6 +930,11 @@ var QuotationDetail = (function() {
         },
         makeNormtionForQuotation: function() {
 
+            // 已拆单的定额单不能按基础数据重新生成(后端200139同样拦截), 按钮置灰提示
+            if (params.quotation.quotation && params.quotation.quotation.split == 1) {
+                com.focusPage('#makeQuotation').prop('disabled', true).attr('title', '已拆单, 不能按基础数据重新生成');
+            }
+
             com.focusPage('#makeQuotation').click(function() {
 
                 var params = {

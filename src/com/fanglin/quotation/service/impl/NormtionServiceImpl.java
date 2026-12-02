@@ -16,6 +16,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,6 +84,8 @@ import com.fanglin.utils.Paging;
 @Service("normtionService")
 @Transactional(readOnly = true)
 public class NormtionServiceImpl implements NormtionService {
+
+	private static final Logger logger = LoggerFactory.getLogger(NormtionServiceImpl.class);
 
 	@Autowired
 	private QuotationNormoodDao quotationNormoodDao;
@@ -679,6 +683,11 @@ public class NormtionServiceImpl implements NormtionService {
 			normtionDao.save(normtionPO);
 		}
 
+		// 拆单锁: 已拆单的定额单不允许按基础数据整单重新生成(手动入口明确拒绝)
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+			throw new FLException(200139, "定额单已拆单, 不能按基础数据重新生成");
+		}
+
 		DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(normtionPO.getOrderId());
 
 		if (decorationPO == null) {
@@ -754,6 +763,12 @@ public class NormtionServiceImpl implements NormtionService {
 		if (normtionPO == null) {
 			addNormtion(normtionVO, userId);
 			normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
+		}
+
+		// 拆单锁: 已拆单则跳过报价项定额重算(施工流程等自动入口静默跳过, 不阻断业务)
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+			logger.info("makeNormtion skip: normtion split locked, qid={}", normtionPO.getQid());
+			return 0;
 		}
 
 		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT);
@@ -947,6 +962,12 @@ public class NormtionServiceImpl implements NormtionService {
 		if (normtionPO == null) {
 			addNormtion(normtionVO, userId);
 			normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
+		}
+
+		// 拆单锁: 已拆单时, 已生成过定额的拓展单跳过(保留手改数量), 新拓展单照常生成新行
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT) > 0) {
+			logger.info("makeNormtion skip: normtion split locked, qid={}, eid={}", normtionPO.getQid(), extensionVO.getEid());
+			return 0;
 		}
 
 		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT);
@@ -1150,6 +1171,12 @@ public class NormtionServiceImpl implements NormtionService {
 		if (normtionPO == null) {
 			addNormtion(normtionVO, userId);
 			normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
+		}
+
+		// 拆单锁: 已拆单时, 已生成过定额的增减单跳过(保留手改数量), 新增减单照常生成新行
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT) > 0) {
+			logger.info("makeNormtion skip: normtion split locked, qid={}, arId={}", normtionPO.getQid(), addReduceVO.getArId());
+			return 0;
 		}
 
 		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
@@ -1414,6 +1441,66 @@ public class NormtionServiceImpl implements NormtionService {
 					.before(String.format("状态: %s", oldStatus == NormtionPO.STATUS_INIT_INT ? "启用" : "禁用"))
 					.after(String.format("状态: %s", normtionVO.getStatus() == NormtionPO.STATUS_INIT_INT ? "启用" : "禁用")));
 		}
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int splitNormtion(NormtionVO normtionVO, String userId) throws FLException {
+
+		if (normtionVO == null || normtionVO.getQid() == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+
+		if (normtionPO == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+			return 0;
+		}
+
+		normtionPO.setSplit(NormtionPO.SPLIT_LOCKED_INT);
+
+		normtionDao.update(normtionPO);
+
+		// 变更记录: 拆单锁定
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_ENABLE_INT, userId)
+				.orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid())
+				.before("拆单: 未锁定").after("拆单: 已锁定(进入拆单页)"));
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int unsplitNormtion(NormtionVO normtionVO, String userId) throws FLException {
+
+		if (normtionVO == null || normtionVO.getNid() == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		NormtionPO normtionPO = normtionDao.get(normtionVO.getNid());
+
+		if (normtionPO == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
+			return 0;
+		}
+
+		normtionPO.setSplit(NormtionPO.SPLIT_NONE_INT);
+
+		normtionDao.update(normtionPO);
+
+		// 变更记录: 回退拆单(之后可按基础数据重新生成, 手改数量会被覆盖)
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId)
+				.orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid())
+				.before("拆单: 已锁定").after("拆单: 已回退"));
 
 		return 0;
 	}

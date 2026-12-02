@@ -1874,6 +1874,13 @@ $.extend(api, {
         updateNormtionForStatus: {
             url: "updateNormtionForStatus.do"
         },
+        // 拆单锁定(进入拆单页自动调用) / 回退拆单(强权限)
+        splitNormtion: {
+            url: "splitNormtion.do"
+        },
+        unsplitNormtion: {
+            url: "unsplitNormtion.do"
+        },
 
         queryNormoodItem: {
             url: "queryNormoodItem.do",

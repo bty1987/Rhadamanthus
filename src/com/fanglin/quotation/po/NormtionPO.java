@@ -22,6 +22,11 @@ public class NormtionPO implements Serializable {
 
 	public static final short STATUS_INIT_INT = 0;
 
+	// 拆单标记: 0=未拆单(可按基础数据重新生成定额), 1=已拆单(进入过拆单页, 不再按基础数据覆盖已有定额行)
+	public static final short SPLIT_NONE_INT = 0;
+
+	public static final short SPLIT_LOCKED_INT = 1;
+
 	private long nid;
 
 	private String orderId;
@@ -37,6 +42,8 @@ public class NormtionPO implements Serializable {
 	private int mricePriceNum;
 
 	private short status;
+
+	private short split;
 
 	private Timestamp createTime;
 
@@ -121,6 +128,15 @@ public class NormtionPO implements Serializable {
 
 	public void setStatus(short status) {
 		this.status = status;
+	}
+
+	@Column(name = "split")
+	public short getSplit() {
+		return split;
+	}
+
+	public void setSplit(short split) {
+		this.split = split;
 	}
 
 	@Column(name = "[index]")

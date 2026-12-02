@@ -272,6 +272,24 @@ public class NormtionAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	// 拆单标记: 进入拆单页即锁定(normtion.qid), 锁定后不再按基础数据覆盖已有定额行
+	@Action(value = "splitNormtion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String splitNormtion() throws FLException {
+
+		normtionService.splitNormtion(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
+	// 回退拆单(normtion.nid): 解除锁定, 之后可重新按基础数据生成定额(强权限, 暂不授权)
+	@Action(value = "unsplitNormtion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String unsplitNormtion() throws FLException {
+
+		normtionService.unsplitNormtion(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
 	public QuotationVO getQuotation() {
 		return quotation;
 	}

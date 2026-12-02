@@ -81,4 +81,8 @@ public interface NormtionService {
 
 	public int updateNormtionForStatus(NormtionVO normtionVO, String userId) throws FLException;
 
+	public int splitNormtion(NormtionVO normtionVO, String userId) throws FLException;
+
+	public int unsplitNormtion(NormtionVO normtionVO, String userId) throws FLException;
+
 }

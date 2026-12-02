@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.quotation.dao.NormtionDao;
+import com.fanglin.quotation.po.NormoodItemPO;
+import com.fanglin.quotation.po.NormriceItemPO;
 import com.fanglin.quotation.po.NormtionDO;
 import com.fanglin.quotation.po.NormtionPO;
 import com.fanglin.utils.Paging;
@@ -38,6 +40,20 @@ public class NormtionDaoImpl extends DaoImpl<NormtionPO> implements NormtionDao 
 	@Override
 	public NormtionPO queryNormtion(long qid) {
 		return (NormtionPO) createCriteria(NormtionPO.class).add(Restrictions.eq("qid", qid)).setMaxResults(1).uniqueResult();
+	}
+
+	@Override
+	public int countNormItemBySource(int index, long qid, long sid, short type) {
+
+		String where = " where qid = :qid and sid = :sid and type = :type";
+
+		String sql = "select (select count(*) from quotation." + NormriceItemPO.tableName(index) + where + ")"
+				+ " + (select count(*) from quotation." + NormoodItemPO.tableName(index) + where + ")"
+				+ " + (select count(*) from quotation.normtimeitem" + where + ")";
+
+		Number num = (Number) session().createSQLQuery(sql).setLong("qid", qid).setLong("sid", sid).setShort("type", type).uniqueResult();
+
+		return num == null ? 0 : num.intValue();
 	}
 
 	private void queryFilterExcute(PagingQuery<?> query, List<Filter> filters) {
