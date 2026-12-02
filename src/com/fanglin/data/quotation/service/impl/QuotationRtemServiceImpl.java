@@ -88,9 +88,9 @@ public class QuotationRtemServiceImpl implements QuotationRtemService {
 			throw new FLException(200013, "报价项不存在");
 		}
 
-		// 闸: 引用去重(库层唯一约束兜底见SQL)
+		// 闸: 引用去重幂等(同source+target重复提交/双击静默成功不报错; 环检测仍后置拦截)
 		if (quotationRtemDao.countQuotationRtem(source.getQiid(), target.getQiid()) > 0) {
-			throw new FLException(200130, "引用关系已存在");
+			return 0;
 		}
 
 		// 闸: 环检测(自引用即单环)

@@ -699,16 +699,14 @@ var selectionDetail = (function() {
             var $domain = $item.parents('.widget-box');
             var qiid = $item.attr('data-quotationItemId');
 
-            com.post(api.quotation.queryQuotationRtem, {
-                "quotationRtem.source.qiid": qiid
-            }, function(res) {
+            // 品牌联动双向查询: 当前项作为source的引用 + 作为target被引用的反向关系都要覆盖(单向漏反向致品牌管控失效)
+            var collect = function(rtems) {
 
-                if (res.quotationRtems.length == 0)
-                    return false;
+                $.each(rtems, function(i, v) {
 
-                $.each(res.quotationRtems, function(i, v) {
+                    var qiidOther = (v.source.qiid == qiid) ? v.target.qiid : v.source.qiid;
 
-                    var itemRight = $domain.find('.fl-quo-item[data-quotationitemid="' + v.target.qiid + '"]').next('.fl-quo-item');
+                    var itemRight = $domain.find('.fl-quo-item[data-quotationitemid="' + qiidOther + '"]').next('.fl-quo-item');
 
                     if (!itemRight.attr('data-siid'))
                         return true;
@@ -717,6 +715,20 @@ var selectionDetail = (function() {
 
                     selectionItem.brandId.push(bid);
                 });
+            };
+
+            com.post(api.quotation.queryQuotationRtem, {
+                "quotationRtem.source.qiid": qiid
+            }, function(res) {
+
+                collect(res.quotationRtems || []);
+            }, null, false);
+
+            com.post(api.quotation.queryQuotationRtem, {
+                "quotationRtem.target.qiid": qiid
+            }, function(res) {
+
+                collect(res.quotationRtems || []);
             }, null, false);
         }
     };
