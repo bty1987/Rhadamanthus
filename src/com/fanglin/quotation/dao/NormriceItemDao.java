@@ -38,6 +38,9 @@ public interface NormriceItemDao extends Dao<NormriceItemPO> {
 
 	public int deleteNormriceItem(int index, long qid, short type, short status);
 
+	// 按来源清理(sid=拓展eid/增减arId): 重算收尾只回收本来源的指定状态明细, 不波及同报价下其他来源
+	public int deleteNormriceItemBySource(int index, long qid, long sid, short type, short status);
+
 	public int deleteNormriceItem(int index, long qid, long sid, short type);
 
 	// qid+主键双键: 路由后表内主键定位

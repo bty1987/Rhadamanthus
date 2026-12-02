@@ -36,6 +36,9 @@ public interface NormoodItemDao extends Dao<NormoodItemPO> {
 
 	public int deleteNormoodItem(int index, long qid, short type, short status);
 
+	// 按来源清理(sid=拓展eid/增减arId): 重算收尾只回收本来源的指定状态明细, 不波及同报价下其他来源
+	public int deleteNormoodItemBySource(int index, long qid, long sid, short type, short status);
+
 	public int deleteNormoodItem(int index, long qid, long sid, short type);
 
 	public int deleteNormoodItem(int index, long qid, long sid, long quoteId, short type);

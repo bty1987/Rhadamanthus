@@ -119,6 +119,15 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 	}
 
 	@Override
+	public int deleteNormriceItemBySource(int index, long qid, long sid, short type, short status) {
+
+		String sql = "delete from quotation." + NormriceItemPO.tableName(index) + " where qid = :qid and sid = :sid and type = :type and status = :status";
+		session().createSQLQuery(sql).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("status", status).executeUpdate();
+
+		return 0;
+	}
+
+	@Override
 	public int deleteNormriceItem(int index, long qid, short type, short status) {
 
 		String sql = "delete from quotation." + NormriceItemPO.tableName(index) + " where qid = :qid and type = :type and status = :status";

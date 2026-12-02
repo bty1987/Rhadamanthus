@@ -83,6 +83,15 @@ public class NormtimeItemDaoImpl extends DaoImpl<NormtimeItemPO> implements Norm
 	}
 
 	@Override
+	public int deleteNormtimeItemBySource(long qid, long sid, short type, short status) {
+
+		String sql = "delete from quotation.normtimeitem where qid = :qid and sid = :sid and type = :type and status = :status";
+		session().createSQLQuery(sql).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("status", status).executeUpdate();
+
+		return 0;
+	}
+
+	@Override
 	public int deleteNormtimeItem(long qid, short type, short status) {
 
 		String sql = "delete from quotation.normtimeitem where qid = :qid and type = :type and status = :status";
