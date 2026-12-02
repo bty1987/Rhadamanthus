@@ -417,10 +417,8 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 			} else if ("decoration.status".equals(field)) {
 				query.add(query.getCriterion(String.format("%sstatus", prefix), Short.valueOf(data), op));
 			} else if ("decoration.statuses".equals(field)) {
-				// 多选状态: data逗号串(searcher selectMultiple提交)统一走inShortValues, 空串=条件不生效
-				query.add(inShortValues(String.format("%sstatus", prefix), data));
+				query.add(query.getCriterion(String.format("%sstatus", prefix), filter.getShorts(), op));
 			} else if ("decoration.projectStatuses".equals(field)) {
-				// 多选工程状态(施工节点): 同上统一走inLongValues(projectStatus为long)
 				query.add(inLongValues(String.format("%sprojectStatus", prefix), data));
 			} else if ("decoration.otherStatus".equals(field)) {
 				query.add(query.getCriterion(String.format("%sotherStatus", prefix), data, "and"));
@@ -526,7 +524,7 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 
 		// 补发遍历源: 已签约单(contractTime在活动截止前) + 未签约但窗口内有主材收款的单 + 预签单(precontractTime在活动截止前, 2026-12-01 预签适配)
 		// (未签约单被contractTime条件排除会漏"预存每满"应得, 2610310484实证: 未签约期收款30000, 批量补发跳过致漏发;
-		//  纯预签无收款单两分支都不命中会漏"预签签约赠", 预签适配后预签单应得含签约赠1张)
+		// 纯预签无收款单两分支都不命中会漏"预签签约赠", 预签适配后预签单应得含签约赠1张)
 		StringBuffer sql = new StringBuffer("SELECT DISTINCT d.* FROM decoration.decoration d WHERE d.company = :company AND d.status NOT IN (4, 6) AND (").append("(d.contractTime IS NOT NULL AND d.contractTime <= :end) ").append("OR (d.precontractTime IS NOT NULL AND d.precontractTime <= :end) ").append("OR EXISTS (SELECT 1 FROM payment.payment p WHERE p.orderId = d.orderId AND p.paymentType = 2 AND p.status IN (1, 2) ").append("AND p.createTime >= COALESCE(:start, '1970-01-01') AND p.createTime <= :end)) ").append("ORDER BY d.contractTime");
 
 		return session().createSQLQuery(sql.toString()).addEntity(DecorationPO.class).setInteger("company", company).setTimestamp("start", start).setTimestamp("end", end).list();
