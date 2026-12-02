@@ -14,8 +14,7 @@
 (function () {
 
     var DEFAULT_ARCO_HOSTS = [
-        // '192.168.5.30',
-        // 'erp-test.example.com',
+        'test-erp.fanglin.vip', // T 环境(daily)
     ];
 
     try {
