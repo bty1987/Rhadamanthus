@@ -1,0 +1,2171 @@
+/*!
+ * arco-theme.css —— WebContent 新版视觉（对齐 view-decoration-pc / Arco Design）
+ *
+ * 作用域：所有规则挂在 html.theme-arco 下，未开启时对旧样式零影响。
+ * 开关：index.html 头部脚本读取 localStorage.fl_theme_arco（'1' 开启），
+ *       URL 参数 ?theme=arco / ?theme=ace 可写入开关；用户菜单"新版样式"可切换。
+ * 打印：@media print 下不生效（规则均包在 @media screen 内）。
+ *
+ * 分批：
+ *   第 1 批 全局变量 / 字体 / 链接 / 按钮 / 输入控件   ← 本文件当前内容
+ *   第 2 批 外壳（顶栏、侧边栏、面包屑、标签页、内容面板）
+ *   第 3 批 列表（查询条件、searcher 结果、分页）
+ *   第 4 批 弹窗与表单（modal、form-horizontal、校验提示、chosen/日期）
+ *   第 5 批 详情页卡片化（widget-box、tab）与登录页
+ *
+ * 色值来源：view-decoration-pc 使用的 Arco 默认主题 + 其 global.scss 覆盖。
+ */
+
+/* ======================================================================
+ * 0. 设计变量
+ * ==================================================================== */
+html.theme-arco {
+    --fl-primary:        #165DFF;
+    --fl-primary-hover:  #4080FF;
+    --fl-primary-active: #0E42D2;
+    --fl-primary-light:  #E8F3FF;
+    --fl-primary-light-2:#BEDAFF;
+
+    --fl-success:        #00B42A;
+    --fl-success-hover:  #23C343;
+    --fl-success-light:  #E8FFEA;
+    --fl-warning:        #FF7D00;
+    --fl-warning-hover:  #FF9A2E;
+    --fl-warning-light:  #FFF7E8;
+    --fl-danger:         #F53F3F;
+    --fl-danger-hover:   #F76560;
+    --fl-danger-light:   #FFECE8;
+
+    --fl-text-1:         #1D2129;  /* 标题/正文 */
+    --fl-text-2:         #4E5969;  /* 次要正文/标签 */
+    --fl-text-3:         #86909C;  /* 辅助说明/占位 */
+    --fl-text-4:         #C9CDD4;  /* 禁用 */
+
+    --fl-border:         #E5E6EB;  /* 分割线/卡片边框 */
+    --fl-border-input:   #DBDBDB;  /* 输入框边框（新系统 global.scss 覆盖值） */
+    --fl-border-hover:   #C9CDD4;
+
+    --fl-fill-1:         #F7F8FA;
+    --fl-fill-2:         #F2F3F5;
+    --fl-fill-3:         #E5E6EB;
+    --fl-table-head:     #FAFAFA;
+
+    --fl-radius-sm:      2px;
+    --fl-radius:         4px;
+    --fl-radius-lg:      6px;
+
+    --fl-font: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Noto Sans CJK SC", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@media screen {
+
+/* ======================================================================
+ * 1. 全局排版
+ * ==================================================================== */
+html.theme-arco body {
+    font-family: var(--fl-font);
+    font-size: 14px;
+    line-height: 1.5715;
+    color: var(--fl-text-1);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+html.theme-arco h1, html.theme-arco h2, html.theme-arco h3,
+html.theme-arco h4, html.theme-arco h5, html.theme-arco h6 {
+    font-family: var(--fl-font);
+    color: var(--fl-text-1);
+}
+
+html.theme-arco a { color: var(--fl-primary); }
+html.theme-arco a:hover,
+html.theme-arco a:focus { color: var(--fl-primary-hover); }
+
+/* Ace 文本色工具类收敛到 Arco 色板 */
+html.theme-arco .blue,  html.theme-arco .light-blue { color: var(--fl-primary) !important; }
+html.theme-arco .green  { color: var(--fl-success) !important; }
+html.theme-arco .red    { color: var(--fl-danger)  !important; }
+html.theme-arco .orange { color: var(--fl-warning) !important; }
+html.theme-arco .grey   { color: var(--fl-text-3)  !important; }
+html.theme-arco .text-muted { color: var(--fl-text-3); }
+
+/* 滚动条：细、浅灰、圆角（与新系统菜单滚动条一致） */
+html.theme-arco ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.theme-arco ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent; background-clip: padding-box;
+    border-radius: 6px; background-color: var(--fl-text-4);
+}
+html.theme-arco ::-webkit-scrollbar-thumb:hover { background-color: var(--fl-text-3); }
+html.theme-arco ::-webkit-scrollbar-track { background: transparent; }
+
+/* ======================================================================
+ * 2. 按钮
+ *   Ace 原生：5px 同色粗边框 + 直角 + 文字阴影 + 背景色 !important。
+ *   这里统一为 Arco：1px 边框、4px 圆角、无阴影；尺寸档位
+ *     .btn-lg 36px / .btn 32px / .btn-sm 28px / .btn-xs 24px / .btn-minier 22px
+ *   颜色收敛（Ace 11 色 → Arco 5 类）：
+ *     primary              → 主要（蓝色实心）
+ *     default/white/grey/light/inverse/无修饰 → 次要（灰底深灰字）
+ *     info / purple        → 线框（蓝框蓝字）
+ *     success              → 成功（绿色实心）
+ *     warning              → 警告（橙色实心）
+ *     yellow               → 警告线框（橙框橙字）
+ *     danger               → 危险（红色实心）
+ *     pink                 → 危险线框（红框红字）
+ *   .btn-app（图标在上、文字在下的入口按钮）单独在第 5 批第 25 节处理。
+ * ==================================================================== */
+html.theme-arco .btn {
+    font-family: var(--fl-font);
+    font-weight: 400;
+    text-shadow: none !important;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--fl-radius);
+    padding: 4px 15px;
+    font-size: 14px;
+    line-height: 22px;
+    transition: color .1s linear, background-color .1s linear, border-color .1s linear;
+}
+html.theme-arco button.btn:active { top: 0; left: 0; }
+
+html.theme-arco .btn-lg     { padding: 6px 19px; font-size: 14px; line-height: 22px; }
+html.theme-arco .btn-sm     { padding: 2px 12px; font-size: 14px; line-height: 22px; }
+html.theme-arco .btn-xs     { padding: 1px 8px;  font-size: 12px; line-height: 20px; }
+html.theme-arco .btn-minier,
+html.theme-arco .btn-mini   { padding: 0 7px;    font-size: 12px; line-height: 20px; }
+html.theme-arco .btn > [class*="icon-"],
+html.theme-arco .btn > .fa { margin-right: 4px; }
+html.theme-arco .btn > [class*="icon-"].icon-only,
+html.theme-arco .btn > [class*="icon-"]:only-child { margin-right: 0; }
+
+/* —— 次要（默认） —— */
+html.theme-arco .btn,
+html.theme-arco .btn:focus,
+html.theme-arco .btn-default,  html.theme-arco .btn-default:focus,
+html.theme-arco .btn-white,    html.theme-arco .btn-white:focus,
+html.theme-arco .btn-grey,     html.theme-arco .btn-grey:focus,
+html.theme-arco .btn-light,    html.theme-arco .btn-light:focus,
+html.theme-arco .btn-inverse,  html.theme-arco .btn-inverse:focus {
+    color: var(--fl-text-2) !important;
+    background-color: var(--fl-fill-2) !important;
+    border-color: var(--fl-fill-2) !important;
+}
+html.theme-arco .btn:hover,
+html.theme-arco .btn-default:hover,
+html.theme-arco .btn-white:hover,
+html.theme-arco .btn-grey:hover,
+html.theme-arco .btn-light:hover,
+html.theme-arco .btn-inverse:hover,
+html.theme-arco .open .btn.dropdown-toggle {
+    color: var(--fl-text-2) !important;
+    background-color: var(--fl-fill-3) !important;
+    border-color: var(--fl-fill-3) !important;
+}
+
+/* —— 主要 —— */
+html.theme-arco .btn-primary,
+html.theme-arco .btn-primary:focus {
+    color: #fff !important;
+    background-color: var(--fl-primary) !important;
+    border-color: var(--fl-primary) !important;
+}
+html.theme-arco .btn-primary:hover,
+html.theme-arco .open .btn-primary.dropdown-toggle {
+    color: #fff !important;
+    background-color: var(--fl-primary-hover) !important;
+    border-color: var(--fl-primary-hover) !important;
+}
+html.theme-arco .btn-primary:active,
+html.theme-arco .btn-primary.active {
+    background-color: var(--fl-primary-active) !important;
+    border-color: var(--fl-primary-active) !important;
+}
+
+/* —— 线框（蓝） —— */
+html.theme-arco .btn-info,   html.theme-arco .btn-info:focus,
+html.theme-arco .btn-purple, html.theme-arco .btn-purple:focus {
+    color: var(--fl-primary) !important;
+    background-color: transparent !important;
+    border-color: var(--fl-primary) !important;
+}
+html.theme-arco .btn-info:hover,
+html.theme-arco .btn-purple:hover,
+html.theme-arco .open .btn-info.dropdown-toggle {
+    color: var(--fl-primary-hover) !important;
+    background-color: transparent !important;
+    border-color: var(--fl-primary-hover) !important;
+}
+
+/* —— 成功 —— */
+html.theme-arco .btn-success,
+html.theme-arco .btn-success:focus {
+    color: #fff !important;
+    background-color: var(--fl-success) !important;
+    border-color: var(--fl-success) !important;
+}
+html.theme-arco .btn-success:hover,
+html.theme-arco .open .btn-success.dropdown-toggle {
+    color: #fff !important;
+    background-color: var(--fl-success-hover) !important;
+    border-color: var(--fl-success-hover) !important;
+}
+
+/* —— 警告 —— */
+html.theme-arco .btn-warning,
+html.theme-arco .btn-warning:focus {
+    color: #fff !important;
+    background-color: var(--fl-warning) !important;
+    border-color: var(--fl-warning) !important;
+}
+html.theme-arco .btn-warning:hover,
+html.theme-arco .open .btn-warning.dropdown-toggle {
+    color: #fff !important;
+    background-color: var(--fl-warning-hover) !important;
+    border-color: var(--fl-warning-hover) !important;
+}
+html.theme-arco .btn-yellow,
+html.theme-arco .btn-yellow:focus {
+    color: var(--fl-warning) !important;
+    background-color: transparent !important;
+    border-color: var(--fl-warning) !important;
+}
+html.theme-arco .btn-yellow:hover {
+    color: var(--fl-warning-hover) !important;
+    background-color: transparent !important;
+    border-color: var(--fl-warning-hover) !important;
+}
+
+/* —— 危险 —— */
+html.theme-arco .btn-danger,
+html.theme-arco .btn-danger:focus {
+    color: #fff !important;
+    background-color: var(--fl-danger) !important;
+    border-color: var(--fl-danger) !important;
+}
+html.theme-arco .btn-danger:hover,
+html.theme-arco .open .btn-danger.dropdown-toggle {
+    color: #fff !important;
+    background-color: var(--fl-danger-hover) !important;
+    border-color: var(--fl-danger-hover) !important;
+}
+html.theme-arco .btn-pink,
+html.theme-arco .btn-pink:focus {
+    color: var(--fl-danger) !important;
+    background-color: transparent !important;
+    border-color: var(--fl-danger) !important;
+}
+html.theme-arco .btn-pink:hover {
+    color: var(--fl-danger-hover) !important;
+    background-color: transparent !important;
+    border-color: var(--fl-danger-hover) !important;
+}
+
+/* —— 文字按钮 —— */
+html.theme-arco .btn-link,
+html.theme-arco .btn-link:focus,
+html.theme-arco .btn-link:hover {
+    color: var(--fl-primary) !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+
+/* —— 禁用：统一降透明度，保留原类型颜色 —— */
+html.theme-arco .btn.disabled,
+html.theme-arco .btn[disabled],
+html.theme-arco fieldset[disabled] .btn {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* —— 按钮组：只有首尾圆角 —— */
+html.theme-arco .btn-group > .btn { border-radius: 0; }
+html.theme-arco .btn-group > .btn:first-child { border-top-left-radius: var(--fl-radius); border-bottom-left-radius: var(--fl-radius); }
+html.theme-arco .btn-group > .btn:last-child,
+html.theme-arco .btn-group > .btn.dropdown-toggle { border-top-right-radius: var(--fl-radius); border-bottom-right-radius: var(--fl-radius); }
+html.theme-arco .btn-group > .btn:only-child { border-radius: var(--fl-radius); }
+html.theme-arco .btn-group > .btn + .btn { margin-left: 1px; }
+
+/* ======================================================================
+ * 3. 输入控件（input / textarea / select）
+ *   Ace 原生：直角、灰字 #858585、聚焦橙色边框。
+ *   对齐新系统：白底、#DBDBDB 边框、4px 圆角、深色文字、聚焦主色边框。
+ *   高度维持 Ace 原有约 30–32px 档位，避免页面错位。
+ * ==================================================================== */
+html.theme-arco textarea,
+html.theme-arco input[type="text"],
+html.theme-arco input[type="password"],
+html.theme-arco input[type="datetime"],
+html.theme-arco input[type="datetime-local"],
+html.theme-arco input[type="date"],
+html.theme-arco input[type="month"],
+html.theme-arco input[type="time"],
+html.theme-arco input[type="week"],
+html.theme-arco input[type="number"],
+html.theme-arco input[type="email"],
+html.theme-arco input[type="url"],
+html.theme-arco input[type="search"],
+html.theme-arco input[type="tel"],
+html.theme-arco .form-control,
+html.theme-arco select {
+    border-radius: var(--fl-radius) !important;
+    border: 1px solid var(--fl-border-input);
+    background-color: #fff;
+    color: var(--fl-text-1);
+    font-family: var(--fl-font);
+    font-size: 14px;
+    transition: border-color .1s linear, box-shadow .1s linear;
+}
+html.theme-arco input[type="text"],
+html.theme-arco input[type="password"],
+html.theme-arco input[type="number"],
+html.theme-arco input[type="email"],
+html.theme-arco input[type="tel"],
+html.theme-arco input[type="search"],
+html.theme-arco input[type="url"],
+html.theme-arco input[type="date"],
+html.theme-arco input[type="datetime"],
+html.theme-arco input[type="datetime-local"],
+html.theme-arco input[type="month"],
+html.theme-arco input[type="time"],
+html.theme-arco input[type="week"] {
+    padding: 5px 8px;
+    line-height: 1.4;
+}
+html.theme-arco textarea { padding: 5px 8px; line-height: 1.5715; }
+
+html.theme-arco textarea:hover,
+html.theme-arco input[type="text"]:hover,
+html.theme-arco input[type="password"]:hover,
+html.theme-arco input[type="number"]:hover,
+html.theme-arco input[type="email"]:hover,
+html.theme-arco input[type="tel"]:hover,
+html.theme-arco input[type="search"]:hover,
+html.theme-arco input[type="url"]:hover,
+html.theme-arco input[type="date"]:hover,
+html.theme-arco .form-control:hover,
+html.theme-arco select:hover {
+    border-color: var(--fl-border-hover);
+}
+
+html.theme-arco textarea:focus,
+html.theme-arco input[type="text"]:focus,
+html.theme-arco input[type="password"]:focus,
+html.theme-arco input[type="number"]:focus,
+html.theme-arco input[type="email"]:focus,
+html.theme-arco input[type="tel"]:focus,
+html.theme-arco input[type="search"]:focus,
+html.theme-arco input[type="url"]:focus,
+html.theme-arco input[type="date"]:focus,
+html.theme-arco input[type="datetime"]:focus,
+html.theme-arco input[type="datetime-local"]:focus,
+html.theme-arco input[type="month"]:focus,
+html.theme-arco input[type="time"]:focus,
+html.theme-arco input[type="week"]:focus,
+html.theme-arco .form-control:focus,
+html.theme-arco select:focus {
+    color: var(--fl-text-1);
+    border-color: var(--fl-primary);
+    background-color: #fff;
+    box-shadow: 0 0 0 2px var(--fl-primary-light) !important;
+    outline: 0;
+}
+
+html.theme-arco input::placeholder,
+html.theme-arco textarea::placeholder { color: var(--fl-text-3); }
+
+/* 禁用/只读：新系统口径 = 浅灰底 + 次要文字色 */
+html.theme-arco input[disabled],
+html.theme-arco select[disabled],
+html.theme-arco textarea[disabled],
+html.theme-arco input[readonly],
+html.theme-arco textarea[readonly],
+html.theme-arco .form-control[disabled],
+html.theme-arco .form-control[readonly] {
+    color: var(--fl-text-3) !important;
+    background-color: var(--fl-fill-1) !important;
+    border-color: var(--fl-border-input) !important;
+    cursor: not-allowed;
+}
+/* 只读但可点选（日期控件等常见写法）保留指针 */
+html.theme-arco input[readonly]:not([disabled]) { cursor: pointer; }
+
+/* input-group 拼接：中间去圆角 */
+html.theme-arco .input-group .form-control:not(:first-child):not(:last-child),
+html.theme-arco .input-group-addon:not(:first-child):not(:last-child) { border-radius: 0 !important; }
+html.theme-arco .input-group .form-control:first-child,
+html.theme-arco .input-group-addon:first-child { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+html.theme-arco .input-group .form-control:last-child,
+html.theme-arco .input-group-addon:last-child { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+html.theme-arco .input-group-addon {
+    background-color: var(--fl-fill-2);
+    border-color: var(--fl-border-input);
+    color: var(--fl-text-2);
+    border-radius: var(--fl-radius);
+}
+
+/* 输入框内图标（Ace .input-icon） */
+html.theme-arco .input-icon > [class*="icon-"] { color: var(--fl-text-3); }
+html.theme-arco .input-icon > input:focus + [class*="icon-"] { color: var(--fl-primary); }
+
+} /* @media screen */
+
+/* ######################################################################
+ * 第 2 批：外壳（顶栏 / 侧边栏 / 面包屑 / 页面标签 / 内容区）
+ *   对齐新系统 default-layout.vue：
+ *     顶栏 60px 白底，左 logo + 名称，右侧浅色图标按钮；
+ *     侧边栏白底 220px（Arco 浅色菜单：40px 行高、14px、hover/选中浅灰底、选中主色字）；
+ *     内容区顶部浅蓝渐变背景，内容面板白底 6px 圆角 + #E2E2E2 细边。
+ *   结构不改：仍是 index.html 的 #navbar / #sidebar .nav-list / .breadcrumbs / #homeNav。
+ *   折叠态（.menu-min，43px）与移动端（≤991px）沿用 Ace 原有逻辑，只改颜色。
+ * #################################################################### */
+@media screen {
+
+/* ======================================================================
+ * 4. 顶栏
+ * ==================================================================== */
+html.theme-arco body.navbar-fixed { padding-top: 60px; }
+
+html.theme-arco #navbar.navbar {
+    min-height: 60px;
+    background: #fff;
+    border-bottom: 1px solid var(--fl-border);
+    box-shadow: none;
+}
+html.theme-arco #navbar .navbar-container { padding-left: 20px; padding-right: 12px; }
+
+/* 品牌区：品牌蓝圆角方块 logo + 深色标题（对齐新系统 logo 40px + 18px 标题） */
+html.theme-arco #navbar .navbar-brand {
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 0;
+    color: var(--fl-text-1);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+html.theme-arco #navbar .navbar-brand:before {
+    content: "";
+    display: inline-block;
+    width: 32px; height: 32px;
+    margin-right: 10px;
+    border-radius: var(--fl-radius-lg);
+    background: var(--fl-primary) url(../images/icon_fanglin.png) center / 22px 22px no-repeat;
+}
+html.theme-arco #navbar .navbar-brand small { font-size: 18px; color: var(--fl-text-1); }
+
+/* 右侧操作区：去掉 Ace 彩色分块，改为白底浅灰 hover */
+html.theme-arco .ace-nav > li {
+    height: 60px;
+    line-height: 60px;
+    border-left: none;
+}
+html.theme-arco .ace-nav > li > a,
+html.theme-arco .ace-nav > li.dark > a,
+html.theme-arco .ace-nav > li.red > a,
+html.theme-arco .ace-nav > li.green > a,
+html.theme-arco .ace-nav > li.light-blue > a,
+html.theme-arco .ace-nav > li.grey > a,
+html.theme-arco .ace-nav > li.purple > a {
+    background-color: transparent !important;
+    color: var(--fl-text-1) !important;
+    padding: 0 12px;
+}
+html.theme-arco .ace-nav > li > a:hover,
+html.theme-arco .ace-nav > li > a:focus,
+html.theme-arco .ace-nav > li.open > a {
+    background-color: var(--fl-fill-2) !important;
+    color: var(--fl-text-1) !important;
+}
+html.theme-arco .ace-nav > li > a > [class*="icon-"] {
+    color: var(--fl-text-2);
+    font-size: 16px;
+}
+/* 铃铛摇晃动画在新系统中没有，关掉 */
+html.theme-arco .ace-nav .icon-animated-bell { animation: none !important; -webkit-animation: none !important; }
+html.theme-arco .ace-nav .user-info {
+    color: var(--fl-text-1);
+    line-height: 18px;
+    top: 0;
+    vertical-align: middle;
+}
+html.theme-arco .ace-nav .user-info small { color: var(--fl-text-3); }
+html.theme-arco .ace-nav .nav-user-photo {
+    width: 32px; height: 32px;
+    border: none;
+    border-radius: 50%;
+    margin: -2px 6px 0 0;
+}
+
+/* 顶栏下拉菜单：白色卡片 + 阴影 + 圆角（对齐 Arco dropdown） */
+html.theme-arco .ace-nav .dropdown-menu,
+html.theme-arco .dropdown-menu {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+    padding: 4px 0;
+}
+html.theme-arco .dropdown-caret:before,
+html.theme-arco .dropdown-caret:after { display: none; }
+html.theme-arco .dropdown-menu > li > a,
+html.theme-arco .dropdown-yellow > li > a,
+html.theme-arco .dropdown-info > li > a {
+    color: var(--fl-text-1);
+    font-size: 14px;
+    line-height: 22px;
+    padding: 5px 12px;
+}
+html.theme-arco .dropdown-menu > li > a:hover,
+html.theme-arco .dropdown-menu > li > a:focus,
+html.theme-arco .dropdown-yellow > li > a:hover,
+html.theme-arco .dropdown-info > li > a:hover {
+    background: var(--fl-fill-2) !important;
+    color: var(--fl-text-1) !important;
+}
+html.theme-arco .dropdown-menu > li > a > [class*="icon-"] { color: var(--fl-text-3); margin-right: 6px; }
+html.theme-arco .dropdown-menu .divider { background-color: var(--fl-border); margin: 4px 0; }
+
+/* ======================================================================
+ * 5. 侧边栏（只在 ≥992px 改宽度；移动端沿用 Ace 抽屉逻辑）
+ * ==================================================================== */
+html.theme-arco .sidebar.sidebar-fixed,
+html.theme-arco .sidebar.fixed { top: 60px; }
+
+html.theme-arco .sidebar,
+html.theme-arco .sidebar:before {
+    background-color: #fff;
+    border-color: var(--fl-border);
+}
+
+@media only screen and (min-width: 992px) {
+    html.theme-arco .sidebar:not(.menu-min),
+    html.theme-arco .sidebar:not(.menu-min):before { width: 220px; }
+    html.theme-arco .sidebar:not(.menu-min) + .main-content { margin-left: 220px; }
+}
+
+/* 快捷按钮（首页/消息/改密/资料）：保留功能，改为一排浅色图标按钮 */
+html.theme-arco .sidebar-shortcuts {
+    background-color: #fff;
+    border-bottom: 1px solid var(--fl-border);
+    padding: 8px 0;
+    line-height: normal;
+}
+html.theme-arco .sidebar-shortcuts .btn,
+html.theme-arco .sidebar-shortcuts-mini .btn {
+    color: var(--fl-text-2) !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    border-radius: var(--fl-radius);
+    padding: 4px 10px;
+}
+html.theme-arco .sidebar-shortcuts .btn:hover {
+    color: var(--fl-primary) !important;
+    background-color: var(--fl-fill-2) !important;
+}
+html.theme-arco .sidebar-shortcuts-mini .btn { background-color: var(--fl-text-4) !important; padding: 0; }
+html.theme-arco .sidebar-shortcuts .badge {
+    background-color: var(--fl-danger) !important;
+    border-radius: 8px;
+}
+
+/* —— 一级菜单 —— */
+html.theme-arco .nav-list { padding: 4px 0; }
+html.theme-arco .nav-list > li {
+    border: none;
+    margin: 0 8px 4px;
+}
+html.theme-arco .nav-list > li > a {
+    height: 40px;
+    line-height: 40px;
+    padding: 0 12px;
+    background-color: transparent;
+    color: var(--fl-text-2);
+    font-size: 14px;
+    border-radius: var(--fl-radius-sm);
+}
+html.theme-arco .nav-list > li > a:hover,
+html.theme-arco .nav-list > li > a:focus {
+    background-color: var(--fl-fill-2);
+    color: var(--fl-text-1);
+}
+html.theme-arco .nav-list > li.active > a,
+html.theme-arco .nav-list > li.active > a:hover,
+html.theme-arco .nav-list > li.active > a:focus,
+html.theme-arco .nav-list > li.active > a:active {
+    background-color: var(--fl-fill-2);
+    color: var(--fl-primary);
+    font-weight: 500;
+    font-size: 14px;
+}
+/* 父菜单（有子级展开）选中时，新系统只把文字变主色，不铺底 */
+html.theme-arco .nav-list > li.open > a,
+html.theme-arco .nav-list > li.active.open > a { background-color: transparent; }
+html.theme-arco .nav-list > li.active.open > a { color: var(--fl-primary); }
+
+html.theme-arco .nav-list > li > a > [class*="icon-"]:first-child {
+    min-width: 18px;
+    margin-right: 14px;
+    font-size: 16px;
+    color: inherit;
+}
+html.theme-arco .nav-list > li a > .arrow {
+    color: var(--fl-text-3);
+    font-size: 12px;
+    top: 0;
+    line-height: 40px;
+    right: 12px;
+}
+
+/* 去掉 Ace 装饰：hover 左蓝条、选中右侧蓝条/小三角、子菜单竖线和点线 */
+html.theme-arco .nav-list > li > a:hover:before,
+html.theme-arco .nav-list > li.active > a:hover:before,
+html.theme-arco .nav-list > li.active:after,
+html.theme-arco .nav-list li.active > a:after,
+html.theme-arco .nav-list li.open > a:after,
+html.theme-arco .nav-list > li > .submenu:before,
+html.theme-arco .nav-list > li > .submenu > li:before,
+html.theme-arco .nav-list > li > .submenu li > .submenu > li:before,
+html.theme-arco .nav-list > li.active > .submenu:before,
+html.theme-arco .nav-list > li.active > .submenu > li:before,
+html.theme-arco .nav-list > li > a > b.selected { display: none !important; }
+
+/* —— 二、三级菜单 —— */
+html.theme-arco .nav-list > li .submenu {
+    background-color: transparent;
+    border-top: none;
+    padding-top: 4px;
+}
+html.theme-arco .nav-list > li .submenu > li { margin-bottom: 4px; }
+html.theme-arco .nav-list > li .submenu > li > a {
+    height: 40px;
+    line-height: 40px;
+    padding: 0 12px 0 44px;
+    border-top: none;
+    border-radius: var(--fl-radius-sm);
+    color: var(--fl-text-2);
+    font-size: 14px;
+}
+html.theme-arco .nav-list > li .submenu li > .submenu > li > a { padding-left: 60px; }
+html.theme-arco .nav-list > li .submenu > li > a:hover {
+    background-color: var(--fl-fill-2);
+    color: var(--fl-text-1);
+}
+html.theme-arco .nav-list > li .submenu > li.active > a,
+html.theme-arco .nav-list > li .submenu li > .submenu > li.active > a {
+    background-color: var(--fl-fill-2);
+    color: var(--fl-primary);
+    font-weight: 500;
+}
+/* 子菜单左侧的小图标：Ace 只在 hover/选中出现且带白底，新系统没有 */
+html.theme-arco .nav-list > li .submenu > li a > [class*="icon-"]:first-child { display: none !important; }
+
+/* 折叠按钮 */
+html.theme-arco .sidebar-collapse {
+    background-color: #fff;
+    border-top: 1px solid var(--fl-border);
+    border-bottom: none;
+}
+html.theme-arco .sidebar-collapse:before { border-color: var(--fl-border); }
+html.theme-arco .sidebar-collapse > [class*="icon-"] {
+    color: var(--fl-text-3);
+    background-color: #fff;
+    border-color: var(--fl-border);
+    border-radius: var(--fl-radius);
+}
+
+/* 折叠态（43px）：hover 弹出的菜单名与子菜单改为白色卡片 */
+html.theme-arco .menu-min .nav-list > li { margin: 0 0 4px; }
+html.theme-arco .menu-min .nav-list > li > a { padding: 0; text-align: center; border-radius: 0; }
+html.theme-arco .menu-min .nav-list > li > a > [class*="icon-"]:first-child { margin-right: 0; }
+html.theme-arco .menu-min .nav-list > li > a > .menu-text,
+html.theme-arco .menu-min .nav-list > li > .submenu {
+    background-color: #fff;
+    border: 1px solid var(--fl-border);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+    color: var(--fl-text-1);
+}
+html.theme-arco .menu-min .nav-list > li > .submenu > li > a { padding-left: 16px; }
+
+/* ======================================================================
+ * 6. 面包屑 + 页面搜索
+ * ==================================================================== */
+html.theme-arco .breadcrumbs {
+    background-color: transparent;
+    border-bottom: none;
+    min-height: 40px;
+    line-height: 40px;
+}
+html.theme-arco .breadcrumb { font-size: 14px; color: var(--fl-text-3); }
+html.theme-arco .breadcrumb > li,
+html.theme-arco .breadcrumb > li.active { color: var(--fl-text-3); }
+html.theme-arco .breadcrumb > li:last-child { color: var(--fl-text-1); }
+html.theme-arco .breadcrumb > li > a { color: var(--fl-text-2); }
+html.theme-arco .breadcrumb > li + li:before { color: var(--fl-text-4); content: "/"; font-family: var(--fl-font); font-size: 14px; top: 0; }
+html.theme-arco .breadcrumb [class*="icon-"] { color: var(--fl-text-3); }
+
+html.theme-arco .nav-search .nav-search-input {
+    height: 32px;
+    width: 200px;
+    border-radius: var(--fl-radius) !important;
+    background-color: var(--fl-fill-2);
+    border-color: transparent;
+    color: var(--fl-text-1);
+    padding-left: 10px;
+    padding-right: 28px;
+}
+html.theme-arco .nav-search .nav-search-input:focus {
+    background-color: #fff;
+    border-color: var(--fl-primary);
+}
+html.theme-arco .nav-search .nav-search-icon { color: var(--fl-text-3) !important; line-height: 32px; }
+
+/* ======================================================================
+ * 7. 内容区：浅蓝渐变底 + 白色圆角面板
+ * ==================================================================== */
+html.theme-arco body,
+html.theme-arco .main-container:before { background-color: #fff; }
+html.theme-arco .main-content {
+    background: linear-gradient(180deg, #F2F6FC 0%, rgba(255, 255, 255, 0) 240px);
+    min-height: calc(100vh - 60px);
+}
+html.theme-arco .main-content .page-content {
+    background: transparent;
+    padding: 0 16px 16px;
+}
+
+/* ======================================================================
+ * 8. 页面标签（#homeNav，core.js loadPage 动态追加）
+ *   新系统没有多标签页；保留功能，样式取 Arco 线型标签：
+ *   文字标签 + 选中主色下划线，关闭图标浅灰。
+ * ==================================================================== */
+html.theme-arco #homeNav.nav-tabs {
+    border-bottom: 1px solid var(--fl-border);
+    padding: 0 4px !important;
+    top: 0;
+    background: transparent;
+}
+html.theme-arco #homeNav.nav-tabs > li > a,
+html.theme-arco #homeNav.nav-tabs > li > a:focus {
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--fl-text-2);
+    font-size: 14px;
+    line-height: 22px;
+    padding: 8px 4px;
+    margin: 0 16px 0 0;
+    box-shadow: none;
+}
+html.theme-arco #homeNav.nav-tabs > li > a:hover {
+    background-color: transparent;
+    color: var(--fl-text-1);
+    border-color: transparent;
+}
+html.theme-arco #homeNav.nav-tabs > li.active > a,
+html.theme-arco #homeNav.nav-tabs > li.active > a:hover,
+html.theme-arco #homeNav.nav-tabs > li.active > a:focus {
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid var(--fl-primary);
+    color: var(--fl-primary);
+    font-weight: 500;
+    margin-top: 0;
+    box-shadow: none;
+}
+html.theme-arco #homeNav .removePage {
+    color: var(--fl-text-3);
+    margin-left: 6px;
+    margin-right: 0;
+    border-radius: 50%;
+    width: 16px; height: 16px; line-height: 16px;
+    margin-top: 3px;
+}
+html.theme-arco #homeNav .removePage:hover { background: var(--fl-fill-3); color: var(--fl-text-1); }
+html.theme-arco #homeNav > #operateTab > a { color: var(--fl-text-3); }
+
+/* 标签内容面板：白底、6px 圆角、细边（对齐新系统 arco-layout-content） */
+html.theme-arco #home .flpage.tab-content {
+    background: #fff;
+    border: 1px solid #E2E2E2;
+    border-top: none;
+    border-radius: 0 0 var(--fl-radius-lg) var(--fl-radius-lg);
+    padding: 16px;
+}
+
+} /* @media screen —— 第 2 批 */
+
+/* ######################################################################
+ * 第 3 批：列表页（查询条件 / 结果列表 / 表格 / 分页）
+ *   对齐新系统 DynamicForm + DynamicTable + MPagination：
+ *     查询项 = 1px #DBDBDB 圆角框，框内"标签 | 输入框"（标签右侧 16px 竖线），间距 15px；
+ *     查询/重置/收展 = 主要 / 次要 / 文字按钮；
+ *     表格 = 表头 #FAFAFA + rgba(0,0,0,.6) 字，单元格 10px 内边距，只留横向分隔线；
+ *     分页 = 右对齐，32px 白色描边按钮，hover 主色。
+ *   挂载点（均来自 js/com/searcher.js 生成的 DOM）：
+ *     .fl_search .fl-filter-inline / .btn-search / .btn-clean
+ *     .item-list.fl-table-list（行模式）  .widget-box（卡片模式，仅在 #resultList 内）
+ *     .layui-table（表格模式）  .flex-table（弹性表）  .fl-page-wrap（分页）
+ *   另外统一 Bootstrap .table（大量页面手写的结果表）。
+ * #################################################################### */
+@media screen {
+
+/* ======================================================================
+ * 9. 查询条件区
+ * ==================================================================== */
+html.theme-arco .fl_search {
+    margin: 12px 0 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+/* 非 searcher 生成的手写条件区仍是 inline 排版，不强制 flex */
+html.theme-arco .fl_search:not(:has(.fl-filter-inline)) { display: block; }
+
+html.theme-arco .fl_search .fl-filter-inline {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    margin: 0 15px 10px 0;
+    border: 1px solid var(--fl-border-input);
+    border-radius: var(--fl-radius);
+    background: #fff;
+    transition: border-color .1s linear;
+}
+html.theme-arco .fl_search .fl-filter-inline:hover { border-color: var(--fl-border-hover); }
+html.theme-arco .fl_search .fl-filter-inline:focus-within {
+    border-color: var(--fl-primary);
+    box-shadow: 0 0 0 2px var(--fl-primary-light);
+}
+html.theme-arco .fl_search .fl-filter-inline > label {
+    position: relative;
+    margin: 0;
+    padding: 0 10px;
+    color: var(--fl-text-2);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 30px;
+    white-space: nowrap;
+}
+html.theme-arco .fl_search .fl-filter-inline > label:after {
+    content: "";
+    position: absolute;
+    right: 0; top: 50%;
+    width: 1px; height: 16px;
+    transform: translateY(-50%);
+    background-color: var(--fl-border-input);
+}
+html.theme-arco .fl_search .fl-filter-inline > label:empty { display: none; }
+html.theme-arco .fl_search .fl-filter-inline input,
+html.theme-arco .fl_search .fl-filter-inline select {
+    width: 150px;
+    height: 30px;
+    margin: 0;
+    padding: 0 10px;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border-radius: var(--fl-radius) !important;
+}
+html.theme-arco .fl_search .fl-filter-inline.input-icon > [class*="icon-"] {
+    position: static;
+    padding: 0 8px 0 0;
+    line-height: 30px;
+    color: var(--fl-text-3);
+    cursor: pointer;
+}
+
+/* 手写条件区里的散装输入框：统一 32px 高 */
+html.theme-arco .fl_search span input,
+html.theme-arco .fl_search span select { height: 32px; }
+
+/* 查询 / 重置 / 收展 */
+html.theme-arco .fl_search .btn-search,
+html.theme-arco .fl_search .btn-clean {
+    margin: 0 8px 10px 0;
+    padding: 4px 15px;
+    font-size: 14px;
+    line-height: 22px;
+}
+html.theme-arco .fl_search .btn-search {
+    color: #fff !important;
+    background-color: var(--fl-primary) !important;
+    border-color: var(--fl-primary) !important;
+}
+html.theme-arco .fl_search .btn-search:hover {
+    background-color: var(--fl-primary-hover) !important;
+    border-color: var(--fl-primary-hover) !important;
+}
+html.theme-arco .fl_search .btn-clean.btn-danger {
+    color: var(--fl-text-2) !important;
+    background-color: var(--fl-fill-2) !important;
+    border-color: var(--fl-fill-2) !important;
+}
+html.theme-arco .fl_search .btn-clean.btn-danger:hover {
+    background-color: var(--fl-fill-3) !important;
+    border-color: var(--fl-fill-3) !important;
+}
+/* "收|展" → 新系统的"更多"文字链接 */
+html.theme-arco .fl_search .btn-clean.btn-warning {
+    color: var(--fl-primary) !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    padding-left: 4px; padding-right: 4px;
+}
+html.theme-arco .fl_search .btn-clean.btn-warning:hover { color: var(--fl-primary-hover) !important; }
+
+/* ======================================================================
+ * 10. 结果列表：行模式（searcher.line，最常用）
+ *   ul.item-list.fl-table-list > li.item-orange > h3.oid(标题+操作按钮) + ul.fl-inline-list(字段)
+ * ==================================================================== */
+html.theme-arco .item-list.fl-table-list {
+    border-top: 1px solid var(--fl-border);
+}
+html.theme-arco .item-list.fl-table-list > li,
+html.theme-arco .item-list > li.item-orange {
+    margin-top: 0;
+    padding: 12px 16px 6px;
+    border: none;
+    border-bottom: 1px solid var(--fl-border);
+    border-left: none !important;
+    background: #fff;
+    transition: background-color .1s linear;
+}
+html.theme-arco .item-list.fl-table-list > li:hover { background: var(--fl-fill-1); }
+html.theme-arco .item-list.fl-table-list > li.selected { background: var(--fl-primary-light); }
+
+html.theme-arco .item-list.fl-table-list h3.oid {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--fl-text-1);
+}
+html.theme-arco .item-list.fl-table-list h3.oid > small,
+html.theme-arco .item-list.fl-table-list h3.oid > small.blue {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--fl-text-1) !important;
+}
+html.theme-arco .item-list.fl-table-list .action-buttons .btn { margin-left: 6px; }
+
+html.theme-arco ul.fl-inline-list li {
+    padding-right: 24px;
+    font-size: 14px;
+    line-height: 22px;
+    margin-bottom: 6px;
+    color: var(--fl-text-1);
+}
+html.theme-arco ul.fl-inline-list li > strong {
+    font-weight: 400;
+    color: var(--fl-text-3);
+}
+html.theme-arco ul.fl-inline-list li > b { font-weight: 400; }
+
+/* ======================================================================
+ * 11. 结果列表：卡片模式（searcher.card，widget-box 卡片，限定在结果容器内）
+ * ==================================================================== */
+html.theme-arco #resultList .widget-box {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius-lg);
+    box-shadow: none;
+    overflow: hidden;
+    transition: box-shadow .2s;
+}
+html.theme-arco #resultList .widget-box:hover { box-shadow: 0 4px 10px rgba(0, 0, 0, .08); }
+html.theme-arco #resultList .widget-box > .widget-header,
+html.theme-arco #resultList .widget-box > .widget-header.header-color-blue {
+    background: var(--fl-fill-1) !important;
+    border-bottom: 1px solid var(--fl-border);
+    color: var(--fl-text-1);
+    min-height: 40px;
+    padding-left: 12px;
+}
+html.theme-arco #resultList .widget-box > .widget-header h4 {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 40px;
+    color: var(--fl-text-1);
+}
+html.theme-arco #resultList .widget-box .widget-main { padding: 8px 12px; }
+html.theme-arco #resultList .widget-box .widget-main label { color: var(--fl-text-2); font-weight: 400; }
+
+/* ======================================================================
+ * 12. 表格
+ * ==================================================================== */
+/* —— Bootstrap .table（手写结果表、弹窗明细表） —— */
+html.theme-arco .table { color: var(--fl-text-1); }
+html.theme-arco .table thead tr {
+    background: var(--fl-table-head) !important;
+    background-image: none !important;
+    filter: none;
+    color: rgba(0, 0, 0, .6);
+}
+html.theme-arco .table > thead > tr > th,
+html.theme-arco .table thead tr th {
+    background: var(--fl-table-head);
+    color: rgba(0, 0, 0, .6);
+    font-weight: 500;
+    border-color: var(--fl-border);
+    border-bottom-width: 1px;
+}
+html.theme-arco .table > thead > tr > th,
+html.theme-arco .table > tbody > tr > th,
+html.theme-arco .table > tbody > tr > td,
+html.theme-arco .table > tfoot > tr > td {
+    padding: 10px;
+    line-height: 22px;
+    border-top-color: var(--fl-border);
+    vertical-align: middle;
+}
+html.theme-arco .table-bordered,
+html.theme-arco .table-bordered > thead > tr > th,
+html.theme-arco .table-bordered > tbody > tr > td,
+html.theme-arco .table-bordered > tbody > tr > th,
+html.theme-arco .table-bordered > tfoot > tr > td { border-color: var(--fl-border); }
+html.theme-arco .table-striped > tbody > tr:nth-child(odd) > td,
+html.theme-arco .table-striped > tbody > tr:nth-child(odd) > th { background-color: #FBFBFC; }
+html.theme-arco .table-hover > tbody > tr:hover > td,
+html.theme-arco .table-hover > tbody > tr:hover > th { background-color: var(--fl-fill-1); }
+
+/* —— layui 表格（searcher.table） —— */
+html.theme-arco .layui-table-view {
+    border-color: var(--fl-border);
+    border-radius: var(--fl-radius);
+    margin: 0;
+}
+html.theme-arco .layui-table,
+html.theme-arco .layui-table-view .layui-table { color: var(--fl-text-1); }
+html.theme-arco .layui-table thead tr,
+html.theme-arco .layui-table-header,
+html.theme-arco .layui-table-header .layui-table thead tr,
+html.theme-arco .layui-table-fixed .layui-table-header thead tr {
+    background-color: var(--fl-table-head);
+}
+html.theme-arco .layui-table th {
+    color: rgba(0, 0, 0, .6);
+    font-weight: 500;
+}
+html.theme-arco .layui-table td,
+html.theme-arco .layui-table th,
+html.theme-arco .layui-table-view .layui-table td,
+html.theme-arco .layui-table-view .layui-table th {
+    border-color: var(--fl-border);
+    border-left-color: transparent;
+    border-right-color: transparent;
+}
+html.theme-arco .layui-table-view .layui-table td,
+html.theme-arco .layui-table-view .layui-table th { padding: 6px 0; }
+html.theme-arco .layui-table-cell { padding: 0 10px; }
+html.theme-arco .layui-table tbody tr:hover,
+html.theme-arco .layui-table-hover,
+html.theme-arco .layui-table-click { background-color: var(--fl-fill-1) !important; }
+html.theme-arco .layui-table-fixed-r { border-left-color: var(--fl-border); box-shadow: -2px 0 6px rgba(0, 0, 0, .04); }
+html.theme-arco .layui-table-tool,
+html.theme-arco .layui-table-page { border-color: var(--fl-border); }
+
+/* —— 弹性表（flex-table） —— */
+html.theme-arco .flex-table .cell {
+    border-color: var(--fl-border);
+    padding: 10px;
+    color: var(--fl-text-1);
+}
+html.theme-arco .flex-table .line.table-title .cell {
+    background: var(--fl-table-head);
+    color: rgba(0, 0, 0, .6);
+    font-weight: 500;
+}
+html.theme-arco .flex-table .line:not(.table-title):hover .cell { background: var(--fl-fill-1); }
+
+/* ======================================================================
+ * 13. 分页（searcher 生成：.fl-page-wrap > .pager-info > 文案 + 跳页框 + 条数 + ul.pager）
+ * ==================================================================== */
+html.theme-arco .fl-page-wrap { margin: 16px 0 8px; }
+html.theme-arco .fl-page-wrap .pager-info {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+    text-align: right !important;
+    color: var(--fl-text-2);
+    font-size: 14px;
+}
+html.theme-arco .fl-page-wrap .pager-info > span.bigger-120,
+html.theme-arco .fl-page-wrap .pager-info > span.blue {
+    font-size: 14px;
+    color: var(--fl-text-1) !important;
+    font-weight: 500;
+}
+html.theme-arco .fl-page-wrap .fl-page-input,
+html.theme-arco .fl-page-wrap .fl-page-select {
+    width: 52px;
+    height: 32px;
+    margin: 0 4px;
+    padding: 0 6px;
+    font-size: 14px !important;
+    text-align: center;
+}
+html.theme-arco .fl-page-wrap .fl-page-select { width: 64px; text-align: left; }
+html.theme-arco .fl-page-wrap .pager {
+    display: inline-flex;
+    gap: 8px;
+    margin: 0 0 0 12px;
+    float: none !important;
+    order: 99;
+}
+html.theme-arco .fl-page-wrap .pager li > a,
+html.theme-arco .fl-page-wrap .pager li > span,
+html.theme-arco .pager li > a {
+    height: 32px;
+    line-height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--fl-border-input);
+    border-radius: var(--fl-radius-lg);
+    background: #fff;
+    color: var(--fl-text-2);
+    font-size: 14px;
+}
+html.theme-arco .fl-page-wrap .pager li > a:hover,
+html.theme-arco .pager li > a:hover {
+    border-color: var(--fl-primary);
+    color: var(--fl-primary);
+    background: #fff;
+}
+html.theme-arco .fl-page-wrap .pager .disabled > a,
+html.theme-arco .pager .disabled > a {
+    color: var(--fl-text-4);
+    border-color: var(--fl-border);
+    background: #fff;
+}
+
+/* —— 结果视图切换（searcher 生成 .searcher-view-switcher：列表/卡片/表格）
+ *   对齐 Arco 分段按钮：浅灰底槽 + 选中项白底主色字 —— */
+html.theme-arco .searcher-view-switcher .btn-group {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--fl-radius);
+    background: var(--fl-fill-2);
+}
+html.theme-arco .searcher-view-switcher .btn-group > .btn {
+    margin: 0;
+    padding: 1px 12px;
+    font-size: 13px;
+    line-height: 22px;
+    border-radius: var(--fl-radius-sm) !important;
+    border-color: transparent !important;
+    background-color: transparent !important;
+    color: var(--fl-text-2) !important;
+}
+html.theme-arco .searcher-view-switcher .btn-group > .btn:hover { color: var(--fl-text-1) !important; }
+html.theme-arco .searcher-view-switcher .btn-group > .btn.btn-primary {
+    background-color: #fff !important;
+    color: var(--fl-primary) !important;
+    font-weight: 500;
+}
+
+} /* @media screen —— 第 3 批 */
+
+/* ######################################################################
+ * 第 4 批：弹窗与表单
+ *   对齐 Arco Modal / Message / Form / Checkbox / Radio / Switch：
+ *     弹窗 4px 圆角、白底、标题 16px/500 居中（新系统大多用默认居中）、
+ *     头尾 1px #E5E6EB 分隔、底部按钮右对齐、遮罩 rgba(29,33,41,.6)；
+ *     消息提示白底卡片 + 彩色状态图标；
+ *     复选/单选 14px 主色；开关灰底→主色、白色圆形滑块（保留原"是/否"等文字机制）。
+ *   覆盖面：Bootstrap .modal（约 1000 处）、layer 弹层（com.popup*/showAlert/showConfirm）、
+ *          form-horizontal 表单、Ace .ace 复选/单选/开关、laydate/daterangepicker/datepicker 日期面板。
+ *   表单仍是"标签在左、输入在右"（新系统多为标签在上），这需要改页面结构，不在换皮范围内。
+ * #################################################################### */
+@media screen {
+
+/* ======================================================================
+ * 14. Bootstrap 弹窗（.modal，约 1000 处）
+ *   对齐 Arco Modal：
+ *     - 垂直居中 + 缩放淡入动画（替代 Bootstrap 自顶部滑落）
+ *     - 白色标题栏 16px/500 居中，细线关闭图标
+ *     - 底部按钮"取消 | 主按钮"，主按钮在最右（页面写法是"保存 取消"，这里用 row-reverse 翻转）
+ *     - 表单：普通 label 不加粗；必填项（含 .v_required 的 form-group）标签前加红色 *；
+ *       单独一个输入控件占一格时撑满该格（页面多为 col-sm-5/6/7 半宽）
+ * ==================================================================== */
+html.theme-arco .modal-backdrop,
+html.theme-arco .modal-backdrop.in { background-color: rgb(29, 33, 41); }
+html.theme-arco .modal-backdrop.in { opacity: .6; }
+
+/* 垂直居中：只在显示态(.in)启用 flex；auto 外边距在内容超高时自动退化为 0，不会裁掉顶部 */
+html.theme-arco .modal.in {
+    display: flex !important;
+    padding: 20px 0;
+}
+html.theme-arco .modal.in .modal-dialog {
+    margin: auto;
+    flex-shrink: 0;
+}
+@media (max-width: 767px) {
+    html.theme-arco .modal.in .modal-dialog { width: calc(100% - 20px); }
+}
+
+/* 缩放淡入（Arco：scale .5 → 1，cubic-bezier(.3,1.3,.3,1)） */
+html.theme-arco .modal.fade .modal-dialog {
+    transform: scale(.85);
+    opacity: 0;
+    transition: transform .2s cubic-bezier(.3, 1.3, .3, 1), opacity .2s cubic-bezier(.34, .69, .1, 1);
+}
+html.theme-arco .modal.in .modal-dialog {
+    transform: scale(1);
+    opacity: 1;
+}
+
+html.theme-arco .modal-content {
+    border: none;
+    border-radius: var(--fl-radius);
+    box-shadow: none;
+    background-clip: border-box;
+    overflow: hidden;
+}
+
+/* —— 标题栏 —— */
+html.theme-arco .modal-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 52px;
+    border-bottom: 1px solid var(--fl-border);
+    background: #fff;
+}
+html.theme-arco .modal-header .modal-title,
+html.theme-arco .modal-header h3,
+html.theme-arco .modal-header h4,
+html.theme-arco .modal-header h5,
+html.theme-arco .modal-header h6 {
+    flex: 0 1 auto;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--fl-text-1);
+}
+/* 关闭：隐藏原"×"字形，改为 12px 细线图标 + 24px 圆形 hover 底 */
+html.theme-arco .modal-header .close {
+    position: absolute;
+    top: 50%; right: 16px;
+    float: none;
+    margin: -12px 0 0;
+    width: 24px; height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    line-height: 24px;
+    text-align: center;
+    color: var(--fl-text-1);
+    opacity: 1;
+    text-shadow: none;
+}
+html.theme-arco .modal-header .close:before {
+    content: "\f00d";
+    font-family: FontAwesome;
+    font-size: 13px;
+    font-weight: 400;
+}
+html.theme-arco .modal-header .close:hover { background: var(--fl-fill-2); }
+
+/* —— 内容区 —— */
+html.theme-arco .modal-body {
+    padding: 24px 20px;
+    color: var(--fl-text-1);
+    font-size: 14px;
+}
+html.theme-arco .modal-body label { font-weight: 400; }
+html.theme-arco .modal-body .space-4 { display: none; }
+html.theme-arco .modal-body .form-group { margin-bottom: 20px; }
+html.theme-arco .modal-body .form-group:last-child { margin-bottom: 0; }
+html.theme-arco .modal-body .form-horizontal .control-label {
+    color: var(--fl-text-2);
+    padding-top: 5px;
+    padding-right: 16px;
+}
+/* 必填红星（表单项内含 .v_required 控件） */
+html.theme-arco .modal-body .form-group:has(.v_required) > .control-label:before,
+html.theme-arco .form-horizontal .form-group:has(.v_required) > .control-label:before {
+    content: "*";
+    color: var(--fl-danger);
+    margin-right: 4px;
+}
+/* 单独一个控件占一格时撑满（带单位、按钮等并排元素的保持原宽） */
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > input[class*="col-"]:only-child,
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > select[class*="col-"]:only-child,
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > textarea[class*="col-"]:only-child {
+    float: none;
+    width: 100%;
+    max-width: 100%;
+}
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > select,
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > input[type="text"],
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > input[type="number"],
+html.theme-arco .modal-body .form-group > [class*="col-"]:not(.control-label) > input[type="password"] { height: 32px; }
+
+/* —— 底部按钮：取消 | 主按钮（最右） —— */
+html.theme-arco .modal-footer {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--fl-border);
+    background-color: #fff;
+}
+html.theme-arco .modal-footer:before,
+html.theme-arco .modal-footer:after { display: none; }
+html.theme-arco .modal-footer .btn,
+html.theme-arco .modal-footer .btn + .btn {
+    margin: 0;
+    padding: 4px 15px;
+    font-size: 14px;
+    line-height: 22px;
+}
+/* 页面里显式靠左的元素（如"全选"勾选、提示文字）放到最左 */
+html.theme-arco .modal-footer > .pull-left { margin-right: auto; }
+
+/* ======================================================================
+ * 15. layer 弹层（com.popup / popup4model / popup4page / popup4mini，skin=layui-layer-lan）
+ * ==================================================================== */
+html.theme-arco .layui-layer-shade { background-color: rgb(29, 33, 41) !important; }
+
+html.theme-arco .layui-layer-page,
+html.theme-arco .layui-layer-iframe,
+html.theme-arco .layui-layer-dialog {
+    border-radius: var(--fl-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+}
+html.theme-arco .layui-layer-page,
+html.theme-arco .layui-layer-iframe { overflow: hidden; }
+
+html.theme-arco .layui-layer-title,
+html.theme-arco .layui-layer-lan .layui-layer-title,
+html.theme-arco .layui-layer-molv .layui-layer-title {
+    height: 48px;
+    line-height: 48px;
+    padding: 0 80px 0 20px;
+    background: #fff;
+    color: var(--fl-text-1);
+    border-bottom: 1px solid var(--fl-border);
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    border-radius: var(--fl-radius) var(--fl-radius) 0 0;
+}
+html.theme-arco .layui-layer-setwin { top: 12px; right: 16px; }
+/* 关闭：去掉 layer 雪碧图，换成与 Bootstrap 弹窗一致的细线图标 */
+html.theme-arco .layui-layer-setwin a.layui-layer-close1,
+html.theme-arco .layui-layer-setwin a.layui-layer-close {
+    width: 24px; height: 24px;
+    margin: 0;
+    background: none;
+    border-radius: 50%;
+    opacity: 1;
+    text-align: center;
+    line-height: 24px;
+    color: var(--fl-text-1);
+}
+html.theme-arco .layui-layer-setwin a.layui-layer-close1:before,
+html.theme-arco .layui-layer-setwin a.layui-layer-close:before {
+    content: "\f00d";
+    font-family: FontAwesome;
+    font-size: 13px;
+}
+html.theme-arco .layui-layer-setwin a.layui-layer-close1:hover,
+html.theme-arco .layui-layer-setwin a.layui-layer-close:hover { background: var(--fl-fill-2); }
+/* 弹层打开动画：layer 默认 anim=0 已是缩放，统一时长曲线 */
+html.theme-arco .layui-layer.layer-anim { animation-duration: .2s; }
+
+/* 底部按钮：主按钮主色实心，其余次要灰底 */
+html.theme-arco .layui-layer-btn {
+    display: flex;
+    flex-direction: row-reverse;       /* layer 顺序为"确定 取消"，翻转成 Arco 的"取消 | 确定" */
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    text-align: right;
+    border-top: 1px solid var(--fl-border);
+}
+html.theme-arco .layui-layer-dialog .layui-layer-btn { border-top: none; padding-top: 8px; }
+html.theme-arco .layui-layer-btn a,
+html.theme-arco .layui-layer-lan .layui-layer-btn a {
+    height: 32px;
+    line-height: 30px;
+    margin: 0;
+    padding: 0 15px;
+    border: 1px solid var(--fl-fill-2);
+    border-radius: var(--fl-radius);
+    background-color: var(--fl-fill-2);
+    color: var(--fl-text-2);
+    font-size: 14px;
+}
+html.theme-arco .layui-layer-btn a:hover { background-color: var(--fl-fill-3); border-color: var(--fl-fill-3); opacity: 1; }
+html.theme-arco .layui-layer-btn .layui-layer-btn0,
+html.theme-arco .layui-layer-lan .layui-layer-btn .layui-layer-btn0 {
+    border-color: var(--fl-primary);
+    background-color: var(--fl-primary);
+    color: #fff;
+}
+html.theme-arco .layui-layer-btn .layui-layer-btn0:hover { border-color: var(--fl-primary-hover); background-color: var(--fl-primary-hover); }
+
+/* 确认框（showConfirm：layer.confirm，title:false） */
+html.theme-arco .layui-layer-dialog .layui-layer-content {
+    padding: 24px 20px 8px;
+    font-size: 14px;
+    line-height: 1.5715;
+    color: var(--fl-text-1);
+}
+
+/* 消息提示（showAlert：layer.msg + skin=layer-alert-*） —— Arco Message：白卡片 + 状态图标 */
+html.theme-arco .layui-layer-msg,
+html.theme-arco body .layer-alert-info,
+html.theme-arco body .layer-alert-warning,
+html.theme-arco body .layer-alert-error {
+    min-width: 0;
+    background-color: #fff !important;
+    color: var(--fl-text-1) !important;
+    border: 1px solid var(--fl-border) !important;
+    border-radius: var(--fl-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1) !important;
+}
+html.theme-arco .layui-layer-msg .layui-layer-content {
+    padding: 10px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+}
+html.theme-arco body .layer-alert-info .layui-layer-content:before,
+html.theme-arco body .layer-alert-warning .layui-layer-content:before,
+html.theme-arco body .layer-alert-error .layui-layer-content:before {
+    font-family: FontAwesome;
+    font-size: 16px;
+    margin-right: 8px;
+    vertical-align: -1px;
+}
+html.theme-arco body .layer-alert-info .layui-layer-content:before    { content: "\f05a"; color: var(--fl-primary); }
+html.theme-arco body .layer-alert-warning .layui-layer-content:before { content: "\f06a"; color: var(--fl-warning); }
+html.theme-arco body .layer-alert-error .layui-layer-content:before   { content: "\f057"; color: var(--fl-danger); }
+
+/* 校验提示（layer.tips，背景色为调用处内联传入，只统一字号与圆角） */
+html.theme-arco .layui-layer-tips .layui-layer-content {
+    border-radius: var(--fl-radius);
+    font-size: 12px;
+    line-height: 20px;
+    padding: 4px 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+}
+
+/* ======================================================================
+ * 16. 表单（form-horizontal：标签右对齐 + 输入）
+ * ==================================================================== */
+html.theme-arco .form-horizontal .control-label,
+html.theme-arco .control-label {
+    color: var(--fl-text-2);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+}
+html.theme-arco .form-horizontal .control-label { padding-top: 5px; }
+html.theme-arco .form-group { margin-bottom: 12px; }
+html.theme-arco .form-group.has-error .control-label { color: var(--fl-danger); }
+html.theme-arco .form-group.has-error input,
+html.theme-arco .form-group.has-error select,
+html.theme-arco .form-group.has-error textarea { border-color: var(--fl-danger); }
+html.theme-arco .help-block,
+html.theme-arco .help-inline { color: var(--fl-text-3); font-size: 12px; }
+html.theme-arco legend {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--fl-text-1);
+    border-bottom-color: var(--fl-border);
+}
+html.theme-arco .hr,
+html.theme-arco hr { border-color: var(--fl-border); }
+
+/* ======================================================================
+ * 17. 复选 / 单选（input.ace + .lbl）
+ * ==================================================================== */
+html.theme-arco input[type=checkbox].ace + .lbl::before,
+html.theme-arco input[type=radio].ace + .lbl::before {
+    width: 14px;
+    min-width: 14px;
+    height: 14px;
+    line-height: 10px;   /* Bootstrap 全局 border-box：14 - 2×2 边框 = 10px 内容区 */
+    font-size: 10px;
+    color: #fff;
+    background-color: #fff;
+    border: 2px solid var(--fl-fill-3);
+    border-radius: var(--fl-radius-sm);
+    box-shadow: none;
+    margin-right: 6px;
+    transition: all .1s linear;
+}
+html.theme-arco input[type=checkbox].ace:hover + .lbl::before,
+html.theme-arco input[type=radio].ace:hover + .lbl::before,
+html.theme-arco input[type=checkbox].ace + .lbl:hover::before,
+html.theme-arco input[type=radio].ace + .lbl:hover::before { border-color: var(--fl-border-hover); }
+html.theme-arco input[type=checkbox].ace:checked + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-checkbox-2:checked + .lbl::before {
+    color: #fff;
+    background-color: var(--fl-primary);
+    border-color: var(--fl-primary);
+    box-shadow: none;
+}
+/* 单选：圆形，选中 = 主色描边 + 实心圆点 */
+html.theme-arco input[type=radio].ace + .lbl::before {
+    border-radius: 50%;
+    text-shadow: none;
+    font-size: 8px;
+    line-height: 10px;
+}
+html.theme-arco input[type=radio].ace:checked + .lbl::before {
+    color: var(--fl-primary);
+    background-color: #fff;
+    border-color: var(--fl-primary);
+    box-shadow: none;
+}
+html.theme-arco input[type=checkbox].ace:disabled + .lbl::before,
+html.theme-arco input[type=radio].ace:disabled + .lbl::before,
+html.theme-arco input[type=checkbox].ace[disabled] + .lbl::before,
+html.theme-arco input[type=radio].ace[disabled] + .lbl::before {
+    background-color: var(--fl-fill-2) !important;
+    border-color: var(--fl-fill-3) !important;
+    color: var(--fl-text-4);
+}
+html.theme-arco .ace + .lbl { color: var(--fl-text-1); }
+
+/* ======================================================================
+ * 18. 开关（input.ace.ace-switch[-5] + span.lbl，164 处）
+ *   完全按 Arco Switch 重画：
+ *     轨道 24px 高、全圆角；关 #C9CDD4 / 开 主色；滑块 16px 白色圆，距边 4px；
+ *     带文字（是/否、启/禁、男/女…，main.css 9 种 *-lbl）宽 46px：开 → 文字在左、关 → 文字在右，12px 白字；
+ *     不带自定义文字的（Ace 默认 YES/NO、ON/OFF）按新系统改为无文字 40px。
+ *   文字定位不再依赖 Ace 的"nbsp 串 + text-indent"（与字体宽度强绑定），改为：
+ *     关：direction:rtl + 右内边距 8px → 串尾的"否"贴右；开：ltr + 左内边距 → 串首的"是"贴左；溢出部分裁掉。
+ * ==================================================================== */
+html.theme-arco input[type=checkbox].ace.ace-switch {
+    width: 46px;
+    height: 24px;
+    margin: 0;
+}
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl {
+    --fl-sw-w: 46px;
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    height: 24px;
+    min-height: 24px;
+    line-height: 24px;
+    margin: 0 4px 0 0;           /* 左侧不留白：透明 input 覆盖层从 label 起点开始，需与轨道对齐 */
+    padding: 0;
+}
+/* 无自定义文字的开关：40px 纯开关 */
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl:not(.isOrNot):not(.gender):not(.report_view):not(.calcType):not(.status-lbl):not(.discount-lbl):not(.default-lbl):not(.display-lbl):not(.send-lbl) {
+    --fl-sw-w: 40px;
+}
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl:not(.isOrNot):not(.gender):not(.report_view):not(.calcType):not(.status-lbl):not(.discount-lbl):not(.default-lbl):not(.display-lbl):not(.send-lbl)::before {
+    content: "";
+}
+
+/* —— 轨道 + 文字 —— */
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-4 + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-5 + .lbl::before {
+    position: relative;
+    display: block;
+    float: left;
+    box-sizing: border-box;
+    width: var(--fl-sw-w);
+    height: 24px;
+    margin: 0;
+    padding: 0 8px 0 0;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--fl-text-4);
+    box-shadow: none;
+    color: #fff;
+    font-family: var(--fl-font);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 24px;
+    text-align: right;
+    text-indent: 0;
+    direction: rtl;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background-color .2s cubic-bezier(.34, .69, .1, 1);
+}
+html.theme-arco input[type=checkbox].ace.ace-switch:checked + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-4:checked + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-5:checked + .lbl::before {
+    padding: 0 0 0 5px;          /* 串首自带 1 个 nbsp（约 3px），合计约 8px，与 Arco 一致 */
+    background-color: var(--fl-primary);
+    border-color: var(--fl-primary);
+    text-align: left;
+    text-indent: 0;
+    direction: ltr;
+}
+/* main.css 中 switch-5 + .gender 的串首无 nbsp，补足 3px */
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-5:checked + .lbl.gender::before { padding-left: 8px; }
+
+/* —— 滑块 —— */
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl::after,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-4 + .lbl::after,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-5 + .lbl::after {
+    content: "" !important;
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: none;
+    text-shadow: none;
+    transition: left .2s cubic-bezier(.34, .69, .1, 1);
+}
+html.theme-arco input[type=checkbox].ace.ace-switch:checked + .lbl::after,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-4:checked + .lbl::after,
+html.theme-arco input[type=checkbox].ace.ace-switch.ace-switch-5:checked + .lbl::after {
+    left: calc(var(--fl-sw-w) - 20px);
+    background-color: #fff;
+}
+
+/* —— 禁用 —— */
+html.theme-arco input[type=checkbox].ace.ace-switch:disabled + .lbl,
+html.theme-arco input[type=checkbox].ace.ace-switch[disabled] + .lbl { cursor: not-allowed; }
+html.theme-arco input[type=checkbox].ace.ace-switch:disabled + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-switch[disabled] + .lbl::before {
+    background-color: var(--fl-fill-3) !important;
+    color: #fff;
+}
+html.theme-arco input[type=checkbox].ace.ace-switch:disabled:checked + .lbl::before,
+html.theme-arco input[type=checkbox].ace.ace-switch[disabled]:checked + .lbl::before {
+    background-color: var(--fl-primary-light-2) !important;
+}
+
+/* ======================================================================
+ * 19. 日期面板与下拉补全
+ * ==================================================================== */
+/* laydate */
+html.theme-arco .layui-laydate {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+}
+html.theme-arco .layui-laydate .layui-this,
+html.theme-arco .layui-laydate .layui-this > div {
+    background-color: var(--fl-primary) !important;
+    color: #fff !important;
+    border-radius: 50%;
+}
+html.theme-arco .layui-laydate-content td.laydate-selected { background-color: var(--fl-primary-light); }
+html.theme-arco .layui-laydate-footer span:hover,
+html.theme-arco .layui-laydate-header i:hover,
+html.theme-arco .layui-laydate-header span:hover { color: var(--fl-primary); }
+html.theme-arco .layui-laydate-footer span { border-radius: var(--fl-radius-sm); }
+html.theme-arco .laydate-footer-btns span[lay-type=confirm] { color: var(--fl-primary); }
+
+/* bootstrap-datepicker / daterangepicker */
+html.theme-arco .datepicker.dropdown-menu,
+html.theme-arco .daterangepicker {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+}
+html.theme-arco .datepicker td.active,
+html.theme-arco .datepicker td.active:hover,
+html.theme-arco .datepicker td span.active,
+html.theme-arco .daterangepicker td.active,
+html.theme-arco .daterangepicker td.active:hover {
+    background: var(--fl-primary) !important;
+    color: #fff !important;
+    text-shadow: none;
+    border-radius: 50%;
+}
+html.theme-arco .daterangepicker td.in-range { background: var(--fl-primary-light); color: var(--fl-text-1); }
+html.theme-arco .daterangepicker .ranges li.active,
+html.theme-arco .daterangepicker .ranges li:hover {
+    background: var(--fl-primary);
+    border-color: var(--fl-primary);
+    color: #fff;
+}
+html.theme-arco .daterangepicker .ranges li {
+    color: var(--fl-text-1);
+    border-color: var(--fl-border);
+    border-radius: var(--fl-radius-sm);
+    background: var(--fl-fill-1);
+}
+
+/* typeahead 自动补全下拉（com.typeahead，229 处）：沿用 .dropdown-menu 卡片样式，选中项浅主色 */
+html.theme-arco .typeahead.dropdown-menu > .active > a,
+html.theme-arco .typeahead.dropdown-menu > li > a:hover,
+html.theme-arco .tt-suggestion.tt-is-under-cursor,
+html.theme-arco .tt-suggestion:hover {
+    background: var(--fl-primary-light) !important;
+    color: var(--fl-primary) !important;
+}
+html.theme-arco .tt-dropdown-menu {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1);
+}
+
+} /* @media screen —— 第 4 批 */
+
+/* ######################################################################
+ * 第 5 批：详情页卡片 / 页内标签 / 状态标签 / 提示条 / 首页 / 登录页
+ *   对齐 Arco Card / Tabs(line) / Tag(浅色) / Alert / Badge：
+ *     卡片 = 白底 + 1px #E5E6EB + 6px 圆角，标题栏白底 16px/500、底部细线；
+ *     .widget-box.transparent（无框卡片，119 处）= 只留标题 + 细线；
+ *     header-color-* 彩色标题栏统一回白色；
+ *     状态标签 label-* = Arco 浅色 Tag（浅底 + 同色字，2px 圆角，12px）；
+ *     提示条 alert-* = Arco Alert（浅色底、无边框、4px 圆角）。
+ * #################################################################### */
+@media screen {
+
+/* ======================================================================
+ * 20. 卡片（widget-box）
+ * ==================================================================== */
+html.theme-arco .widget-box {
+    margin: 0 0 16px;
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius-lg);
+    background: #fff;
+    box-shadow: none;
+}
+html.theme-arco .widget-box > .widget-header,
+html.theme-arco .widget-box > .widget-header[class*="header-color-"],
+html.theme-arco .widget-header-flat {
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 0 16px;
+    background: #fff !important;
+    background-image: none !important;
+    filter: none;
+    border: none;
+    border-bottom: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius-lg) var(--fl-radius-lg) 0 0;
+    color: var(--fl-text-1);
+}
+html.theme-arco .widget-box > .widget-header-small { min-height: 40px; }
+html.theme-arco .widget-header > h3,
+html.theme-arco .widget-header > h4,
+html.theme-arco .widget-header > h5,
+html.theme-arco .widget-header > h6,
+html.theme-arco .widget-header .widget-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 46px;
+    color: var(--fl-text-1) !important;
+}
+html.theme-arco .widget-header-small > h4,
+html.theme-arco .widget-header-small > h5,
+html.theme-arco .widget-header-small > h6 { font-size: 14px; line-height: 40px; }
+html.theme-arco .widget-header > h4 > [class*="icon-"],
+html.theme-arco .widget-header > h5 > [class*="icon-"] { color: var(--fl-text-3) !important; margin-right: 6px; }
+html.theme-arco .widget-header > h4.lighter,
+html.theme-arco .widget-header > h5.lighter { font-weight: 500; }
+
+html.theme-arco .widget-toolbar { line-height: 46px; padding: 0 0 0 12px; }
+html.theme-arco .widget-header-small .widget-toolbar { line-height: 40px; }
+html.theme-arco .widget-toolbar > a,
+html.theme-arco .widget-toolbar > a > [class*="icon-"],
+html.theme-arco .widget-toolbar .moreLink { color: var(--fl-text-3); font-size: 14px; }
+html.theme-arco .widget-toolbar > a:hover,
+html.theme-arco .widget-toolbar > a:hover > [class*="icon-"],
+html.theme-arco .widget-toolbar .moreLink:hover { color: var(--fl-primary); }
+
+html.theme-arco .widget-box > .widget-body {
+    border: none;
+    background: transparent;
+    border-radius: 0 0 var(--fl-radius-lg) var(--fl-radius-lg);
+}
+html.theme-arco .widget-box .widget-main { padding: 16px; }
+
+/* 无框卡片：去外框，只保留标题与细线 */
+html.theme-arco .widget-box.transparent {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+html.theme-arco .widget-box.transparent > .widget-header {
+    padding: 0 4px;
+    border-radius: 0;
+    background: transparent !important;
+}
+html.theme-arco .widget-box.transparent .widget-main { padding: 12px 4px; }
+
+/* ======================================================================
+ * 21. 页面标题（$.fn.statement 注入的 .page-header）
+ * ==================================================================== */
+html.theme-arco .page-header {
+    margin: 0 0 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--fl-border);
+}
+html.theme-arco .page-header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--fl-text-1);
+}
+html.theme-arco .page-header h1 small {
+    font-size: 14px;
+    color: var(--fl-text-3);
+}
+
+/* ======================================================================
+ * 22. 页内标签页（详情页 nav-tabs，#homeNav 已在第 2 批单独处理）
+ *   Arco line 型：文字标签 + 选中主色 2px 下划线，内容区不加框
+ * ==================================================================== */
+html.theme-arco .nav-tabs:not(#homeNav) {
+    top: 0;
+    border-bottom: 1px solid var(--fl-border);
+    padding-left: 0 !important;
+}
+html.theme-arco .nav-tabs:not(#homeNav) > li > a,
+html.theme-arco .nav-tabs:not(#homeNav) > li > a:focus {
+    margin: 0 24px 0 0;
+    padding: 8px 2px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0 !important;
+    background: transparent;
+    color: var(--fl-text-2);
+    font-size: 14px;
+    line-height: 22px;
+    box-shadow: none;
+}
+html.theme-arco .nav-tabs:not(#homeNav) > li > a:hover {
+    background: transparent;
+    border-color: transparent;
+    color: var(--fl-text-1);
+}
+html.theme-arco .nav-tabs:not(#homeNav) > li.active > a,
+html.theme-arco .nav-tabs:not(#homeNav) > li.active > a:hover,
+html.theme-arco .nav-tabs:not(#homeNav) > li.active > a:focus {
+    margin-top: 0;
+    border: none;
+    border-bottom: 2px solid var(--fl-primary);
+    background: transparent;
+    color: var(--fl-primary);
+    font-weight: 500;
+    box-shadow: none;
+}
+html.theme-arco .nav-tabs:not(#homeNav) > li > a > .badge { margin-left: 4px; }
+html.theme-arco .tabbable > .tab-content:not(.flpage) {
+    border: none;
+    padding: 16px 0;
+}
+
+/* ======================================================================
+ * 23. 状态标签（.label-*，Arco 浅色 Tag）与徽标（.badge）
+ * ==================================================================== */
+html.theme-arco .label {
+    padding: 0 8px;
+    font-size: 12px;
+    line-height: 20px;
+    height: auto;
+    border-radius: var(--fl-radius-sm);
+    font-weight: 400;
+    text-shadow: none;
+    color: var(--fl-text-2);
+    background-color: var(--fl-fill-2) !important;
+}
+html.theme-arco .label.arrowed:before,
+html.theme-arco .label.arrowed-in:before,
+html.theme-arco .label.arrowed-right:after,
+html.theme-arco .label.arrowed-in-right:after { display: none; }
+html.theme-arco .label-primary,
+html.theme-arco .label-info,
+html.theme-arco .label-light   { color: var(--fl-primary); background-color: var(--fl-primary-light) !important; }
+html.theme-arco .label-success { color: var(--fl-success); background-color: var(--fl-success-light) !important; }
+html.theme-arco .label-warning,
+html.theme-arco .label-yellow  { color: var(--fl-warning); background-color: var(--fl-warning-light) !important; }
+html.theme-arco .label-danger,
+html.theme-arco .label-important,
+html.theme-arco .label-pink    { color: var(--fl-danger);  background-color: var(--fl-danger-light)  !important; }
+html.theme-arco .label-purple  { color: #722ED1;           background-color: #F5E8FF !important; }
+html.theme-arco .label-grey,
+html.theme-arco .label-default { color: var(--fl-text-2);  background-color: var(--fl-fill-2) !important; }
+html.theme-arco .label-inverse { color: #fff;              background-color: var(--fl-text-2) !important; }
+html.theme-arco .label-lg  { line-height: 22px; padding: 0 10px; font-size: 13px; }
+html.theme-arco .label-xlg { line-height: 26px; padding: 0 12px; font-size: 14px; }
+
+html.theme-arco .badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    text-shadow: none;
+    background-color: var(--fl-danger) !important;
+    color: #fff;
+}
+html.theme-arco .badge-primary,
+html.theme-arco .badge-info    { background-color: var(--fl-primary) !important; }
+html.theme-arco .badge-success { background-color: var(--fl-success) !important; }
+html.theme-arco .badge-warning,
+html.theme-arco .badge-yellow  { background-color: var(--fl-warning) !important; }
+html.theme-arco .badge-grey    { background-color: var(--fl-text-4) !important; }
+
+/* ======================================================================
+ * 24. 提示条（.alert-*，Arco Alert 浅色型）
+ * ==================================================================== */
+html.theme-arco .alert {
+    padding: 8px 16px;
+    border: none;
+    border-radius: var(--fl-radius);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--fl-text-1);
+}
+html.theme-arco .alert-info    { background-color: var(--fl-primary-light); }
+html.theme-arco .alert-success { background-color: var(--fl-success-light); }
+html.theme-arco .alert-warning,
+html.theme-arco .alert-block   { background-color: var(--fl-warning-light); }
+html.theme-arco .alert-danger,
+html.theme-arco .alert-error   { background-color: var(--fl-danger-light); }
+html.theme-arco .alert .close { top: 0; right: -6px; color: var(--fl-text-2); opacity: .8; text-shadow: none; }
+html.theme-arco .alert-info > [class*="icon-"]:first-child    { color: var(--fl-primary); }
+html.theme-arco .alert-success > [class*="icon-"]:first-child { color: var(--fl-success); }
+html.theme-arco .alert-warning > [class*="icon-"]:first-child { color: var(--fl-warning); }
+html.theme-arco .alert-danger > [class*="icon-"]:first-child  { color: var(--fl-danger); }
+
+/* ======================================================================
+ * 25. 首页（home-antv.html：通知/活动卡片、快捷入口 btn-app）
+ * ==================================================================== */
+html.theme-arco #homePage .declare[style*="border-left"] { border-left-color: var(--fl-border) !important; }
+html.theme-arco #homePage .profile-feed .profile-activity {
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--fl-border);
+    border-top: none;
+}
+html.theme-arco #homePage .profile-feed .profile-activity:hover { background: var(--fl-fill-1); }
+
+/* 图标按钮 btn-app（报价/收款/排期/创建/返回/提交等，60 处）
+ *   Ace 原样：彩色渐变方块（background-image !important）+ 白字 + 12px 圆角 + 18px 字。
+ *   新版：Arco 浅色按钮 —— 浅色底 + 同色图标 + 深色文字，8px 圆角，图标在上文字在下居中；
+ *   必须用 background-image:none !important 才能去掉 Ace 的渐变；
+ *   第 1 批的普通按钮尺寸规则（padding/line-height）在这里整体还原为图标按钮的布局。 */
+html.theme-arco .btn.btn-app {
+    --fl-app-bg: var(--fl-primary-light);
+    --fl-app-fg: var(--fl-primary);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    vertical-align: top;
+    width: 88px;
+    min-height: 76px;
+    margin: 4px;
+    padding: 10px 4px;
+    border: none !important;
+    border-radius: 8px !important;
+    background: var(--fl-app-bg) !important;
+    background-image: none !important;
+    filter: none;
+    box-shadow: none;
+    color: var(--fl-text-1) !important;
+    text-shadow: none !important;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    white-space: nowrap;
+    transition: background-color .15s, box-shadow .15s, transform .15s;
+}
+html.theme-arco .btn.btn-app.btn-sm { width: 76px; min-height: 68px; padding: 8px 4px; }
+html.theme-arco .btn.btn-app.btn-xs { width: 64px; min-height: 56px; padding: 6px 2px; font-size: 12px; }
+html.theme-arco .btn.btn-app.btn-lg { width: 104px; min-height: 88px; font-size: 14px; }
+
+/* 图标：统一尺寸，忽略页面上的 bigger-160/230 放大类 */
+html.theme-arco .btn.btn-app > [class*="icon-"],
+html.theme-arco .btn.btn-app > .fa {
+    display: block;
+    margin: 0 !important;
+    font-size: 22px !important;
+    line-height: 1;
+    color: var(--fl-app-fg) !important;
+}
+html.theme-arco .btn.btn-app.btn-sm > [class*="icon-"] { font-size: 20px !important; }
+html.theme-arco .btn.btn-app.btn-xs > [class*="icon-"] { font-size: 18px !important; }
+html.theme-arco .btn.btn-app > span,
+html.theme-arco .btn.btn-app > br + * { color: var(--fl-text-1); }
+html.theme-arco .btn.btn-app > br { display: none; }
+
+/* 颜色：按原颜色类取对应的 Arco 浅色 */
+html.theme-arco .btn.btn-app.btn-default,
+html.theme-arco .btn.btn-app.btn-grey,
+html.theme-arco .btn.btn-app.btn-light,
+html.theme-arco .btn.btn-app.btn-white,
+html.theme-arco .btn.btn-app.btn-inverse { --fl-app-bg: var(--fl-fill-2);         --fl-app-fg: var(--fl-text-2); }
+html.theme-arco .btn.btn-app.btn-success { --fl-app-bg: var(--fl-success-light); --fl-app-fg: var(--fl-success); }
+html.theme-arco .btn.btn-app.btn-warning,
+html.theme-arco .btn.btn-app.btn-yellow  { --fl-app-bg: var(--fl-warning-light); --fl-app-fg: var(--fl-warning); }
+html.theme-arco .btn.btn-app.btn-danger,
+html.theme-arco .btn.btn-app.btn-pink    { --fl-app-bg: var(--fl-danger-light);  --fl-app-fg: var(--fl-danger); }
+html.theme-arco .btn.btn-app.btn-purple  { --fl-app-bg: #F5E8FF;                 --fl-app-fg: #722ED1; }
+
+/* 悬停：底色加深一档 + 轻微上浮；按下还原 */
+html.theme-arco .btn.btn-app:hover,
+html.theme-arco .btn.btn-app:focus {
+    background: var(--fl-app-bg) !important;
+    background-image: none !important;
+    box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .04), 0 4px 10px rgba(0, 0, 0, .06);
+    transform: translateY(-1px);
+}
+html.theme-arco .btn.btn-app:active { transform: none; box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .08); }
+html.theme-arco .btn.btn-app.disabled,
+html.theme-arco .btn.btn-app[disabled] { opacity: .45; transform: none; box-shadow: none; }
+
+/* 首页快捷入口（btn-fastlink）：透明底，悬停浅灰 */
+html.theme-arco .btn.btn-app.btn-fastlink { --fl-app-bg: transparent; --fl-app-fg: var(--fl-primary); }
+html.theme-arco .btn.btn-app.btn-fastlink:hover { --fl-app-bg: var(--fl-fill-1); }
+
+html.theme-arco .btn.btn-app > .badge,
+html.theme-arco .btn.btn-app > .label { position: absolute; top: -6px; right: -6px; }
+
+} /* @media screen —— 第 5 批（主框架内） */
+
+
+/* ######################################################################
+ * 第 5 批：登录页（login.html + css/login.css）
+ *   login.html 已按新系统同款结构实现（左横幅 + 右"欢迎登录"+ 标签 + 表单），
+ *   这里只把配色与尺寸对齐 view-decoration-pc/src/views/login：
+ *     左侧浅蓝渐变 #E8F4FF→#F5FAFF（原紫色渐变）、深色文案；
+ *     右侧 40%（最小 500px），表单装进 440px 白卡片（14px 圆角 + 阴影）；
+ *     标题 30px/600 #000，副标题 15px/500 #666；标签 16px/600 #000，选中 4px #008CFF 圆角下划线；
+ *     输入框 46px / 6px 圆角 / 16px 字；登录按钮 #008CFF 实心 4px 圆角（原紫色渐变）。
+ * #################################################################### */
+@media screen {
+
+html.theme-arco .login-left {
+    background: linear-gradient(135deg, #E8F4FF 0%, #F5FAFF 100%);
+    color: var(--fl-text-1);
+}
+html.theme-arco .login-left .brand-text { color: var(--fl-text-1); font-weight: 500; }
+html.theme-arco .login-left .brand-tag  { background: rgba(0, 140, 255, .1); color: #008CFF; }
+html.theme-arco .login-left .slogan-title {
+    color: var(--fl-text-1);
+    text-shadow: none;
+}
+html.theme-arco .login-left .slogan-subtitle { color: var(--fl-text-2); opacity: 1; font-weight: 400; }
+html.theme-arco .login-left .showcase-image img { filter: drop-shadow(0 20px 40px rgba(0, 80, 160, .15)); }
+
+html.theme-arco .login-right {
+    width: 40%;
+    min-width: 500px;
+    padding: 40px 30px 60px;
+    align-items: center;
+}
+/* 标题区 + 表单卡片统一宽度 440px */
+html.theme-arco .login-right .login-header,
+html.theme-arco .login-right .login-card { width: 440px; max-width: 100%; }
+html.theme-arco .login-right .login-header { margin-bottom: 54px; }
+html.theme-arco .login-right .login-title {
+    font-size: 30px;
+    font-weight: 600;
+    color: #000;
+}
+html.theme-arco .login-right .login-subtitle {
+    margin-top: 18px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #666;
+}
+
+/* 登录卡片：标签 + 表单（login.html 中的 .login-card 容器） */
+html.theme-arco .login-right .login-card {
+    min-height: 458px;
+    padding: 48px 30px 30px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0 10px 0 rgba(0, 0, 0, .15);
+}
+html.theme-arco .login-right .login-tabs {
+    gap: 30px;
+    margin: 0 0 20px;
+    padding: 0;
+    border: none;
+}
+html.theme-arco .login-right .login-tab {
+    width: 90px;
+    padding: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+}
+html.theme-arco .login-right .login-tab::after {
+    content: "";
+    display: block;
+    position: static;
+    width: 100%;
+    height: 4px;
+    margin-top: 10px;
+    border-radius: 2px;
+    background: transparent;
+}
+html.theme-arco .login-right .login-tab.active { color: #000; }
+html.theme-arco .login-right .login-tab.active::after { background: #008CFF; }
+html.theme-arco .login-right .login-form-area { padding-top: 15px; }
+
+html.theme-arco .login-right .form-group { margin-bottom: 18px; }
+html.theme-arco .login-right .form-input,
+html.theme-arco .login-right .verify-code { height: 46px; }
+html.theme-arco .login-right .form-input {
+    border-radius: 6px;
+    font-size: 16px;
+    color: var(--fl-text-1);
+}
+html.theme-arco .login-right .form-input::placeholder { color: #999; }
+html.theme-arco .login-right .form-input:focus {
+    border-color: #008CFF;
+    box-shadow: 0 0 0 2px rgba(0, 140, 255, .12);
+}
+html.theme-arco .login-right .form-input-icon { color: #000; }
+html.theme-arco .login-right .verify-code { border-radius: 6px; }
+
+html.theme-arco .login-right .btn-login {
+    height: 46px;
+    border: none;
+    border-radius: 4px;
+    background: #008CFF;
+    font-size: 16px;
+    font-weight: 500;
+    box-shadow: none;
+    transform: none;
+}
+html.theme-arco .login-right .btn-login:hover  { background: #0080E6; box-shadow: none; transform: none; }
+html.theme-arco .login-right .btn-login:active { background: #0073CC; }
+html.theme-arco .login-right .btn-experience {
+    height: 46px;
+    border: 1px solid #008CFF;
+    border-radius: 4px;
+    color: #008CFF;
+    font-size: 16px;
+}
+html.theme-arco .login-right .btn-experience:hover { background: rgba(0, 140, 255, .06); }
+html.theme-arco .login-right .qrcode-refresh span[style*="color"] { color: #008CFF !important; }
+html.theme-arco .login-right .error-msg { color: var(--fl-danger); }
+html.theme-arco .login-footer { color: #999; }
+
+@media (max-width: 1024px) {
+    html.theme-arco .login-right { width: 100%; min-width: 0; }
+}
+
+} /* @media screen —— 第 5 批（登录页） */

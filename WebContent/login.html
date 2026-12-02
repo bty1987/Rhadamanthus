@@ -12,6 +12,18 @@
     <script>
         var csses = "";
         csses += '<link rel="stylesheet" href="assets/altogether/css/font-awesome.min.css" />'
+        /* 新版视觉(对齐 view-decoration-pc)：与 index.html 共用开关 localStorage.fl_theme_arco，URL ?theme=arco / ?theme=ace 切换 */
+        csses += '<link rel="stylesheet" href="css/arco-theme.css?v=20261202" />';
+        (function () {
+            try {
+                var m = /[?&]theme=(arco|ace)\b/.exec(location.search);
+                if (m) window.localStorage.setItem('fl_theme_arco', m[1] == 'arco' ? '1' : '0');
+                if (window.localStorage.getItem('fl_theme_arco') == '1') {
+                    document.documentElement.className += ' theme-arco';
+                }
+            } catch (e) {
+            }
+        })();
         document.write(csses);
     </script>
 </head>
@@ -48,6 +60,8 @@
                 <div class="login-subtitle" data-i18n="page.common.login.subtitle">使用方林账号，开启管理化工作时代。</div>
             </div>
 
+            <!-- 登录卡片(标签 + 表单)：旧样式下无任何样式，新版样式下为白色圆角卡片 -->
+            <div class="login-card">
             <!-- Tab 切换 -->
             <div class="login-tabs">
                 <div class="login-tab" data-tab="qrcode" data-i18n="page.common.login.qrcodeDing">钉钉扫码</div>
@@ -149,6 +163,7 @@
                     </form>
                 </div>
             </div>
+            </div><!-- /.login-card -->
 
             <!-- 底部信息 -->
             <div class="login-footer" data-i18n="page.common.login.footer">
