@@ -2,6 +2,7 @@ package com.fanglin.core.dao.impl;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -19,6 +20,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StringType;
@@ -121,6 +123,72 @@ public abstract class GenericDaoImpl implements GenericDao {
 
 	protected Criteria createCriteria(Class<?> clazz) {
 		return session().createCriteria(clazz);
+	}
+
+	/**
+	 * 多值IN条件统一构建(searcher selectMultiple提交 data=逗号串): DAO按字段类型四选一调用;
+	 * 空串/全空元素=条件不生效返恒真1=1, 取反(not in)由调用方包 Restrictions.not;
+	 * 元素按指定类型解析(Hibernate in按属性类型绑定, 元素类型须与列匹配), 解析失败上抛由拦截器统一转JSON
+	 */
+	public static Criterion inShortValues(String propertyName, String data) {
+
+		return inValues(propertyName, data, new ValueParser<Short>() {
+			public Short parse(String item) {
+				return Short.valueOf(item);
+			}
+		});
+	}
+
+	public static Criterion inIntValues(String propertyName, String data) {
+
+		return inValues(propertyName, data, new ValueParser<Integer>() {
+			public Integer parse(String item) {
+				return Integer.valueOf(item);
+			}
+		});
+	}
+
+	public static Criterion inLongValues(String propertyName, String data) {
+
+		return inValues(propertyName, data, new ValueParser<Long>() {
+			public Long parse(String item) {
+				return Long.valueOf(item);
+			}
+		});
+	}
+
+	public static Criterion inStringValues(String propertyName, String data) {
+
+		return inValues(propertyName, data, new ValueParser<String>() {
+			public String parse(String item) {
+				return item;
+			}
+		});
+	}
+
+	private static Criterion inValues(String propertyName, String data, ValueParser<?> parser) {
+
+		List<Object> values = new ArrayList<Object>();
+
+		if (data != null && data.trim().length() > 0) {
+
+			for (String part : data.split(",")) {
+
+				String item = part.trim();
+
+				if (item.length() > 0) values.add(parser.parse(item));
+			}
+		}
+
+		if (values.isEmpty()) {
+			return Restrictions.sqlRestriction("1=1");
+		}
+
+		return Restrictions.in(propertyName, values);
+	}
+
+	public interface ValueParser<T> {
+		T parse(String item);
 	}
 
 	@Override

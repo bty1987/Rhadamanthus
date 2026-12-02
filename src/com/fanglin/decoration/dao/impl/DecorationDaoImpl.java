@@ -12,7 +12,6 @@
 package com.fanglin.decoration.dao.impl;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -418,22 +417,8 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 			} else if ("decoration.status".equals(field)) {
 				query.add(query.getCriterion(String.format("%sstatus", prefix), Short.valueOf(data), op));
 			} else if ("decoration.statuses".equals(field)) {
-				// 多选状态: data逗号串(searcher selectMultiple提交)优先, 兼容历史shorts列表路径; 均空=条件不生效
-				List<Short> statuses = filter.getShorts();
-
-				if ((statuses == null || statuses.isEmpty()) && data != null && data.trim().length() > 0) {
-
-					statuses = new ArrayList<Short>();
-
-					for (String status : data.split(",")) {
-
-						if (status.trim().length() > 0) statuses.add(Short.valueOf(status.trim()));
-					}
-				}
-
-				if (statuses != null && statuses.size() > 0) {
-					query.add(Restrictions.in(String.format("%sstatus", prefix), statuses));
-				}
+				// 多选状态: data逗号串(searcher selectMultiple提交)统一走inShortValues, 空串=条件不生效
+				query.add(inShortValues(String.format("%sstatus", prefix), data));
 			} else if ("decoration.otherStatus".equals(field)) {
 				query.add(query.getCriterion(String.format("%sotherStatus", prefix), data, "and"));
 			} else if ("decoration.designer.userId".equals(field)) {
