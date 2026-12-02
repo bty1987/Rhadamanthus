@@ -36,6 +36,26 @@ public class HouseAction extends BaseListAction {
 
 	private HouseVO house;
 
+	private String houseNumber;
+
+	private String orderId;
+
+	public String getHouseNumber() {
+		return houseNumber;
+	}
+
+	public void setHouseNumber(String houseNumber) {
+		this.houseNumber = houseNumber;
+	}
+
+	public String getOrderId() {
+		return orderId;
+	}
+
+	public void setOrderId(String orderId) {
+		this.orderId = orderId;
+	}
+
 	@Action(value = "pageHouse", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String pageHouse() throws FLException {
 
@@ -48,6 +68,15 @@ public class HouseAction extends BaseListAction {
 	public String queryHouseByHid() throws FLException {
 
 		house = houseService.queryHouseByHid(house);
+
+		return SUCCESS;
+	}
+
+	// 楼号明文口(operation through=0 强权限, 每次查询留痕 housenumberrecord)
+	@Action(value = "queryHouseNumberForPlaintext", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryHouseNumberForPlaintext() throws FLException {
+
+		houseNumber = houseService.queryHouseNumberForPlaintext(house, orderId, queryUserId(), queryCompany());
 
 		return SUCCESS;
 	}

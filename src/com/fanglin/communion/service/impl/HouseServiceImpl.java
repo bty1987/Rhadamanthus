@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.communion.dao.HouseDao;
+import com.fanglin.communion.dao.HouseNumberRecordDao;
 import com.fanglin.communion.dao.VillageDao;
+import com.fanglin.communion.po.HouseNumberRecordPO;
 import com.fanglin.communion.po.HousePO;
 import com.fanglin.communion.po.VillagePO;
 import com.fanglin.communion.service.HouseService;
@@ -32,6 +34,12 @@ public class HouseServiceImpl implements HouseService {
 	private HouseDao houseDao;
 
 	@Autowired
+	private HouseNumberRecordDao houseNumberRecordDao;
+
+	@Autowired
+	private com.fanglin.personel.dao.UserDao userDao;
+
+	@Autowired
 	private VillageDao villageDao;
 
 	@Override
@@ -45,6 +53,23 @@ public class HouseServiceImpl implements HouseService {
 		}
 
 		paging.setData(houseVOs);
+	}
+
+	@Override
+	public String queryHouseNumberForPlaintext(HouseVO houseVO, String orderId, String userId, Integer company) throws FLException {
+
+		HousePO housePO = houseDao.get(houseVO.getHid());
+
+		if (housePO == null) {
+			throw new FLException(320002, "房产不存在");
+		}
+
+		String houseNumber = com.fanglin.core.security.SensitiveDataHelper.decrypt(housePO.getHouseNumber());
+
+		// 查询留痕: 可追溯谁查了哪栋楼(照 queryCustomerForPhone 的 customerRecord 家法)
+		houseNumberRecordDao.save(new HouseNumberRecordPO((int) housePO.getHid(), orderId, HouseNumberRecordPO.TYPE_QUERY_INT, userDao.queryUserByUserId(userId).getUid(), company));
+
+		return houseNumber;
 	}
 
 	@Override

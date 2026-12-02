@@ -13,6 +13,8 @@ public interface HouseService {
 
 	public HouseVO queryHouseByHid(HouseVO house) throws FLException;
 
+	public String queryHouseNumberForPlaintext(HouseVO house, String orderId, String userId, Integer company) throws FLException;
+
 	public HouseVO queryHouseByNoAHnum(HouseVO houseVO, Integer company) throws FLException;
 
 	public int addHouse(HouseVO house, Integer company) throws FLException;
