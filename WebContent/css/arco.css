@@ -1,9 +1,9 @@
 /*!
- * arco-theme.css —— WebContent 新版视觉（对齐 view-decoration-pc / Arco Design）
+ * arco.css —— WebContent 新版视觉（对齐 view-decoration-pc / Arco Design）
  *
  * 作用域：所有规则挂在 html.theme-arco 下，未开启时对旧样式零影响。
- * 开关：index.html 头部脚本读取 localStorage.fl_theme_arco（'1' 开启），
- *       URL 参数 ?theme=arco / ?theme=ace 可写入开关；用户菜单"新版样式"可切换。
+ * 开关：页面模板 arco（设置 → 页面模板"新版"），index.html / login.html <head> 头部判定后加 html.theme-arco；
+ *       standalone.html 固定开启。改样式后递增三处引用的 ?v= 版本号。
  * 打印：@media print 下不生效（规则均包在 @media screen 内）。
  *
  * 分批：
@@ -2643,3 +2643,138 @@ html.theme-arco .layui-layer.fl-layer-drawer .layui-layer-title {
 html.theme-arco .layui-layer.fl-layer-drawer .layui-layer-content { overflow-x: hidden; }
 
 } /* @media screen —— 第 8 批（popup4page → 抽屉） */
+
+/* ######################################################################
+ * 第 9 批：装修单详情页（views/decoration/decoration4detail.html，根容器 #decorationDetail）各信息节点
+ *   节点由 js/utils/decorationPageUtils.js 动态生成：顶部 fuelux 步骤条（ul.wizard-steps）+ 各节点面板（.step-pane）。
+ *   参照 Arco Steps / Statistic / Card：
+ *     步骤条 = 28px 圆形序号 + 1px 连线，当前节点主色实心，其余节点浅灰（Ace 把全部节点标为 complete，不显示对勾）；
+ *     统计块（预付款/已收款/积分）= 灰色小标题 + 24px 深色数值，竖分隔线改浅灰；
+ *     活动节点分组标题（内联 24px 蓝字）= 16px 深色 + 主色左竖条；页签链接去掉内联蓝色。
+ *   全部限定在 #decorationDetail 内，不影响其他使用步骤条的页面（施工/监理/楼盘进度等）。
+ * #################################################################### */
+@media screen {
+
+/* ---------- 外框：去掉 Ace 无框卡片的留白，节点区与操作栏之间用细线 ---------- */
+html.theme-arco #decorationDetail > .row > .col-xs-12 > .row-fluid > .span12 > .widget-box > .widget-body > .widget-main { padding: 8px 0 0; }
+html.theme-arco #decorationDetail .widget-main > hr { margin: 16px 0; border-top: 1px solid var(--fl-border); }
+
+/* ---------- 步骤条（Arco Steps 小尺寸，可点击切换节点） ---------- */
+html.theme-arco #decorationDetail .wizard-steps li:before {
+    top: 14px;
+    height: 0;
+    border-top: 1px solid var(--fl-border);
+}
+html.theme-arco #decorationDetail .wizard-steps li .step {
+    width: 28px;
+    height: 28px;
+    line-height: 26px;
+    border: 1px solid var(--fl-fill-2);
+    background-color: var(--fl-fill-2);
+    color: var(--fl-text-2);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .2s, border-color .2s, color .2s;
+}
+html.theme-arco #decorationDetail .wizard-steps li.complete .step:before { display: none; }   /* 去 Ace 对勾遮罩，露出序号 */
+html.theme-arco #decorationDetail .wizard-steps li.complete:hover .step {
+    transform: none;
+    border-color: var(--fl-primary-light-2);
+    background-color: var(--fl-primary-light);
+    color: var(--fl-primary);
+}
+html.theme-arco #decorationDetail .wizard-steps li.complete:before,
+html.theme-arco #decorationDetail .wizard-steps li.complete:hover:before,
+html.theme-arco #decorationDetail .wizard-steps li.active:before { border-color: var(--fl-border); }
+html.theme-arco #decorationDetail .wizard-steps li.active .step,
+html.theme-arco #decorationDetail .wizard-steps li.active:hover .step {
+    border-color: var(--fl-primary);
+    background-color: var(--fl-primary);
+    color: #fff;
+}
+html.theme-arco #decorationDetail .wizard-steps li .title {
+    margin-top: 8px;
+    color: var(--fl-text-2);
+    font-size: 14px;
+    line-height: 22px;
+}
+html.theme-arco #decorationDetail .wizard-steps li.complete:hover .title { color: var(--fl-primary); cursor: pointer; }
+html.theme-arco #decorationDetail .wizard-steps li.active .title { color: var(--fl-text-1); font-weight: 500; }
+
+/* ---------- 节点面板 ---------- */
+html.theme-arco #decorationDetail .step-content .step-pane { padding: 8px 0 16px; }
+html.theme-arco #decorationDetail .step-pane > hr,
+html.theme-arco #decorationDetail .step-pane .col-md-12.hr { border-color: var(--fl-border); }
+html.theme-arco #decorationDetail .wizard-actions { padding-top: 0; }
+
+/* 节点内分组标题：报价版本 / 预签产品（h3 > strong.blue） */
+html.theme-arco #decorationDetail .step-pane h3 > strong.blue {
+    color: var(--fl-text-1) !important;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+/* 活动节点分组标题（装修活动 / 装修活动物品 / 销售活动物品 / 会员活动物品：内联 24px 蓝字） */
+html.theme-arco #decorationDetail .step-pane div[style*="font-size: 24px"] {
+    margin: 16px 0 8px 15px !important;
+    padding: 0 0 0 8px !important;
+    border-left: 3px solid var(--fl-primary);
+    color: var(--fl-text-1) !important;
+    font-size: 16px !important;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+/* 页签（报价分组 / 主材单据等）：去掉内联 #4383b4，交给第 22 批 line 型页签配色 */
+html.theme-arco #decorationDetail .step-pane .nav-tabs > li > a { color: var(--fl-text-2) !important; }
+html.theme-arco #decorationDetail .step-pane .nav-tabs > li > a > strong { font-weight: 400; }
+html.theme-arco #decorationDetail .step-pane .nav-tabs > li > a:hover { color: var(--fl-text-1) !important; }
+html.theme-arco #decorationDetail .step-pane .nav-tabs > li.active > a { color: var(--fl-primary) !important; }
+html.theme-arco #decorationDetail .step-pane .nav-tabs > li.active > a > strong { font-weight: 500; }
+
+/* ---------- 统计块（Arco Statistic）：预付款 / 已收款项 / 积分 ---------- */
+html.theme-arco #decorationDetail .step-pane div[style*="border-left: 1px solid rgb(227, 227, 227)"] {
+    border-left-color: var(--fl-border) !important;
+    padding: 4px 16px;
+}
+html.theme-arco #decorationDetail .step-pane h5.bigger-110.center {
+    margin: 0 0 4px;
+    color: var(--fl-text-3);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+}
+html.theme-arco #decorationDetail .step-pane h2.oid.bigger.center {
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+}
+html.theme-arco #decorationDetail .step-pane h2.oid.bigger.center > b.blue {
+    color: var(--fl-text-1) !important;
+    font-weight: 500;
+}
+html.theme-arco #decorationDetail .step-pane h2.oid + a { color: var(--fl-primary); }
+
+/* ---------- 图纸信息节点：方案状态 / 现场拍摄 / 缩略图 / 文件 ---------- */
+html.theme-arco #decorationDetail #pictureStatusRow > strong { font-weight: 400; color: var(--fl-text-2); }
+html.theme-arco #decorationDetail .liveShot {
+    border-top-color: var(--fl-border) !important;
+    padding-top: 12px;
+}
+html.theme-arco #decorationDetail .liveShot h5 > strong { color: var(--fl-text-1); font-weight: 500; }
+html.theme-arco #decorationDetail .ace-thumbnails > li {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    overflow: hidden;
+}
+html.theme-arco #decorationDetail .ace-thumbnails > li:hover { border-color: var(--fl-primary-light-2); }
+html.theme-arco #decorationDetail .infobox-container .infobox {
+    border: 1px solid var(--fl-border);
+    border-radius: var(--fl-radius);
+    background: #fff;
+    box-shadow: none;
+}
+html.theme-arco #decorationDetail .infobox-container .infobox:hover { border-color: var(--fl-primary-light-2); }
+
+} /* @media screen —— 第 9 批（装修单详情页信息节点） */

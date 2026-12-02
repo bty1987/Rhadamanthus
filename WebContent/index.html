@@ -15,11 +15,25 @@
     <script type="text/javascript" src='assets/altogether/js/pace.min.js' data-pace-options='{"ajax": false}'></script>
     <!-- altogether end -->
     
-    <script type="text/javascript" src="js/com/theme-arco.js?v=20261202.6"></script><!-- 新版视觉开关(含环境默认) -->
+    <script type="text/javascript">
+        // 新版视觉: 用户选择的页面模板为 arco(设置 → 页面模板"新版")时给 <html> 加 theme-arco, 样式见 css/arco.css
+        (function () {
+            var template = null;
+            try { template = window.localStorage.getItem('fl_template'); } catch (e) {}
+            if (!template) {
+                var m = /(?:^|;\s*)templateStyle=([^;]*)/.exec(document.cookie);
+                template = m ? m[1] : null;
+            }
+            if (template == 'arco') {
+                window.ARCO_THEME_ON = true;
+                document.documentElement.className += ' theme-arco';
+            }
+        })();
+    </script>
     <script type="text/javascript">
 
         window.notOperate = false;
-        window.templateStyle = "ace";
+        window.templateStyle = window.ARCO_THEME_ON ? "arco" : "ace"; // index.html 承载 多彩(ace) 与 新版(arco) 两个模板
 
         var isF5 = false;
         document.onkeydown = function (e) {
@@ -82,8 +96,8 @@
         csses += '<link rel="stylesheet" href="' + server + 'css/main.css" />';
 
         /* 新版视觉(对齐 view-decoration-pc / Arco)：规则全部挂在 html.theme-arco 下，未开启时零影响
-           开关判定(URL 参数 > 用户选择 > 环境默认)见 js/com/theme-arco.js；用户菜单"新版样式"切换 */
-        csses += '<link rel="stylesheet" href="' + server + 'css/arco-theme.css?v=20261202.7" />'; // 改样式后递增 v，避免浏览器缓存旧样式
+           开关 = 页面模板 arco(<head> 头部判定)，在 设置(个人资料 → 页面模板) 中选择"新版" */
+        csses += '<link rel="stylesheet" href="' + server + 'css/arco.css?v=20261202.9" />'; // 改样式后递增 v，避免浏览器缓存旧样式
 
         document.write(csses);
 
@@ -167,7 +181,6 @@
                             <li><a id="changePassword" class='changePassword' href="#"><i class="icon-cog"></i><span data-i18n="page.common.home.changePwd">修改密码</span></a></li>
                             <li><a id="userProfile" class='userProfile' href="#"><i class="icon-user"></i><span data-i18n="page.common.home.profile">个人资料</span></a></li>
                             <li><a id="userLock" class='userLock' href="#"><i class="icon-lock"></i><span data-i18n="page.common.home.lock">锁屏</span></a></li>
-                            <li><a id="themeArcoToggle" href="#" onclick="try{localStorage.setItem('fl_theme_arco',document.documentElement.className.indexOf('theme-arco')>-1?'0':'1');}catch(e){}isF5=true;location.reload();return false;"><i class="icon-adjust"></i><span>新版样式(试用)</span></a></li>
                             <li class="divider"></li>
                             <li><a id="logout" class='logout' href="#"><i class="icon-off"></i><span data-i18n="page.common.home.logout">退出</span></a></li>
                         </ul>

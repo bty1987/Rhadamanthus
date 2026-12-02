@@ -9,12 +9,26 @@
     <link rel="shortcut icon" href="fanglin.ico" type="image/x-icon">
     <link rel="stylesheet" href="css/login.css">
 
-    <script type="text/javascript" src="js/com/theme-arco.js?v=20261202.6"></script><!-- 新版视觉开关(含环境默认) -->
+    <script type="text/javascript">
+        // 新版视觉: 用户选择的页面模板为 arco(设置 → 页面模板"新版")时给 <html> 加 theme-arco, 样式见 css/arco.css
+        (function () {
+            var template = null;
+            try { template = window.localStorage.getItem('fl_template'); } catch (e) {}
+            if (!template) {
+                var m = /(?:^|;\s*)templateStyle=([^;]*)/.exec(document.cookie);
+                template = m ? m[1] : null;
+            }
+            if (template == 'arco') {
+                window.ARCO_THEME_ON = true;
+                document.documentElement.className += ' theme-arco';
+            }
+        })();
+    </script>
     <script>
         var csses = "";
         csses += '<link rel="stylesheet" href="assets/altogether/css/font-awesome.min.css" />'
-        /* 新版视觉(对齐 view-decoration-pc)：开关判定见 js/com/theme-arco.js(与 index.html 共用) */
-        csses += '<link rel="stylesheet" href="css/arco-theme.css?v=20261202.7" />';
+        /* 新版视觉(对齐 view-decoration-pc)：开关 = 页面模板 arco(上方头部判定, 与 index.html 一致) */
+        csses += '<link rel="stylesheet" href="css/arco.css?v=20261202.9" />';
         document.write(csses);
     </script>
 </head>

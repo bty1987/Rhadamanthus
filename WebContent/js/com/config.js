@@ -62,6 +62,10 @@ var config = {
         clear: {
             name: '明亮',
             url: 'index-clear.html'
+        },
+        arco: {
+            name: '新版',
+            url: 'index.html' // 与多彩共用 index.html, index.html 头部按模板选择加 html.theme-arco
         }
     },
 
