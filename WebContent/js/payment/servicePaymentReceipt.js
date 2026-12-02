@@ -29,6 +29,11 @@ jQuery(function($) {
     var queryDecorationForCommonByOrderId = api.decoration.queryDecorationForCommonByOrderId;
 
     com.post(queryDecorationForCommonByOrderId, {"decoration.orderId": params.payment.orderId}, function(res) {
+    // 楼号明文覆写(合同文本/收据刚需): HousePO.ptv统一脱敏档在此口豁免自查
+    com.post(api.data.queryHouseForNumber, { "house.hid": res.house.hid, "orderId": res.orderId }, function(_hn) {
+        res.house.houseNumber = _hn.houseNumber || res.house.houseNumber;
+    }, null, false);
+
 
         receipt.order = res.decoration;
 

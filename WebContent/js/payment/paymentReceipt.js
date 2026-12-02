@@ -56,6 +56,11 @@ jQuery(function($) {
         }
 
         com.post(queryDecorationForCommonByOrderId, {"decoration.orderId": orderId}, function(data) {
+    // 楼号明文覆写(合同文本/收据刚需): HousePO.ptv统一脱敏档在此口豁免自查
+    com.post(api.data.queryHouseForNumber, { "house.hid": data.decoration.house.hid, "orderId": data.decoration.orderId }, function(_hn) {
+        data.decoration.house.houseNumber = _hn.houseNumber || data.decoration.house.houseNumber;
+    }, null, false);
+
             decorationCommon = data.decoration;
 
             com.post(api.system.queryCompanyByCid, {
