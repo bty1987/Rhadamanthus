@@ -67,6 +67,12 @@ var Searcher = function() {
 
             basicConf.$searcher.append($searchBtn).append($cleanBtn).append($tendBtn);
 
+            // selectMultiple面板: 点击面板外全局收起(多实例幂等)
+            $(document).off("click.selectmultipleclose").on("click.selectmultipleclose", function() {
+
+                $(".selectmultiple-menu").hide();
+            });
+
             $searchBtn.click(function() {
 
                 if (basicConf.isPage) {
@@ -95,6 +101,9 @@ var Searcher = function() {
                 basicConf.$searcher.find('.fl-filter-inline').each(function(i, v) {
 
                     $($(v).children()[1]) && $($(v).children()[1]).removeAttr('data-typeahead-key').val('');
+
+                    // selectMultiple: 重置后取消勾选并回显"全部"
+                    $(v).find(".selectmultiple-menu input:checkbox:checked").prop("checked", false).end().find(".selectmultiple-btn").html('全部 <i class="icon-caret-down"></i>');
                 });
             });
 
@@ -310,6 +319,83 @@ var Searcher = function() {
                 }
 
                 setOption(data);
+            }
+
+            if (_rtype == "selectMultiple") {
+
+                // 下拉复选框多选条件: 隐藏input存逗号串(children[1]兼容重置/历史回填, data-op=in由规则携带), 按钮回显已选, 下拉checkbox面板
+                $item.css("position", "relative");
+
+                $showItem = $('<input>').attr({
+                    "type": "hidden",
+                    "name": condCode,
+                    "data-rqs": _rname,
+                    "data-op": _rop,
+                    "data-type": _rtype
+                }).appendTo($item);
+
+                var $smBtn = $('<button></button>').attr({ "type": "button" }).addClass("btn btn-minier btn-default selectmultiple-btn").css({ "margin-left": "4px" }).html('全部 <i class="icon-caret-down"></i>').appendTo($item);
+
+                var $smMenu = $('<div></div>').addClass("selectmultiple-menu").css({ "display": "none", "position": "absolute", "z-index": "999", "top": "24px", "left": "0", "background": "#fff", "border": "1px solid #ccc", "border-radius": "3px", "box-shadow": "0 2px 6px rgba(0,0,0,.15)", "padding": "6px 10px", "max-height": "240px", "overflow-y": "auto", "min-width": "140px" }).appendTo($item);
+
+                var smOptions = [];
+
+                if (_rurl) {
+                    com.post(_rurl, _rpostParam, function(result) {
+
+                        smOptions = _rappr.concat(result[_rresult]);
+                    }, null, false);
+                } else {
+                    smOptions = _rresult;
+                }
+
+                $.each(smOptions, function(i, v) {
+
+                    var smKey = "object" !== typeof v ? v : v[_rkey];
+                    var smText = "object" !== typeof v ? v : v[_rvalue];
+                    var smTextShow = window.i18n ? i18n.tAuto(smText) : smText;
+
+                    var $smLine = $('<label></label>').css({ "display": "block", "margin": "2px 0", "font-weight": "normal", "white-space": "nowrap", "cursor": "pointer" }).appendTo($smMenu);
+                    $('<input>').attr({ "type": "checkbox", "value": smKey }).appendTo($smLine);
+                    $('<span></span>').css("margin-left", "4px").html(smTextShow).appendTo($smLine);
+                });
+
+                var smSync = function() {
+
+                    var $checked = $smMenu.find("input:checkbox:checked");
+                    var keys = $checked.map(function() { return $(this).val(); }).get();
+                    var texts = $checked.map(function() { return $.trim($(this).parent().find("span").html()); }).get();
+
+                    $showItem.val(keys.join(","));
+                    $smBtn.html((texts.length ? texts.join(",") : "全部") + ' <i class="icon-caret-down"></i>');
+                };
+
+                $smBtn.on("click", function(e) {
+
+                    e.stopPropagation();
+
+                    $(".selectmultiple-menu").not($smMenu).hide();
+
+                    $smMenu.toggle();
+                });
+
+                $smMenu.on("change", "input:checkbox", smSync).on("click", function(e) {
+
+                    e.stopPropagation();
+                });
+
+                // 历史回填兼容: 隐藏input被val()外写后经change反向同步勾选态与按钮回显
+                $showItem.on("change", function() {
+
+                    var smKeys = ($showItem.val() || "").split(",");
+
+                    $smMenu.find("input:checkbox").each(function() {
+
+                        $(this).prop("checked", $.inArray(String($(this).val()), smKeys) != -1);
+                    });
+
+                    smSync();
+                });
             }
 
             if (_detail) {
@@ -688,7 +774,7 @@ var Searcher = function() {
                     _pvalue = _params[key.substring(0, key.length - 5) + "inputValue"];
                     _pkey = _params[key.substring(0, key.length - 5) + "data"];
 
-                    com.focusPage('[data-rqs="' + _pname + '"]', basicConf.$searcher).attr('data-typeahead-key', _pkey).val(_pvalue);
+                    com.focusPage('[data-rqs="' + _pname + '"]', basicConf.$searcher).attr('data-typeahead-key', _pkey).val(_pvalue).change();
 
                     _count++;
                 }
