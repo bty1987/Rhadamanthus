@@ -73,10 +73,10 @@ public class HouseAction extends BaseListAction {
 	}
 
 	// 楼号明文口(operation through=0 强权限, 每次查询留痕 housenumberrecord)
-	@Action(value = "queryHouseNumberForPlaintext", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String queryHouseNumberForPlaintext() throws FLException {
+	@Action(value = "queryHouseForNumber", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryHouseForNumber() throws FLException {
 
-		houseNumber = houseService.queryHouseNumberForPlaintext(house, orderId, queryUserId(), queryCompany());
+		houseNumber = houseService.queryHouseForNumber(house, orderId, queryUserId(), queryCompany());
 
 		return SUCCESS;
 	}

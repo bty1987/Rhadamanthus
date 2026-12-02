@@ -56,7 +56,7 @@ public class HouseServiceImpl implements HouseService {
 	}
 
 	@Override
-	public String queryHouseNumberForPlaintext(HouseVO houseVO, String orderId, String userId, Integer company) throws FLException {
+	public String queryHouseForNumber(HouseVO houseVO, String orderId, String userId, Integer company) throws FLException {
 
 		HousePO housePO = houseDao.get(houseVO.getHid());
 

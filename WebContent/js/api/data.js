@@ -437,8 +437,8 @@ $.extend(api, {
                 args: ["buildArea", "freeArea", "innerArea", "totalArea"]
             }]
         },
-        queryHouseNumberForPlaintext: {
-            url: "queryHouseNumberForPlaintext.do"
+        queryHouseForNumber: {
+            url: "queryHouseForNumber.do"
         },
         queryHouseByNoAHnum: {
             url: "queryHouseByNoAHnum.do",

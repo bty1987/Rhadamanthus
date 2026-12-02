@@ -201,7 +201,7 @@ $(function() {
             var td17 = $('<td style="border: 1px solid;"></td>').text(brand.name).appendTo(tr4);
             var td18 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.orderId).appendTo(tr4);
             var td19 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.house.village.name + " " + v.salesBalance.sales.house.houseNumber).appendTo(tr4);
-            com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": v.salesBalance.sales.house.hid, "orderId": v.salesBalance.sales.orderId }, function(res) {
+            com.post(api.data.queryHouseForNumber, { "house.hid": v.salesBalance.sales.house.hid, "orderId": v.salesBalance.sales.orderId }, function(res) {
                 td19.text(v.salesBalance.sales.house.village.name + " " + (res.houseNumber || ""));
             });
             var td20 = $('<td style="border: 1px solid;"></td>').text(utils.changeThrDecimal(salesRevenue)).appendTo(tr4);
@@ -348,7 +348,7 @@ $(function() {
             var td25 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.createTime).appendTo(tr4);
             var td26 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.orderId).appendTo(tr4);
             var td27 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.house.village.name + " " + v.salesBalance.sales.house.houseNumber).appendTo(tr4);
-            com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": v.salesBalance.sales.house.hid, "orderId": v.salesBalance.sales.orderId }, function(res) {
+            com.post(api.data.queryHouseForNumber, { "house.hid": v.salesBalance.sales.house.hid, "orderId": v.salesBalance.sales.orderId }, function(res) {
                 td27.text(v.salesBalance.sales.house.village.name + " " + (res.houseNumber || ""));
             });
             var td28 = $('<td style="border: 1px solid;"></td>').text(utils.changeThrDecimal(salesRevenue)).appendTo(tr4);
@@ -460,7 +460,7 @@ $(function() {
             var td24 = $('<td style="border: 1px solid;"></td>').text(brand.name).appendTo(tr4);
             var td25 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.orderId).appendTo(tr4);
             var td26 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.house.village.name + " " + v.salesBalance.sales.house.houseNumber).appendTo(tr4);
-            com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": v.salesBalance.sales.house.hid, "orderId": v.salesBalance.sales.orderId }, function(res) {
+            com.post(api.data.queryHouseForNumber, { "house.hid": v.salesBalance.sales.house.hid, "orderId": v.salesBalance.sales.orderId }, function(res) {
                 td26.text(v.salesBalance.sales.house.village.name + " " + (res.houseNumber || ""));
             });
             var td27 = $('<td style="border: 1px solid;"></td>').text(v.salesBalance.sales.house.houseType).appendTo(tr4);

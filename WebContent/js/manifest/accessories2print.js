@@ -25,7 +25,7 @@ jQuery(function($) {
         "decoration.orderId": accessoriesInfo["orderId"]
     }, function(data) {
         accessoriesInfo["address"] = data.decoration.house.village.name + " " + data.decoration.house.houseNumber;
-        com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": data.decoration.house.hid, "orderId": data.decoration.orderId }, function(res) {
+        com.post(api.data.queryHouseForNumber, { "house.hid": data.decoration.house.hid, "orderId": data.decoration.orderId }, function(res) {
 
             accessoriesInfo["address"] = data.decoration.house.village.name + " " + (res.houseNumber || "");
         });

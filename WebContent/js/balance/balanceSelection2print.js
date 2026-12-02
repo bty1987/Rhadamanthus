@@ -114,7 +114,7 @@ $(function() {
             var td24 = $('<td style="border: 1px solid;"></td>').text(v.selectionItem.goods.brand).appendTo(tr4);
             var td25 = $('<td style="border: 1px solid;"></td>').text(v.selectionItem.decoration.orderId).appendTo(tr4);
             var td26 = $('<td style="border: 1px solid;"></td>').text(v.selectionItem.decoration.house.village.name + " " + v.selectionItem.decoration.house.houseNumber).appendTo(tr4);
-            com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": v.selectionItem.decoration.house.hid, "orderId": v.selectionItem.decoration.orderId }, function(res) {
+            com.post(api.data.queryHouseForNumber, { "house.hid": v.selectionItem.decoration.house.hid, "orderId": v.selectionItem.decoration.orderId }, function(res) {
 
                 td26.text(v.selectionItem.decoration.house.village.name + " " + (res.houseNumber || ""));
             });

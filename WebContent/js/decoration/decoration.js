@@ -914,7 +914,7 @@ $(function() {
                 clazz: "grey",
                 click: function($this, v) {
 
-                    com.post(api.data.queryHouseNumberForPlaintext, {
+                    com.post(api.data.queryHouseForNumber, {
                         "house.hid": v.house.hid,
                         "orderId": v.orderId
                     }, function(res) {

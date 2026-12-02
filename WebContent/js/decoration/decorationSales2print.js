@@ -64,7 +64,7 @@ $(function() {
         var td1 = $('<td colspan="2" style="border: 1px solid;"></td>').text("客户姓名：" + decoration.customer.name).appendTo(tr1);
         var td2 = $('<td colspan="2" style="border: 1px solid;"></td>').text("装修单号：" + decoration.orderId).appendTo(tr1);
         var td3 = $('<td colspan="2" style="border: 1px solid;"></td>').text("楼盘地址：" + decoration.house.village.name + " " + decoration.house.houseNumber).appendTo(tr1);
-        com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": decoration.house.hid, "orderId": decoration.orderId }, function(res) {
+        com.post(api.data.queryHouseForNumber, { "house.hid": decoration.house.hid, "orderId": decoration.orderId }, function(res) {
 
             td3.text("楼盘地址：" + decoration.house.village.name + " " + (res.houseNumber || ""));
         });
