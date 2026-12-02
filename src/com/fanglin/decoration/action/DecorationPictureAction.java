@@ -39,6 +39,14 @@ public class DecorationPictureAction extends BaseListAction {
 
 	private List<DecorationPictureVO> decorationPictures;
 
+	@Action(value = "pageDecorationPictureByOrderIdAndType", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String pageDecorationPictureByOrderIdAndType() {
+
+		decorationPictures = decorationPictureService.pageDecorationPictureByOrderIdAndType(getPaging(), decorationPicture);
+
+		return SUCCESS;
+	}
+
 	@Action(value = "queryDecorationPictureByOrderId", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryDecorationPictureByOrderId() {
 

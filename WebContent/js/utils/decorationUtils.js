@@ -2048,62 +2048,71 @@ var decorationUtils = {
 
     initDecorationPicture: function(designId, pictureId, cadId, contractId, originalId, agreeId, designContractPictureId, selfieId, drawingId, liveId, panoramaId, orderId) {
 
-        var $desgin = com.focusPage("#" + designId).html("");
-        var $picture = com.focusPage("#" + pictureId).html("");
-        var $contract = com.focusPage("#" + contractId).html("");
         var $cad = com.focusPage("#" + cadId).html("");
-        var $original = com.focusPage("#" + originalId).html("");
         var $agree = com.focusPage("#" + agreeId).html("");
-        var $contractPicture = com.focusPage("#" + designContractPictureId).html("");
-        var $selfie = com.focusPage("#" + selfieId).html("");
-        var $drawing = com.focusPage("#" + drawingId).html("");
-        var $live = com.focusPage("#" + liveId).html("");
         var $panorama = com.focusPage("#" + panoramaId).html("");
 
-        com.post(api.decoration.queryDecorationPictureByOrderId, {
-            "decorationPicture.orderId": orderId
-        }, function(res) {
+        // 图片类容器真分页: pageDecorationPictureByOrderIdAndType按类按页拉取(表767万行, 每次进节点不再全量拉), 每类仅渲染当前页20张——降img/presign并发与接口传输
+        var picturePageSize = 20;
 
-            var decorationPictures = res.decorationPictures;
-            var length = decorationPictures.length;
+        var pictureBoxes = [
+            { type: 0, id: cadId, cad: true },
+            { type: 1, id: designId },
+            { type: 2, id: pictureId },
+            { type: 3, id: contractId },
+            { type: 4, id: originalId },
+            { type: 5, id: designContractPictureId },
+            { type: 11, id: selfieId },
+            { type: 21, id: drawingId },
+            { type: 31, id: liveId },
+            { type: 41, id: panoramaId, cad: true }
+        ];
 
-            for ( var i = 0; i < length; i++) {
+        var renderPicturePage = function(box, page) {
 
-                var decorationPicture = decorationPictures[i];
+            com.post(api.decoration.pageDecorationPictureByOrderIdAndType, {
+                "decorationPicture.orderId": orderId,
+                "decorationPicture.type": box.type,
+                "paging.page": page,
+                "paging.rows": picturePageSize
+            }, function(res) {
 
-                if (decorationPicture.type == 0) {
-                    decorationUtils.addCAD($cad, decorationPicture);
-                } else if (decorationPicture.type == 1) {
-                    decorationUtils.addPicture($desgin, decorationPicture);
-                } else if (decorationPicture.type == 2) {
-                    decorationUtils.addPicture($picture, decorationPicture);
-                } else if (decorationPicture.type == 3) {
-                    decorationUtils.addPicture($contract, decorationPicture);
-                } else if (decorationPicture.type == 4) {
-                    decorationUtils.addPicture($original, decorationPicture);
-                } else if (decorationPicture.type == 5) {
-                    decorationUtils.addPicture($contractPicture, decorationPicture);
-                } else if (decorationPicture.type == 11) {
-                    decorationUtils.addPicture($selfie, decorationPicture);
-                } else if (decorationPicture.type == 21) {
-                    decorationUtils.addPicture($drawing, decorationPicture);
-                } else if (decorationPicture.type == 31) {
-                    decorationUtils.addPicture($live, decorationPicture);
-                } else if (decorationPicture.type == 41) {
-                    decorationUtils.addCAD($panorama, decorationPicture);
+                var $holder = com.focusPage("#" + box.id).html(null);
+
+                $.each(res.paging.data || [], function(i, v) {
+
+                    box.cad ? decorationUtils.addCAD($holder, v) : decorationUtils.addPicture($holder, v, true);
+                });
+
+                var pages = res.paging.totalPage || 0;
+                var total = res.paging.totalRecords || 0;
+
+                $holder.parent().find(".picture-pager").remove();
+
+                if (pages > 1) {
+
+                    var $pager = $('<div></div>').addClass("picture-pager").css({ "padding": "4px 2px", "clear": "both" }).appendTo($holder.parent());
+
+                    $('<span></span>').css({ "color": "#999", "margin-right": "8px" }).text("共" + total + "张 第" + page + "/" + pages + "页").appendTo($pager);
+
+                    $('<button type="button" class="btn btn-minier btn-default">上一页</button>').css("margin-right", "4px").prop("disabled", page <= 1).on("click", function() {
+
+                        if (page > 1) renderPicturePage(box, page - 1);
+                    }).appendTo($pager);
+
+                    $('<button type="button" class="btn btn-minier btn-default">下一页</button>').prop("disabled", page >= pages).on("click", function() {
+
+                        if (page < pages) renderPicturePage(box, page + 1);
+                    }).appendTo($pager);
                 }
-            }
 
-            com.popup4photos("#OriginalPicture");
-            com.popup4photos("#designPictures");
-            com.popup4photos("#projectPictures");
-            com.popup4photos("#ContractPictures");
-            com.popup4photos("#CADProjectPicture");
-            com.popup4photos("#designContractPicture");
-            com.popup4photos("#selfiePicture");
-            com.popup4photos("#drawingPicture");
-            com.popup4photos("#livePicture");
-            com.popup4photos("#720Files");
+                com.popup4photos("#" + box.id);
+            });
+        };
+
+        $.each(pictureBoxes, function(i, box) {
+
+            renderPicturePage(box, 1);
         });
 
         com.post(api.decoration.queryDecorationContractByOrderId, {
@@ -2177,11 +2186,12 @@ var decorationUtils = {
 
     },
 
-    addPicture: function(e, i) {
+    addPicture: function(e, i, skipDelete) {
 
         var size = 200;
 
-        if ([11, 21, 31].indexOf(i.type) != -1) {
+        // skipDelete=true(分页重画/批量渲染)跳过单图类(自拍11/图纸21/现场31)"加新删旧"删库逻辑, 防翻页误删; 上传追加路径不传保持原行为
+        if ([11, 21, 31].indexOf(i.type) != -1 && !skipDelete) {
             size = 150;
 
             var firstLiId = e.find('li').first().attr('id');

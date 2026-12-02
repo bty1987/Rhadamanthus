@@ -30,6 +30,7 @@ import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
+import com.fanglin.utils.Paging;
 
 @Service("decorationPictureService")
 @Transactional(readOnly = true)
@@ -43,6 +44,29 @@ public class DecorationPictureServiceImpl implements DecorationPictureService {
 
 	@Autowired
 	private UserDao userDao;
+
+	@Override
+	public List<DecorationPictureVO> pageDecorationPictureByOrderIdAndType(Paging paging, DecorationPictureVO decorationPictureVO) {
+
+		List<DecorationPicturePO> decorationPicturePOs = decorationPictureDao.pageDecorationPictureByOrderIdAndType(paging, decorationPictureVO.getOrderId(), decorationPictureVO.getType());
+		List<DecorationPictureVO> decorationPictureVOs = new ArrayList<DecorationPictureVO>();
+
+		for (DecorationPicturePO decorationPicturePO : decorationPicturePOs) {
+
+			DecorationPictureVO vo = new DecorationPictureVO();
+
+			BeanUtil.copyProperties(decorationPicturePO, vo, Arrays.asList("house", "customer", "designer", "salesman", "supervisor", "version", "createUser", "quoter", "escorter"));
+
+			vo.setOrderId(decorationPicturePO.getOrderId());
+			vo.setUserId(decorationPicturePO.getUserPO().getUserId());
+
+			decorationPictureVOs.add(vo);
+		}
+
+		paging.setData(decorationPictureVOs);
+
+		return decorationPictureVOs;
+	}
 
 	@Override
 	public List<DecorationPictureVO> queryDecorationPictureByOrderId(DecorationPictureVO decorationPictureVO) {

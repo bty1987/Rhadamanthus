@@ -15,8 +15,11 @@ import java.util.List;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.decoration.vo.DecorationPictureVO;
+import com.fanglin.utils.Paging;
 
 public interface DecorationPictureService {
+
+	public List<DecorationPictureVO> pageDecorationPictureByOrderIdAndType(Paging paging, DecorationPictureVO decorationPictureVO);
 
 	public List<DecorationPictureVO> queryDecorationPictureByOrderId(DecorationPictureVO decorationPictureVO);
 

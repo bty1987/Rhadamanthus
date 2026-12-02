@@ -20,12 +20,30 @@ import org.springframework.stereotype.Repository;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.decoration.dao.DecorationPictureDao;
 import com.fanglin.decoration.po.DecorationPicturePO;
+import com.fanglin.utils.Paging;
 
 @Repository("orderDesignPictureDao")
 public class DecorationPictureDaoImpl extends DaoImpl<DecorationPicturePO> implements DecorationPictureDao {
 
 	public DecorationPictureDaoImpl() {
 		super(DecorationPicturePO.class);
+	}
+
+	@Override
+	public List<DecorationPicturePO> pageDecorationPictureByOrderIdAndType(Paging paging, String orderId, Integer type) {
+
+		PagingQuery<DecorationPicturePO> query = pagingQuery(paging, DecorationPicturePO.class);
+
+		query.add(Restrictions.eq(DecorationPicturePO.COLUMN_ORDERID_STR, orderId));
+		query.add(Restrictions.in(DecorationPicturePO.COLUMN_STATUS_STR, new Short[] { DecorationPicturePO.STATUS_ENABLE_INT, DecorationPicturePO.STATUS_CONFIRM_SHOW_INT }));
+
+		if (type != null) {
+			query.add(Restrictions.eq(DecorationPicturePO.COLUMN_TYPE_STR, type));
+		}
+
+		query.desc("dpId");
+
+		return query.list();
 	}
 
 	@Override

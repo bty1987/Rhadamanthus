@@ -15,8 +15,11 @@ import java.util.List;
 
 import com.fanglin.core.dao.Dao;
 import com.fanglin.decoration.po.DecorationPicturePO;
+import com.fanglin.utils.Paging;
 
 public interface DecorationPictureDao extends Dao<DecorationPicturePO> {
+
+	public List<DecorationPicturePO> pageDecorationPictureByOrderIdAndType(Paging paging, String orderId, Integer type);
 
 	public List<DecorationPicturePO> queryDecorationPictureByOrderId(String orderId);
 
