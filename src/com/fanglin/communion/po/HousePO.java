@@ -330,7 +330,7 @@ public class HousePO implements Serializable {
 		this.company = company;
 	}
 
-	// 楼号统一脱敏档(全系统汇聚点): decoration/sales/material/payment/inventory/production/approval/building等九域装配全经此入口, maskFully收口
+	// 楼号统一脱敏档(全系统汇聚点): decoration/sales/material/payment/inventory/production/approval/building等九域装配全经此入口, 中段遮蔽收口
 	public HouseVO ptv(HouseVO houseVO) {
 		return ptv(houseVO, false);
 	}
@@ -339,11 +339,33 @@ public class HousePO implements Serializable {
 	public HouseVO ptv(HouseVO houseVO, boolean plaintext) {
 
 		BeanUtil.copyProperties(this, houseVO, Arrays.asList("village", "houseNumber"));
-		houseVO.setHouseNumber(plaintext ? SensitiveDataHelper.decrypt(getHouseNumber()) : SensitiveDataHelper.maskFully(SensitiveDataHelper.decrypt(getHouseNumber())));
+
+		// 楼号部分脱敏(照电话前三后四家法): 明文首尾各留2字符, 中间等长*替换; 短值(≤4字符)仅留首2
+		String houseNumberPlain = SensitiveDataHelper.decrypt(getHouseNumber());
+
+		if (plaintext) {
+			houseVO.setHouseNumber(houseNumberPlain);
+		} else {
+			houseVO.setHouseNumber(maskMiddle(houseNumberPlain, 2, 2));
+		}
 
 		if (houseVO.getVillage() != null && getVillage() != null) getVillage().ptv(houseVO.getVillage());
 
 		return houseVO;
+	}
+
+	// 中段遮蔽: 保留前keepHead/后keepTail字符, 中间等长*; 总长≤keepHead+keepTail时仅留前keepHead
+	private static String maskMiddle(String value, int keepHead, int keepTail) {
+
+		if (value == null) return null;
+
+		value = value.trim();
+
+		if (value.length() <= keepHead + keepTail) {
+			return value.substring(0, Math.min(keepHead, value.length())) + "***";
+		}
+
+		return value.substring(0, keepHead) + "***" + value.substring(value.length() - keepTail);
 	}
 
 }
