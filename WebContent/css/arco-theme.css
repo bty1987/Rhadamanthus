@@ -874,6 +874,53 @@ html.theme-arco .fl_search .fl-filter-inline.input-icon > [class*="icon-"] {
     cursor: pointer;
 }
 
+/* 多选条件（searcher selectMultiple：隐藏 input + "全部 ▾" 按钮 + 绝对定位勾选面板）
+ *   按钮做成下拉框外观；面板位置原为内联 top:24px（对应旧 30px 输入框），改到 32px 框下方并换 Arco 下拉卡片 */
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 150px;
+    height: 30px;
+    margin: 0 !important;
+    padding: 0 10px;
+    border: none !important;
+    background: transparent !important;
+    color: var(--fl-text-1) !important;
+    font-size: 14px;
+    line-height: 30px;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-btn > [class*="icon-"] { color: var(--fl-text-3); margin: 0 0 0 6px; }
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-menu {
+    top: 36px !important;
+    left: -1px !important;
+    min-width: 100% !important;
+    padding: 4px 0 !important;
+    border: 1px solid var(--fl-border) !important;
+    border-radius: var(--fl-radius) !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .1) !important;
+}
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-menu > label {
+    display: flex !important;
+    align-items: center;
+    margin: 0 !important;
+    padding: 5px 12px;
+    color: var(--fl-text-1);
+    font-size: 14px;
+    line-height: 22px;
+}
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-menu > label:hover { background: var(--fl-fill-2); }
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-menu input[type=checkbox] {
+    width: 14px; height: 14px;
+    margin: 0 8px 0 0;
+    accent-color: var(--fl-primary);
+}
+html.theme-arco .fl_search .fl-filter-inline .selectmultiple-menu > label > span { margin-left: 0 !important; }
+
 /* 手写条件区里的散装输入框：统一 32px 高 */
 html.theme-arco .fl_search span input,
 html.theme-arco .fl_search span select { height: 32px; }
