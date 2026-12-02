@@ -2216,3 +2216,304 @@ html.theme-arco .login-footer { color: #999; }
 }
 
 } /* @media screen —— 第 5 批（登录页） */
+
+
+/* ######################################################################
+ * 第 6 批：首页（home-antv.html + js/home-antv.js 渲染的内容）
+ *   参照 Arco Pro 工作台：浅灰底 + 无边框白色卡片（6px 圆角、20px 内边距、标题不带图标和分隔线）；
+ *   快捷入口 = 图标方块 + 下方文字；待办 = 统计数字卡；通知/活动 = 列表；排名切换 = 小号胶囊标签。
+ *   全部限定在 #homePage 内，不影响其他页面的同类组件。
+ * #################################################################### */
+@media screen {
+
+/* ---- 26.1 画布：首页面板铺浅灰底，卡片用白底 ---- */
+html.theme-arco #homePage {
+    margin: -16px;
+    padding: 16px;
+    background: var(--fl-fill-1);
+    border-radius: 0 0 var(--fl-radius-lg) var(--fl-radius-lg);
+}
+/* 栅格间距统一 16px：所有层级的 .row 负边距都要与列内边距一致（嵌套行不改会伸出 4px 造成错位） */
+html.theme-arco #homePage .row { margin-left: -8px; margin-right: -8px; }
+html.theme-arco #homePage .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; }
+html.theme-arco #homePage .homemain-row > .col-sm-8 > .row { margin-bottom: 16px; }
+html.theme-arco #homePage .homemain-row > .col-sm-8 > .row:last-child { margin-bottom: 0; }
+
+/* 等高：首页内联样式让同一行卡片按内容取高（flex-start），透明卡片时看不出，白卡片会高矮不齐；
+ *   宽屏下改为同行卡片等高，左右两栏的最后一张卡片向下撑满，使两栏底边对齐；窄屏单列堆叠不处理 */
+@media (min-width: 768px) {
+    html.theme-arco #homePage .homemain-row > .col-sm-8,
+    html.theme-arco #homePage .homemain-row > .col-sm-4 { display: flex; flex-direction: column; }
+    html.theme-arco #homePage .homemain-row > .col-sm-8 > .row { align-items: stretch; flex: none; }
+    html.theme-arco #homePage .homemain-row > .col-sm-8 > .row:last-child,
+    html.theme-arco #homePage .homemain-row > .col-sm-4 > div:last-child { flex: 1 1 auto; }
+    html.theme-arco #homePage .homemain-row > .col-sm-4 > div { min-height: 0 !important; flex: none; }
+    html.theme-arco #homePage .homemain-row > .col-sm-8 > .row > [class*="col-"] { float: none; }
+}
+html.theme-arco #homePage > hr { margin: 16px 0; border-top-color: transparent; }
+html.theme-arco #homePage #ablockList > .alert { margin-bottom: 16px; }
+html.theme-arco #homePage .homePanel { min-height: 0; }
+
+/* ---- 26.2 卡片 ---- */
+html.theme-arco #homePage .widget-box,
+html.theme-arco #homePage .widget-box.transparent {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--fl-radius-lg);
+    background: #fff;
+}
+html.theme-arco #homePage .widget-box > .widget-header {
+    min-height: 52px;
+    padding: 0 20px;
+    border-bottom: none;
+    background: transparent !important;
+}
+html.theme-arco #homePage .widget-header > h4 { line-height: 52px; }
+html.theme-arco #homePage .widget-header > h4 > [class*="icon-"] { display: none; }
+html.theme-arco #homePage .widget-toolbar { line-height: 52px; }
+html.theme-arco #homePage .widget-box .widget-main { padding: 0 20px 20px !important; }
+/* 标题栏右侧：刷新图标为灰，"更多/主材展厅/辅材展厅"为主色文字链接 */
+html.theme-arco #homePage .widget-toolbar > a.moreLink,
+html.theme-arco #homePage .widget-toolbar > a.moreMainMaterial,
+html.theme-arco #homePage .widget-toolbar > a.moreFuMaterial { color: var(--fl-primary); margin-left: 12px; }
+html.theme-arco #homePage .widget-toolbar > a.moreLink:hover,
+html.theme-arco #homePage .widget-toolbar > a.moreMainMaterial:hover,
+html.theme-arco #homePage .widget-toolbar > a.moreFuMaterial:hover { color: var(--fl-primary-hover); }
+
+/* ---- 26.3 快捷入口：4 列网格，图标放进 40px 浅灰方块，悬停变浅蓝 ---- */
+html.theme-arco #homePage #linklist { display: flex; flex-wrap: wrap; margin: 0 -4px; }
+html.theme-arco #homePage #linklist > div { float: none; width: 25%; padding: 0 4px; }
+html.theme-arco #homePage .btn.btn-app.btn-fastlink {
+    width: 100%;
+    min-height: 0;
+    margin: 0 0 8px;
+    padding: 8px 0;
+    gap: 8px;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    font-size: 12px;
+    color: var(--fl-text-1) !important;
+}
+html.theme-arco #homePage .btn.btn-app.btn-fastlink > [class*="icon-"],
+html.theme-arco #homePage .btn.btn-app.btn-fastlink > .fa {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--fl-radius-lg);
+    background: var(--fl-fill-2);
+    font-size: 18px !important;
+    line-height: 40px;
+    color: var(--fl-text-2) !important;
+    transition: background-color .15s, color .15s;
+}
+html.theme-arco #homePage .btn.btn-app.btn-fastlink:hover > [class*="icon-"],
+html.theme-arco #homePage .btn.btn-app.btn-fastlink:hover > .fa {
+    background: var(--fl-primary-light);
+    color: var(--fl-primary) !important;
+}
+html.theme-arco #homePage .btn.btn-app.btn-fastlink:hover { color: var(--fl-primary) !important; }
+
+/* ---- 26.4 待办：三张统计卡（浅灰底、彩色圆形图标、大号数字） ---- */
+html.theme-arco #homePage .infobox-container { gap: 12px; }
+html.theme-arco #homePage .infobox.homeindex {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: auto;
+    margin: 0 !important;
+    padding: 16px 12px;
+    border: none;
+    border-radius: var(--fl-radius-lg);
+    background: var(--fl-fill-1);
+    color: var(--fl-text-1);
+}
+html.theme-arco #homePage .infobox > .infobox-icon { flex: none; }
+html.theme-arco #homePage .infobox > .infobox-icon > [class*="icon-"] {
+    display: block;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--fl-danger-light) !important;
+}
+html.theme-arco #homePage .infobox > .infobox-icon > [class*="icon-"]:before {
+    display: block;
+    width: 40px;
+    padding: 0;
+    background: transparent;
+    font-size: 18px;
+    line-height: 40px;
+    text-align: center;
+    color: var(--fl-danger);
+}
+html.theme-arco #homePage .infobox-orange > .infobox-icon > [class*="icon-"],
+html.theme-arco #homePage .infobox-orange2 > .infobox-icon > [class*="icon-"] { background-color: var(--fl-warning-light) !important; }
+html.theme-arco #homePage .infobox-orange > .infobox-icon > [class*="icon-"]:before,
+html.theme-arco #homePage .infobox-orange2 > .infobox-icon > [class*="icon-"]:before { color: var(--fl-warning); }
+html.theme-arco #homePage .infobox > .infobox-data { min-width: 0; padding-left: 12px; line-height: 20px; }
+html.theme-arco #homePage .infobox > .infobox-data > .infobox-data-number {
+    margin: 0 0 2px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+    color: var(--fl-text-1);
+}
+html.theme-arco #homePage .infobox .infobox-content {
+    max-width: none;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--fl-text-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html.theme-arco #homePage .infobox .infobox-content .text-danger { color: var(--fl-text-3); }
+html.theme-arco #homePage .infobox .infobox-content .text-danger:before { content: "· "; }
+
+/* ---- 26.5 天气 ---- */
+html.theme-arco #homePage .declare > .widget-box { width: 100%; }
+html.theme-arco #homePage .message-bar.weather {
+    padding: 4px 0 0;
+    text-align: left;
+    border: none;
+}
+html.theme-arco #homePage .weather.title {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--fl-text-1) !important;
+}
+html.theme-arco #homePage .message-bar.weather .hr { display: none; }
+html.theme-arco #homePage .message-bar.weather .grey {
+    display: inline-block;
+    margin: 0 16px 4px 0;
+    font-size: 14px;
+    color: var(--fl-text-2) !important;
+}
+
+/* ---- 26.6 装修小贴士：浅灰引用块 + 主色竖线 ---- */
+html.theme-arco #homePage #bookList > .widget-main { padding: 0 !important; }
+html.theme-arco #homePage #bookList blockquote {
+    float: none !important;
+    margin: 0;
+    padding: 12px 16px !important;
+    border: none;
+    border-left: 3px solid var(--fl-primary);
+    border-radius: 0 var(--fl-radius) var(--fl-radius) 0;
+    background: var(--fl-fill-1);
+    text-align: left;
+}
+html.theme-arco #homePage #bookList blockquote .lead {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.8;
+    color: var(--fl-text-1);
+}
+html.theme-arco #homePage #bookList blockquote small {
+    padding: 0 !important;
+    font-size: 12px;
+    color: var(--fl-text-3);
+}
+html.theme-arco #homePage #bookList blockquote small:before { content: "— "; }
+
+/* ---- 26.7 版本 ---- */
+html.theme-arco #homePage h4[name="versionCode"] {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--fl-primary) !important;
+}
+html.theme-arco #homePage #versionInfo .widget-main { color: var(--fl-text-2); }
+html.theme-arco #homePage #versionInfo .space-4 { display: none; }
+
+/* ---- 26.8 排名：标题栏右侧的"设计/业务/工程"改为小号胶囊切换 ---- */
+html.theme-arco #homePage .widget-toolbar > .nav-tabs {
+    display: inline-flex;
+    gap: 4px;
+    top: 0;
+    padding: 3px;
+    border: none;
+    border-radius: var(--fl-radius);
+    background: var(--fl-fill-2);
+    vertical-align: middle;
+    line-height: normal;
+}
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li { float: none; margin: 0; }
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li > a,
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li > a:focus {
+    margin: 0;
+    padding: 1px 12px;
+    border: none;
+    border-radius: var(--fl-radius-sm) !important;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 22px;
+    color: var(--fl-text-2);
+}
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li > a:hover { color: var(--fl-text-1); background: transparent; }
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li.active > a,
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li.active > a:hover,
+html.theme-arco #homePage .widget-toolbar > .nav-tabs > li.active > a:focus {
+    border: none;
+    background: #fff;
+    color: var(--fl-primary);
+    font-weight: 500;
+}
+html.theme-arco #homePage #rankInfo .tab-content { padding: 0 !important; border: none; }
+
+/* ---- 26.9 推广轮播：圆角 ---- */
+html.theme-arco #homePage #advertList {
+    width: 100% !important;
+    border-radius: var(--fl-radius-lg);
+    overflow: hidden;
+    background: var(--fl-fill-1);
+}
+
+/* ---- 26.10 通知 / 活动：每条由 .alert-info 渲染，改为分隔线列表 ---- */
+html.theme-arco #homePage #noticeList > .alert,
+html.theme-arco #homePage #activityList > .alert {
+    margin: 0;
+    padding: 12px 0 !important;
+    border: none;
+    border-bottom: 1px solid var(--fl-border);
+    border-radius: 0;
+    background: transparent;
+}
+html.theme-arco #homePage #noticeList > .alert:last-child,
+html.theme-arco #homePage #activityList > .alert:last-child { border-bottom: none; padding-bottom: 0 !important; }
+html.theme-arco #homePage #noticeList > .alert:first-child,
+html.theme-arco #homePage #activityList > .alert:first-child { padding-top: 0 !important; }
+html.theme-arco #homePage .alert > div:first-child > .icon-hand-right { display: none; }
+html.theme-arco #homePage .alert > div:first-child > strong {
+    margin-left: 0 !important;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--fl-text-1);
+}
+html.theme-arco #homePage .alert .detail { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--fl-primary); }
+html.theme-arco #homePage .alert .detail:hover { color: var(--fl-primary-hover); }
+html.theme-arco #homePage .alert > .col-xs-12 {
+    float: none;
+    margin: 4px 0;
+    padding: 0;
+    font-size: 13px;
+    color: var(--fl-text-2);
+}
+html.theme-arco #homePage .alert > .col-xs-12 > div { margin-right: 0 !important; }
+html.theme-arco #homePage .alert > small { display: block; overflow: hidden; }
+html.theme-arco #homePage .alert > small .pull-right {
+    float: none !important;
+    font-size: 12px;
+    color: var(--fl-text-3);
+}
+html.theme-arco #homePage .alert > small .pull-right > span { margin-right: 12px; }
+html.theme-arco #homePage .alert > small [class*="icon-"] { color: var(--fl-text-4); }
+html.theme-arco #homePage #noticeList .dropzone,
+html.theme-arco #homePage #activityList .dropzone { margin: 8px 0 !important; min-height: 0; background: transparent; }
+html.theme-arco #homePage .dz-message { color: var(--fl-text-3); font-size: 14px; }
+
+} /* @media screen —— 第 6 批（首页） */
