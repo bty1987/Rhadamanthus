@@ -419,6 +419,9 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 			} else if ("decoration.statuses".equals(field)) {
 				// 多选状态: data逗号串(searcher selectMultiple提交)统一走inShortValues, 空串=条件不生效
 				query.add(inShortValues(String.format("%sstatus", prefix), data));
+			} else if ("decoration.projectStatuses".equals(field)) {
+				// 多选工程状态(施工节点): 同上统一走inLongValues(projectStatus为long)
+				query.add(inLongValues(String.format("%sprojectStatus", prefix), data));
 			} else if ("decoration.otherStatus".equals(field)) {
 				query.add(query.getCriterion(String.format("%sotherStatus", prefix), data, "and"));
 			} else if ("decoration.designer.userId".equals(field)) {

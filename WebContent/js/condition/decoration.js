@@ -985,7 +985,7 @@ Condition.addupRule("decorationActivityItem", {
         }
     },
     "statuses": {
-        label: "工程状态",
+        label: "装修状态",
         type: "selectMultiple",
         submitConfig: {
             name: "decoration.statuses",
@@ -995,19 +995,35 @@ Condition.addupRule("decorationActivityItem", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [
-                { key: 0, value: "初始" },
-                { key: 1, value: "定金" },
-                { key: 2, value: "预签" },
-                { key: 3, value: "签约" },
-                { key: 4, value: "重签" },
-                { key: 5, value: "废单" },
-                { key: 6, value: "终止" },
-                { key: 7, value: "决算" },
-                { key: 8, value: "完工" }
-            ],
+            listPath: constant.decoration().decoration.status.datas,
             keyPath: "key",
             valuePath: "value"
+        }
+    },
+    "projectStatuses": {
+        label: "工程状态",
+        type: "selectMultiple",
+        submitConfig: {
+            name: "decoration.projectStatuses",
+            op: "in",
+            validate: null
+        },
+        dataSource: {
+            url: api.data.queryConstructionNode,
+            postData: {},
+            listPath: "constructionNodes",
+            keyPath: "cnid",
+            valuePath: "name",
+            appresult: [{
+                "cnid": 0,
+                "name": "初始"
+            }, {
+                "cnid": 1,
+                "name": "开工"
+            }, {
+                "cnid": 2,
+                "name": "完工"
+            }]
         }
     }
 });
