@@ -314,7 +314,7 @@ $(function() {
     // 退货确定按钮
     salesItem.btns.refundCommitBtn.click(function() {
 
-        salesItem.approvalType = constant.sales().refunds.type.STATUS_TYPE_REFUNDS_INT;
+        salesItem.approvalType = constant.sales().refunds.STATUS_TYPE_REFUNDS_INT;
 
         if (!calcRefundData(false))
             return false;
@@ -339,7 +339,7 @@ $(function() {
     // 全退
     salesItem.btns.fullRefundBtn.click(function() {
 
-        salesItem.approvalType = constant.sales().refunds.type.STATUS_TYPE_FULLY_INT;
+        salesItem.approvalType = constant.sales().refunds.STATUS_TYPE_FULLY_INT;
 
         if (salesItem.sales.status != constant.sales().sales.STATUS_INIT_INT && salesItem.sales.status != constant.sales().sales.STATUS_END_INT) {
             com.showAlert(com.error, "该订单状态不能全退");
@@ -369,7 +369,7 @@ $(function() {
     // 倒单
     salesItem.btns.reOrderBtn.click(function() {
 
-        salesItem.approvalType = constant.sales().refunds.type.STATUS_TYPE_RESENDING_INT;
+        salesItem.approvalType = constant.sales().refunds.STATUS_TYPE_RESENDING_INT;
         if (salesItem.sales.status != constant.sales().sales.STATUS_INIT_INT && salesItem.sales.status != constant.sales().sales.STATUS_END_INT) {
             com.showAlert(com.error, "该订单状态不能倒单");
             return false;
