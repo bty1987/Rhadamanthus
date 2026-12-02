@@ -159,7 +159,7 @@ public class AddReduceAction extends BaseListAction {
 	@Action(value = "cancelAddReduce", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String cancelAddReduce() throws FLException {
 
-		addReduceService.cancelAddReduce(addReduce);
+		addReduceService.cancelAddReduce(addReduce, queryUserId());
 
 		return SUCCESS;
 	}

@@ -17,6 +17,7 @@ import java.util.List;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.decoration.po.DecorationPO;
+import com.fanglin.payment.po.DecorationPaymentPO;
 import com.fanglin.payment.vo.DecorationPaymentVO;
 import com.fanglin.payment.vo.DecorationReceiptVO;
 import com.fanglin.utils.Paging;
@@ -62,5 +63,8 @@ public interface DecorationPaymentService {
 	public int updateDecorationPayment(DecorationPaymentVO decorationPaymentVO) throws FLException;
 
 	public int deleteDecorationPayment(DecorationPaymentVO decorationPaymentVO, String userId) throws FLException;
+
+	// 装修款事件入队(information.messagequeuing), 供款项被其他模块直接删除等场景复用; 须在款项行删除前调用
+	public void queueDecorationPaymentEvent(DecorationPaymentPO decorationPaymentPO, String operation, String event, String userId);
 
 }

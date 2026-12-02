@@ -49,7 +49,7 @@ public interface AddReduceService {
 
 	public int submitAddReduce(AddReduceVO addReduceVO, List<AddReduceVO> addReduceVOs, String userId) throws FLException;
 
-	public int cancelAddReduce(AddReduceVO addReduceVO) throws FLException;
+	public int cancelAddReduce(AddReduceVO addReduceVO, String userId) throws FLException;
 
 	public int unpayAddReduce(AddReduceVO addReduceVO, String userId) throws FLException;
 

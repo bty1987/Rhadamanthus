@@ -1072,6 +1072,11 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 		decorationService.sendMessage(orderId, "装修收款", String.format("装修待付款金额%.3f元", Arith.div(decorationPaymentPO.getReferMoney(), 1000.0)), String.format("pages/payment/confirm/confirm?orderId=%s&pid=%s&paymentType=1", orderId, decorationPaymentPO.getDpid()));
 	}
 
+	@Override
+	public void queueDecorationPaymentEvent(DecorationPaymentPO decorationPaymentPO, String operation, String event, String userId) {
+		queuePaymentEvent(decorationPaymentPO, operation, event, userId);
+	}
+
 	// 装修款事件入队(information.messagequeuing): args 统一含 operation/event/款项主键 dpid, 由 fastjson 生成保证转义
 	private void queuePaymentEvent(DecorationPaymentPO decorationPaymentPO, String operation, String event, String userId) {
 

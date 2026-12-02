@@ -31,8 +31,10 @@ import com.fanglin.data.po.ConstructionNodePO;
 import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.decoration.vo.DecorationVO;
+import com.fanglin.information.po.MessageQueuingPO;
 import com.fanglin.payment.dao.DecorationPaymentDao;
 import com.fanglin.payment.po.DecorationPaymentPO;
+import com.fanglin.payment.service.DecorationPaymentService;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.vo.UserBaseVO;
@@ -75,6 +77,9 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 	@Autowired
 	private AddReduceDao addReduceDao;
+
+	@Autowired
+	private DecorationPaymentService decorationPaymentService;
 
 	@Autowired
 	private AddReduceItemDao addReduceItemDao;
@@ -548,7 +553,7 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int cancelAddReduce(AddReduceVO addReduceVO) throws FLException {
+	public int cancelAddReduce(AddReduceVO addReduceVO, String userId) throws FLException {
 
 		DecorationPaymentPO decorationPaymentPO = decorationPaymentDao.get(addReduceVO.getDpId());
 
@@ -581,6 +586,9 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 			addReduceDao.update(addReducePO);
 		}
+
+		// 款项事件: 撤回增减单连带删除未付款增减款(删除前入队)
+		decorationPaymentService.queueDecorationPaymentEvent(decorationPaymentPO, "cancelAddReduce", MessageQueuingPO.EVENT_PAYMENT_CANCELLED_STR, userId);
 
 		decorationPaymentDao.delete(decorationPaymentPO);
 
@@ -617,6 +625,11 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 		if (quotationPO == null) {
 			throw new FLException(200003, "报价不存在");
+		}
+
+		// 款项事件: 改为下拨/特批/不退时连带删除未付款增减款(删除前入队)
+		if (decorationPaymentPO != null) {
+			decorationPaymentService.queueDecorationPaymentEvent(decorationPaymentPO, "unpayAddReduce", MessageQueuingPO.EVENT_PAYMENT_CANCELLED_STR, userId);
 		}
 
 		decorationPaymentDao.deleteById(addReducePO.getDpId());
@@ -819,6 +832,10 @@ public class AddReduceServiceImpl implements AddReduceService {
 		}
 
 		if (decorationPaymentPO != null) {
+
+			// 款项事件: 删除增减单连带删除未付款增减款(删除前入队)
+			decorationPaymentService.queueDecorationPaymentEvent(decorationPaymentPO, "deleteAddReduceByArId", MessageQueuingPO.EVENT_PAYMENT_CANCELLED_STR, userId);
+
 			decorationPaymentDao.delete(decorationPaymentPO);
 		}
 
