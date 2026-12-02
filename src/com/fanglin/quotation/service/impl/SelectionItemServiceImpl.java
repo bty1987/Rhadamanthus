@@ -15,6 +15,7 @@ import com.fanglin.communion.po.BrandPO;
 import com.fanglin.communion.po.BrandSupplierPO;
 import com.fanglin.communion.po.CategoryPO;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.data.material.dao.GoodsDao;
 import com.fanglin.data.material.dao.SoodsDao;
@@ -942,7 +943,8 @@ public class SelectionItemServiceImpl implements SelectionItemService {
 			selectionItemVO.getDecoration().setEscorter(new UserBaseVO());
 			selectionItemVO.getDecoration().setMaterialer(new UserBaseVO());
 
-			if (selectionItemVO.getDecoration().getSupervisor() != null && selectionItemPD.getDecoration().getSupervisor() != null) selectionItemVO.getDecoration().getSupervisor().setPhone(selectionItemPD.getDecoration().getSupervisor().getPhone());
+			// 监理电话明文直出: 加密改造漏点——user.phone列已密文化, 该行历史行为=页面明文显示(供应商/选材协作联系监理刚需), decrypt三层回退兼容密文与存量明文
+			if (selectionItemVO.getDecoration().getSupervisor() != null && selectionItemPD.getDecoration().getSupervisor() != null) selectionItemVO.getDecoration().getSupervisor().setPhone(SensitiveDataHelper.decrypt(selectionItemPD.getDecoration().getSupervisor().getPhone()));
 
 			selectionItemVOs.add(selectionItemPD.ptv(selectionItemVO));
 		}
