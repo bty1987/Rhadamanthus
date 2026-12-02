@@ -340,13 +340,22 @@ public class HousePO implements Serializable {
 
 		BeanUtil.copyProperties(this, houseVO, Arrays.asList("village", "houseNumber"));
 
-		// 楼号部分脱敏(照电话前三后四家法): 明文首尾各留2字符, 中间等长*替换; 短值(≤4字符)仅留首2
-		String houseNumberPlain = SensitiveDataHelper.decrypt(getHouseNumber());
-
+		// 楼号脱敏(结构化降级显示): 脱敏档用built(栋)+door(户号)拼"X栋XXX号"(不含单元/楼层, 防精确定位), 明文档位decrypt原值
+		// built/door 缺失时(约7.3%)回退中段遮蔽(照电话前三后四家法: 首尾各留2, 中间等长*; 短值≤4仅留首2)
 		if (plaintext) {
-			houseVO.setHouseNumber(houseNumberPlain);
+
+			houseVO.setHouseNumber(SensitiveDataHelper.decrypt(getHouseNumber()));
+
 		} else {
-			houseVO.setHouseNumber(maskMiddle(houseNumberPlain, 2, 2));
+
+			String built = getBuilt() == null ? "" : getBuilt().trim();
+			int door = getDoor();
+
+			if (built.length() > 0 && door > 0) {
+				houseVO.setHouseNumber(built + "栋" + door + "号");
+			} else {
+				houseVO.setHouseNumber(maskMiddle(SensitiveDataHelper.decrypt(getHouseNumber()), 2, 2));
+			}
 		}
 
 		if (houseVO.getVillage() != null && getVillage() != null) getVillage().ptv(houseVO.getVillage());
