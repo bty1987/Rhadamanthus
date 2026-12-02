@@ -63,6 +63,10 @@ $(function () {
         var td8 = $('<td style="border: 1px solid;"></td>').text(data.decoration.orderId).appendTo(tr1);
         var td1 = $('<td style="border: 1px solid;"></td>').text("楼盘地址").appendTo(tr1);
         var td2 = $('<td style="border: 1px solid;"></td>').text(data.decoration.house.village.name + " " + data.decoration.house.houseNumber).appendTo(tr1);
+        com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": data.decoration.house.hid, "orderId": data.decoration.orderId }, function(res) {
+
+            td2.text(data.decoration.house.village.name + " " + (res.houseNumber || ""));
+        });
         var td3 = $('<td style="border: 1px solid;"></td>').text("监理").appendTo(tr1);
         var td4 = $('<td style="border: 1px solid;"></td>').text(data.supervisor.currentName).appendTo(tr1);
 

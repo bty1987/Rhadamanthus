@@ -767,6 +767,9 @@ public class DecorationPO implements Serializable {
 			decorationVO.getSupervisor().getDept().setFatherDept(new DepartmentVO());
 
 			decorationVO.getSupervisor().setBaseInfo(getSupervisor());
+
+			// 监理电话统一明文档(ptvcascade汇聚点): 装修单链各页面(含选材项/详情/归属)监理电话统一在此decrypt, 调用方不再单独处理
+			decorationVO.getSupervisor().setPhone(com.fanglin.core.security.SensitiveDataHelper.decrypt(getSupervisor().getPhone()));
 		}
 
 		if (decorationVO.getCreater() != null && this.getCreater() != null) {

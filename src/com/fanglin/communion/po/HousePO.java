@@ -330,10 +330,16 @@ public class HousePO implements Serializable {
 		this.company = company;
 	}
 
+	// 楼号统一脱敏档(全系统汇聚点): decoration/sales/material/payment/inventory/production/approval/building等九域装配全经此入口, maskFully收口
 	public HouseVO ptv(HouseVO houseVO) {
+		return ptv(houseVO, false);
+	}
+
+	// 明文档位重载(打印/派工单/特批等豁免白名单场景): plaintext=true时decrypt明文直出
+	public HouseVO ptv(HouseVO houseVO, boolean plaintext) {
 
 		BeanUtil.copyProperties(this, houseVO, Arrays.asList("village", "houseNumber"));
-		houseVO.setHouseNumber(SensitiveDataHelper.decrypt(getHouseNumber()));
+		houseVO.setHouseNumber(plaintext ? SensitiveDataHelper.decrypt(getHouseNumber()) : SensitiveDataHelper.maskFully(SensitiveDataHelper.decrypt(getHouseNumber())));
 
 		if (houseVO.getVillage() != null && getVillage() != null) getVillage().ptv(houseVO.getVillage());
 

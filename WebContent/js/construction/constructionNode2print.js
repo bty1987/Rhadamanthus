@@ -42,6 +42,10 @@ $(function() {
         var td3 = $('<td colspan="2" style="border: 1px solid;"></td>').text(construction.decoration.orderId).appendTo(tr1);
         var td4 = $('<td colspan="1" style="border: 1px solid; width: 160px;text-align: center;"></td>').text("施工地址").appendTo(tr1);
         var td5 = $('<td colspan="2" style="border: 1px solid; width: 160px;"></td>').text(com.checkNull(construction.decoration.house.village.name, "") + " " + com.checkNull(construction.decoration.house.houseNumber, "")).appendTo(tr1);
+        com.post(api.data.queryHouseNumberForPlaintext, { "house.hid": construction.decoration.house.hid, "orderId": construction.decoration.orderId }, function(res) {
+
+            td5.text(com.checkNull(construction.decoration.house.village.name, "") + " " + com.checkNull(res.houseNumber, ""));
+        });
 
         var tr2 = $('<tr style="border: 1px solid;height: 25px; font-size: 7px;"></tr>').appendTo(table);
         var td6 = $('<td colspan="1" style="border: 1px solid; height: 25px; text-align: center;"></td>').text("交付监理").appendTo(tr2);
