@@ -11,16 +11,12 @@
 
 package com.fanglin.decoration.service.impl;
 
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,8 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fanglin.common.dao.ServiceRecordDao;
 import com.fanglin.common.po.ServiceRecordPO;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.vo.Filter;
 import com.fanglin.core.security.SensitiveDataHelper;
+import com.fanglin.core.vo.Filter;
 import com.fanglin.customer.dao.CustomerChanceDao;
 import com.fanglin.customer.po.CustomerChancePO;
 import com.fanglin.customer.service.DecorationService;
@@ -65,10 +61,10 @@ import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.utils.Arith;
-import com.fanglin.utils.Paging;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.FormatUtil;
+import com.fanglin.utils.Paging;
 import com.fanglin.wechat.service.WeChatAppService;
 import com.fanglin.wechat.vo.WeChatPhoneInfoVO;
 
@@ -244,7 +240,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
 
@@ -347,7 +342,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
 
@@ -402,7 +396,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
 
@@ -444,7 +437,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		if (decorationActivityItemPO == null) {
 			throw new FLException(140101, "装修活动物品不存在");
 		}
-
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -510,7 +502,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
 
@@ -557,7 +548,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140101, "装修活动物品不存在");
 		}
 
-
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
 
@@ -601,7 +591,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		if (decorationActivityItemPO == null) {
 			throw new FLException(140101, "装修活动物品不存在");
 		}
-
 
 		// 签约/决算装修单额度类奖品锁死(140111)
 		ensureDecorationActivityItemOperable(decorationActivityItemPO.getOrderId(), decorationActivityItemPO.getType());
@@ -1080,22 +1069,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		}
 
 		paging.setData(decorationActivityItemVOs);
-	}
-
-	// ==================== 阶梯抽奖活动(等级优先级+剩余量降级发放) ====================
-
-
-	/**
-	 * 阶梯结算核心: 参与=按水位预占(只读不扣库存); 签约/领取=原子扣减降级循环
-	 * (🔴并发安全: UPDATE num-1 WHERE num>0 失败即降下一级, 原先查后扣两单并发抢最后一张会 num=−1 超发;
-	 *   活动定位: 参与=前端选定活动; 签约/领取=以预占行 aid 锚定——参与在窗内, 签约/领取可在窗外)
-	 */
-
-	private void saveLadderRecords(DecorationActivityItemPO item, AwardStockPO awardStockPO, UserPO operater, String summary) {
-
-		awardRecordDao.save(new AwardRecordPO().init(awardStockPO, operater, item.getOrderId(), AwardRecordPO.TYPE_XG_INT, AwardRecordPO.SUBTYPE_RECEIVE_INT, AwardRecordPO.ONETYPE_DECORATION_INT, item.getIsStock(), item.getMoney(), item.getNum(), summary));
-
-		decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(item.getAid(), item, item.getState(), operater, summary));
 	}
 
 	@Override

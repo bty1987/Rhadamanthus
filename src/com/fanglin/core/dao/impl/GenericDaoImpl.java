@@ -20,7 +20,6 @@ import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StringType;
@@ -126,9 +125,7 @@ public abstract class GenericDaoImpl implements GenericDao {
 	}
 
 	/**
-	 * 多值IN条件统一构建(searcher selectMultiple提交 data=逗号串): DAO按字段类型四选一调用;
-	 * 空串/全空元素=条件不生效返恒真1=1, 取反(not in)由调用方包 Restrictions.not;
-	 * 元素按指定类型解析(Hibernate in按属性类型绑定, 元素类型须与列匹配), 解析失败上抛由拦截器统一转JSON
+	 * 多值IN条件统一构建(searcher selectMultiple提交 data=逗号串): DAO按字段类型四选一调用; 空串/全空元素=条件不生效返恒真1=1, 取反(not in)由调用方包 Restrictions.not; 元素按指定类型解析(Hibernate in按属性类型绑定, 元素类型须与列匹配), 解析失败上抛由拦截器统一转JSON
 	 */
 	public static Criterion inShortValues(String propertyName, String data) {
 

@@ -38,16 +38,15 @@ import com.fanglin.decoration.dao.DecorationActivityItemDao;
 import com.fanglin.decoration.dao.DecorationActivityRecordDao;
 import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.po.DecorationActivityItemPO;
-import com.fanglin.decoration.service.DecorationActivityItemService;
 import com.fanglin.decoration.po.DecorationActivityPO;
 import com.fanglin.decoration.po.DecorationActivityRecordPO;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.decoration.service.DecorationActivityCostService;
 import com.fanglin.decoration.vo.ActivityCostVO;
+import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.dao.ActivityItemDao;
 import com.fanglin.information.dao.AwardStockDao;
 import com.fanglin.information.dao.MessageQueuingDao;
-import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.po.ActivityItemPO;
 import com.fanglin.information.po.ActivityPO;
 import com.fanglin.information.po.AwardStockPO;
@@ -100,9 +99,6 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 	@Autowired
 	private MessageQueuingDao messageQueuingDao;
-
-	@Autowired
-	private DecorationActivityItemService decorationActivityItemService;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
