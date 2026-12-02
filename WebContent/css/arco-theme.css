@@ -2517,3 +2517,91 @@ html.theme-arco #homePage #activityList .dropzone { margin: 8px 0 !important; mi
 html.theme-arco #homePage .dz-message { color: var(--fl-text-3); font-size: 14px; }
 
 } /* @media screen —— 第 6 批（首页） */
+
+
+/* ######################################################################
+ * 第 7 批：Bootstrap 弹窗（.modal，约 1000 处 .modal('show')）改为右侧抽屉
+ *   参照新系统 MDrawer / a-drawer：贴右、满高、从右滑入；标题左对齐 + 右侧关闭；
+ *   内容区单独滚动，底部按钮栏固定在底部（白底细线，按钮靠右：取消 | 主按钮）。
+ *   宽度沿用页面原设定（默认 600px，modal-lg 900px，内联 width:60%/900px 等照旧），最多留出 48px 露出列表。
+ *   纯 CSS：JS 的 .modal('show'/'hide')、data-dismiss、校验、回调全部不变。
+ *   不改：layer 弹层（com.popup4model 等）与 layer 确认框/提示，仍居中显示（对应新系统的确认类 Modal）。
+ * #################################################################### */
+@media screen {
+
+html.theme-arco .modal.in {
+    display: block !important;
+    padding: 0 !important;
+    overflow: hidden;
+}
+html.theme-arco .modal .modal-dialog,
+html.theme-arco .modal.in .modal-dialog {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    max-width: calc(100vw - 48px);
+    margin: 0 !important;          /* 覆盖页面内联 margin-top:10% 等 */
+    opacity: 1;
+}
+@media (max-width: 767px) {
+    html.theme-arco .modal .modal-dialog,
+    html.theme-arco .modal.in .modal-dialog { width: 100%; max-width: 100%; }
+}
+/* 从右滑入 / 滑出（Bootstrap 隐藏时先去 .in 再等过渡结束，动画两个方向都有效） */
+html.theme-arco .modal.fade .modal-dialog {
+    transform: translateX(100%);
+    opacity: 1;
+    transition: transform .28s cubic-bezier(.34, .69, .1, 1);
+}
+html.theme-arco .modal.in .modal-dialog { transform: none; }
+
+html.theme-arco .modal .modal-content {
+    display: flex;
+    flex-direction: column;
+    height: 100% !important;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, .08);
+}
+/* 部分页面用 <form> 包住 body + footer，让 form 也参与纵向布局 */
+html.theme-arco .modal .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* 标题栏：左对齐，关闭按钮在右 */
+html.theme-arco .modal .modal-header {
+    flex: none;
+    justify-content: flex-start;
+    min-height: 48px;
+    padding: 0 52px 0 20px;
+}
+
+/* 内容区：撑满剩余高度，超出时内部滚动 */
+html.theme-arco .modal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+/* 底部按钮栏：固定在底部，白底细线，按钮靠右（覆盖 Ace 的浅蓝底 #EFF3F8 与页面内联居中） */
+html.theme-arco .modal .modal-footer,
+html.theme-arco .modal-footer {
+    flex: none;
+    justify-content: flex-start;
+    margin: 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--fl-border) !important;
+    background: #fff !important;
+    background-color: #fff !important;
+    box-shadow: none;
+    text-align: right !important;
+}
+
+} /* @media screen —— 第 7 批（弹窗 → 抽屉） */
