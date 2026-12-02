@@ -2540,9 +2540,11 @@ html.theme-arco .modal.in .modal-dialog {
     top: 0;
     right: 0;
     bottom: 0;
+    left: auto;                    /* 覆盖 Bootstrap 3.0 宽屏 left:50%（与 right:0 冲突时 left 生效，抽屉会停在屏幕中间） */
     height: 100%;
     max-width: calc(100vw - 48px);
     margin: 0 !important;          /* 覆盖页面内联 margin-top:10% 等 */
+    padding: 0;                    /* 覆盖 Bootstrap 3.0 padding:10px / 宽屏上下 30px，抽屉才能顶天立地 */
     opacity: 1;
 }
 @media (max-width: 767px) {

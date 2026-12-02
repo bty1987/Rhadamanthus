@@ -9,21 +9,12 @@
     <link rel="shortcut icon" href="fanglin.ico" type="image/x-icon">
     <link rel="stylesheet" href="css/login.css">
 
+    <script type="text/javascript" src="js/com/theme-arco.js?v=20261202.5"></script><!-- 新版视觉开关(含环境默认) -->
     <script>
         var csses = "";
         csses += '<link rel="stylesheet" href="assets/altogether/css/font-awesome.min.css" />'
-        /* 新版视觉(对齐 view-decoration-pc)：与 index.html 共用开关 localStorage.fl_theme_arco，URL ?theme=arco / ?theme=ace 切换 */
-        csses += '<link rel="stylesheet" href="css/arco-theme.css?v=20261202.4" />';
-        (function () {
-            try {
-                var m = /[?&]theme=(arco|ace)\b/.exec(location.search);
-                if (m) window.localStorage.setItem('fl_theme_arco', m[1] == 'arco' ? '1' : '0');
-                if (window.localStorage.getItem('fl_theme_arco') == '1') {
-                    document.documentElement.className += ' theme-arco';
-                }
-            } catch (e) {
-            }
-        })();
+        /* 新版视觉(对齐 view-decoration-pc)：开关判定见 js/com/theme-arco.js(与 index.html 共用) */
+        csses += '<link rel="stylesheet" href="css/arco-theme.css?v=20261202.5" />';
         document.write(csses);
     </script>
 </head>

@@ -15,6 +15,7 @@
     <script type="text/javascript" src='assets/altogether/js/pace.min.js' data-pace-options='{"ajax": false}'></script>
     <!-- altogether end -->
     
+    <script type="text/javascript" src="js/com/theme-arco.js?v=20261202.5"></script><!-- 新版视觉开关(含环境默认) -->
     <script type="text/javascript">
 
         window.notOperate = false;
@@ -81,18 +82,8 @@
         csses += '<link rel="stylesheet" href="' + server + 'css/main.css" />';
 
         /* 新版视觉(对齐 view-decoration-pc / Arco)：规则全部挂在 html.theme-arco 下，未开启时零影响
-           开关：localStorage.fl_theme_arco='1'；URL ?theme=arco 开启 / ?theme=ace 关闭；用户菜单"新版样式"切换 */
-        csses += '<link rel="stylesheet" href="' + server + 'css/arco-theme.css?v=20261202.4" />'; // 改样式后递增 v，避免浏览器缓存旧样式
-        (function () {
-            try {
-                var m = /[?&]theme=(arco|ace)\b/.exec(location.search);
-                if (m) window.localStorage.setItem('fl_theme_arco', m[1] == 'arco' ? '1' : '0');
-                if (window.localStorage.getItem('fl_theme_arco') == '1') {
-                    document.documentElement.className += ' theme-arco';
-                }
-            } catch (e) {
-            }
-        })();
+           开关判定(URL 参数 > 用户选择 > 环境默认)见 js/com/theme-arco.js；用户菜单"新版样式"切换 */
+        csses += '<link rel="stylesheet" href="' + server + 'css/arco-theme.css?v=20261202.5" />'; // 改样式后递增 v，避免浏览器缓存旧样式
 
         document.write(csses);
 
