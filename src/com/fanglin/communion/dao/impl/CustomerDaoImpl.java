@@ -120,7 +120,8 @@ public class CustomerDaoImpl extends DaoImpl<CustomerPO> implements CustomerDao 
 			String data = filter.getData();
 
 			if ("customerName".equals(field)) {
-				query.add(query.getCriterion("customerName", filter));
+				// customerName条件=按客户名模糊查, 挂CustomerPO实际属性name(历史上误挂customerName不存在属性致pageCustomer必炸)
+				query.add(query.getCriterion("name", filter));
 			} else if ("relationshipType".equals(field)) {
 				query.add(query.getCriterion("relationshipType", filter));
 			} else if ("type".equals(field)) {
