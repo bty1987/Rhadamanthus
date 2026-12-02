@@ -1455,12 +1455,18 @@ var com = {
         var _width = (holder.width() > 521 ? holder.width() + 50 : 521);
         var _height = holder.height() > $(window).height() * 0.8 ? $(window).height() * 0.8 : holder.height() + 50;
 
+        // 新版视觉(html.theme-arco，见 js/com/theme-arco.js)下改为右侧抽屉：宽度不变，贴右、满高，样式见 css/arco-theme.css .fl-layer-drawer
+        var _drawer = document.documentElement.className.indexOf('theme-arco') > -1;
+        if (_drawer)
+            _height = $(window).height();
+
         var _id = "popup-model";
 
         var options = {
             id: _id,
             type: 1,
-            skin: 'layui-layer-lan',
+            skin: 'layui-layer-lan' + (_drawer ? ' fl-layer-drawer' : ''),
+            offset: _drawer ? 'rt' : 'auto',
             title: title,
             content: holder,
             area: [_width + "px", _height + "px"],
@@ -1519,12 +1525,18 @@ var com = {
 
         var _area = [_width + "px", _height + "px"]
 
+        // 新版视觉(html.theme-arco，见 js/com/theme-arco.js)下改为右侧抽屉：宽度不变，贴右、满高，样式见 css/arco-theme.css .fl-layer-drawer
+        var _drawer = document.documentElement.className.indexOf('theme-arco') > -1;
+        if (_drawer)
+            _area = [_width + "px", $(window).height() + "px"];
+
         var _id = "popup-page";
 
         var options = {
             id: _id,
             type: 1,
-            skin: 'layui-layer-lan',
+            skin: 'layui-layer-lan' + (_drawer ? ' fl-layer-drawer' : ''),
+            offset: _drawer ? 'rt' : 'auto',
             title: title,
             content: _holder,
             area: _area,

@@ -2607,3 +2607,39 @@ html.theme-arco .modal-footer {
 }
 
 } /* @media screen —— 第 7 批（弹窗 → 抽屉） */
+
+
+/* ######################################################################
+ * 第 8 批：com.popup4page（285 处，layer 内嵌页）与 com.popup4model（88 处，layer 套页面内容）改为右侧抽屉
+ *   core.js 两个方法在新版视觉下给 layer 加 skin "fl-layer-drawer"、offset:'rt'、高度=窗口高度
+ *   （宽度不变：popup4page 为窗口 80%，popup4model 为内容宽 +50、最小 521px）；popup4mini 小弹窗保持居中；
+ *   这里负责外观：直角贴右、左侧阴影、标题左对齐、从右滑入 / 向右滑出（替换 layer 默认的缩放动画）。
+ *   layer 关闭时等待 200ms 再移除，滑出动画时长与之一致。
+ * #################################################################### */
+@media screen {
+
+@keyframes fl-drawer-in  { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fl-drawer-out { from { transform: none; opacity: 1; } to { transform: translateX(100%); opacity: 1; } }
+
+html.theme-arco .layui-layer.fl-layer-drawer {
+    border-radius: 0;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, .08);
+}
+html.theme-arco .layui-layer.fl-layer-drawer.layer-anim {
+    animation-name: fl-drawer-in;
+    animation-duration: .28s;
+    animation-timing-function: cubic-bezier(.34, .69, .1, 1);
+}
+html.theme-arco .layui-layer.fl-layer-drawer.layer-anim-close {
+    animation-name: fl-drawer-out;
+    animation-duration: .2s;
+    animation-timing-function: ease-in;
+}
+html.theme-arco .layui-layer.fl-layer-drawer .layui-layer-title {
+    padding: 0 60px 0 20px;
+    text-align: left;
+    border-radius: 0;
+}
+html.theme-arco .layui-layer.fl-layer-drawer .layui-layer-content { overflow-x: hidden; }
+
+} /* @media screen —— 第 8 批（popup4page → 抽屉） */
