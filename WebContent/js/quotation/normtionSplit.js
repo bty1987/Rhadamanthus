@@ -1,6 +1,9 @@
 /**
- * 定额拆单视图: 右侧两段(报价项参照区 + 定额项拆单区), 定额明细按功能区分组展示(工费/材料/工时), 支持行内修改数量.
- * 数据链: queryQuotationFunctionAreaByQuotationId(区骨架+报价项quotationFunctionAreaItems) + queryNormxxxItem(明细, 已滤禁用行)
+ * 定额拆单视图: 右侧按功能区分区(参照selectionPart左右对应布局), 每行左=报价项/拓展项/增减项, 右=该项对应的定额工费/材料/工时, 支持行内修改数量.
+ * 对应关系: 定额明细 type(0报价/1拓展/2增减) + quoteld(qfaiId/eiid/ariId) 对应左侧来源行; areald=功能区qfaId;
+ *           type=3(定额附加)或找不到来源行的明细, 归入所在功能区末尾"定额附加"行; 功能区外(areald=0等)归"附加项"区.
+ * 数据链: queryQuotationFunctionAreaByQuotationId(区骨架+报价项) + queryExtensionByOrderId/queryExtensionItemByEid(拓展项)
+ *         + queryAddReduceByOrderId/queryAddReduceItemByAddReduceId(增减项) + queryNormxxxItem(明细, 已滤禁用行)
  * 写链: updateNormriceItemForNum / updateNormoodItemForNum / updateNormtimeItemForNum (数量千倍换算走 tranargs)
  * 说明: makeNormtion 全量重算会把 type=0/1/2 行数量重置回报价口径, 手工调整属临时修正(方案A);
  *       工费项(type=3)已确认行改数量后端自动回退待确认重走确认流.
@@ -12,10 +15,21 @@ var NormtionSplit = (function () {
         orderid: null,
         historyPage: null,
 
-        areas: [],          // 功能区骨架
+        areas: [],          // 功能区骨架(含报价项 quotationFunctionAreaItems)
+        sources: [],        // 左侧来源行: {key, areaId, src, name, unit, num, workType}
         riceItems: [],      // 工费明细(INIT全型 + type=3已确认)
         oodItems: [],       // 材料明细(INIT全型)
         timeItems: [],      // 工时明细(INIT全型)
+    };
+
+    // 来源标签: 报价/拓展(增)/拓展(减)/增项/减项
+    var SRC = {
+        quotation: { text: "报价", clazz: "" },
+        extAdd: { text: "拓展+", clazz: "ext" },
+        extMinus: { text: "拓展-", clazz: "ext" },
+        arAdd: { text: "增项", clazz: "ar" },
+        arMinus: { text: "减项", clazz: "ar" },
+        quota: { text: "定额附加", clazz: "quota" }
     };
 
     // 来源类型文案: normoodItem/normriceItem 走后端常量字典, normtimeItem 字典无此clazz用裸映射
@@ -33,75 +47,70 @@ var NormtionSplit = (function () {
         return { normtype: { 1: "附加" }, type: { 0: "报价", 1: "拓展", 2: "增减", 3: "定额" } };
     }
 
+    // atttype!=0 为扣减行, 数值前加负号提示
+    function signed(v, text) {
+        return v.atttype == "0" ? text : '<span class="ns-minus">-' + text + '</span>';
+    }
+
     var painter = {
 
-        // 区容器: 一区一widget-box, 区内工费/材料/工时三段
-        createAreaDomain: function (area, sections) {
+        // 区容器: widget-box(支持展开/收起), 表头一行: 左来源项 | 右定额项
+        createAreaDomain: function (area) {
 
-            var $domain = $('<div></div>').addClass('widget-box transparent').css({ "margin-bottom": "20px" });
+            var $domain = $('<div></div>').addClass('widget-box transparent').css({ "margin-bottom": "16px" });
 
             var $dhead = $('<div></div>').addClass('widget-header');
-            var $dname = $('<h5></h5>').append($('<em></em>').text(area.em || '')).append('  ').append($('<strong></strong>').html(area.title));
+            var $dname = $('<h5></h5>').append($('<em></em>').text(area.em || '')).append('  ').append($('<strong></strong>').text(area.title || ''));
             var $dtoolbar = $('<div></div>').addClass('widget-toolbar no-border');
             var $btnFold = $('<a></a>').attr({ "href": "javascript:void(0)", "data-action": "collapse" }).css({ "padding-left": "5px" }).append('<i class="bigger-125 icon-chevron-up"></i>');
             $dtoolbar.append($btnFold);
             $dhead.append($dname).append($dtoolbar);
 
             var $dbody = $('<div></div>').addClass('widget-body');
-            var $dbodyInner = $('<div></div>').addClass('widget-body-inner');
+            var $main = $('<div></div>').addClass('widget-body-inner');
 
-            $.each(sections, function (i, section) {
-                $dbodyInner.append(painter.createSection(section));
-            });
+            var $cols = $('<div></div>').addClass('ns-cols');
+            $('<div></div>').addClass('ns-left').text('报价项 / 拓展项 / 增减项').appendTo($cols);
+            $('<div></div>').addClass('ns-right').text('定额工费 / 材料 / 工时').appendTo($cols);
+            $main.append($cols);
 
-            $dbody.append($dbodyInner);
+            $dbody.append($main);
             $domain.append($dhead).append($dbody);
 
-            return $domain;
+            return { $domain: $domain, $body: $main };
         },
 
-        // 一段列表: cols=[字段:宽度%], titles={字段:表头}
-        createSection: function (section) {
+        // 一行: 左来源项, 右对应定额明细
+        createRow: function (source, norms) {
 
-            var $wrap = $('<div></div>');
+            var $row = $('<div></div>').addClass('ns-row').attr('data-key', source.key);
 
-            var $headUl = $('<ul></ul>').addClass('fl-quo-list');
-            var $headLi = $('<li></li>').addClass('fl-quo-item');
+            var $left = $('<div></div>').addClass('ns-left').appendTo($row);
+            var src = SRC[source.src];
 
-            $.each(section.cols, function (i, v) {
-                var pair = v.split(":");
-                $headLi.append(painter.cellOf(pair[1] + "%", section.titles[pair[0]] || "", true));
-            });
+            $('<div></div>').append($('<span></span>').addClass('ns-src ' + src.clazz).text(src.text)).append($('<span></span>').addClass('ns-name').text(source.name || '')).appendTo($left);
 
-            $headUl.append($headLi);
-            $wrap.append($headUl);
-
-            var $ul = $('<ul></ul>').addClass('fl-quo-list items');
-
-            if (!section.rows.length) {
-                var $empty = $('<li></li>').addClass('fl-quo-item item');
-                $empty.append(painter.cellOf("100%", "无项目"));
-                $ul.append($empty);
-            } else {
-                $.each(section.rows, function (i, v) {
-                    $ul.append(section.rowPainter($ul, i + 1, v));
-                });
+            if (source.src != 'quota') {
+                var $sub = $('<div></div>').addClass('ns-sub').appendTo($left);
+                $('<span></span>').text('数量: ' + (source.num == null ? '-' : source.num) + ' ' + (source.unit || '')).appendTo($sub);
+                if (source.workType) $('<span></span>').text(source.workType).appendTo($sub);
             }
 
-            $wrap.append($ul);
+            var $right = $('<div></div>').addClass('ns-right').appendTo($row);
 
-            return $wrap;
+            if (!norms.rice.length && !norms.ood.length && !norms.time.length) {
+                $('<div></div>').addClass('ns-line ns-muted').text('无定额').appendTo($right);
+            }
+
+            $.each(norms.rice, function (i, v) { $right.append(painter.riceLine(v)); });
+            $.each(norms.ood, function (i, v) { $right.append(painter.oodLine(v)); });
+            $.each(norms.time, function (i, v) { $right.append(painter.timeLine(v)); });
+
+            return $row;
         },
 
-        cellOf: function (width, content, isHead) {
-            var $cell = $('<div></div>').addClass('cell').css({ "flex": "0 0 auto", "width": width });
-            if (isHead) $cell.css({ "font-weight": "bold" });
-            $('<span></span>').addClass('cell-wrap').html(content).appendTo($cell);
-            return $cell;
-        },
-
-        // 工费行: 节点/单位/单价/数量(可改)/金额/来源/状态
-        riceRow: function ($ul, linenum, v) {
+        // 工费: 节点(名称) 单位 单价 × 数量(可改) = 金额 来源 (确认状态暂不显示)
+        riceLine: function (v) {
 
             var num = parseFloat(v.trannum == '0' ? 1 : v.num);
             var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
@@ -109,61 +118,69 @@ var NormtionSplit = (function () {
 
             var names = riceTypeNames();
             var _typeName = v.normtype == 1 ? names.normtype[1] : (names.type[v.type] || "-");
-            var _status = v.status == 2 ? '<span class="label label-success">已确认</span>' : '<span class="label label-warning">待确认</span>';
 
             var _title = v.constructionNode ? v.constructionNode.name : "";
             if (v.name && v.name != _title) _title = _title + " (" + v.name + ")";
 
-            var $item = $('<li></li>').addClass('fl-quo-item item').attr({ "data-npiid": v.npiid });
+            var $line = $('<div></div>').addClass('ns-line').attr({ "data-npiid": v.npiid });
 
-            $item.append(painter.cellOf("5%", linenum));
-            $item.append(painter.cellOf("20%", _title));
-            $item.append(painter.cellOf("8%", v.unit));
-            $item.append(painter.cellOf("10%", salary));
-            $item.append(painter.numInputCell("12%", v.num, { api: api.quotation.updateNormriceItemForNum, idKey: "npiid", id: v.npiid, paramKey: "normriceItem", oldValue: v.num, quota: v.type == 3 && v.status == 2 }));
-            $item.append(painter.cellOf("12%", utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), salary))));
-            $item.append(painter.cellOf("10%", _typeName));
-            $item.append(painter.cellOf("13%", _status));
-            $item.append(painter.cellOf("10%", ""));
+            $line.append('<span><i class="ns-kind rice">工费</i></span>');
+            $('<span></span>').addClass('ns-lname').text(_title).appendTo($line);
+            $('<span></span>').text('单价 ' + salary + (v.unit ? '/' + v.unit : '')).appendTo($line);
+            $line.append(painter.numInput(v.num, { api: api.quotation.updateNormriceItemForNum, idKey: "npiid", id: v.npiid, paramKey: "normriceItem", quota: v.type == 3 && v.status == 2 }));
+            $('<span></span>').html('金额 ' + signed(v, utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), salary)))).appendTo($line);
+            $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
 
-            return $item;
+            return $line;
         },
 
-        // 材料行: 定材/定额单位/定额数量(可改)/库房单位/库房数量(可改)/来源
-        oodRow: function ($ul, linenum, v) {
+        // 材料: 定材 定额数量(可改)+定额单位 库房数量(可改)+库房单位 来源
+        oodLine: function (v) {
 
             var names = oodTypeNames();
             var _typeName = v.normtype == 1 ? names.normtype[1] : (names.type[v.type] || "-");
 
-            var $item = $('<li></li>').addClass('fl-quo-item item').attr({ "data-ngiid": v.ngiid });
+            var $line = $('<div></div>').addClass('ns-line').attr({ "data-ngiid": v.ngiid });
 
-            $item.append(painter.cellOf("5%", linenum));
-            $item.append(painter.cellOf("24%", v.noods.name));
-            $item.append(painter.cellOf("9%", v.normunit));
-            $item.append(painter.oodNumCell("12%", v.normnum, v, "normnum"));
-            $item.append(painter.cellOf("9%", v.storeunit));
-            $item.append(painter.oodNumCell("12%", v.storenum, v, "storenum"));
-            $item.append(painter.cellOf("10%", _typeName));
-            $item.append(painter.cellOf("9%", ""));
-            $item.append(painter.cellOf("10%", ""));
+            $line.append('<span><i class="ns-kind ood">材料</i></span>');
+            $('<span></span>').addClass('ns-lname').html($('<span></span>').text(v.noods ? v.noods.name : '').html() + (v.atttype == "0" ? '' : ' <span class="ns-minus">(扣减)</span>')).appendTo($line);
+            $('<span></span>').text('定额').appendTo($line);
+            $line.append(painter.oodNumInput(v.normnum, v, "normnum"));
+            $('<span></span>').text(v.normunit || '').appendTo($line);
+            $('<span></span>').text('库房').appendTo($line);
+            $line.append(painter.oodNumInput(v.storenum, v, "storenum"));
+            $('<span></span>').text(v.storeunit || '').appendTo($line);
+            $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
 
-            return $item;
+            return $line;
         },
 
-        // 材料数量输入: normnum/storenum 双输入成对提交(各自独立修改, 提交携带另一格当前值)
-        oodNumCell: function (width, value, v, field) {
+        // 工时: 节点 工时天数 × 数量(可改) = 总额 来源
+        timeLine: function (v) {
 
-            var $cell = $('<div></div>').addClass('cell').css({ "flex": "0 0 auto", "width": width });
-            var $input = $('<input type="text">').addClass('v_float').attr("data-field", field).css({ "width": "90px", "height": "24px" }).val(value);
-            $cell.append($input);
+            var num = parseFloat(v.trannum == '0' ? 1 : v.num);
+            var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
+            var workdays = parseFloat(v.workdays);
+
+            var names = timeTypeNames();
+            var _typeName = v.normtype == 1 ? names.normtype[1] : (names.type[v.type] || "-");
+
+            var $line = $('<div></div>').addClass('ns-line').attr({ "data-ntiid": v.ntiid });
+
+            $line.append('<span><i class="ns-kind time">工时</i></span>');
+            $('<span></span>').addClass('ns-lname').text(v.constructionNode ? v.constructionNode.name : "").appendTo($line);
+            $('<span></span>').text(workdays + ' 天' + (v.unit ? '/' + v.unit : '')).appendTo($line);
+            $line.append(painter.numInput(v.num, { api: api.quotation.updateNormtimeItemForNum, idKey: "ntiid", id: v.ntiid, paramKey: "normtimeItem" }));
+            $('<span></span>').html('总额 ' + signed(v, utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), workdays)))).appendTo($line);
+            $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
+
+            return $line;
+        },
+
+        // 输入框通用: 失焦/回车提交, 非数字还原, 未变化不提交
+        bindCommit: function ($input, value, submit) {
 
             $input.on('blur', function () {
-                commit();
-            }).on('keydown', function (e) {
-                if (e.keyCode == 13) { $input.blur(); }
-            });
-
-            function commit() {
 
                 var val = $input.val();
 
@@ -176,8 +193,23 @@ var NormtionSplit = (function () {
                     return;
                 }
 
+                submit(val);
+
+            }).on('keydown', function (e) {
+                if (e.keyCode == 13) { $input.blur(); }
+            });
+        },
+
+        // 材料数量: normnum/storenum 双输入成对提交(各自独立修改, 提交携带另一格当前值)
+        oodNumInput: function (value, v, field) {
+
+            var $span = $('<span></span>');
+            var $input = $('<input type="text">').addClass('v_float').attr("data-field", field).val(value).appendTo($span);
+
+            painter.bindCommit($input, value, function (val) {
+
                 var otherField = field == "normnum" ? "storenum" : "normnum";
-                var $other = $input.parents('li').find('input[data-field="' + otherField + '"]');
+                var $other = $input.parents('.ns-line').find('input[data-field="' + otherField + '"]');
 
                 com.post(api.quotation.updateNormoodItemForNum, {
                     "normoodItem.ngiid": v.ngiid,
@@ -187,36 +219,18 @@ var NormtionSplit = (function () {
                     com.showAlert(com.info, "数量已更新");
                     reload();
                 });
-            }
-
-            return $cell;
-        },
-
-        // 数量输入格: 失焦/回车提交(工费/工时行通用)
-        numInputCell: function (width, value, opt) {
-
-            var $cell = $('<div></div>').addClass('cell').css({ "flex": "0 0 auto", "width": width });
-            var $input = $('<input type="text">').addClass('v_float').css({ "width": "90px", "height": "24px" }).val(value);
-            $cell.append($input);
-
-            $input.on('blur', function () {
-                commit();
-            }).on('keydown', function (e) {
-                if (e.keyCode == 13) { $input.blur(); }
             });
 
-            function commit() {
+            return $span;
+        },
 
-                var val = $input.val();
+        // 工费/工时数量
+        numInput: function (value, opt) {
 
-                if (val === "" || isNaN(val)) {
-                    $input.val(value);
-                    return;
-                }
+            var $span = $('<span></span>').append('× ');
+            var $input = $('<input type="text">').addClass('v_float').val(value).appendTo($span);
 
-                if (parseFloat(val) == parseFloat(opt.oldValue)) {
-                    return;
-                }
+            painter.bindCommit($input, value, function (val) {
 
                 var _param = {};
                 _param[opt.paramKey + "." + opt.idKey] = opt.id;
@@ -232,49 +246,9 @@ var NormtionSplit = (function () {
 
                     reload();
                 });
-            }
+            });
 
-            return $cell;
-        },
-
-        // 报价项行: 名称/单位/单价/数量/小计/工种(只读参照区, unitPrice/num 已经接口 tranargs 千倍还原)
-        quotationRow: function ($ul, linenum, v) {
-
-            var $item = $('<li></li>').addClass('fl-quo-item item').attr({ "data-qfaiid": v.qfaiId });
-
-            $item.append(painter.cellOf("5%", linenum));
-            $item.append(painter.cellOf("30%", v.itemName));
-            $item.append(painter.cellOf("10%", v.measurementUnit || ""));
-            $item.append(painter.cellOf("12%", utils.changeThrDecimal(v.unitPrice)));
-            $item.append(painter.cellOf("12%", utils.changeThrDecimal(v.num)));
-            $item.append(painter.cellOf("14%", utils.changeThrDecimal(utils.accMul(v.unitPrice || 0, v.num || 0))));
-            $item.append(painter.cellOf("17%", v.workType || ""));
-
-            return $item;
-        },
-
-        // 工时行: 节点/单位/工时天数/数量(可改)/总额/来源
-        timeRow: function ($ul, linenum, v) {
-
-            var num = parseFloat(v.trannum == '0' ? 1 : v.num);
-            var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
-            var workdays = parseFloat(v.workdays);
-
-            var names = timeTypeNames();
-            var _typeName = v.normtype == 1 ? names.normtype[1] : (names.type[v.type] || "-");
-
-            var $item = $('<li></li>').addClass('fl-quo-item item').attr({ "data-ntiid": v.ntiid });
-
-            $item.append(painter.cellOf("5%", linenum));
-            $item.append(painter.cellOf("24%", v.constructionNode ? v.constructionNode.name : ""));
-            $item.append(painter.cellOf("10%", v.unit));
-            $item.append(painter.cellOf("12%", workdays + " 天"));
-            $item.append(painter.numInputCell("12%", v.num, { api: api.quotation.updateNormtimeItemForNum, idKey: "ntiid", id: v.ntiid, paramKey: "normtimeItem", oldValue: v.num }));
-            $item.append(painter.cellOf("12%", utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), workdays))));
-            $item.append(painter.cellOf("12%", _typeName));
-            $item.append(painter.cellOf("13%", ""));
-
-            return $item;
+            return $span;
         }
     };
 
@@ -295,123 +269,114 @@ var NormtionSplit = (function () {
         return merged;
     }
 
-    // 按areald归区, 未匹配(含0)归extra
-    function groupByArea(items) {
+    // 左侧来源行: 报价项(滤计价行subtype 0/1) + 拓展项 + 增减项, key=定额type-来源行id
+    function loadSources() {
 
-        var grouped = {};
-        var extra = [];
-
-        $.each(items, function (i, v) {
-
-            var hit = null;
-
-            $.each(split.areas, function (j, a) {
-                if (a.qfaId == v.areald) { hit = a; return false; }
-            });
-
-            if (hit) {
-                (grouped[hit.qfaId] = grouped[hit.qfaId] || []).push(v);
-            } else {
-                extra.push(v);
-            }
-        });
-
-        return { grouped: grouped, extra: extra };
-    }
-
-    // 报价项参照区: 按功能区分组展示报价项(滤计价行 subtype 0/1, 只读), 口径同 selectionPart 报价项区
-    function renderQuotationItems() {
-
-        var $list = com.focusPage('#quotationItemSplitList').html('');
+        var sources = [];
+        var skip = function (v) { return v.subtype == 0 || v.subtype == 1; };
 
         $.each(split.areas, function (i, area) {
-
-            var rows = [];
-
             $.each(area.quotationFunctionAreaItems || [], function (j, v) {
-                if (v.subtype == 0 || v.subtype == 1) return true;
-                rows.push(v);
+                if (skip(v)) return true;
+                sources.push({ key: "0-" + v.qfaiId, areaId: area.qfaId, src: "quotation", name: v.itemName, unit: v.measurementUnit, num: v.num, workType: v.workType });
             });
-
-            $list.append(painter.createAreaDomain({
-                title: area.functionAreaName,
-                em: area.functionAreaOrder
-            }, [
-                {
-                    cols: ["line:5", "name:30", "unit:10", "unitPrice:12", "num:12", "total:14", "workType:17"],
-                    titles: { line: "#", name: "名称", unit: "单位", unitPrice: "单价", num: "数量", total: "小计", workType: "工种" },
-                    rows: rows,
-                    rowPainter: painter.quotationRow
-                }
-            ]));
         });
+
+        com.post(api.quotation.queryExtensionByOrderId, { 'extension.orderId': split.orderid }, function (res) {
+
+            $.each(res.extensions || [], function (i, ext) {
+
+                var src = ext.type == constant.quotation().extension.TYPE_ADD_INT ? "extAdd" : "extMinus";
+
+                com.post(api.quotation.queryExtensionItemByEid, { 'extensionItem.eid': ext.eid }, function (res2) {
+                    $.each(res2.extensionItems || [], function (j, v) {
+                        if (skip(v)) return true;
+                        sources.push({ key: "1-" + v.eiid, areaId: v.quotationFunctionAreaId, src: src, name: v.itemName, unit: v.measurementUnit, num: v.num, workType: v.workType });
+                    });
+                }, null, false);
+            });
+        }, null, false);
+
+        com.post(api.quotation.queryAddReduceByOrderId, { 'addReduce.orderId': split.orderid }, function (res) {
+
+            $.each(res.addReduces || [], function (i, ar) {
+
+                var src = ar.type == constant.quotation().addreduce.TYPE_ADD_INT ? "arAdd" : "arMinus";
+
+                com.post(api.quotation.queryAddReduceItemByAddReduceId, { 'addReduce.arId': ar.arId }, function (res2) {
+                    $.each(res2.addReduceItems || [], function (j, v) {
+                        if (skip(v)) return true;
+                        sources.push({ key: "2-" + v.ariId, areaId: v.quotationFunctionAreaId, src: src, name: v.itemName, unit: v.measurementUnit, num: v.num, workType: v.workType });
+                    });
+                }, null, false);
+            });
+        }, null, false);
+
+        split.sources = sources;
     }
 
     function render() {
 
-        renderQuotationItems();
+        var areaIds = {};
+        $.each(split.areas, function (i, a) { areaIds[a.qfaId] = true; });
 
-        var riceGroup = groupByArea(split.riceItems);
-        var oodGroup = groupByArea(split.oodItems);
-        var timeGroup = groupByArea(split.timeItems);
+        var EXTRA = "extra";
+        var areaOf = function (id) { return areaIds[id] ? id : EXTRA; };
 
-        var $list = com.focusPage('#functionAreaSplitList').html('');
+        // 来源行按区归集; key → 来源行
+        var rowsByArea = {};
+        var sourceByKey = {};
 
-        $.each(split.areas, function (i, area) {
-
-            var qfaId = area.qfaId;
-
-            $list.append(painter.createAreaDomain({
-                title: area.functionAreaName,
-                em: area.functionAreaOrder
-            }, [
-                {
-                    cols: ["line:5", "name:20", "unit:8", "num:10", "formula:12", "totalPrice:12", "type:10", "status:13", "head:10"],
-                    titles: { line: "#", name: "名称", unit: "单位", num: "单价", formula: "数量", totalPrice: "金额", type: "来源", status: "状态", head: "" },
-                    rows: riceGroup.grouped[qfaId] || [],
-                    rowPainter: painter.riceRow
-                },
-                {
-                    cols: ["line:5", "name:24", "unit:9", "formula:12", "unit2:9", "num:12", "type:10", "status:9", "head:10"],
-                    titles: { line: "#", name: "定材", unit: "定额单位", formula: "定额数量", unit2: "库房单位", num: "库房数量", type: "来源", status: "", head: "" },
-                    rows: oodGroup.grouped[qfaId] || [],
-                    rowPainter: painter.oodRow
-                },
-                {
-                    cols: ["line:5", "name:24", "unit:10", "num:12", "formula:12", "totalPrice:12", "type:12", "status:13"],
-                    titles: { line: "#", name: "节点", unit: "单位", num: "工时", formula: "数量", totalPrice: "总额", type: "来源", status: "" },
-                    rows: timeGroup.grouped[qfaId] || [],
-                    rowPainter: painter.timeRow
-                }
-            ]));
+        $.each(split.sources, function (i, s) {
+            s.norms = { rice: [], ood: [], time: [] };
+            sourceByKey[s.key] = s;
+            (rowsByArea[areaOf(s.areaId)] = rowsByArea[areaOf(s.areaId)] || []).push(s);
         });
 
-        // 附加/未分区块 (areald=0或区外: 页面新增的自定义/字典行)
-        if (riceGroup.extra.length || oodGroup.extra.length || timeGroup.extra.length) {
-            $list.append(painter.createAreaDomain({
-                title: "附加项",
-                em: ""
-            }, [
-                {
-                    cols: ["line:5", "name:20", "unit:8", "num:10", "formula:12", "totalPrice:12", "type:10", "status:13", "head:10"],
-                    titles: { line: "#", name: "名称", unit: "单位", num: "单价", formula: "数量", totalPrice: "金额", type: "来源", status: "状态", head: "" },
-                    rows: riceGroup.extra,
-                    rowPainter: painter.riceRow
-                },
-                {
-                    cols: ["line:5", "name:24", "unit:9", "formula:12", "unit2:9", "num:12", "type:10", "status:9", "head:10"],
-                    titles: { line: "#", name: "定材", unit: "定额单位", formula: "定额数量", unit2: "库房单位", num: "库房数量", type: "来源", status: "", head: "" },
-                    rows: oodGroup.extra,
-                    rowPainter: painter.oodRow
-                },
-                {
-                    cols: ["line:5", "name:24", "unit:10", "num:12", "formula:12", "totalPrice:12", "type:12", "status:13"],
-                    titles: { line: "#", name: "节点", unit: "单位", num: "工时", formula: "数量", totalPrice: "总额", type: "来源", status: "" },
-                    rows: timeGroup.extra,
-                    rowPainter: painter.timeRow
+        // 明细挂到来源行; 找不到来源行(含type=3)的挂到所在区的"定额附加"行
+        var quotaByArea = {};
+
+        var attach = function (items, kind) {
+            $.each(items, function (i, v) {
+
+                var s = v.type != 3 ? sourceByKey[v.type + "-" + v.quoteld] : null;
+
+                if (!s) {
+                    var aid = areaOf(v.areald);
+                    s = quotaByArea[aid] = quotaByArea[aid] || { key: "quota-" + aid, src: "quota", name: "未对应报价项的定额", norms: { rice: [], ood: [], time: [] } };
                 }
-            ]));
-        }
+
+                s.norms[kind].push(v);
+            });
+        };
+
+        attach(split.riceItems, "rice");
+        attach(split.oodItems, "ood");
+        attach(split.timeItems, "time");
+
+        var $box = com.focusPage('#normSplitBox').html('');
+
+        var paintArea = function (title, em, aid) {
+
+            var rows = (rowsByArea[aid] || []).slice();
+            if (quotaByArea[aid]) rows.push(quotaByArea[aid]);
+            if (!rows.length) return;
+
+            var domain = painter.createAreaDomain({ title: title, em: em });
+
+            $.each(rows, function (i, s) {
+                domain.$body.append(painter.createRow(s, s.norms));
+            });
+
+            $box.append(domain.$domain);
+        };
+
+        $.each(split.areas, function (i, area) {
+            paintArea(area.functionAreaName, area.functionAreaOrder, area.qfaId);
+        });
+
+        // 附加/未分区块 (areald=0或区外: 页面新增的自定义/字典行, 及区外的拓展/增减项)
+        paintArea("附加项", "", EXTRA);
 
         refreshSummary();
     }
@@ -544,6 +509,8 @@ var NormtionSplit = (function () {
                 split.areas = (res.quotationFunctionAreas || []).sort(function (a, b) {
                     return (a.functionAreaOrder || 0) - (b.functionAreaOrder || 0);
                 });
+
+                loadSources();
 
                 reload();
 

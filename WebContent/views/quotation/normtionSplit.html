@@ -92,23 +92,42 @@
                 </div>
             </div>
 
-            <!--右边表格: 报价项(参照区, 只读) + 定额项(拆单区, 数量可改) 两段 -->
+            <!--右边: 按功能区分区, 每行左=报价项/拓展项/增减项, 右=对应的定额工费/材料/工时(数量可改), 布局参照selectionPart -->
             <div class="col-xs-12 col-md-9" style="border-width: 0 0 0 1px;border-style: solid; border-color: #c1c1c1;">
-                <div class="row clearfix">
-                    <h4 class="header blue bolder smaller" style="padding-left: 10px;">报价项</h4>
-                    <div class="col-xs-12" id="quotationItemSplitList"></div>
-                </div>
-                <div class="hr hr-16"></div>
-                <div class="row clearfix">
-                    <h4 class="header blue bolder smaller" style="padding-left: 10px;">定额项</h4>
-                    <div class="col-xs-12" id="functionAreaSplitList"></div>
-                </div>
+                <div id="normSplitBox"></div>
             </div>
 
         </div>
     </div>
 
 </div>
+
+<style>
+    #normSplitBox .ns-cols, #normSplitBox .ns-row { display: flex; border-bottom: 1px solid #e1e1e1; }
+    #normSplitBox .ns-cols { font-weight: bold; color: #666; background: #f7f8fa; border-top: 1px solid #e1e1e1; }
+    #normSplitBox .ns-left { flex: 0 0 36%; min-width: 0; padding: 6px 8px; border-right: 1px solid #dce8f1; }
+    #normSplitBox .ns-right { flex: 1 1 auto; min-width: 0; padding: 2px 8px; }
+    #normSplitBox .ns-cols .ns-right { padding: 6px 8px; }
+    #normSplitBox .ns-row:hover { background: #fafbfc; }
+    #normSplitBox .ns-name { color: #2e6da4; word-break: break-all; }
+    #normSplitBox .ns-sub { color: #999; font-size: 12px; margin-top: 2px; }
+    #normSplitBox .ns-sub span { margin-right: 10px; }
+    #normSplitBox .ns-src { display: inline-block; font-size: 12px; line-height: 16px; padding: 0 4px; margin-right: 4px; border-radius: 2px; border: 1px solid #c9d8ea; color: #4a7ab0; }
+    #normSplitBox .ns-src.ext { border-color: #b7dfc0; color: #3a8f50; }
+    #normSplitBox .ns-src.ar { border-color: #f0d2a8; color: #c0772a; }
+    #normSplitBox .ns-src.quota { border-color: #ddd; color: #888; }
+    #normSplitBox .ns-line { display: flex; align-items: center; flex-wrap: wrap; padding: 4px 0; border-top: 1px dashed #eee; }
+    #normSplitBox .ns-line:first-child { border-top: none; }
+    #normSplitBox .ns-line > span { flex: 0 0 auto; padding: 0 4px; }
+    #normSplitBox .ns-line .ns-lname { flex: 1 1 160px; min-width: 120px; word-break: break-all; }
+    #normSplitBox .ns-line input { width: 80px; height: 24px; }
+    #normSplitBox .ns-kind { display: inline-block; width: 34px; text-align: center; font-size: 12px; border-radius: 2px; color: #fff; }
+    #normSplitBox .ns-kind.rice { background: #f0a14a; }
+    #normSplitBox .ns-kind.ood { background: #4a90d9; }
+    #normSplitBox .ns-kind.time { background: #8a8f99; }
+    #normSplitBox .ns-muted { color: #aaa; }
+    #normSplitBox .ns-minus { color: #d15b47; }
+</style>
 
 <script>
     $.loadScript(['js/quotation/normtionSplit.js']);
