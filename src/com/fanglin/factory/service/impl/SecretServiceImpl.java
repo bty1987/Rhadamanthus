@@ -31,6 +31,7 @@ import com.fanglin.system.dao.CompanyDao;
 import com.fanglin.system.po.CompanyPO;
 import com.fanglin.utils.LogUtils;
 import com.fanglin.utils.SystemConfig;
+import com.fanglin.core.security.AuthKeyManager;
 
 @Service("viequppl")
 @Transactional(readOnly = true)
@@ -58,7 +59,7 @@ public class SecretServiceImpl implements SecretService {
 
 		for (CompanyPO companyPO : companyPOs) {
 			try {
-				authentications.add(AESHelper.encrypt(new Authentication(userPO.getUserId(), userPO.getUserName(), userPO.getRole().getRid(), (new Date()).getTime(), true, companyPO.getCid(), userPO.getFreedom()).getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")));
+				authentications.add(AESHelper.encrypt(new Authentication(userPO.getUserId(), userPO.getUserName(), userPO.getRole().getRid(), (new Date()).getTime(), true, companyPO.getCid(), userPO.getFreedom()).getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
 			} catch (Exception e) {
 				LogUtils.logging(logger, e, "requestAuthCode", "communion");
 			}

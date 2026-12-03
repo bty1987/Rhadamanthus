@@ -33,6 +33,16 @@ public class OperationPO implements java.io.Serializable {
 
 	public static final short THROUGH_COMMUNION_INT = 4;
 
+	/** 服务签名档位(2026-12-03 auth 升级方案 §3.3, P3 启用): AppId+HMAC 校验; 1-4 已被占用不得复用 */
+	public static final short THROUGH_SERVICE_INT = 5;
+
+	/** 写操作显式标记(2026-12-03 auth 升级方案 §3.4): 1=写(默认,宁严勿松,拦截器 authWriteGuard 开启后强制要求凭证) 0=只读 */
+	public static final short WRITE_INT = 1;
+
+	public static final short READONLY_INT = 0;
+
+	public static final String COLUMN_WRITE_STR = "write";
+
 	public static final short TYPE_CHECK_INT = 0;
 
 	public static final short TYPE_PASS_INT = 1;
@@ -66,6 +76,8 @@ public class OperationPO implements java.io.Serializable {
 	private short through;
 
 	private short type;
+
+	private short write = WRITE_INT;
 
 	private short logFlag = LOGFLAG_AUTO_INT;
 
@@ -166,6 +178,15 @@ public class OperationPO implements java.io.Serializable {
 
 	public void setType(short type) {
 		this.type = type;
+	}
+
+	@Column(name = "write")
+	public short getWrite() {
+		return write;
+	}
+
+	public void setWrite(short write) {
+		this.write = write;
 	}
 
 	@Column(name = "logFlag")

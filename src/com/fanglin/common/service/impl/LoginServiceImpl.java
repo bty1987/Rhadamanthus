@@ -36,6 +36,7 @@ import com.fanglin.system.dao.CompanyDao;
 import com.fanglin.system.po.CompanyPO;
 import com.fanglin.utils.FormatUtil;
 import com.fanglin.utils.SystemConfig;
+import com.fanglin.core.security.AuthKeyManager;
 
 @Service("loginService")
 @Transactional(readOnly = true)
@@ -66,7 +67,7 @@ public class LoginServiceImpl implements LoginService {
 				throw new FLException(110008, "验证信息错误");
 			}
 
-			if (code == null || secret == null || !code.equals(AESHelper.decrypt(secret, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")))) {
+			if (code == null || secret == null || !code.equals(AESHelper.decrypt(secret, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()))) {
 				throw new FLException(110008, "验证信息错误");
 			}
 
@@ -96,7 +97,7 @@ public class LoginServiceImpl implements LoginService {
 			// 加固: 超时档位按码配置(0=正常超时,-1=永久映射TIMEOUT_INT);原 setTimout(1) 一律永久
 			authentication.setTimout(tokenPO.getTimeout() == -1 ? Authentication.TIMEOUT_INT : (short) 0);
 
-			return AESHelper.encrypt(authentication.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 		} catch (FLException e) {
 			throw e;
 		} catch (Exception e) {
@@ -110,7 +111,7 @@ public class LoginServiceImpl implements LoginService {
 		try {
 
 			try {
-				if (!code.equals(AESHelper.decrypt(secret, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")))) {
+				if (!code.equals(AESHelper.decrypt(secret, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()))) {
 					throw new FLException(330010, "验证码错误");
 				}
 			} catch (Exception e) {
@@ -142,7 +143,7 @@ public class LoginServiceImpl implements LoginService {
 			// 加固: 强制正常超时,同 requestAuthCode
 			authentication.setTimout((short) 0);
 
-			return AESHelper.encrypt(authentication.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 		} catch (FLException e) {
 			throw e;
 		} catch (Exception e) {
@@ -158,9 +159,9 @@ public class LoginServiceImpl implements LoginService {
 	public String changeAuthCode(String auth, String company) throws FLException {
 
 		try {
-			Authentication authentication = new Authentication(AESHelper.decrypt(auth, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")));
+			Authentication authentication = new Authentication(AESHelper.decrypt(auth, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
 
-			CompanyPO companyPO = companyDao.get(FormatUtil.decodeCompany(AESHelper.decrypt(company, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"))));
+			CompanyPO companyPO = companyDao.get(FormatUtil.decodeCompany(AESHelper.decrypt(company, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv())));
 
 			if (companyPO == null) {
 				throw new FLException(110011, "无权限登陆");
@@ -184,7 +185,7 @@ public class LoginServiceImpl implements LoginService {
 
 			authentication.setCompany(companyPO.getCid());
 
-			return AESHelper.encrypt(authentication.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 
 		} catch (FLException e) {
 			throw e;
@@ -199,7 +200,7 @@ public class LoginServiceImpl implements LoginService {
 	public String updateAuthCode(String auth, String password) throws FLException {
 
 		try {
-			Authentication authentication = new Authentication(AESHelper.decrypt(auth, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")));
+			Authentication authentication = new Authentication(AESHelper.decrypt(auth, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
 
 			UserPO userPO = userDao.queryUserByUserId(authentication.getUserId());
 
@@ -213,7 +214,7 @@ public class LoginServiceImpl implements LoginService {
 
 			authentication.setUpdateTime(new Date().getTime());
 
-			return AESHelper.encrypt(authentication.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 		} catch (FLException e) {
 			throw e;
 		} catch (Exception e) {

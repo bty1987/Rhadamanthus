@@ -24,10 +24,10 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.core.action.BaseAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.security.SecurityCodeHelper;
 import com.fanglin.core.security.SecurityImageHelper;
 import com.fanglin.utils.LogUtils;
-import com.fanglin.utils.SystemConfig;
 
 @ParentPackage("base")
 @Namespace("/")
@@ -47,10 +47,10 @@ public class VerifyCodeAction extends BaseAction {
 
 		try {
 			String tmp = SecurityCodeHelper.getSecurityCode();
-			String key = SystemConfig.getString("encryptKey");
-			String iv = SystemConfig.getString("encryptIv");
 
-			securityCode = AESHelper.encrypt(tmp, key, iv);
+			// P1b(2026-12-03): 验证码密文改用独立 verifyKey 域 — 与会话密钥(authKey)/数据密钥(encryptKey)分离,
+			// 单一密钥泄露不再横向打通; 配合 doLogin 侧一次性消费表防同密文重放
+			securityCode = AESHelper.encrypt(tmp, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv());
 		} catch (Exception e) {
 			setErrorCode(110000);
 			setErrorMsg("系统繁忙,请稍后重试");
@@ -65,7 +65,7 @@ public class VerifyCodeAction extends BaseAction {
 	public String verifyCode() throws FLException {
 
 		try {
-			imageStream = SecurityImageHelper.getImageAsInputStream(AESHelper.decrypt(securityCode, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")));
+			imageStream = SecurityImageHelper.getImageAsInputStream(AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv()));
 		} catch (Exception e) {
 			setErrorCode(110000);
 			setErrorMsg("系统繁忙,请稍后重试");

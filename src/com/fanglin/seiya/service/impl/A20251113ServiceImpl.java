@@ -47,6 +47,7 @@ import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.SystemConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fanglin.core.security.AuthKeyManager;
 
 @Service("A20251113Service")
 @Transactional(readOnly = true)
@@ -174,7 +175,7 @@ public class A20251113ServiceImpl implements A20251113Service {
 
 		authentication.setCompany(userPO.getCompany());
 
-		return AESHelper.encrypt(authentication.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+		return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 	}
 
 	// 带 Authorization 与 Login-User-Id 头的 GET(服务端调 SSO 平台, 头口径与中台前端 setAuthHeaders 同构), 非 200 或异常返回 null 由调用方统一处理

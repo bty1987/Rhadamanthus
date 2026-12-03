@@ -29,6 +29,7 @@ import com.fanglin.personel.po.UserPO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.SystemConfig;
 import com.fanglin.utils.UUIDUtil;
+import com.fanglin.core.security.AuthKeyManager;
 
 @Service("loginInfoService")
 @Transactional(readOnly = true)
@@ -111,7 +112,7 @@ public class LoginInfoServiceImpl implements LoginInfoService {
 					Authentication authenticationUtil = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), (new Date()).getTime(), false, userPO.getCompany(), userPO.getFreedom());
 
 					try {
-						String authentication = AESHelper.encrypt(authenticationUtil.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+						String authentication = AESHelper.encrypt(authenticationUtil.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 
 						loginInfoPO.setAuthentication(authentication);
 						loginInfoPO.setCode(0);

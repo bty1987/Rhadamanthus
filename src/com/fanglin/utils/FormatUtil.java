@@ -13,6 +13,7 @@ package com.fanglin.utils;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 
 public class FormatUtil {
 
@@ -48,7 +49,7 @@ public class FormatUtil {
 	public static boolean checkVode(String verifyCode, String securityCode) {
 
 		try {
-			if (!verifyCode.equals(AESHelper.decrypt(securityCode, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")))) {
+			if (!verifyCode.equals(AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv()))) {
 				return false;
 			}
 		} catch (Exception e) {

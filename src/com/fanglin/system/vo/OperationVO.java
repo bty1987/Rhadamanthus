@@ -18,6 +18,9 @@ public class OperationVO implements java.io.Serializable {
 
 	private Short type;
 
+	/** 写操作标记(1=写默认/0=只读, 2026-12-03 auth 方案 §3.4) */
+	private Short write;
+
 	private Short logFlag;
 
 	public OperationVO(Integer oid) {
@@ -101,6 +104,14 @@ public class OperationVO implements java.io.Serializable {
 
 	public void setLogFlag(Short logFlag) {
 		this.logFlag = logFlag;
+	}
+
+	public Short getWrite() {
+		return write;
+	}
+
+	public void setWrite(Short write) {
+		this.write = write;
 	}
 
 }

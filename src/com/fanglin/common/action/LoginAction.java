@@ -27,10 +27,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import com.fanglin.common.service.LoginService;
+import com.fanglin.common.service.UsedSecurityCodeService;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.core.security.Sha256Helper;
 import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.po.AuthTokenPO;
+import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.log.service.LoginLogService;
 import com.fanglin.log.vo.LoginLogVO;
 import com.fanglin.personel.po.UserPO;
@@ -122,6 +127,12 @@ public class LoginAction extends BaseListAction {
 	@Autowired
 	private LoginLogService loginLogService;
 
+	@Autowired
+	private AuthTokenService authTokenService;
+
+	@Autowired
+	private UsedSecurityCodeService usedSecurityCodeService;
+
 	private String authentication;
 
 	private UserVO user;
@@ -185,13 +196,33 @@ public class LoginAction extends BaseListAction {
 
 		try {
 
+			// P1a(2026-12-03): 同 IP 失败限速扩展至 doLogin — 12-03 攻击者 90 次/日的撞库节奏, uid 维度
+			// 防爆破(isCanLogin)拦不住多账号横扫, IP 维度兜底
+			if (isAuthRateLimited(ip)) {
+				throw new FLException(110003, "密码输入错误次数过多,拒绝登陆");
+			}
+
 			if (SystemConfig.getString("disable") != null && !SystemConfig.getString("disable").equals(loginId)) {
 				throw new FLException(110018, "平台暂停使用");
 			}
 
-			String verifyCode = AESHelper.decrypt(securityCode, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			// P1b(2026-12-03): 验证码密文改 verifyKey 域解密(queryVode 同步), 与会话/数据密钥分离;
+			// 且 securityCode 经客户端透传, 必须一次性消费 — 同密文二次提交直接拒(防重放)
+			String verifyCode = AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv());
 
-			if (verifyCode == null || !verifyCode.equals(inputCode)) {
+			if (verifyCode == null) {
+				throw new FLException(110001, "验证码错误");
+			}
+
+			String securityCodeHash = Sha256Helper.sha256Hex(securityCode);
+
+			if (usedSecurityCodeService.isConsumed(securityCodeHash)) {
+				throw new FLException(110001, "验证码错误");
+			}
+
+			usedSecurityCodeService.record(securityCodeHash);
+
+			if (!verifyCode.equals(inputCode)) {
 				throw new FLException(110001, "验证码错误");
 			}
 
@@ -248,14 +279,29 @@ public class LoginAction extends BaseListAction {
 
 			Authentication authenticationUtil = new Authentication(user.getUserId(), user.getCurrentName(), user.getRole().getRid(), (new Date()).getTime(), false, Integer.parseInt(user.getCompanys()), user.getFreedom());
 
-			authentication = AESHelper.encrypt(authenticationUtil.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			// P2b(2026-12-03): 登录签发 T1- 服务端可吊销令牌(authtoken 表, 改密即全踢)替代自包含加密串;
+			// 移动 UA 走 7d 滑动档, PC 30min 滑动/12h 硬顶; cookie maxAge 与硬顶对齐(空闲判定在服务端滑动窗口)
+			String userAgent = request.getHeader("User-Agent");
+			boolean mobile = userAgent != null && userAgent.contains("Mobile");
+
+			authentication = authTokenService.issue(authenticationUtil, mobile ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT, ip, userAgent);
+
+			CookieUtil.addCookie(response, Constant.COOKIE_AUTHENTICATION, authentication, mobile ? 30 * 24 * 60 * 60 : 12 * 60 * 60, true);
 
 			// Phase 8: 原子化写入成功日志（同时写 successFlag=1 和 resultState=0）
 			loginLogVO.setCompanyId(Integer.parseInt(user.getCompanys()));
 			loginLogService.recordLogin(loginLogVO, true, null, null);
+
+			// P1a: 登录成功清除 IP 失败计数
+			clearAuthFail(ip);
 		} catch (FLException e) {
 			setErrorCode(e.getCode());
 			setErrorMsg(e.getErrorMessage());
+
+			// P1a: 登录相关失败计入 IP 限速(验证码错/密码错/锁定)
+			if (e.getCode() == 110001 || e.getCode() == 110002 || e.getCode() == 110003) {
+				recordAuthFail(ip);
+			}
 
 			// Phase 8: FLException 也记录到登录日志（除已记录的 110002/110004 外）
 			// 避免重复记录：110002 已在上方 recordLogin 记录

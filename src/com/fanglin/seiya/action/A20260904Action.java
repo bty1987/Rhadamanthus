@@ -25,6 +25,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.seiya.service.A20260904Service;
 import com.fanglin.utils.SystemConfig;
+import com.fanglin.core.security.AuthKeyManager;
 
 @ParentPackage("base")
 @Namespace("/")
@@ -212,7 +213,7 @@ public class A20260904Action extends BaseListAction {
 
 			if (authentication != null) {
 
-				String decryptString = AESHelper.decrypt(authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+				String decryptString = AESHelper.decrypt(authentication, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 
 				if (decryptString != null && !decryptString.trim().isEmpty()) {
 					userId = decryptString.trim();

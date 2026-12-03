@@ -20,10 +20,16 @@ public class CookieUtil {
 
 	// 添加cookie; | UnsupportedEncodingException,转码异常
 	public static void addCookie(HttpServletResponse response, String name, String value, int maxAge) throws UnsupportedEncodingException {
+		addCookie(response, name, value, maxAge, false);
+	}
+
+	// 添加cookie(可指定HttpOnly); 会话凭证类 Cookie 必须 httpOnly=true 防脚本窃取(2026-12-03 P0 事件加固)
+	public static void addCookie(HttpServletResponse response, String name, String value, int maxAge, boolean httpOnly) throws UnsupportedEncodingException {
 		value = URLEncoder.encode(value, "UTF-8");
 		Cookie cookie = new Cookie(name, value);
 		cookie.setMaxAge(maxAge);// 保存maxAge秒
 		cookie.setPath("/");
+		cookie.setHttpOnly(httpOnly);
 		response.addCookie(cookie);
 	}
 

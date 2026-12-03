@@ -21,6 +21,7 @@ import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.FormatUtil;
 import com.fanglin.utils.Paging;
 import com.fanglin.utils.SystemConfig;
+import com.fanglin.core.security.AuthKeyManager;
 
 @Service("CompanyService")
 @Transactional(readOnly = true)
@@ -117,7 +118,7 @@ public class CompanyServiceImpl implements CompanyService {
 	public int createCompany(CompanyVO companyVO, String securityCode, String verifyCode) throws FLException {
 
 		try {
-			String code = AESHelper.decrypt(securityCode, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			String code = AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv());
 
 			if (code == null || !code.equals(verifyCode)) {
 				throw new FLException(110001, "验证码错误");

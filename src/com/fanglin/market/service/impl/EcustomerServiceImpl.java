@@ -21,6 +21,7 @@ import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.Paging;
 import com.fanglin.utils.SystemConfig;
+import com.fanglin.core.security.AuthKeyManager;
 
 @Service("ecustomerService")
 @Transactional(readOnly = true)
@@ -61,7 +62,7 @@ public class EcustomerServiceImpl implements EcustomerService {
 
 		if ((securityCode != null || "".equals(securityCode)) && (verifyCode != null || "".equals(verifyCode))) {
 			try {
-				if (!verifyCode.equals(AESHelper.decrypt(securityCode, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")))) {
+				if (!verifyCode.equals(AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv()))) {
 					throw new FLException(330100, "报名失败,验证码错误");
 				}
 			} catch (Exception e) {

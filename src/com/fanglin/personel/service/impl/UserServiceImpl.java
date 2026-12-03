@@ -94,6 +94,8 @@ public class UserServiceImpl implements UserService {
 	private ElecsignRouter elecsignRouter;
 	@Autowired
 	private CompanyDao companyDao;
+	@Autowired
+	private com.fanglin.factory.service.AuthRevokeService authRevokeService;
 
 	@Autowired
 	private UserDao userDao;
@@ -985,6 +987,9 @@ public class UserServiceImpl implements UserService {
 		userPO.setPassword(rePassword.toUpperCase());
 
 		userDao.update(userPO);
+
+		// P1c(2026-12-03): 改密即全踢 — 老格式吊销时间点 + T1- 令牌全标记, 12-03 事件缺的关键能力
+		authRevokeService.revokeUser(userId, "password_change");
 	}
 
 	@Override
@@ -1034,6 +1039,9 @@ public class UserServiceImpl implements UserService {
 
 			userDao.update(userPO);
 
+			// P1c(2026-12-03): 管理员重置密码即全踢
+			authRevokeService.revokeUser(userVO.getUserId(), "password_admin_reset");
+
 		} else {
 			LogUtils.logging(logger, server, results.getString("errorMsg"), api);
 			throw new FLException(errorCode, errorMsg);
@@ -1055,6 +1063,9 @@ public class UserServiceImpl implements UserService {
 		userPO.setPassword(MD5Helper.MD5(password == null ? "helloworld" : password.getValue()));
 
 		userDao.update(userPO);
+
+		// P1c(2026-12-03): 重置为默认密码即全踢
+		authRevokeService.revokeUser(userId, "password_reset");
 	}
 
 	@Override
