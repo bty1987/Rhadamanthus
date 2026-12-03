@@ -54,7 +54,7 @@ public class ApprovalCustomerSourceDaoImpl extends DaoImpl<ApprovalCustomerSourc
 				query.alias("house", "house");
 				query.add(query.getCriterion("house.houseNumber", filter));
 			} else if ("phone".equals(field)) {
-				query.add(Restrictions.in("customerSource.phone", SensitiveDataHelper.getAllEncryptedForms(filter.getData())));
+				query.add(Restrictions.in("customerSource.phone", SensitiveDataHelper.getAllPhoneForms(filter.getData())));
 			} else if ("name".equals(field)) {
 				query.add(query.getCriterion("customerSource.name", filter));
 			} else if ("user.userId".equals(field)) {

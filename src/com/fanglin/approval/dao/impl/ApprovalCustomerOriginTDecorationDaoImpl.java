@@ -53,7 +53,7 @@ public class ApprovalCustomerOriginTDecorationDaoImpl extends DaoImpl<ApprovalCu
 			} else if ("houseNumber".equals(field)) {
 				query.add(query.getCriterion("customerOrigin.houseNumber", filter));
 			} else if ("phone".equals(field)) {
-				query.add(Restrictions.in("customerOrigin.phone", SensitiveDataHelper.getAllEncryptedForms(filter.getData())));
+				query.add(Restrictions.in("customerOrigin.phone", SensitiveDataHelper.getAllPhoneForms(filter.getData())));
 			} else if ("createTime".equals(field)) {
 				query.timeranges("customerOrigin.createTime", data);
 			} else if ("status".equals(field)) {

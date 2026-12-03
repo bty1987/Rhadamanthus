@@ -55,7 +55,7 @@ public class ApprovalSalesRefundDaoImpl extends DaoImpl<ApprovalSalesRefundPO> i
 				query.add(query.getCriterion("house.houseNumber", filter));
 			} else if ("phone".equals(field)) {
 				query.alias("sales.customer", "customer");
-				query.add(Restrictions.in("customer.phone", SensitiveDataHelper.getAllEncryptedForms(filter.getData())));
+				query.add(Restrictions.in("customer.phone", SensitiveDataHelper.getAllPhoneForms(filter.getData())));
 			} else if ("name".equals(field)) {
 				query.alias("sales.customer", "customer");
 				query.add(query.getCriterion("customer.name", filter));

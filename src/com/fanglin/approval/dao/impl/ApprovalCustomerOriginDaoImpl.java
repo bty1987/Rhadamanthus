@@ -63,7 +63,7 @@ public class ApprovalCustomerOriginDaoImpl extends DaoImpl<ApprovalCustomerOrigi
 			} else if ("houseNumber".equals(field)) {
 				query.add(Restrictions.in("customerOrigin.houseNumber", SensitiveDataHelper.getAllEncryptedForms(filter.getData())));
 			} else if ("phone".equals(field)) {
-				query.add(Restrictions.in("customerOrigin.phone", SensitiveDataHelper.getAllEncryptedForms(filter.getData())));
+				query.add(Restrictions.in("customerOrigin.phone", SensitiveDataHelper.getAllPhoneForms(filter.getData())));
 			} else if ("createTime".equals(field)) {
 				query.timeranges("customerOrigin.createTime", filter.getData());
 			} else if ("status".equals(field)) {

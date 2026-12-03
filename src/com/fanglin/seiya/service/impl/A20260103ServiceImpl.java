@@ -205,13 +205,15 @@ public class A20260103ServiceImpl implements A20260103Service {
 
 		// 更新客户（source + chance）
 		if (customerVO != null && customerVO.getCid() != null) {
-			String oldPhone = sourcePO.getPhone() != null ? sourcePO.getPhone() : "";
+			// 留痕口径: 库值解密后脱敏(密文不进文本), 新值脱敏(全号不进文本)
+			String oldPhone = sourcePO.getPhone() != null ? SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(sourcePO.getPhone())) : "";
 			String oldCustomerName = sourcePO.getCustomer() != null ? sourcePO.getCustomer().getName() : "";
 
 			CustomerPO customerPO = customerDao.get(customerVO.getCid());
 			if (customerPO != null) {
 				sourcePO.setCustomer(customerPO);
-				sourcePO.setPhone(SensitiveDataHelper.encrypt(phone));
+				// 脱敏后加密入库: 库中不落全号
+				sourcePO.setPhone(SensitiveDataHelper.encryptPhone(phone));
 				customerSourceDao.save(sourcePO);
 			}
 
@@ -221,7 +223,7 @@ public class A20260103ServiceImpl implements A20260103Service {
 			}
 
 			if (!String.valueOf(customerVO.getCid()).equals(String.valueOf(existingChance.getCustomer().getCid()))) {
-				customerSourceRecordDao.save(new CustomerSourceRecordPO().init(csid, ccid, String.format("Seiya更新客户,原客户:%s,原电话:%s,新电话:%s", oldCustomerName, oldPhone, phone), CustomerSourceRecordPO.TYPE_COMMON_INT, operater));
+				customerSourceRecordDao.save(new CustomerSourceRecordPO().init(csid, ccid, String.format("Seiya更新客户,原客户:%s,原电话:%s,新电话:%s", oldCustomerName, oldPhone, SensitiveDataHelper.maskPhone(phone)), CustomerSourceRecordPO.TYPE_COMMON_INT, operater));
 			}
 		}
 
@@ -496,7 +498,7 @@ public class A20260103ServiceImpl implements A20260103Service {
 	 */
 	private CustomerVO findCustomerByPhone(String phone, Integer company) throws FLException {
 
-		List<CustomerPhonePO> phonePOs = customerPhoneDao.queryCustomerPhone(SensitiveDataHelper.getAllEncryptedForms(phone), CustomerPhonePO.STATUS_ENABLE_INT, null, company);
+		List<CustomerPhonePO> phonePOs = customerPhoneDao.queryCustomerPhone(SensitiveDataHelper.getAllPhoneForms(phone), CustomerPhonePO.STATUS_ENABLE_INT, null, company);
 
 		if (phonePOs == null || phonePOs.isEmpty()) {
 			return null;
