@@ -13,6 +13,7 @@ package com.fanglin.approval.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,7 @@ import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.system.vo.CityProperVO;
 import com.fanglin.utils.BeanUtil;
+import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.Paging;
 
 @Service("approvalCustomerSourceService")
@@ -290,6 +292,9 @@ public class ApprovalCustomerSourceServiceImpl implements ApprovalCustomerSource
 		customerChancePO.setBusitype(new DecorationBusitypePO(approvalCustomerSourcePO.getDbid()));
 
 		customerChancePO.setStatus(CustomerChancePO.STATUS_APPROVE_INT);
+
+		customerChancePO.setStatus(CustomerChancePO.STATUS_CONFIRM_INT);
+		customerChancePO.setConfirmTime(DateUtil.getDateToTimestamp(new Date()));
 
 		customerChanceDao.update(customerChancePO);
 
