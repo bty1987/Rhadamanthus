@@ -199,10 +199,12 @@ def topup_backup(conn, task):
 # ========== 迁移 ==========
 
 def scan_batch(conn, task, last_id, limit=BATCH_SIZE):
-    """取一批: 主键范围 + 任一电话列非空, 附带客户签约状态"""
+    """取一批: 主键范围 + 任一电话列非空 + 🔴必须已在tempbase bak中(INNER JOIN, 只动有备份的行), 附带客户签约状态"""
+    schema, table = task['target'].split('.')
+    bak = f"tempbase.bak_{table}_phonemask_{BAK_DATE}"
     cols = ', '.join([f"t.{task['id']}"] + [f"t.{c}" for c in task['columns']] + [f"{task['status_expr']} AS cust_status"])
     nonempty = ' OR '.join([f"(t.{c} IS NOT NULL AND t.{c} <> '')" for c in task['columns']])
-    sql = f"SELECT {cols} FROM {task['target']} t {task['join']} WHERE t.{task['id']} > %s AND ({nonempty}) ORDER BY t.{task['id']} LIMIT %s"
+    sql = f"SELECT {cols} FROM {task['target']} t INNER JOIN {bak} b2 ON b2.{task['id']} = t.{task['id']} {task['join']} WHERE t.{task['id']} > %s AND ({nonempty}) ORDER BY t.{task['id']} LIMIT %s"
     cur = conn.cursor(pymysql.cursors.DictCursor)
     cur.execute(sql, (last_id, limit))
     return cur.fetchall()
@@ -323,8 +325,13 @@ def run(conn, mode):
         while True:
             result = migrate_batch(conn, task, cursor_state, dry)
             if result is None:
-                exhausted = True
-                break
+                # 扫描到头: 增量补备扫描期间新插入的行; 有补入则续扫(自增主键在游标之上, 下一批即取到), 无则收敛完成
+                topped = 0 if dry else topup_backup(conn, task)
+                if dry or topped == 0:
+                    exhausted = True
+                    break
+                print(f"  [续扫] {task['target']} 补备 {topped} 行, 继续处理游标之上新行")
+                continue
             counters, new_last_id, batch_rows = result
             for k in total:
                 total[k] += counters.get(k, 0)
