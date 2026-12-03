@@ -46,9 +46,9 @@ public class DecorationPictureServiceImpl implements DecorationPictureService {
 	private UserDao userDao;
 
 	@Override
-	public List<DecorationPictureVO> pageDecorationPictureByOrderIdAndType(Paging paging, DecorationPictureVO decorationPictureVO) {
+	public List<DecorationPictureVO> pageDecorationPictureByOrderId(Paging paging, DecorationPictureVO decorationPictureVO) {
 
-		List<DecorationPicturePO> decorationPicturePOs = decorationPictureDao.pageDecorationPictureByOrderIdAndType(paging, decorationPictureVO.getOrderId(), decorationPictureVO.getType());
+		List<DecorationPicturePO> decorationPicturePOs = decorationPictureDao.pageDecorationPictureByOrderId(paging, decorationPictureVO.getOrderId(), decorationPictureVO.getType());
 		List<DecorationPictureVO> decorationPictureVOs = new ArrayList<DecorationPictureVO>();
 
 		for (DecorationPicturePO decorationPicturePO : decorationPicturePOs) {

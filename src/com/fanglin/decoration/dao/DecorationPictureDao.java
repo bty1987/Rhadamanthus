@@ -19,7 +19,7 @@ import com.fanglin.utils.Paging;
 
 public interface DecorationPictureDao extends Dao<DecorationPicturePO> {
 
-	public List<DecorationPicturePO> pageDecorationPictureByOrderIdAndType(Paging paging, String orderId, Integer type);
+	public List<DecorationPicturePO> pageDecorationPictureByOrderId(Paging paging, String orderId, Integer type);
 
 	public List<DecorationPicturePO> queryDecorationPictureByOrderId(String orderId);
 

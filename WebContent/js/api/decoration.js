@@ -717,8 +717,8 @@ $.extend(api, {
             }
         },
 
-        pageDecorationPictureByOrderIdAndType: {
-            url: "pageDecorationPictureByOrderIdAndType.do"
+        pageDecorationPictureByOrderId: {
+            url: "pageDecorationPictureByOrderId.do"
         },
         queryDecorationPictureByOrderId: {
             url: "queryDecorationPictureByOrderId.do",

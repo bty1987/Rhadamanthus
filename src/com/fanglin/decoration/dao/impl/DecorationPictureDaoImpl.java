@@ -30,7 +30,7 @@ public class DecorationPictureDaoImpl extends DaoImpl<DecorationPicturePO> imple
 	}
 
 	@Override
-	public List<DecorationPicturePO> pageDecorationPictureByOrderIdAndType(Paging paging, String orderId, Integer type) {
+	public List<DecorationPicturePO> pageDecorationPictureByOrderId(Paging paging, String orderId, Integer type) {
 
 		PagingQuery<DecorationPicturePO> query = pagingQuery(paging, DecorationPicturePO.class);
 

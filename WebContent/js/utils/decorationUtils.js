@@ -2052,7 +2052,7 @@ var decorationUtils = {
         var $agree = com.focusPage("#" + agreeId).html("");
         var $panorama = com.focusPage("#" + panoramaId).html("");
 
-        // 图片类容器真分页: pageDecorationPictureByOrderIdAndType按类按页拉取(表767万行, 每次进节点不再全量拉), 每类仅渲染当前页20张——降img/presign并发与接口传输
+        // 图片类容器真分页: pageDecorationPictureByOrderId按类按页拉取(表767万行, 每次进节点不再全量拉), 每类仅渲染当前页20张——降img/presign并发与接口传输
         var picturePageSize = 20;
 
         var pictureBoxes = [
@@ -2070,7 +2070,7 @@ var decorationUtils = {
 
         var renderPicturePage = function(box, page) {
 
-            com.post(api.decoration.pageDecorationPictureByOrderIdAndType, {
+            com.post(api.decoration.pageDecorationPictureByOrderId, {
                 "decorationPicture.orderId": orderId,
                 "decorationPicture.type": box.type,
                 "paging.page": page,
