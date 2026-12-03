@@ -48,6 +48,7 @@ ENCRYPT_SUFFIX = ")"
 
 BATCH_SIZE = 1000
 CURSOR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cursor_phonemask.json')
+BAK_DATE = '20261203'
 
 # 签约客户快照(用户口径): decoration.decoration.customerid 关联且 decoration.status IN (3签约,7决算) 的客户,
 # 名下 7 表电话行全部保留; 快照表由 backup_phone_mask_tempbase.py 构建, 迁移器启动时刷新
@@ -176,9 +177,6 @@ def save_cursor(cursor_state):
 
 
 # ========== 备份校验 (备份实体在 tempbase 库, 由 backup_phone_mask_tempbase.py 预先创建) ==========
-
-BAK_DATE = '20261203'
-
 
 def verify_backup(conn, task):
     """迁移前置: 校验 tempbase 备份表存在, 缺失即中止(用户指令: 备份入tempbase库)"""
