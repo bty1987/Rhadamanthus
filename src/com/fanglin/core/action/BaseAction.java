@@ -28,12 +28,11 @@ import org.apache.struts2.interceptor.ServletResponseAware;
 import org.apache.struts2.json.annotations.JSON;
 import org.springframework.stereotype.Controller;
 
+import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.utils.Constant;
 import com.fanglin.utils.CookieUtil;
-import com.fanglin.utils.SystemConfig;
 import com.opensymphony.xwork2.ActionSupport;
 
 @ParentPackage("common")
@@ -55,18 +54,26 @@ public class BaseAction extends ActionSupport implements ServletRequestAware, Se
 
 	Map<String, Object> logObjs = new HashMap<String, Object>();
 
+	// P2a(2026-12-03): 统一认证上下文获取 — 拦截器已解析直接取 FL_AUTH; 未经拦截器解析的入口走老串兜底解密(authKey)
+	// resolveRaw 四级取值(Header→param→Cookie→attribute)覆盖钉钉分支 attribute 签发串场景
+	private Authentication resolveAuth() throws FLException {
+
+		Authentication authentication = AuthResolver.get(request);
+
+		if (authentication != null) {
+			return authentication;
+		}
+
+		return AuthResolver.legacyDecrypt(AuthResolver.resolveRaw(request));
+	}
+
 	public String queryUserName() throws FLException {
 		String userName = null;
 
-		String authentication = getAuthentication();
+		Authentication authenticationUtil = resolveAuth();
 
-		if (authentication != null) {
-			String decryptString = AESHelper.decrypt(authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-
-			Authentication authenticationUtil = new Authentication(decryptString);
-			if (authenticationUtil.getUpdateTime() != -1) {
-				userName = authenticationUtil.getUserName();
-			}
+		if (authenticationUtil != null && authenticationUtil.getUpdateTime() != -1) {
+			userName = authenticationUtil.getUserName();
 		}
 
 		return userName;
@@ -75,15 +82,10 @@ public class BaseAction extends ActionSupport implements ServletRequestAware, Se
 	public String queryUserId() throws FLException {
 		String userId = null;
 
-		String authentication = getAuthentication();
+		Authentication au = resolveAuth();
 
-		if (authentication != null) {
-			String decryptString = AESHelper.decrypt(authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-
-			Authentication au = new Authentication(decryptString);
-			if (au.getUpdateTime() != -1) {
-				userId = au.getUserId();
-			}
+		if (au != null && au.getUpdateTime() != -1) {
+			userId = au.getUserId();
 		}
 
 		return userId;
@@ -92,15 +94,10 @@ public class BaseAction extends ActionSupport implements ServletRequestAware, Se
 	public Integer queryRoleId() throws FLException {
 		Integer roleId = null;
 
-		String authentication = getAuthentication();
+		Authentication au = resolveAuth();
 
-		if (authentication != null) {
-			String decryptString = AESHelper.decrypt(authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-
-			Authentication au = new Authentication(decryptString);
-			if (au.getUpdateTime() != -1) {
-				roleId = au.getRoleId();
-			}
+		if (au != null && au.getUpdateTime() != -1) {
+			roleId = au.getRoleId();
 		}
 
 		return roleId;
@@ -110,17 +107,10 @@ public class BaseAction extends ActionSupport implements ServletRequestAware, Se
 
 		int company = 0;
 
-		String authentication = getAuthentication();
+		Authentication au = resolveAuth();
 
-		if (authentication != null) {
-			String encryptKey = SystemConfig.getString("encryptKey");
-			String encryptIv = SystemConfig.getString("encryptIv");
-			String decryptString = AESHelper.decrypt(authentication, encryptKey, encryptIv);
-
-			Authentication au = new Authentication(decryptString);
-			if (au.getUpdateTime() != -1) {
-				company = au.getCompany();
-			}
+		if (au != null && au.getUpdateTime() != -1) {
+			company = au.getCompany();
 		}
 
 		return company;
@@ -128,25 +118,9 @@ public class BaseAction extends ActionSupport implements ServletRequestAware, Se
 
 	public Authentication authentication() throws FLException {
 
-		Authentication authentication = new Authentication();
+		Authentication authentication = resolveAuth();
 
-		try {
-			String au = request.getParameter("authentication");
-
-			if (au == null) {
-				au = CookieUtil.getCookie(request, Constant.COOKIE_AUTHENTICATION);
-			}
-
-			if (au == null) {
-				au = (String) request.getAttribute("authentication");
-			}
-
-			if (au == null) {
-				throw new FLException(110005, "登陆超时");
-			}
-
-			authentication = new Authentication(AESHelper.decrypt(au, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")));
-		} catch (Exception e) {
+		if (authentication == null) {
 			throw new FLException(110005, "登陆超时");
 		}
 

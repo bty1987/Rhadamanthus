@@ -28,6 +28,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.log.context.ActionLogContext;
@@ -159,19 +160,14 @@ public class ActionLogRecorder {
 		if (request == null) return null;
 
 		try {
-			String auth = request.getParameter("authentication");
-			if (auth == null) {
-				auth = CookieUtil.getCookie(request, Constant.COOKIE_AUTHENTICATION);
-			}
-			if (auth == null) {
-				auth = (String) request.getAttribute("authentication");
-			}
+			// P2a(2026-12-03): 拦截器已解析的上下文优先(T1-/老串统一), 缺失再走老串兜底(authKey 域)
+			Authentication context = AuthResolver.get(request);
+			if (context != null) return context;
+
+			String auth = AuthResolver.resolveRaw(request);
 			if (auth == null || auth.length() == 0) return null;
 
-			String decryptString = AESHelper.decrypt(auth, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-			if (decryptString == null || decryptString.length() == 0) return null;
-
-			return new Authentication(decryptString);
+			return AuthResolver.legacyDecrypt(auth);
 		} catch (Throwable t) {
 			return null;
 		}

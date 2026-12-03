@@ -10,8 +10,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.core.vo.Duthentication;
+import com.fanglin.factory.dao.AuthRevokeDao;
+import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.log.recorder.ActionLogRecorder;
 import com.fanglin.log.service.LogService;
 import com.fanglin.personel.dao.UserDao;
@@ -40,6 +43,11 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
+	/** query 串携带凭证的审计聚合: 每 60s 至多一条 INFO, 避免灰度期日志风暴 */
+	private static volatile long queryAuditWindow = 0L;
+
+	private static volatile int queryAuditCount = 0;
+
 	@Autowired
 	private OperationService operationService;
 
@@ -54,6 +62,12 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
+
+	@Autowired
+	private AuthTokenService authTokenService;
+
+	@Autowired
+	private AuthRevokeDao authRevokeDao;
 
 	/** Phase 1: 操作日志落库辅助类，延迟初始化 */
 	private ActionLogRecorder actionLogRecorder;
@@ -72,6 +86,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 		String ip = IPUtil.getIpAddr(request);
 
 		ValueStack stack = invocation.getStack();
+
+		// P2a(2026-12-03): query 串携带凭证审计 — 灰度观察面, 60s 聚合一条日志; P4 收口时据此强拒
+		auditQueryCredential(request, actionName);
 
 		// Phase 1: 操作日志记录初始化
 		long startTime = System.currentTimeMillis();
@@ -93,19 +110,25 @@ public class AccessInterceptor extends AbstractInterceptor {
 			// 通过引用捕获（在 finally 块里读取，避免与 operationVO 的作用域冲突）
 			logFlag = operationVO != null ? operationVO.getLogFlag() : null;
 
+			// P2a(2026-12-03): write 守卫 — operation.write=1 且免检(PASS)时必须有有效凭证
+			// 开关 sysconfig authWriteGuard(默认关); 先加列标只读观察, 全量后开启, 兜住"免检写接口"病灶
+			if (isWriteGuardHit(operationVO)) {
+
+				Authentication guardAuth = resolveAuthentication(request);
+
+				if (guardAuth == null) {
+					throw new FLException(110005, "登陆超时");
+				}
+			}
+
 			if (operationVO.getThrough() != null && operationVO.getThrough() == OperationPO.THROUGH_PASS_INT) {
 
 				String result = invocation.invoke();
 
-				$authentication = $authentication != null ? $authentication : CookieUtil.getCookie(request, Constant.COOKIE_AUTHENTICATION);
+				// P2a(2026-12-03): 统一解析(AuthResolver, T1-/老串双轨+authKey 域), PASS 通道只做尽力补种
+				Authentication authentication = resolveAuthentication(request);
 
-				if ($authentication == null) return result;
-
-				String $decrypt = AESHelper.decrypt($authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-
-				if ($decrypt == null || "".equals($decrypt)) return result;
-
-				Authentication authentication = new Authentication($decrypt);
+				if (authentication == null) return result;
 
 				if (authentication.getUserId() != null && authentication.getRoleId() != null) {
 					operationService.fillOperation(authentication.getUserId(), authentication.getRoleId(), authentication.getCompany(), actionName);
@@ -114,21 +137,18 @@ public class AccessInterceptor extends AbstractInterceptor {
 				return result;
 			} else if (operationVO.getThrough() != null && operationVO.getThrough() == OperationPO.THROUGH_COMMON_INT) {
 
-				if ($authentication == null) {
-					throw new FLException(110005, "登陆超时");
-				}
+				// P2a(2026-12-03): 统一解析替代本地解密(T1-/老串双轨)
+				Authentication authentication = resolveAuthentication(request);
 
-				String decryptString = AESHelper.decrypt($authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-
-				if (decryptString == null || "".equals(decryptString)) {
+				if (authentication == null) {
 					throw new FLException(-2, "无操作权限");
 				}
 
-				Authentication authentication = new Authentication(decryptString);
+				checkRevoke(request, authentication);
 
 				if (authentication.getUserId() == null) {
 
-					UserVO userVO = userService.queryUserByUserId(new UserVO(decryptString));
+					UserVO userVO = userService.queryUserByUserId(new UserVO(AuthResolver.resolveRaw(request)));
 
 					authentication.setUserId(userVO.getUserId());
 					authentication.setCompany(CompanyServiceImpl.decode(userVO.getCompanyNo()));
@@ -140,12 +160,6 @@ public class AccessInterceptor extends AbstractInterceptor {
 				}
 
 				authenticationRef = authentication; // Phase 1: 供 recorder 使用
-
-				// operationService.fillOperation(authentication.getUserId(), authentication.getRoleId(), authentication.getCompany(), actionName);
-
-				// if (!operationService.checkOperation(authentication.getUserId(), actionName, (short) 0)) {
-				// throw new FLException(-2, "无操作权限");
-				// }
 
 				return invocation.invoke();
 
@@ -165,7 +179,8 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 				authenticationRef = authentication; // Phase 1: 供 recorder 使用
 
-				request.setAttribute("authentication", AESHelper.encrypt(authentication.getAuthenticationStr(), SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv")));
+				// P2a(2026-12-03): 钉钉签发串切 authKey 会话密钥域
+				request.setAttribute("authentication", AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
 
 				return invocation.invoke();
 
@@ -175,22 +190,13 @@ public class AccessInterceptor extends AbstractInterceptor {
 					throw new FLException(-1, "无操作权限");
 				}
 
-				if ($authentication == null) {
-					$authentication = CookieUtil.getCookie(request, Constant.COOKIE_AUTHENTICATION);
-				}
+				// P2a(2026-12-03): 统一解析替代本地解密(T1- 走 authtoken 表可吊销; 老串走 authKey)
+				Authentication authentication = resolveAuthentication(request);
 
-				if ($authentication == null) {
-					throw new FLException(110005, "登陆超时");
-				}
-
-				String decryptString = AESHelper.decrypt($authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
-
-				if (decryptString == null || "".equals(decryptString)) {
+				if (authentication == null) {
 					LogUtils.logging(logger, actionName, 0, "aseerror", ip);
 					throw new FLException(110005, "登陆超时");
 				}
-
-				Authentication authentication = new Authentication(decryptString);
 
 				authenticationRef = authentication; // Phase 1: 供 recorder 使用
 
@@ -201,6 +207,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 					userId = authentication.getUserId();
 
 					LogUtils.logging(logger, authentication.getUserId(), actionName, authentication.getCompany(), ip);
+
+					// P1c(2026-12-03): 老格式吊销比对 — 签发时间早于改密/禁用吊销时间点即拒(T1- 在 authtoken 表侧已校验)
+					checkRevoke(request, authentication);
 
 					if (authentication.getUpdateTime() == -1) {
 						CookieUtil.delCookie(request, response, Constant.COOKIE_AUTHENTICATION);
@@ -293,4 +302,100 @@ public class AccessInterceptor extends AbstractInterceptor {
 			return 120;
 		}
 	}
+
+	/**
+	 * P2a(2026-12-03) 统一解析: T1- 走 authtoken 表(可吊销), 其余走 authKey 老串 — 双轨唯一入口(AuthResolver)
+	 * 解析成功写入 FL_AUTH attribute, 供 BaseAction/Recorder 等免二次解密
+	 */
+	private Authentication resolveAuthentication(HttpServletRequest request) throws Exception {
+		return AuthResolver.resolve(request, authTokenService);
+	}
+
+	/**
+	 * P1c(2026-12-03) 老格式吊销比对: 老串签发时间(updateTime) 早于 改密/禁用吊销时间点 即拒
+	 * T1- 令牌在 authtoken 表侧已含 revokeFlag, 无需重复比对; 查询带 60s 缓存, 高频请求零额外压力
+	 */
+	private void checkRevoke(HttpServletRequest request, Authentication authentication) throws FLException {
+
+		if (authentication.getUserId() == null) {
+			return;
+		}
+
+		// T1- 令牌: authtoken.revokeFlag 已覆盖, 跳过时间点比对
+		String raw = AuthResolver.resolveRaw(request);
+
+		if (raw != null && raw.startsWith(AuthResolver.TOKEN_PREFIX)) {
+			return;
+		}
+
+		try {
+
+			Long revokeTime = authRevokeDao.queryRevokeTime(authentication.getUserId());
+
+			if (revokeTime != null && authentication.getUpdateTime() >= 0 && authentication.getUpdateTime() < revokeTime.longValue()) {
+				throw new FLException(110005, "登陆超时");
+			}
+
+		} catch (FLException e) {
+			throw e;
+		} catch (Exception e) {
+			logger.warn("authrevoke check failed, fallback allow uid={}", authentication.getUserId(), e);
+		}
+	}
+
+	/**
+	 * P2a(2026-12-03) write 守卫判定: authWriteGuard 开启 + 免检(PASS) + write=1(缺省视同写, 宁严勿松)
+	 */
+	private boolean isWriteGuardHit(OperationVO operationVO) {
+
+		if (!SystemConfig.getBoolean("authWriteGuard", false)) {
+			return false;
+		}
+
+		if (operationVO.getThrough() == null || operationVO.getThrough().shortValue() != OperationPO.THROUGH_PASS_INT) {
+			return false;
+		}
+
+		return operationVO.getWrite() == null || operationVO.getWrite().shortValue() == OperationPO.WRITE_INT;
+	}
+
+	/**
+	 * P2a(2026-12-03) query 串携带凭证审计(灰度观察面): 60s 聚合至多一条 INFO, 收敛后 P4 强拒
+	 */
+	private void auditQueryCredential(HttpServletRequest request, String actionName) {
+
+		try {
+
+			String queryString = request.getQueryString();
+
+			if (queryString == null) {
+				return;
+			}
+
+			String lower = queryString.toLowerCase();
+
+			if (lower.indexOf("authentication=") == -1 && lower.indexOf("password=") == -1 && lower.indexOf("secret=") == -1) {
+				return;
+			}
+
+			synchronized (AccessInterceptor.class) {
+
+				queryAuditCount++;
+
+				long now = System.currentTimeMillis();
+
+				if (now - queryAuditWindow >= 60 * 1000L) {
+
+					logger.info("[auth-audit] query-string carried credential: {} times in window, sample action={}", queryAuditCount, actionName);
+
+					queryAuditWindow = now;
+					queryAuditCount = 0;
+				}
+			}
+
+		} catch (Throwable t) {
+			// 审计失败不影响主流程
+		}
+	}
+
 }

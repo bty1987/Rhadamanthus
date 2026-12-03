@@ -8,9 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.utils.LogUtils;
-import com.fanglin.utils.SystemConfig;
 import com.opensymphony.xwork2.Action;
 import com.opensymphony.xwork2.ActionContext;
 import com.opensymphony.xwork2.ActionInvocation;
@@ -36,13 +36,18 @@ public class CommonInterceptor extends AbstractInterceptor {
 
 			String $authentication = request.getParameter("authentication");
 
-			String decryptString = AESHelper.decrypt($authentication, SystemConfig.getString("encryptKey"), SystemConfig.getString("encryptIv"));
+			// P2a(2026-12-03): 会话解密切 authKey 域; COMMON 栈为系统间老协议通道, T1- 不入此栈
+			String decryptString = AESHelper.decrypt($authentication, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 
 			if (decryptString == null || "".equals(decryptString)) {
 				throw new FLException(-2, "无操作权限");
 			}
 
 			Authentication authentication = new Authentication(decryptString);
+
+			if (authentication.getUserId() != null) {
+				request.setAttribute(AuthResolver.ATTR_AUTH_CONTEXT, authentication);
+			}
 
 			if (authentication.getUserId() == null && !"fanglincommon".equals(decryptString)) {
 				throw new FLException(-2, "无操作权限");
