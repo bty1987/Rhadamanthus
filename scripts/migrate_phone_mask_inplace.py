@@ -244,7 +244,8 @@ def process_row(conn, task, row, dry, counters):
             print(f"  [解密失败] {task['target']}.{task['id']}={row_id} {col}, 跳过保真")
             continue
 
-        if '*' in plain:
+        # ENC容器内的掩码值=已合规, 跳过; 明文形式的掩码值(如'159****110', 历史明文直写漏洞产物)仍需补加密
+        if kind in ('NEW_ENC', 'OLD_ENC') and '*' in plain:
             counters['already_masked'] += 1
             continue
 
