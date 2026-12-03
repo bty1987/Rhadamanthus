@@ -26,6 +26,18 @@ $(function() {
 
     $("#logout").on("click", function(e) {
 
+        // 服务端退出: 吊销 T1- 令牌 + 删除 HttpOnly 会话 Cookie(JS 删不掉), 同步执行, 失败不阻断
+        try {
+            $.ajax({
+                url: config.server + api.common.logout.url,
+                data: {"authentication": params.authentication},
+                type: "post",
+                dataType: "json",
+                async: false
+            });
+        } catch (ex) {
+        }
+
         setCookie("authentication", "", -1);
         window.location.href = '/';
     });

@@ -38,4 +38,10 @@ public class AuthTokenDaoImpl extends DaoImpl<AuthTokenPO> implements AuthTokenD
 		return session().createQuery(hql).setString("reason", reason).setString("uid", uid).executeUpdate();
 	}
 
+	@Override
+	public int revokeByTokenHash(String tokenHash, String reason) {
+		String hql = "update AuthTokenPO set revokeFlag = 1, revokeReason = :reason where tokenHash = :tokenHash and revokeFlag = 0";
+		return session().createQuery(hql).setString("reason", reason).setString("tokenHash", tokenHash).executeUpdate();
+	}
+
 }

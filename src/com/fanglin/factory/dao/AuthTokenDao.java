@@ -20,4 +20,6 @@ public interface AuthTokenDao extends Dao<AuthTokenPO> {
 
 	int revokeAllByUid(String uid, String reason);
 
+	int revokeByTokenHash(String tokenHash, String reason);
+
 }

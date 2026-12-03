@@ -127,18 +127,34 @@ public class AuthResolver {
 	 */
 	public static Authentication legacyDecrypt(String raw) {
 
-		if (isEmpty(raw)) {
+		String decryptString = legacyDecryptString(raw);
+
+		if (isEmpty(decryptString)) {
+			return null;
+		}
+
+		try {
+			return new Authentication(decryptString);
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
+	/**
+	 * 老格式解密为明文串(authKey 域), 不解析。
+	 * COMMON 通道存在"AES(userId) 裸串"凭证(集成方), 解析后 userId 为空, 需以明文串作 userId 反查用户。
+	 * T1- 令牌/空值/解密失败返回 null。
+	 */
+	public static String legacyDecryptString(String raw) {
+
+		if (isEmpty(raw) || raw.startsWith(TOKEN_PREFIX)) {
 			return null;
 		}
 
 		try {
 			String decryptString = AESHelper.decrypt(raw, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 
-			if (isEmpty(decryptString)) {
-				return null;
-			}
-
-			return new Authentication(decryptString);
+			return isEmpty(decryptString) ? null : decryptString;
 		} catch (Throwable t) {
 			return null;
 		}

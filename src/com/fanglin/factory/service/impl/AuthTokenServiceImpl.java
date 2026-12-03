@@ -35,6 +35,8 @@ import com.fanglin.core.vo.Authentication;
 import com.fanglin.factory.dao.AuthTokenDao;
 import com.fanglin.factory.po.AuthTokenPO;
 import com.fanglin.factory.service.AuthTokenService;
+import com.fanglin.personel.dao.UserDao;
+import com.fanglin.personel.po.UserPO;
 
 @Service("authTokenService")
 @Transactional(readOnly = true)
@@ -65,6 +67,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 	@Autowired
 	private AuthTokenDao authTokenDao;
+
+	@Autowired
+	private UserDao userDao;
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
@@ -150,9 +155,19 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 			authTokenDao.update(authTokenPO);
 		}
 
-		Authentication authentication = new Authentication(authTokenPO.getUid(), null, null, authTokenPO.getLastActive(), false, authTokenPO.getCompanyId(), (short) 0);
+		// 令牌表不存 userName/roleId/freedom: 按 uid 现查用户补齐, 与老串签发口径一致(LoginAction: currentName/role.rid/freedom);
+		// freedom 承载 timeout 豁免位与 rollcall 位(checkOperation 按 rollcall 反转判定), 缺失会改变权限语义, 必须补齐;
+		// 结果随令牌进 60s 本地缓存, 不增加每请求查询
+		UserPO userPO = userDao.queryUserByUserId(authTokenPO.getUid());
 
-		// 令牌不落 userName/roleId(表未存) — 调用方需要时按 userId 现查; 与老串等价的 roleId 语义由 checkOperation 承担
+		if (userPO == null) {
+			return null;
+		}
+
+		Integer roleId = userPO.getRole() != null ? Integer.valueOf(userPO.getRole().getRid()) : null;
+
+		Authentication authentication = new Authentication(authTokenPO.getUid(), userPO.getCurrentName(), roleId, authTokenPO.getLastActive(), false, authTokenPO.getCompanyId(), userPO.getFreedom());
+
 		CACHE.put(tokenHash, new CachedAuth(authentication, now));
 
 		return authentication;
@@ -177,6 +192,21 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		}
 
 		return count;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int revoke(String token, String reason) throws Exception {
+
+		if (token == null || !token.startsWith(AuthResolver.TOKEN_PREFIX)) {
+			return 0;
+		}
+
+		String tokenHash = Sha256Helper.sha256Hex(token);
+
+		CACHE.remove(tokenHash);
+
+		return authTokenDao.revokeByTokenHash(tokenHash, reason);
 	}
 
 	/**

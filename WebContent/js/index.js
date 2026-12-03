@@ -132,6 +132,7 @@ $(function() {
                 alert(res.msg);
 
                 window.onbeforeunload = null;
+                serverLogout();
                 com.deleteCookie("authentication");
 
                 if (parent.window.isPC) {
@@ -164,6 +165,7 @@ $(function() {
                     alert('登录超时,请重新登录.');
 
                     window.onbeforeunload = null;
+                    serverLogout();
                     com.deleteCookie("authentication");
 
                     if (parent.window.isPC) {
@@ -459,8 +461,25 @@ $(function() {
         return null;
     }
 
+    // 服务端退出: 吊销当前 T1- 令牌 + 服务端删除 HttpOnly 会话 Cookie(前端 JS 删不掉 HttpOnly Cookie)
+    // 同步请求, 确保跳转/重启前完成; 失败不阻断退出流程
+    function serverLogout() {
+        try {
+            $.ajax({
+                url: config.server + api.common.logout.url,
+                data: {"authentication": params.authentication},
+                type: "post",
+                dataType: "json",
+                async: false
+            });
+        } catch (e) {
+        }
+    }
+
     $("#logout").on("click", function(e) {
-        
+
+        serverLogout();
+
         if(config.oss){
             $.ajax({
                 url: config.server + '/logoutAuthCode.do',
@@ -1182,6 +1201,7 @@ $(function() {
                                 alert('登录超时,请重新登录.');
 
                                 window.onbeforeunload = null;
+                                serverLogout();
                                 com.deleteCookie("authentication");
 
                                 if (parent.window.isPC) {
@@ -1222,6 +1242,8 @@ $(function() {
                             $("#outLockingContent .login-form-sub .form-group").append($container.append($promptText).append($lockSubmit));
                         } else {
                             
+                            serverLogout();
+
                             if(config.oss){
                                 $.ajax({
                                     url: config.server + '/logoutAuthCode.do',

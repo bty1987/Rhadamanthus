@@ -40,4 +40,11 @@ public interface AuthTokenService {
 	 */
 	int revokeAllByUid(String uid, String reason) throws Exception;
 
+	/**
+	 * 吊销单个令牌(主动退出) — 仅作用于 T1- 令牌, 其他格式忽略; 本地缓存同步清除
+	 *
+	 * @return 吊销令牌数(0/1)
+	 */
+	int revoke(String token, String reason) throws Exception;
+
 }

@@ -148,7 +148,14 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 				if (authentication.getUserId() == null) {
 
-					UserVO userVO = userService.queryUserByUserId(new UserVO(AuthResolver.resolveRaw(request)));
+					// AES(userId) 裸串凭证: 以解密后的明文作 userId 反查(与改造前口径一致; 不可传未解密的原串)
+					String plainUserId = AuthResolver.legacyDecryptString(AuthResolver.resolveRaw(request));
+
+					if (plainUserId == null) {
+						throw new FLException(-2, "无操作权限");
+					}
+
+					UserVO userVO = userService.queryUserByUserId(new UserVO(plainUserId));
 
 					authentication.setUserId(userVO.getUserId());
 					authentication.setCompany(CompanyServiceImpl.decode(userVO.getCompanyNo()));
@@ -158,6 +165,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 				if (authentication.getUserId() == null) {
 					throw new FLException(-2, "无操作权限");
 				}
+
+				// 补齐后的上下文写回 FL_AUTH, 供 BaseAction 等免二次解密
+				request.setAttribute(AuthResolver.ATTR_AUTH_CONTEXT, authentication);
 
 				authenticationRef = authentication; // Phase 1: 供 recorder 使用
 

@@ -329,8 +329,17 @@ public class LoginAction extends BaseListAction {
 		return SUCCESS;
 	}
 
-	@Action(value = "logout", results = { @Result(name = "success", type = "dispatcher", location = "/") })
+	// 主动退出: 服务端吊销当前 T1- 令牌 + 服务端删 Cookie(HttpOnly Cookie 前端 JS 无法删除, 必须走此接口)
+	// 返回 JSON 供前端同步调用(原 dispatcher 跳转无前端引用)
+	@Action(value = "logout", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String logout() {
+
+		try {
+			authTokenService.revoke(com.fanglin.core.interceptor.AuthResolver.resolveRaw(request), "logout");
+		} catch (Exception e) {
+			// 吊销失败不阻断退出(令牌仍受滑动/硬顶过期约束), 记日志排查
+			LogUtils.logging(logger, e, "logout", "common", IPUtil.getIpAddr(request));
+		}
 
 		CookieUtil.delCookie(request, response, Constant.COOKIE_AUTHENTICATION);
 
