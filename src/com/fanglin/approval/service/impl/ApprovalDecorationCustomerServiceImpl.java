@@ -28,6 +28,7 @@ import com.fanglin.approval.vo.ApprovalVO;
 import com.fanglin.communion.dao.CustomerDao;
 import com.fanglin.communion.po.CustomerPO;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.information.po.MessagePO;
 import com.fanglin.information.service.AssassinService;
 import com.fanglin.information.service.MessageService;
@@ -89,6 +90,9 @@ public class ApprovalDecorationCustomerServiceImpl implements ApprovalDecoration
 		ApprovalDecorationCustomerPO approvalDecorationCustomerPO = new ApprovalDecorationCustomerPO();
 		BeanUtil.copyProperties(approvalDecorationCustomerVO, approvalDecorationCustomerPO);
 
+		// 新电话脱敏后加密落库(库中不落全号); 审批内容中的号码由ApprovalPO.init统一掩码
+		approvalDecorationCustomerPO.setNewCustomerPhone(SensitiveDataHelper.encryptPhone(approvalDecorationCustomerVO.getNewCustomerPhone()));
+
 		approvalDecorationCustomerPO.setAid(approvalPO.getAid());
 
 		approvalDecorationCustomerDao.save(approvalDecorationCustomerPO);
@@ -117,8 +121,10 @@ public class ApprovalDecorationCustomerServiceImpl implements ApprovalDecoration
 		String customerName = approvalDecorationCustomerPO.getNewCustomerName();
 
 		String api = "updateCustomerNameAPhone.do";// 接口暂定
-		String params = String.format("customer.cid=%s&customer.name=%s&customer.phone=%s", approvalDecorationCustomerPO.getCustomerId(), customerName, approvalDecorationCustomerPO.getNewCustomerPhone());
-		String content = String.format("客户编号:%s,新客户名称:%s,新客户电话:%s", approvalDecorationCustomerPO.getCustomerId(), customerName, approvalDecorationCustomerPO.getNewCustomerPhone());
+		// 存储值为ENC(掩码), 解密回显掩码展示; 该代理接口已下线, 此处仅保留审计语义
+		String newPhoneMasked = approvalDecorationCustomerPO.getNewCustomerPhone() == null ? "" : SensitiveDataHelper.decrypt(approvalDecorationCustomerPO.getNewCustomerPhone());
+		String params = String.format("customer.cid=%s&customer.name=%s&customer.phone=%s", approvalDecorationCustomerPO.getCustomerId(), customerName, newPhoneMasked);
+		String content = String.format("客户编号:%s,新客户名称:%s,新客户电话:%s", approvalDecorationCustomerPO.getCustomerId(), customerName, newPhoneMasked);
 
 		assassinService.proxy("communion", api, params, content, approvalPO.getSender());
 		return 0;

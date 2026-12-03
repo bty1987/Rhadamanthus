@@ -5,6 +5,8 @@ import static javax.persistence.GenerationType.IDENTITY;
 import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -282,10 +284,27 @@ public class ApprovalPO implements java.io.Serializable {
 		setCreateTime(DateUtil.getDateToTimestamp(new Date()));
 
 		setComment(comment);
-		setContents(content);
+		setContents(maskMobile(content));
 		setCompany(company);
 
 		return this;
+	}
+
+	// 审批内容脱敏: 独立11位手机号(前后非数字, 防销售单号等长数字串误伤)统一打码为前3后4, 防止明文电话随审批内容落库/展示
+	private static final Pattern MOBILE_PATTERN = Pattern.compile("(?<!\\d)(1[3-9]\\d{9})(?!\\d)");
+
+	private static String maskMobile(String content) {
+		if (content == null || content.isEmpty()) {
+			return content;
+		}
+		Matcher matcher = MOBILE_PATTERN.matcher(content);
+		StringBuffer sb = new StringBuffer();
+		while (matcher.find()) {
+			String mobile = matcher.group();
+			matcher.appendReplacement(sb, mobile.substring(0, 3) + "****" + mobile.substring(7));
+		}
+		matcher.appendTail(sb);
+		return sb.toString();
 	}
 
 	public ApprovalVO ptv(ApprovalVO approvalVO) {
