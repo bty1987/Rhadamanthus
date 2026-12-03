@@ -86,7 +86,8 @@ public class CustomerPhoneDaoImpl extends DaoImpl<CustomerPhonePO> implements Cu
 
 		SQLQuery query = session().createSQLQuery(sql.toString()).addEntity(CustomerPhonePO.class);
 
-		query.setParameterList("phones", SensitiveDataHelper.getAllEncryptedForms(phone));
+		// 入参明文展开全号+脱敏全形态(切换期两代密文并存)
+		query.setParameterList("phones", SensitiveDataHelper.getAllPhoneForms(phone));
 
 		if (SystemConfig.getInt("multicompany", 0) != 0) {
 			query.setInteger("company", company);
@@ -99,7 +100,7 @@ public class CustomerPhoneDaoImpl extends DaoImpl<CustomerPhonePO> implements Cu
 	public int countCustomerPhone(String phone) {
 
 		String sql = "select count(*) from communion.customerphone where phone in (:phones)";
-		BigInteger count = (BigInteger) session().createSQLQuery(sql).setParameterList("phones", SensitiveDataHelper.getAllEncryptedForms(phone)).uniqueResult();
+		BigInteger count = (BigInteger) session().createSQLQuery(sql).setParameterList("phones", SensitiveDataHelper.getAllPhoneForms(phone)).uniqueResult();
 
 		return count.intValue();
 	}

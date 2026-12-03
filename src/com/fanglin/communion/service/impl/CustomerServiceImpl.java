@@ -247,7 +247,7 @@ public class CustomerServiceImpl implements CustomerService {
 	@Override
 	public int checkCustomerForPhone(CustomerPhoneVO customerPhoneVO, Integer company) throws FLException {
 
-		List<String> phones = SensitiveDataHelper.getAllEncryptedForms(customerPhoneVO.getPhone());
+		List<String> phones = SensitiveDataHelper.getAllPhoneForms(customerPhoneVO.getPhone());
 
 		List<CustomerPhonePO> customerPhonePOs = customerPhoneDao.queryCustomerPhone(phones, customerPhoneVO.getStatus(), null, company);
 
@@ -275,20 +275,21 @@ public class CustomerServiceImpl implements CustomerService {
 	@Transactional(rollbackFor = Exception.class)
 	public int addCustomer(CustomerVO customerVO, Integer company) throws FLException {
 
-		List<String> phones = SensitiveDataHelper.getAllEncryptedForms(customerVO.getPhone());
+		List<String> phones = SensitiveDataHelper.getAllPhoneForms(customerVO.getPhone());
 
 		if (customerPhoneDao.queryCustomerPhone(phones, CustomerPhonePO.STATUS_ENABLE_INT, null, company).size() != 0) {
 			throw new FLException(130006, "客户电话已存在");
 		}
 
-		String phone = SensitiveDataHelper.encrypt(customerVO.getPhone());
+		// 脱敏后加密入库: 库中不落全号
+		String phone = SensitiveDataHelper.encryptPhone(customerVO.getPhone());
 
 		CustomerPO customerPO = new CustomerPO();
 
 		BeanUtil.copyProperties(customerVO, customerPO);
 
-		// companyPhone 无显式加密覆盖(VO明文随拷贝入库), 此处补加密
-		customerPO.setCompanyPhone(SensitiveDataHelper.encrypt(customerVO.getCompanyPhone()));
+		// companyPhone 脱敏后加密入库
+		customerPO.setCompanyPhone(SensitiveDataHelper.encryptPhone(customerVO.getCompanyPhone()));
 
 		String currentDate = DateUtil.current("yyyyMMdd").toString().substring(2);
 
@@ -328,9 +329,8 @@ public class CustomerServiceImpl implements CustomerService {
 	@Transactional(rollbackFor = Exception.class)
 	public int existCustomer(CustomerVO customerVO, Integer company) {
 
-		String phone = SensitiveDataHelper.encrypt(customerVO.getPhone());
-
-		CustomerPhonePO customerPhonePO = customerPhoneDao.queryCustomerPhoneForDefault(phone, company);
+		// 按明文查重(DAO内部展开全号+脱敏全形态), 命中即复用既有客户
+		CustomerPhonePO customerPhonePO = customerPhoneDao.queryCustomerPhoneForDefault(customerVO.getPhone(), company);
 
 		if (customerPhonePO == null) {
 
@@ -338,9 +338,12 @@ public class CustomerServiceImpl implements CustomerService {
 
 			BeanUtil.copyProperties(customerVO, customerPO);
 
-			// identity/companyPhone 无显式加密覆盖(VO明文随拷贝入库), 此处补加密
+			// identity/companyPhone 脱敏后加密入库
 			customerPO.setIdentity(SensitiveDataHelper.encrypt(customerVO.getIdentity()));
-			customerPO.setCompanyPhone(SensitiveDataHelper.encrypt(customerVO.getCompanyPhone()));
+			customerPO.setCompanyPhone(SensitiveDataHelper.encryptPhone(customerVO.getCompanyPhone()));
+
+			// phone 脱敏后加密入库
+			String phone = SensitiveDataHelper.encryptPhone(customerVO.getPhone());
 
 			String currentDate = DateUtil.current("yyyyMMdd").toString().substring(2);
 			int count = countingService.queryCountingByTypeDate(CountingPO.TYPE_CUSTOMER_INT, currentDate, company);
@@ -377,7 +380,7 @@ public class CustomerServiceImpl implements CustomerService {
 	@Transactional(rollbackFor = Exception.class)
 	public int addCustomerPhone(CustomerPhoneVO customerPhoneVO, Integer company) throws FLException {
 
-		List<String> phones = SensitiveDataHelper.getAllEncryptedForms(customerPhoneVO.getPhone());
+		List<String> phones = SensitiveDataHelper.getAllPhoneForms(customerPhoneVO.getPhone());
 
 		if (customerPhoneDao.queryCustomerPhone(phones, CustomerPhonePO.STATUS_ENABLE_INT, null, company).size() != 0) {
 			throw new FLException(130006, "客户电话已存在");
@@ -389,7 +392,8 @@ public class CustomerServiceImpl implements CustomerService {
 			throw new FLException(130178, "客户信息不存在");
 		}
 
-		String phone = SensitiveDataHelper.encrypt(customerPhoneVO.getPhone());
+		// 脱敏后加密入库: 库中不落全号
+		String phone = SensitiveDataHelper.encryptPhone(customerPhoneVO.getPhone());
 
 		CustomerPhonePO customerPhonePO = new CustomerPhonePO();
 
@@ -435,7 +439,8 @@ public class CustomerServiceImpl implements CustomerService {
 		}
 
 		if (customerVO.getPhone() != null) {
-			customerPO.setPhone(SensitiveDataHelper.encrypt(customerVO.getPhone()));
+			// 脱敏后加密入库: 库中不落全号
+			customerPO.setPhone(SensitiveDataHelper.encryptPhone(customerVO.getPhone()));
 
 			customerPhoneDao.clearCustomerPhoneForDefault(customerPO.getCid());
 
@@ -494,7 +499,8 @@ public class CustomerServiceImpl implements CustomerService {
 		customerPO.setCompanyNo(customerVO.getCompanyNo());
 		customerPO.setCompanyName(customerVO.getCompanyName());
 		customerPO.setCompanyAddr(customerVO.getCompanyAddr());
-		customerPO.setCompanyPhone(SensitiveDataHelper.encrypt(customerVO.getCompanyPhone()));
+		// companyPhone 脱敏后加密入库
+		customerPO.setCompanyPhone(SensitiveDataHelper.encryptPhone(customerVO.getCompanyPhone()));
 		customerPO.setCompanyBank(customerVO.getCompanyBank());
 		customerPO.setCompanyBankno(customerVO.getCompanyBankno());
 
@@ -890,7 +896,7 @@ public class CustomerServiceImpl implements CustomerService {
 		newAccount.setNo(no);
 		newAccount.setName(name);
 		newAccount.setAddress(address);
-		newAccount.setPhone(SensitiveDataHelper.encrypt(phone));
+		newAccount.setPhone(SensitiveDataHelper.encryptPhone(phone));
 		newAccount.setBank(bank);
 		newAccount.setBankno(bankno);
 		newAccount.setStatus(CustomerAccountPO.STATUS_ENABLE);

@@ -68,8 +68,8 @@ public class CustomerAccountServiceImpl implements CustomerAccountService {
 
 		customerAccountPO.setContentHash(CustomerAccountPO.computeContentHash(customerAccountPO.getNo(), customerAccountPO.getName(), customerAccountPO.getAddress(), customerAccountPO.getPhone(), customerAccountPO.getBank(), customerAccountPO.getBankno()));
 
-		// contentHash 保持明文口径(存量行可比对), phone 存储密文
-		customerAccountPO.setPhone(SensitiveDataHelper.encrypt(customerAccountPO.getPhone()));
+		// contentHash 保持明文口径(存量行可比对), phone 脱敏后加密存储
+		customerAccountPO.setPhone(SensitiveDataHelper.encryptPhone(customerAccountPO.getPhone()));
 
 		int count = customerAccountDao.countCustomerAccountByCid(cid);
 
@@ -113,8 +113,8 @@ public class CustomerAccountServiceImpl implements CustomerAccountService {
 		customerAccountPO.setUpdateTime(DateUtil.current());
 		customerAccountPO.setContentHash(CustomerAccountPO.computeContentHash(customerAccountPO.getNo(), customerAccountPO.getName(), customerAccountPO.getAddress(), customerAccountPO.getPhone(), customerAccountPO.getBank(), customerAccountPO.getBankno()));
 
-		// contentHash 保持明文口径(存量行可比对), phone 存储密文
-		customerAccountPO.setPhone(SensitiveDataHelper.encrypt(customerAccountPO.getPhone()));
+		// contentHash 保持明文口径(存量行可比对), phone 脱敏后加密存储
+		customerAccountPO.setPhone(SensitiveDataHelper.encryptPhone(customerAccountPO.getPhone()));
 
 		customerAccountDao.update(customerAccountPO);
 

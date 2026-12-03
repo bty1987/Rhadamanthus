@@ -72,7 +72,7 @@ public class CustomerDaoImpl extends DaoImpl<CustomerPO> implements CustomerDao 
 		query.setString("pinyinAll", likestr).setString("pinyinAB", likestr).setString("name", likestr).setShort("status", CustomerPhonePO.STATUS_ENABLE_INT).setInteger("limit", limit);
 
 		if (pinyinName != null && pinyinName.matches("1[3-9]\\d{9}")) {
-			query.setParameterList("phones", SensitiveDataHelper.getAllEncryptedForms(pinyinName));
+			query.setParameterList("phones", SensitiveDataHelper.getAllPhoneForms(pinyinName));
 		} else {
 			query.setParameterList("phones", Arrays.asList(pinyinName));
 		}
@@ -99,8 +99,8 @@ public class CustomerDaoImpl extends DaoImpl<CustomerPO> implements CustomerDao 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CustomerPO> queryCustomer(String phone) {
-		// phone 列为密文存储, 入参明文自动展开为全部密文形态匹配
-		return session().createCriteria(CustomerPO.class).add(Restrictions.in("phone", SensitiveDataHelper.getAllEncryptedForms(phone))).list();
+		// phone 列为密文存储, 入参明文自动展开为全号+脱敏全部形态匹配
+		return session().createCriteria(CustomerPO.class).add(Restrictions.in("phone", SensitiveDataHelper.getAllPhoneForms(phone))).list();
 	}
 
 	@Override
@@ -127,7 +127,7 @@ public class CustomerDaoImpl extends DaoImpl<CustomerPO> implements CustomerDao 
 			} else if ("type".equals(field)) {
 				query.add(Restrictions.eq("type", Short.valueOf(data)));
 			} else if ("phone".equals(field)) {
-				query.add(Restrictions.in("phone", SensitiveDataHelper.getAllEncryptedForms(data)));
+				query.add(Restrictions.in("phone", SensitiveDataHelper.getAllPhoneForms(data)));
 			}
 		}
 	}
