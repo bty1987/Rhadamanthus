@@ -166,6 +166,82 @@ public class SensitiveDataHelper {
 		return mask.toString();
 	}
 
+	// ========== 手机号脱敏入库(7客户表专用: customer/customerphone/customersource/customerchance/customerorigin/customer.companyPhone/customeraccount) ==========
+
+	/**
+	 * 手机号脱敏加密入库: 先脱敏(中间4位打码)再加密, 库中永不落全号密文
+	 *
+	 * 例: 13812345678 → encrypt(138****5678)
+	 * 已加密值直接返回(防二次处理), 空值直接返回
+	 *
+	 * @param phone 明文手机号
+	 * @return ENC(V1:encrypt(脱敏值)), 空值直接返回
+	 * @throws FLException 加密失败时抛出
+	 */
+	public static String encryptPhone(String phone) {
+		if (phone == null || phone.trim().isEmpty()) {
+			return phone;
+		}
+
+		// 已加密值(库值回写场景)不再脱敏处理
+		if (isEncrypted(phone)) {
+			return phone;
+		}
+
+		return encrypt(maskPhone(phone));
+	}
+
+	/**
+	 * 手机号等值查询形态全集(脱敏存储切换期兼容):
+	 * 全号三形态(明文/旧Base64/新ENC, 命中存量全号密文行) + 脱敏三形态(命中脱敏后密文行)
+	 *
+	 * 密文列只支持等值匹配, DAO 层按此列表 IN 查询
+	 *
+	 * @param phone 明文手机号
+	 * @return 所有可能出现在数据库中的形态列表
+	 */
+	public static List<String> getAllPhoneForms(String phone) {
+		List<String> forms = new java.util.ArrayList<String>();
+
+		if (phone == null || phone.trim().isEmpty()) {
+			forms.add(phone);
+			return forms;
+		}
+
+		for (String form : getAllEncryptedForms(phone)) {
+			if (!forms.contains(form)) {
+				forms.add(form);
+			}
+		}
+
+		for (String form : getAllEncryptedForms(maskPhone(phone))) {
+			if (!forms.contains(form)) {
+				forms.add(form);
+			}
+		}
+
+		return forms;
+	}
+
+	/**
+	 * 手机号比对(脱敏存储切换期兼容): 输入明文与库值是否同一手机号
+	 *
+	 * 库值三层回退解密后: 存量全号行与输入全号相等, 或脱敏行与输入脱敏形态相等(脱敏幂等)
+	 *
+	 * @param inputPlain 输入明文手机号(微信phoneCode/表单回传)
+	 * @param storedValue 库值(密文)
+	 * @return 是否同一手机号
+	 */
+	public static boolean phoneEquals(String inputPlain, String storedValue) {
+		if (inputPlain == null || storedValue == null) {
+			return false;
+		}
+
+		String plain = decrypt(storedValue);
+
+		return plain != null && (plain.equals(inputPlain.trim()) || plain.equals(maskPhone(inputPlain)));
+	}
+
 	// ========== 查询辅助 ==========
 
 	/**
