@@ -185,11 +185,11 @@ def topup_backup(conn, task):
     """增量补备: 源中备份后新增的行补入 tempbase bak, 关死'新增行无备份'窗口"""
     schema, table = task['target'].split('.')
     bak = f"tempbase.bak_{table}_phonemask_{BAK_DATE}"
-    # 🔴多列必须逐列加t.前缀: f"t.{cols}"只粘第一列, JOIN下裸列名会1052歧义(customer两列踩坑)
-    cols_t = ', '.join(['t.' + c for c in task['columns']])
+    # 🔴SELECT列必须逐列加t.前缀且显式含主键列: f"t.{cols}"只粘第一列(1052歧义), cols_t漏主键(1136列数不匹配)
+    sel_t = ', '.join(['t.' + task['id']] + ['t.' + c for c in task['columns']])
     cols = ', '.join(task['columns'])
     cur = conn.cursor()
-    cur.execute(f"INSERT INTO {bak} ({task['id']}, {cols}) SELECT {cols_t} FROM {task['target']} t LEFT JOIN {bak} b ON b.{task['id']} = t.{task['id']} WHERE b.{task['id']} IS NULL")
+    cur.execute(f"INSERT INTO {bak} ({task['id']}, {cols}) SELECT {sel_t} FROM {task['target']} t LEFT JOIN {bak} b ON b.{task['id']} = t.{task['id']} WHERE b.{task['id']} IS NULL")
     topped = cur.rowcount
     conn.commit()
     print(f"  [增量补备] {bak} 补入 {topped} 行")
