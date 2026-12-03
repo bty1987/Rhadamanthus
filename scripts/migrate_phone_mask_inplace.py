@@ -211,11 +211,11 @@ def topup_backup(conn, task):
 # ========== 迁移 ==========
 
 def scan_batch(conn, task, last_id, limit=BATCH_SIZE):
-    """取一批: 主键范围 + 任一电话列非空 + 🔴必须已在tempbase bak中(INNER JOIN, 只动有备份的行), 附带客户签约状态"""
+    """取一批: 主键范围 + 任一电话列非空且非ENC(只处理待脱敏/明文行, ENC行秒跳无需重读) + 🔴必须已在tempbase bak中, 附带客户签约状态"""
     schema, table = task['target'].split('.')
     bak = f"tempbase.bak_{table}_phonemask_{BAK_DATE}"
     cols = ', '.join([f"t.{task['id']}"] + [f"t.{c}" for c in task['columns']] + [f"{task['status_expr']} AS cust_status"])
-    nonempty = ' OR '.join([f"(t.{c} IS NOT NULL AND t.{c} <> '')" for c in task['columns']])
+    nonempty = ' OR '.join([f"(t.{c} IS NOT NULL AND t.{c} <> '' AND t.{c} NOT LIKE 'ENC(%%')" for c in task['columns']])
     sql = f"SELECT {cols} FROM {task['target']} t INNER JOIN {bak} b2 ON b2.{task['id']} = t.{task['id']} {task['join']} WHERE t.{task['id']} > %s AND ({nonempty}) ORDER BY t.{task['id']} LIMIT %s"
     cur = conn.cursor(pymysql.cursors.DictCursor)
     cur.execute(sql, (last_id, limit))
