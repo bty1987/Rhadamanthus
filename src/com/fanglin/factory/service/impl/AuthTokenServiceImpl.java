@@ -1,0 +1,194 @@
+/**
+ * @File Name		: AuthTokenServiceImpl.java
+ * @Package   	: com.fanglin.factory.service.impl
+ * @Version		: 1.0
+ * @Date			: 2026-12-03
+ * @Copyright	: Copyright Creators 2014
+ * @Author			: baity
+ * @Email			: bty1987@163.com
+ * @Describing	: T1- 会话令牌服务实现
+ *                  签发: SecureRandom 32字节 → base64url(43字符), 服务端只落 SHA-256(token)
+ *                  解析: 查表 + revoke/硬顶/滑动校验 + last_active ≥60s 节流续期 + 本地缓存60s
+ *                  全踢: revoke_flag=1 + 缓存按 uid 清除(生效延迟 ≤60s)
+ *                  随机源 SecureRandom; JDK1.7 兼容(commons-codec base64url, MessageDigest SHA-256)
+ */
+
+package com.fanglin.factory.service.impl;
+
+import java.security.SecureRandom;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.apache.commons.codec.binary.Base64;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fanglin.core.interceptor.AuthResolver;
+import com.fanglin.core.security.Sha256Helper;
+import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.dao.AuthTokenDao;
+import com.fanglin.factory.po.AuthTokenPO;
+import com.fanglin.factory.service.AuthTokenService;
+
+@Service("authTokenService")
+@Transactional(readOnly = true)
+public class AuthTokenServiceImpl implements AuthTokenService {
+
+	private static final Logger logger = LoggerFactory.getLogger(AuthTokenServiceImpl.class);
+
+	/** 硬顶: PC 12h */
+	private static final long HARD_PC_MILLIS = 12 * 60 * 60 * 1000L;
+
+	/** 硬顶: 移动端 30d */
+	private static final long HARD_MOBILE_MILLIS = 30 * 24 * 60 * 60 * 1000L;
+
+	/** 滑动窗口: PC 30min */
+	private static final long SLIDE_PC_MILLIS = 30 * 60 * 1000L;
+
+	/** 滑动窗口: 移动端 7d */
+	private static final long SLIDE_MOBILE_MILLIS = 7 * 24 * 60 * 60 * 1000L;
+
+	/** last_active 续期节流: ≥60s 才写库 */
+	private static final long RENEW_THROTTLE_MILLIS = 60 * 1000L;
+
+	/** 本地缓存 TTL 60s(吊销生效延迟上限) */
+	private static final long CACHE_TTL_MILLIS = 60 * 1000L;
+
+	/** 本地缓存容量护栏(超限整体清空, 下次请求重灌) */
+	private static final int CACHE_MAX_ENTRIES = 80000;
+
+	@Autowired
+	private AuthTokenDao authTokenDao;
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+	// 本地缓存: tokenHash -> CachedAuth(认证上下文 + 缓存时刻)
+	private static final Map<String, CachedAuth> CACHE = new ConcurrentHashMap<String, CachedAuth>();
+
+	private static final class CachedAuth {
+
+		private final Authentication authentication;
+
+		private final long cachedAt;
+
+		private CachedAuth(Authentication authentication, long cachedAt) {
+			this.authentication = authentication;
+			this.cachedAt = cachedAt;
+		}
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String issue(Authentication authentication, int clientType, String loginIp, String userAgent) throws Exception {
+
+		byte[] random = new byte[32];
+		SECURE_RANDOM.nextBytes(random);
+
+		String token = AuthResolver.TOKEN_PREFIX + Base64.encodeBase64URLSafeString(random);
+
+		long now = System.currentTimeMillis();
+
+		boolean mobile = clientType != AuthTokenPO.CLIENT_PC_INT;
+		long hardMillis = mobile ? HARD_MOBILE_MILLIS : HARD_PC_MILLIS;
+
+		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), authentication.getUserId(), authentication.getCompany(), clientType, loginIp == null ? "" : userAgentFp(loginIp, 45), userAgentFp(userAgent, 64), now, now, now + hardMillis);
+
+		authTokenDao.save(authTokenPO);
+
+		return token;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public Authentication resolve(String token) throws Exception {
+
+		if (token == null || !token.startsWith(AuthResolver.TOKEN_PREFIX)) {
+			return null;
+		}
+
+		String tokenHash = Sha256Helper.sha256Hex(token);
+		long now = System.currentTimeMillis();
+
+		// 本地缓存 60s: 命中且未过 TTL 直接返回(吊销经 revokeAllByUid 清缓存, 生效延迟 ≤60s)
+		CachedAuth cached = CACHE.get(tokenHash);
+
+		if (cached != null && now - cached.cachedAt < CACHE_TTL_MILLIS) {
+			return cached.authentication;
+		}
+
+		if (CACHE.size() > CACHE_MAX_ENTRIES) {
+			CACHE.clear();
+		}
+
+		AuthTokenPO authTokenPO = authTokenDao.queryByTokenHash(tokenHash);
+
+		if (authTokenPO == null || authTokenPO.getRevokeFlag() == 1) {
+			return null;
+		}
+
+		// 硬顶(签发起算, 不可续)
+		if (now > authTokenPO.getExpireTime()) {
+			return null;
+		}
+
+		// 滑动窗口(按客户端类型)
+		long slideMillis = authTokenPO.getClientType() == AuthTokenPO.CLIENT_PC_INT ? SLIDE_PC_MILLIS : SLIDE_MOBILE_MILLIS;
+
+		if (now - authTokenPO.getLastActive() > slideMillis) {
+			return null;
+		}
+
+		// 滑动续期: 距上次写入 ≥60s 才落库(避免每请求一次主库写)
+		if (now - authTokenPO.getLastActive() >= RENEW_THROTTLE_MILLIS) {
+			authTokenPO.setLastActive(now);
+			authTokenDao.update(authTokenPO);
+		}
+
+		Authentication authentication = new Authentication(authTokenPO.getUid(), null, null, authTokenPO.getLastActive(), false, authTokenPO.getCompanyId(), (short) 0);
+
+		// 令牌不落 userName/roleId(表未存) — 调用方需要时按 userId 现查; 与老串等价的 roleId 语义由 checkOperation 承担
+		CACHE.put(tokenHash, new CachedAuth(authentication, now));
+
+		return authentication;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int revokeAllByUid(String uid, String reason) throws Exception {
+
+		int count = authTokenDao.revokeAllByUid(uid, reason);
+
+		// 同步清本地缓存中该 uid 的条目(其他节点 ≤60s TTL 自然过期)
+		Iterator<Map.Entry<String, CachedAuth>> iterator = CACHE.entrySet().iterator();
+
+		while (iterator.hasNext()) {
+
+			Authentication authentication = iterator.next().getValue().authentication;
+
+			if (uid.equals(authentication.getUserId())) {
+				iterator.remove();
+			}
+		}
+
+		return count;
+	}
+
+	/**
+	 * 字段指纹化: 截断到 maxLen(UA/IP 落库防超长)
+	 */
+	private static String userAgentFp(String value, int maxLen) {
+
+		if (value == null) {
+			return "";
+		}
+
+		return value.length() > maxLen ? value.substring(0, maxLen) : value;
+	}
+
+}

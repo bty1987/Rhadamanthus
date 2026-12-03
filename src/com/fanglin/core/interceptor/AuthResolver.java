@@ -1,0 +1,150 @@
+package com.fanglin.core.interceptor;
+
+/**
+ * @File Name	: AuthResolver.java
+ * @Package   	: com.fanglin.core.interceptor
+ * @Version		: 1.0
+ * @Date			: 2026-12-03
+ * @Copyright	: Copyright Creators 2014
+ * @Author			: baity
+ * @Email			: bty1987@163.com
+ * @Describing	: 认证统一解析器 — 双轨期新老凭证的唯一解析入口(方案 §3.1.1 认证上下文收口)
+ *
+ * 新凭证: T1- 前缀随机令牌(communion.authtoken 表, AuthTokenService 查表校验, 可吊销)
+ * 老凭证: AES(authKey/authIv) 自包含加密串(灰度期原逻辑保留, P4 下线)
+ *
+ * 解析成功后写入 request attribute(FL_AUTH), 业务侧经 get(request) 直接取用,
+ * 不再各自解密 — 全仓 new Authentication( 仅允许出现在 AuthResolver 与登录签发处(P2a 验收项)。
+ *
+ * 取值顺序: Header(X-Auth-Token) → parameter(authentication) → Cookie → attribute(authentication)
+ * (Cookie/参数为现网通道保留; Header 为前端改造后优先通道; attribute 承接钉钉分支签发串)
+ *
+ * JDK1.7 兼容。
+ */
+import javax.servlet.http.HttpServletRequest;
+
+import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.service.AuthTokenService;
+import com.fanglin.utils.Constant;
+import com.fanglin.utils.CookieUtil;
+
+public class AuthResolver {
+
+	/** 新令牌前缀 — AuthTokenService 签发 */
+	public static final String TOKEN_PREFIX = "T1-";
+
+	/** 解析结果 request attribute key — 业务侧 getContext 取用 */
+	public static final String ATTR_AUTH_CONTEXT = "FL_AUTH";
+
+	private AuthResolver() {
+	}
+
+	/**
+	 * 取原始凭证串(不解析): Header → parameter → Cookie → attribute
+	 */
+	public static String resolveRaw(HttpServletRequest request) {
+
+		if (request == null) {
+			return null;
+		}
+
+		String raw = request.getHeader("X-Auth-Token");
+
+		if (isEmpty(raw)) {
+			raw = request.getParameter("authentication");
+		}
+
+		if (isEmpty(raw)) {
+			try {
+				raw = CookieUtil.getCookie(request, Constant.COOKIE_AUTHENTICATION);
+			} catch (Throwable t) {
+				raw = null;
+			}
+		}
+
+		if (isEmpty(raw)) {
+			Object attr = request.getAttribute("authentication");
+			raw = attr instanceof String ? (String) attr : null;
+		}
+
+		return isEmpty(raw) ? null : raw;
+	}
+
+	/**
+	 * 完整解析(拦截器主入口): T1- 走令牌表, 其余走老加密串(authKey)。
+	 * 解析成功后写入 FL_AUTH attribute, 供 BaseAction/Recorder 等直接取用。
+	 *
+	 * @param request       当前请求
+	 * @param tokenService  令牌服务(AccessInterceptor 注入传入; 传 null 时 T1- 视为解析失败)
+	 * @return 解析出的 Authentication; 无凭证/解析失败返回 null(调用方按未登录处置)
+	 * @throws Exception 令牌查表异常上抛(拦截器统一转 110000; 表缺失属部署事故不静默)
+	 */
+	public static Authentication resolve(HttpServletRequest request, AuthTokenService tokenService) throws Exception {
+
+		String raw = resolveRaw(request);
+
+		if (isEmpty(raw)) {
+			return null;
+		}
+
+		Authentication authentication = null;
+
+		if (raw.startsWith(TOKEN_PREFIX)) {
+
+			if (tokenService != null) {
+				authentication = tokenService.resolve(raw); // 令牌侧已含 expire/revoke 校验
+			}
+
+		} else {
+			authentication = legacyDecrypt(raw);
+		}
+
+		if (authentication != null && authentication.getUserId() != null) {
+			request.setAttribute(ATTR_AUTH_CONTEXT, authentication);
+		}
+
+		return authentication;
+	}
+
+	/**
+	 * 业务侧取已解析上下文(拦截器已 resolve 的场景零开销)
+	 */
+	public static Authentication get(HttpServletRequest request) {
+
+		if (request == null) {
+			return null;
+		}
+
+		Object attr = request.getAttribute(ATTR_AUTH_CONTEXT);
+
+		return attr instanceof Authentication ? (Authentication) attr : null;
+	}
+
+	/**
+	 * 老格式解密(灰度兜底路径, authKey 域): 供 FL_AUTH 缺失时(未经拦截器栈的入口)兜底
+	 */
+	public static Authentication legacyDecrypt(String raw) {
+
+		if (isEmpty(raw)) {
+			return null;
+		}
+
+		try {
+			String decryptString = AESHelper.decrypt(raw, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
+
+			if (isEmpty(decryptString)) {
+				return null;
+			}
+
+			return new Authentication(decryptString);
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
+	private static boolean isEmpty(String str) {
+		return str == null || str.trim().isEmpty();
+	}
+}
