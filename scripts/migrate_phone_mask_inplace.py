@@ -299,6 +299,8 @@ def run(conn, mode):
     if mode == 'reset':
         for task in TASKS:
             cursor_state.pop(task['target'], None)
+            cursor_state.pop(task['target'] + '_done', None)
+            cursor_state.pop(task['target'] + '_bak_done', None)
         save_cursor(cursor_state)
         print("[reset] 游标已清空, 下次 migrate 从头扫起(已脱敏/签约行自动跳过)")
         return
@@ -320,12 +322,15 @@ def run(conn, mode):
     if not dry:
         # 迁移启动刷新签约快照(新签约单在备份后落库的也纳入保留)
         build_signed(conn.cursor(), conn)
+    else:
+        # 🔴dry是纯统计: 无视done标记全量重扫, 不读不写游标(否则上一轮dry的done标记会让自己全跳过)
+        cursor_state = {}
 
     total = {'migrated': 0, 'signed_keep': 0, 'already_masked': 0, 'short_skip': 0,
              'decrypt_error': 0, 'cas_miss': 0, 'update_error': 0, 'would_mask': 0, 'empty': 0}
 
     for task in TASKS:
-        if cursor_state.get(task['target'] + '_done'):
+        if not dry and cursor_state.get(task['target'] + '_done'):
             continue  # 本表已扫描完毕
 
         if not dry:
@@ -354,13 +359,14 @@ def run(conn, mode):
                 print(f"[dry] {task['target']} 游标={new_last_id} 本批={batch_rows} 累计待脱敏={total['would_mask']}")
             else:
                 print(f"[migrate] {task['target']} 游标={new_last_id} 本批={batch_rows} 脱敏={counters['migrated']} 签约保留={counters['signed_keep']} MISS={counters['cas_miss']} ERR={counters['decrypt_error'] + counters['update_error']}")
-            if mode == 'migrate':
-                save_cursor(cursor_state)
-                break  # 单批模式: crontab/循环下次再调, 未扫完不标记done
+                if mode == 'migrate':
+                    save_cursor(cursor_state)
+                    break  # 单批模式: crontab/循环下次再调, 未扫完不标记done
 
         if exhausted:
             cursor_state[task['target'] + '_done'] = True
-            save_cursor(cursor_state)
+            if not dry:
+                save_cursor(cursor_state)
             print(f"[done] {task['target']} 扫描完毕")
 
     if dry:
