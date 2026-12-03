@@ -181,6 +181,19 @@ def verify_backup(conn, task):
     return True
 
 
+def topup_backup(conn, task):
+    """增量补备: 源中备份后新增的行补入 tempbase bak, 关死'新增行无备份'窗口"""
+    schema, table = task['target'].split('.')
+    bak = f"tempbase.bak_{table}_phonemask_{BAK_DATE}"
+    cols = ', '.join(task['columns'])
+    cur = conn.cursor()
+    cur.execute(f"INSERT INTO {bak} ({task['id']}, {cols}) SELECT t.{task['id']}, t.{cols} FROM {task['target']} t LEFT JOIN {bak} b ON b.{task['id']} = t.{task['id']} WHERE b.{task['id']} IS NULL")
+    topped = cur.rowcount
+    conn.commit()
+    print(f"  [增量补备] {bak} 补入 {topped} 行")
+    return topped
+
+
 # ========== 迁移 ==========
 
 def scan_batch(conn, task, last_id, limit=BATCH_SIZE):
@@ -297,8 +310,9 @@ def run(conn, mode):
             continue  # 本表已扫描完毕
 
         if not dry:
-            # 备份校验先行(tempbase库, 用户铁律: 先备份后修数); dry 模式纯只读
+            # 备份校验+增量补备先行(tempbase库, 用户铁律: 先备份后修数); dry 模式纯只读
             verify_backup(conn, task)
+            topup_backup(conn, task)
             cursor_state[task['target'] + '_bak_done'] = True
             save_cursor(cursor_state)
 

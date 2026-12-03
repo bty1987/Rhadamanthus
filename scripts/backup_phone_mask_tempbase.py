@@ -55,8 +55,14 @@ def main():
             bak_cnt = cur.fetchone()[0]
             cur.execute(f"SELECT COUNT(*) FROM {source}")
             src_cnt = cur.fetchone()[0]
-            state = 'OK' if bak_cnt == src_cnt else f'MISMATCH(源={src_cnt})'
-            print(f"  [已存在] {bak} = {bak_cnt} 行 vs 源 {src_cnt} -> {state}")
+            # 增量补备: 源中备份后新增的行补入 bak(关死"备份后新增行无备份"窗口)
+            cur.execute(f"INSERT INTO {bak} ({id_col}, {cols}) SELECT t.{id_col}, t.{cols} FROM {source} t LEFT JOIN {bak} b ON b.{id_col} = t.{id_col} WHERE b.{id_col} IS NULL")
+            topped = cur.rowcount
+            conn.commit()
+            cur.execute(f"SELECT COUNT(*) FROM {bak}")
+            bak_cnt = cur.fetchone()[0]
+            state = 'OK' if bak_cnt == src_cnt else 'MISMATCH!'
+            print(f"  [已存在] {bak} = {bak_cnt} 行 vs 源 {src_cnt} -> {state} (补备 {topped} 行)")
             results.append((source, bak, bak_cnt))
             continue
 
