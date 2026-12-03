@@ -86,7 +86,7 @@ public interface DecorationActivityItemService {
 	 */
 
 	/**
-	 * 阶梯券选券数据源: 本装修单 type=30/state=2 已领的阶梯券行(销售收款选券抵扣用)
+	 * 限量券选券数据源: 本装修单 type=30/state=2 已领的限量券行(销售收款选券抵扣用)
 	 */
 	public List<DecorationActivityItemVO> queryDecorationActivityItemForScale(DecorationVO decorationVO);
 }

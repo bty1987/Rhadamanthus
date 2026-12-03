@@ -851,7 +851,7 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 			DecorationActivityItemPO couponItem = decorationActivityItemDao.get(daiId.longValue());
 
-			if (couponItem == null || couponItem.getType() != DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM) {
+			if (couponItem == null || couponItem.getType() != DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM) {
 				throw new FLException(140113, "优惠额度券状态不可用");
 			}
 

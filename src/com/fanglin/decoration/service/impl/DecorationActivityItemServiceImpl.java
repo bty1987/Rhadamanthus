@@ -1076,10 +1076,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		List<DecorationActivityItemVO> decorationActivityItemVOs = new ArrayList<DecorationActivityItemVO>();
 
-		// 阶梯券选券数据源: 本装修单 type=30/state=2 已领(收款抵扣用)
-		for (DecorationActivityItemPO decorationActivityItemPO : decorationActivityItemDao.queryDecorationActivityItemByOrderId(decorationVO.getOrderId())) {
+			// 限量券选券数据源: 本装修单 type=30/state=2 已领(收款抵扣用)
+			for (DecorationActivityItemPO decorationActivityItemPO : decorationActivityItemDao.queryDecorationActivityItemByOrderId(decorationVO.getOrderId())) {
 
-			if (decorationActivityItemPO.getType() != DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || decorationActivityItemPO.getState() != DecorationActivityItemPO.STATUS_RECEIVE_INT) {
+				if (decorationActivityItemPO.getType() != DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || decorationActivityItemPO.getState() != DecorationActivityItemPO.STATUS_RECEIVE_INT) {
 				continue;
 			}
 

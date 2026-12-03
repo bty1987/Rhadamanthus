@@ -134,7 +134,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 		// 限量奖品(type=30/31)提交校验(2026-12-01 双时点之一, 审批通过再复查+扣减): 活动窗+库存数量+每单一张
 
 		for (DecorationActivityItemPO existed : decorationActivityItemDao.queryDecorationActivityItemByOrderId(orderId)) {
-			if ((existed.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) && existed.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
+			if ((existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) && existed.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
 				throw new FLException(140124, "该单已持有限量奖品");
 			}
 		}
@@ -258,7 +258,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 		boolean hasLimitItem = false;
 
 		for (ApprovalDecorationActivityItemPO approvalDecorationActivityItemPO : approvalDecorationActivityItemPOs) {
-			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
+			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
 				hasLimitItem = true;
 				break;
 			}
@@ -277,7 +277,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 			// 每单一张闸(30/31各自独立): 该单已存在非失效限量行(预占0/已领2/已抵扣7)即拦
 			for (DecorationActivityItemPO existed : decorationActivityItemDao.queryDecorationActivityItemByOrderId(decorationPO.getOrderId())) {
-				if ((existed.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) && existed.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
+				if ((existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || existed.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) && existed.getState() != DecorationActivityItemPO.STATUS_UNVALID_INT) {
 					throw new FLException(140124, "该单已持有限量奖品");
 				}
 			}
@@ -288,9 +288,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 			// 限量奖品(type=30限量券/31限量物品): 审批通过即生效扣减数量(无预占, 2026-12-01 拍板)——
 			// 30=扣awardstock数量(每份1000毫, deductAwardStockNum原子守卫num>=1000)+插行state=2已领(后续收款抵扣/核销链)+no=LD+daiId+轨迹;
 			// 31=同款扣数+插行state=0初始(后续走type=1物品同款领取/配送/退货操作链); 数量不足=审批通过失败(可重试/人工处理)
-			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
+			if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
 
-				boolean isLadderCoupon = approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LADDER_LOTTERY_ACTIVITY_ITEM;
+				boolean isLadderCoupon = approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM;
 
 				if (awardStockDao.deductAwardStockNum(approvalDecorationActivityItemPO.getAsid()) <= 0) {
 					throw new FLException(140123, "奖品数量不足");
