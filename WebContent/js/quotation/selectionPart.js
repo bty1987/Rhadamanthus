@@ -717,6 +717,8 @@ var selectionDetail = (function() {
                 });
             };
 
+            if (!qiid) return;
+
             com.post(api.quotation.queryQuotationRtem, {
                 "quotationRtem.source.qiid": qiid
             }, function(res) {

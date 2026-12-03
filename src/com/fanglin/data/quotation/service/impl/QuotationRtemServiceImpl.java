@@ -51,9 +51,10 @@ public class QuotationRtemServiceImpl implements QuotationRtemService {
 
 		for (QuotationRtemPO quotationRtemPO : quotationRtemPOs) {
 
-			QuotationItemVO quotationItemVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO());
+			QuotationItemVO sourceVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO());
+			QuotationItemVO targetVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO());
 
-			quotationRtemVOs.add(quotationRtemPO.ptv(new QuotationRtemVO(quotationItemVO, quotationItemVO)));
+			quotationRtemVOs.add(quotationRtemPO.ptv(new QuotationRtemVO(sourceVO, targetVO)));
 		}
 
 		return quotationRtemVOs;
@@ -61,7 +62,20 @@ public class QuotationRtemServiceImpl implements QuotationRtemService {
 
 	@Override
 	public List<QuotationRtemVO> queryQuotationRtem(QuotationRtemVO quotationRtemVO) throws FLException {
-		return ptvList(quotationRtemDao.queryQuotationRtem(quotationRtemVO.getSource().getQiid()));
+
+		if (quotationRtemVO == null) {
+			return new ArrayList<QuotationRtemVO>();
+		}
+
+		if (quotationRtemVO.getSource() != null && quotationRtemVO.getSource().getQiid() != null) {
+			return ptvList(quotationRtemDao.queryQuotationRtem(quotationRtemVO.getSource().getQiid()));
+		}
+
+		if (quotationRtemVO.getTarget() != null && quotationRtemVO.getTarget().getQiid() != null) {
+			return ptvList(quotationRtemDao.queryQuotationRtemByTarget(quotationRtemVO.getTarget().getQiid()));
+		}
+
+		return new ArrayList<QuotationRtemVO>();
 	}
 
 	@Override

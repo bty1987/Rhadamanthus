@@ -22,6 +22,8 @@ public interface QuotationRtemDao extends Dao<QuotationRtemPO> {
 
 	public List<QuotationRtemPO> queryQuotationRtem(Long sid);
 
+	public List<QuotationRtemPO> queryQuotationRtemByTarget(Long tid);
+
 	public int countQuotationRtem(long sqiid);
 
 	public int countQuotationRtem(long sqiid, long tqiid);

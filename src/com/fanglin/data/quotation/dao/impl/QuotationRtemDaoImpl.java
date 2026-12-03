@@ -31,6 +31,12 @@ public class QuotationRtemDaoImpl extends DaoImpl<QuotationRtemPO> implements Qu
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
+	public List<QuotationRtemPO> queryQuotationRtemByTarget(Long tid) {
+		return session().createCriteria(QuotationRtemPO.class).add(Restrictions.eq("target.qiid", tid)).list();
+	}
+
+	@Override
 	public int countQuotationRtem(long sqiid) {
 
 		String sql = "select count(*) from quotation.quotationrtem where sqiid = :sqiid";
