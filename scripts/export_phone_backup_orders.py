@@ -42,7 +42,7 @@ LEFT JOIN communion.department dep ON dep.did = d.ddid
 LEFT JOIN communion.company comp   ON comp.cid = d.company
 LEFT JOIN communion.house h        ON h.hid = d.hid
 LEFT JOIN communion.village v      ON v.vid = h.vid
-ORDER BY d.orderId
+ORDER BY d.doid
 """
 
 
