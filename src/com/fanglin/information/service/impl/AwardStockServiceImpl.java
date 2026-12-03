@@ -207,7 +207,9 @@ public class AwardStockServiceImpl implements AwardStockService {
 
 		int num = awardStockVO.getNum();
 
-		awardStockPO.setUnitPrice(awardStockVO.getPrice());
+		if (awardStockVO.getPrice() != null) {
+			awardStockPO.setUnitPrice(awardStockVO.getPrice());
+		}
 		awardStockVO.setNum(Math.abs(Arith.sub(awardStockPO.getNum(), awardStockVO.getNum())));
 		awardStockPO.setNum(num);
 
@@ -215,7 +217,7 @@ public class AwardStockServiceImpl implements AwardStockService {
 
 		UserPO creater = userdDao.queryUserByUserId(userId);
 
-		AwardRecordPO awardRecordPO = new AwardRecordPO().init(awardStockPO, creater, null, type, type, awardStockPO.getStoreroom(), AwardStockPO.ISSTOCK_CAL_INT, awardStockVO.getPrice(), num, awardStockVO.getContent());
+		AwardRecordPO awardRecordPO = new AwardRecordPO().init(awardStockPO, creater, null, type, type, awardStockPO.getStoreroom(), AwardStockPO.ISSTOCK_CAL_INT, awardStockPO.getUnitPrice(), num, awardStockVO.getContent());
 
 		awardRecordDao.save(awardRecordPO);
 	}
