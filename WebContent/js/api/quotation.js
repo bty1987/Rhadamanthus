@@ -37,7 +37,7 @@ $.extend(api.index, {
         url: "/views/quotation/normriceItem.html"
     },
     normChangeRecordIndex: {
-        url: "/views/quotation/normchanerecord.html"
+        url: "/views/quotation/normtionChangeRecord.html"
     },
 
     ruotationIndex: {
