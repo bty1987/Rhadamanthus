@@ -355,7 +355,12 @@ public class CustomerChanceServiceImpl implements CustomerChanceService {
 
 		CustomerSourcePO customerSourcePO = customerSourceDao.get(customerChancePO.getSource().getCsid());
 
-		BeanUtil.copyProperties(customerChanceVO.getSource(), customerSourcePO, Arrays.asList("village", "creater", "customer", "house", "designer", "salesman", "busitype"));
+		// phone 排除拷贝, 提供时脱敏后加密入库(库中不落全号)
+		BeanUtil.copyProperties(customerChanceVO.getSource(), customerSourcePO, Arrays.asList("village", "creater", "customer", "house", "designer", "salesman", "busitype", "phone"));
+
+		if (customerChanceVO.getSource().getPhone() != null) {
+			customerSourcePO.setPhone(SensitiveDataHelper.encryptPhone(customerChanceVO.getSource().getPhone()));
+		}
 
 		customerSourceDao.update(customerSourcePO);
 	}
@@ -484,7 +489,7 @@ public class CustomerChanceServiceImpl implements CustomerChanceService {
 			throw new FLException(130017, "房产不存在");
 		}
 
-		if (customerChanceVO.getCustomer() != null && customerChanceVO.getCustomer().getPhone() != null && !SensitiveDataHelper.decrypt(customerPO.getPhone()).equals(customerChanceVO.getCustomer().getPhone())) {
+		if (customerChanceVO.getCustomer() != null && customerChanceVO.getCustomer().getPhone() != null && !SensitiveDataHelper.phoneEquals(customerChanceVO.getCustomer().getPhone(), customerPO.getPhone())) {
 			throw new FLException(130115, "客户电话不匹配");
 		}
 
@@ -499,7 +504,7 @@ public class CustomerChanceServiceImpl implements CustomerChanceService {
 
 		customerSourceDao.update(customerSourcePO);
 
-		String content = String.format("客源确认,装修单:%s,客户名:%s,楼盘:%s,楼号:%s,电话:%s", customerChancePO.getOrderId(), customerChancePO.getSource().getName(), customerChancePO.getHouse().getVillage().getName(), SensitiveDataHelper.decrypt(customerChancePO.getHouse().getHouseNumber()), customerChancePO.getCustomer().getPhone());
+		String content = String.format("客源确认,装修单:%s,客户名:%s,楼盘:%s,楼号:%s,电话:%s", customerChancePO.getOrderId(), customerChancePO.getSource().getName(), customerChancePO.getHouse().getVillage().getName(), SensitiveDataHelper.decrypt(customerChancePO.getHouse().getHouseNumber()), SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(customerChancePO.getCustomer().getPhone())));
 
 		UserPO creater = customerChancePO.getCreater();
 		UserPO belonger = customerChancePO.getBelonger();

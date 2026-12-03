@@ -38,7 +38,7 @@ public class CustomerSourceDaoImpl extends DaoImpl<CustomerSourcePO> implements 
 
 	@Override
 	public CustomerSourcePO queryCustomerSource(int uid, String phone, int company) {
-		return (CustomerSourcePO) session().createCriteria(CustomerSourcePO.class).createAlias("creater", "creater").add(Restrictions.eq("creater.uid", uid)).add(Restrictions.in("phone", SensitiveDataHelper.getAllEncryptedForms(phone))).add(Restrictions.eq("company", company)).add(Restrictions.ne("status", CustomerSourcePO.STATUS_DISABLE_INT)).addOrder(Order.desc("createTime")).setMaxResults(1).uniqueResult();
+		return (CustomerSourcePO) session().createCriteria(CustomerSourcePO.class).createAlias("creater", "creater").add(Restrictions.eq("creater.uid", uid)).add(Restrictions.in("phone", SensitiveDataHelper.getAllPhoneForms(phone))).add(Restrictions.eq("company", company)).add(Restrictions.ne("status", CustomerSourcePO.STATUS_DISABLE_INT)).addOrder(Order.desc("createTime")).setMaxResults(1).uniqueResult();
 	}
 
 	@Override
@@ -89,7 +89,7 @@ public class CustomerSourceDaoImpl extends DaoImpl<CustomerSourcePO> implements 
 			if ("name".equals(field)) {
 				query.add(query.getCriterion("name", data, op));
 			} else if ("phone".equals(field)) {
-				query.add(Restrictions.in("phone", SensitiveDataHelper.getAllEncryptedForms(data)));
+				query.add(Restrictions.in("phone", SensitiveDataHelper.getAllPhoneForms(data)));
 			} else if ("creater".equals(field)) {
 				query.add(Restrictions.eq(CustomerSourcePO.COLUMN_CREATER_STR, Integer.valueOf(data)));
 			} else if ("designer".equals(field)) {

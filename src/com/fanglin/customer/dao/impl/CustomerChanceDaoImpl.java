@@ -166,7 +166,7 @@ public class CustomerChanceDaoImpl extends DaoImpl<CustomerChancePO> implements 
 			} else if ("creater.dept".equals(field)) {
 				query.add(query.getCriterion("salesmanDept.no", data, op));
 			} else if ("customer.phone".equals(field)) {
-				query.add(Restrictions.in("customer.phone", SensitiveDataHelper.getAllEncryptedForms(data)));
+				query.add(Restrictions.in("customer.phone", SensitiveDataHelper.getAllPhoneForms(data)));
 			} else if ("house.village.no".equals(field)) {
 				query.add(query.getCriterion("village.no", data, op));
 			} else if ("house.houseNumber".equals(field)) {

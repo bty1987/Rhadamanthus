@@ -204,7 +204,8 @@ public class CustomerOriginServiceImpl implements CustomerOriginService {
 
 		BeanUtil.copyProperties(customerOriginVO, customerOriginPO, Arrays.asList("village", "creater", "belonger", "department", "region", "customer", "house", "designer", "salesman", "decorationBusitype"));
 
-		customerOriginPO.setPhone(SensitiveDataHelper.encrypt(customerOriginVO.getPhone()));
+		// 脱敏后加密入库: 库中不落全号
+		customerOriginPO.setPhone(SensitiveDataHelper.encryptPhone(customerOriginVO.getPhone()));
 
 		UserPO userPO = userDao.queryUserByUserId(userId);
 
@@ -257,7 +258,7 @@ public class CustomerOriginServiceImpl implements CustomerOriginService {
 				oldVillageName = customerOriginPO.getVillage().getName();
 			}
 
-			customerOrginRecordDao.save(new CustomerOriginRecordPO().init(customerOriginPO.getCsid(), String.format("原楼盘:%s,原楼牌号:%s,原电话:%s,原目的:%s,原风格意向:%s,原价格:%s,原等级:%s,新楼盘:%s,新楼牌号:%s,新电话:%s,新目的:%s,新风格意向:%s,新价格:%s,新等级:%s", oldVillageName, SensitiveDataHelper.decrypt(customerOriginPO.getHouseNumber()), SensitiveDataHelper.decrypt(customerOriginPO.getPhone()), customerOriginPO.getPurpose(), customerOriginPO.getIntention(), customerOriginPO.getPrice(), customerOriginPO.getGrade(), villagePO.getName(), customerOriginVO.getHouseNumber(), SensitiveDataHelper.decrypt(customerOriginVO.getPhone()), customerOriginVO.getPurpose(), customerOriginVO.getIntention(), customerOriginVO.getPrice(), customerOriginVO.getGrade()), CustomerOriginRecordPO.TYPE_UPDATE_INT, userDao.queryUserByUserId(userId)));
+			customerOrginRecordDao.save(new CustomerOriginRecordPO().init(customerOriginPO.getCsid(), String.format("原楼盘:%s,原楼牌号:%s,原电话:%s,原目的:%s,原风格意向:%s,原价格:%s,原等级:%s,新楼盘:%s,新楼牌号:%s,新电话:%s,新目的:%s,新风格意向:%s,新价格:%s,新等级:%s", oldVillageName, SensitiveDataHelper.decrypt(customerOriginPO.getHouseNumber()), SensitiveDataHelper.decrypt(customerOriginPO.getPhone()), customerOriginPO.getPurpose(), customerOriginPO.getIntention(), customerOriginPO.getPrice(), customerOriginPO.getGrade(), villagePO.getName(), customerOriginVO.getHouseNumber(), SensitiveDataHelper.maskPhone(customerOriginVO.getPhone()), customerOriginVO.getPurpose(), customerOriginVO.getIntention(), customerOriginVO.getPrice(), customerOriginVO.getGrade()), CustomerOriginRecordPO.TYPE_UPDATE_INT, userDao.queryUserByUserId(userId)));
 			customerOriginPO.setVillage(villagePO);
 		}
 
@@ -452,7 +453,7 @@ public class CustomerOriginServiceImpl implements CustomerOriginService {
 			customerOriginVO.setPhone(weChatPhoneInfoVO.getPhoneNumber());
 		}
 
-		if (customerOriginVO.getPhone() != null && !SensitiveDataHelper.decrypt(customerOriginPO.getPhone()).equals(customerOriginVO.getPhone())) {
+		if (customerOriginVO.getPhone() != null && !SensitiveDataHelper.phoneEquals(customerOriginVO.getPhone(), customerOriginPO.getPhone())) {
 			throw new FLException(130115, "客户电话不匹配");
 		}
 

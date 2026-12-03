@@ -287,7 +287,8 @@ public class CustomerSourceServiceImpl implements CustomerSourceService {
 		BeanUtil.copyProperties(customerSourceVO, customerSourcePO, Arrays.asList("village", "creater", "customer", "house", "designer", "salesman", "busitype", "phone"));
 
 		if (customerSourceVO.getPhone() != null) {
-			customerSourcePO.setPhone(SensitiveDataHelper.encrypt(phone));
+			// 脱敏后加密入库: 库中不落全号
+			customerSourcePO.setPhone(SensitiveDataHelper.encryptPhone(phone));
 		}
 
 		customerSourcePO.setCreater(creater);
@@ -331,7 +332,7 @@ public class CustomerSourceServiceImpl implements CustomerSourceService {
 
 		if (customerPO != null) {
 			customerSourcePO.setCustomer(customerPO);
-			customerSourcePO.setPhone(SensitiveDataHelper.encrypt(customerSourceVO.getPhone()));
+			customerSourcePO.setPhone(SensitiveDataHelper.encryptPhone(customerSourceVO.getPhone()));
 		}
 
 		String villageName = customerSourcePO.getVillage() != null ? customerSourcePO.getVillage().getName() : "";
@@ -373,7 +374,7 @@ public class CustomerSourceServiceImpl implements CustomerSourceService {
 		}
 
 		if (customerSourceVO.getPhone() != null) {
-			customerSourcePO.setPhone(SensitiveDataHelper.encrypt(customerSourceVO.getPhone()));
+			customerSourcePO.setPhone(SensitiveDataHelper.encryptPhone(customerSourceVO.getPhone()));
 		}
 
 		BeanUtil.copyProperties(customerSourceVO, customerSourcePO, Arrays.asList("village", "creater", "customer", "house", "designer", "salesman", "busitype", "phone"));
@@ -443,7 +444,7 @@ public class CustomerSourceServiceImpl implements CustomerSourceService {
 
 		if (customerPO != null) {
 			customerSourcePO.setCustomer(customerPO);
-			customerSourcePO.setPhone(SensitiveDataHelper.encrypt(customerSourceVO.getPhone()));
+			customerSourcePO.setPhone(SensitiveDataHelper.encryptPhone(customerSourceVO.getPhone()));
 		}
 
 		customerSourceDao.save(customerSourcePO);

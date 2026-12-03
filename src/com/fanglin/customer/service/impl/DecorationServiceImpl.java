@@ -262,7 +262,7 @@ public class DecorationServiceImpl implements DecorationService {
 			phone = decorationVO.getCustomerPhone();
 		}
 
-		List<String> phoneForms = SensitiveDataHelper.getAllEncryptedForms(phone);
+		List<String> phoneForms = SensitiveDataHelper.getAllPhoneForms(phone);
 
 		List<CustomerPO> customerPOs = customerDao.queryCustomer(phoneForms);
 

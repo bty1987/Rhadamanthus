@@ -143,8 +143,8 @@ public class MemberServiceImpl implements MemberService {
 					orderKeyList.add(member.getOrderId());
 				}
 			} else if (member.getPhone() != null) {
-				// 手机号查询（加入所有可能的加密形式：明文、旧Base64、新ENC(V1:)）
-				phoneList.addAll(SensitiveDataHelper.getAllEncryptedForms(member.getPhone()));
+				// 手机号查询（加入全号+脱敏全部加密形态：命中存量全号密文行与脱敏后密文行）
+				phoneList.addAll(SensitiveDataHelper.getAllPhoneForms(member.getPhone()));
 				resultMap.put(member.getPhone(), new ArrayList<MemberVO>());
 			}
 		}
@@ -186,7 +186,8 @@ public class MemberServiceImpl implements MemberService {
 
 			for (CustomerPO customerPO : customers) {
 
-				String plainPhone = SensitiveDataHelper.decrypt(customerPO.getPhone());
+				// key 归一为脱敏形态(老数据全号/新数据脱敏统一口径), 查找侧同步归一
+				String plainPhone = SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(customerPO.getPhone()));
 				List<Long> customerIdList = phoneToCustomerMap.get(plainPhone);
 
 				if (customerIdList == null) {
@@ -243,8 +244,8 @@ public class MemberServiceImpl implements MemberService {
 				String originalPhone = member.getPhone();
 				if (originalPhone == null) continue;
 
-				// phoneToCustomerMap 的 key 已是明文，直接用明文查找
-				List<Long> customerIdList = phoneToCustomerMap.get(originalPhone);
+				// phoneToCustomerMap 的 key 已归一为脱敏形态, 查找侧同步归一
+				List<Long> customerIdList = phoneToCustomerMap.get(SensitiveDataHelper.maskPhone(originalPhone));
 				if (customerIdList == null) {
 					continue;
 				}
@@ -395,15 +396,18 @@ public class MemberServiceImpl implements MemberService {
 		List<String> encodedPhoneList = new ArrayList<String>();
 		List<Long> customerIds = new ArrayList<Long>();
 		List<String> queryOrderIds = new ArrayList<String>();
+		// 库值解密归一脱敏形态 → resultMap 入参真实key 映射(响应key保持入参原样)
+		Map<String, String> maskToKeyMap = new HashMap<String, String>();
 
 		for (MemberVO member : members) {
 			if (member.getOrderId() != null && !member.getOrderId().isEmpty()) {
 				// 装修单号查询模式 - 将在后续处理
 				queryOrderIds.add(member.getOrderId());
 			} else if (member.getPhone() != null) {
-				// 手机号查询模式（加入所有可能的加密形式）
-				encodedPhoneList.addAll(SensitiveDataHelper.getAllEncryptedForms(member.getPhone()));
+				// 手机号查询模式（加入全号+脱敏全部加密形态）
+				encodedPhoneList.addAll(SensitiveDataHelper.getAllPhoneForms(member.getPhone()));
 				resultMap.put(member.getPhone(), new ArrayList<MemberVO>());
+				maskToKeyMap.put(SensitiveDataHelper.maskPhone(member.getPhone()), member.getPhone());
 			} else {
 				throw new FLException(130182, "客户电话或装修单号不存在");
 			}
@@ -429,11 +433,13 @@ public class MemberServiceImpl implements MemberService {
 					if (orderCustomer != null) {
 						List<CustomerPhonePO> orderPhones = customerPhoneDao.queryCustomerPhoneByCid(orderCustomer.getCid(), null);
 						if (orderPhones != null && !orderPhones.isEmpty()) {
-							String phone = SensitiveDataHelper.decrypt(orderPhones.get(0).getPhone());
+							// 归一脱敏形态, 输入侧有同号则回真实入参key
+							String phone = SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(orderPhones.get(0).getPhone()));
 							if (phone != null) {
-								orderIdToPhoneMap.put(orderId, phone);
-								if (!resultMap.containsKey(phone)) {
-									resultMap.put(phone, new ArrayList<MemberVO>());
+								String key = maskToKeyMap.containsKey(phone) ? maskToKeyMap.get(phone) : phone;
+								orderIdToPhoneMap.put(orderId, key);
+								if (!resultMap.containsKey(key)) {
+									resultMap.put(key, new ArrayList<MemberVO>());
 								}
 							}
 						}
@@ -462,16 +468,17 @@ public class MemberServiceImpl implements MemberService {
 			Map<String, List<Long>> phoneToCustomerMap = new HashMap<String, List<Long>>();
 
 			for (CustomerPhonePO customerPhone : customerPhoneList) {
-				String originalPhone = SensitiveDataHelper.decrypt(customerPhone.getPhone());
-				// 只处理在 resultMap 中的手机号（保持原逻辑）
-				if (resultMap.containsKey(originalPhone)) {
-					List<Long> customerIdList = phoneToCustomerMap.get(originalPhone);
+				// 库值解密归一脱敏形态, 经 mask→入参 映射回 resultMap 真实key(老数据全号/新数据脱敏统一口径)
+				String maskedPhone = SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(customerPhone.getPhone()));
+				String key = maskToKeyMap.get(maskedPhone);
+				if (key != null) {
+					List<Long> customerIdList = phoneToCustomerMap.get(key);
 					if (customerIdList == null) {
 						customerIdList = new ArrayList<Long>();
-						phoneToCustomerMap.put(originalPhone, customerIdList);
+						phoneToCustomerMap.put(key, customerIdList);
 					}
 					customerIdList.add(customerPhone.getCid());
-					customerToPhoneMap.put(customerPhone.getCid(), originalPhone);
+					customerToPhoneMap.put(customerPhone.getCid(), key);
 					customerIds.add(customerPhone.getCid());
 				}
 			}

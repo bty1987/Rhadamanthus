@@ -7,6 +7,7 @@ import org.hibernate.type.StandardBasicTypes;
 import org.springframework.stereotype.Repository;
 
 import com.fanglin.core.dao.impl.DaoImpl;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.customer.dao.CustomerOriginDao;
 import com.fanglin.customer.po.CustomerOriginPO;
@@ -51,7 +52,8 @@ public class CustomerOriginDaoImpl extends DaoImpl<CustomerOriginPO> implements 
 			String op = filter.getOp();
 
 			if ("phone".equals(field)) {
-				query.add(query.getCriterion("phone", data, op));
+				// phone 列为密文存储, 明文入参展开全号+脱敏全形态等值匹配(密文列不支持like)
+				query.add(Restrictions.in("phone", SensitiveDataHelper.getAllPhoneForms(data)));
 			} else if ("creater".equals(field)) {
 				query.add(Restrictions.eq(CustomerOriginPO.COLUMN_CREATER_STR, Integer.valueOf(data)));
 			} else if ("belonger".equals(field)) {
