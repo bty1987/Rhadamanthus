@@ -12,7 +12,8 @@
 #       customer.customersource / customer.customerorigin
 #       (customerchance 无自有 phone 列, 经 customer/customersource 关联自动覆盖)
 #
-# 运行方式 (S1, 手动循环跑完; 🔴运行前确认旧迁移器 migrate_sensitive_inplace.py crontab 已摘除):
+# 运行方式 (S1, 手动循环跑完; 🔴运行前: ①9 jar已部署 ②旧迁移器 migrate_sensitive_inplace.py crontab 已摘除
+#           ③tempbase 备份已由 backup_phone_mask_tempbase.py 建好):
 #   python3 migrate_phone_mask_inplace.py dry     # 全量扫描统计(不写库), 回报各类行数
 #   python3 migrate_phone_mask_inplace.py migrate # 执行一批(1000行), crontab或循环调用
 #   python3 migrate_phone_mask_inplace.py status  # 各表形态/进度
@@ -46,7 +47,6 @@ ENCRYPT_SUFFIX = ")"
 
 BATCH_SIZE = 1000
 CURSOR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cursor_phonemask.json')
-BACKUP_SUFFIX = '_bak_phonemask_20261203'
 
 # ========== 迁移任务 (小表先行验证, customer/customerorigin 大头殿后) ==========
 # join: 取 customer.status 的 JOIN(status_expr 为 c.status); customer 表自持 status 无 join
@@ -161,22 +161,23 @@ def save_cursor(cursor_state):
     os.replace(tmp, CURSOR_FILE)
 
 
-# ========== 备份 ==========
+# ========== 备份校验 (备份实体在 tempbase 库, 由 backup_phone_mask_tempbase.py 预先创建) ==========
 
-def ensure_backup(conn, task):
-    """列级全量备份(主键+电话列), 跨 schema 用 information_schema 判重"""
+BAK_DATE = '20261203'
+
+
+def verify_backup(conn, task):
+    """迁移前置: 校验 tempbase 备份表存在, 缺失即中止(用户指令: 备份入tempbase库)"""
     schema, table = task['target'].split('.')
-    bak = f"{schema}.{table}{BACKUP_SUFFIX}"
+    bak = f"tempbase.bak_{table}_phonemask_{BAK_DATE}"
     cur = conn.cursor()
-    cur.execute("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s",
-                (schema, table + BACKUP_SUFFIX))
-    if cur.fetchone()[0] > 0:
-        return False
-    col_str = ', '.join([f"t.{task['id']}"] + [f"t.{c}" for c in task['columns']])
-    cur.execute(f"CREATE TABLE {bak} AS SELECT {col_str} FROM {task['target']} t")
-    conn.commit()
-    cur.execute(f"SELECT COUNT(*) FROM {bak}")
-    print(f"  [备份] {bak} 已创建, {cur.fetchone()[0]} 行")
+    cur.execute("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='tempbase' AND TABLE_NAME=%s",
+                (f"bak_{table}_phonemask_{BAK_DATE}",))
+    if cur.fetchone()[0] == 0:
+        raise SystemExit(f"[备份缺失] {bak} 不存在, 先执行 backup_phone_mask_tempbase.py 再迁移")
+    cur.execute(f"SELECT row_count FROM tempbase.phonemask_bak_manifest_{BAK_DATE} WHERE bak_table=%s", (bak,))
+    row = cur.fetchone()
+    print(f"  [备份校验] {bak} 存在" + (f", manifest行数={row[0]}" if row else ""))
     return True
 
 
@@ -296,8 +297,8 @@ def run(conn, mode):
             continue  # 本表已扫描完毕
 
         if not dry:
-            # 备份先行(用户铁律: 先备份后修数); dry 模式纯只读不建表
-            ensure_backup(conn, task)
+            # 备份校验先行(tempbase库, 用户铁律: 先备份后修数); dry 模式纯只读
+            verify_backup(conn, task)
             cursor_state[task['target'] + '_bak_done'] = True
             save_cursor(cursor_state)
 
