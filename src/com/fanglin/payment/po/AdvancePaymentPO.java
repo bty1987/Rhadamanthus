@@ -105,7 +105,7 @@ public class AdvancePaymentPO implements java.io.Serializable {
 
 		BeanUtil.copyProperties(this, advancePaymentVO, Arrays.asList("decoration"));
 
-		if (getDecoration() != null && advancePaymentVO.getDecoration() != null) getDecoration().ptvcascade(advancePaymentVO.getDecoration());
+		if (getDecoration() != null && advancePaymentVO.getDecoration() != null) getDecoration().ptvcascade(advancePaymentVO.getDecoration(), true);
 
 		return advancePaymentVO;
 	}

@@ -652,7 +652,7 @@ public class SalesPO implements Serializable {
 
 		BeanUtil.copyProperties(this, salesVO, Arrays.asList("salesman", "dept", "region", "guider", "instorer", "guideDept", "house", "customer", "supplier", "finisher", "creater", "brand"));
 
-		if (salesVO.getHouse() != null && getHouse() != null) getHouse().ptv(salesVO.getHouse());
+		if (salesVO.getHouse() != null && getHouse() != null) getHouse().ptv(salesVO.getHouse(), true);
 
 		if (salesVO.getCustomer() != null && getCustomer() != null) getCustomer().ptv(salesVO.getCustomer());
 

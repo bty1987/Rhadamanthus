@@ -170,7 +170,7 @@ public class ConstructionDiaryPO implements Serializable {
 
 		if (getDecoration() != null) {
 
-			getDecoration().ptvcascade(constructionDiaryVO.getDecoration());
+			getDecoration().ptvcascade(constructionDiaryVO.getDecoration(), true);
 
 			if (getDecoration().getSupervisor() != null) {
 				constructionDiaryVO.getDecoration().setSupervisor(new UserBaseVO());

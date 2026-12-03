@@ -96,7 +96,7 @@ public class ConstructionServiceImpl implements ConstructionService {
 		List<DecorationVO> decorationVOs = new ArrayList<DecorationVO>();
 
 		for (ConstructionPO constructionPO : constructionPOs) {
-			decorationVOs.add(constructionPO.getDecoration().ptvcascade(new DecorationVO(new UserBaseVO())));
+			decorationVOs.add(constructionPO.getDecoration().ptvcascade(new DecorationVO(new UserBaseVO()), true));
 		}
 
 		paging.setData(decorationVOs);
@@ -115,7 +115,7 @@ public class ConstructionServiceImpl implements ConstructionService {
 		List<DecorationVO> decorationVOs = new ArrayList<DecorationVO>();
 
 		for (ConstructionPO constructionPO : constructionPOs) {
-			decorationVOs.add(constructionPO.getDecoration().ptvcascade(new DecorationVO(new UserBaseVO())));
+			decorationVOs.add(constructionPO.getDecoration().ptvcascade(new DecorationVO(new UserBaseVO()), true));
 		}
 
 		paging.setData(decorationVOs);
@@ -128,7 +128,7 @@ public class ConstructionServiceImpl implements ConstructionService {
 		List<DecorationVO> decorationVOs = new ArrayList<DecorationVO>();
 
 		for (ConstructionPO constructionPO : constructionPOs) {
-			decorationVOs.add(constructionPO.getDecoration().ptvcascade(new DecorationVO(new UserBaseVO())));
+			decorationVOs.add(constructionPO.getDecoration().ptvcascade(new DecorationVO(new UserBaseVO()), true));
 		}
 
 		paging.setData(decorationVOs);

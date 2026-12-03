@@ -501,7 +501,7 @@ public class OalesPO implements Serializable {
 
 		BeanUtil.copyProperties(this, oalesVO, Arrays.asList("decoration", "channer", "dept", "region", "house", "customer", "supplier", "creater", "servicer", "checker", "materialer", "accounter"));
 
-		if (oalesVO.getDecoration() != null) getDecoration().ptvcascade(oalesVO.getDecoration());
+		if (oalesVO.getDecoration() != null) getDecoration().ptvcascade(oalesVO.getDecoration(), true);
 
 		if (oalesVO.getCustomer() != null && getCustomer() != null) getCustomer().ptv(oalesVO.getCustomer());
 

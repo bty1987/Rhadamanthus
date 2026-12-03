@@ -205,7 +205,7 @@ public class DrawLinePO implements Serializable {
 
 		if (getDecoration() != null) {
 
-			getDecoration().ptvcascade(drawLineVO.getDecoration());
+			getDecoration().ptvcascade(drawLineVO.getDecoration(), true);
 
 			if (getDecoration().getSupervisor() != null) {
 				drawLineVO.getDecoration().setSupervisor(new UserBaseVO());

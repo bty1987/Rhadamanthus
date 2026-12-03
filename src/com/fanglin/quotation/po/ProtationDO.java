@@ -542,7 +542,7 @@ public class ProtationDO implements Serializable {
 		BeanUtil.copyPropertie(this, protationVO, Arrays.asList("decoration", "creater", "version"));
 
 		if (protationVO.getDecoration() != null) {
-			getDecoration().ptvcascade(protationVO.getDecoration());
+			getDecoration().ptvcascade(protationVO.getDecoration(), true);
 			protationVO.getDecoration().setSupervisor(new UserBaseVO());
 		}
 		if (protationVO.getCreater() != null) BeanUtil.copyProperties(getCreater(), protationVO.getCreater(), Arrays.asList("duty", "dept", "role"));

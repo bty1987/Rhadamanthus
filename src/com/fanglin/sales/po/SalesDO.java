@@ -659,9 +659,9 @@ public class SalesDO implements Serializable {
 			salesVO.setOrderId(getDecoration().getOrderId());
 		}
 
-		if (salesVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(salesVO.getDecoration());
+		if (salesVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(salesVO.getDecoration(), true);
 
-		if (salesVO.getHouse() != null && getHouse() != null) getHouse().ptv(salesVO.getHouse());
+		if (salesVO.getHouse() != null && getHouse() != null) getHouse().ptv(salesVO.getHouse(), true);
 
 		if (salesVO.getCustomer() != null && getCustomer() != null) getCustomer().ptv(salesVO.getCustomer());
 

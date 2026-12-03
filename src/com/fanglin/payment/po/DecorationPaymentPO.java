@@ -275,7 +275,7 @@ public class DecorationPaymentPO implements Serializable {
 			if (decorationPaymentVO.getConfirmer() != null && decorationReceiptPO.getConfirmer() != null) decorationPaymentVO.getConfirmer().setBaseInfo(decorationReceiptPO.getConfirmer());
 		}
 
-		if (decorationPaymentVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(decorationPaymentVO.getDecoration());
+		if (decorationPaymentVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(decorationPaymentVO.getDecoration(), true);
 
 		return decorationPaymentVO;
 	}

@@ -717,7 +717,7 @@ public class DecorationPO implements Serializable {
 		this.bompany = bompany;
 	}
 
-	private DecorationVO ptv(DecorationVO decorationVO) {
+	private DecorationVO ptv(DecorationVO decorationVO, boolean housePlaintext) {
 
 		BeanUtil.copyProperties(this, decorationVO, Arrays.asList("house", "customer", "designer", "salesman", "supervisor", "version", "creater", "quoter", "escorter", "materialer", "conpany", "busitype", "bompany"));
 
@@ -727,7 +727,7 @@ public class DecorationPO implements Serializable {
 
 		decorationVO.setHouse(new HouseVO(new VillageVO(new CityProperVO(new CityVO()))));
 
-		getHouse().ptv(decorationVO.getHouse());
+		getHouse().ptv(decorationVO.getHouse(), housePlaintext);
 
 
 		if (getCustomer() != null) decorationVO.setCustomer(getCustomer().ptv(new CustomerVO()));
@@ -757,8 +757,14 @@ public class DecorationPO implements Serializable {
 	}
 
 	public DecorationVO ptvcascade(DecorationVO decorationVO) {
+		// 暂先放开楼号明文(影响面过大), 后续恢复统一脱敏管控改回 false 即可
+		// return ptvcascade(decorationVO, false);
+		return ptvcascade(decorationVO, true);
+	}
 
-		ptv(decorationVO);
+	public DecorationVO ptvcascade(DecorationVO decorationVO, boolean housePlaintext) {
+
+		ptv(decorationVO, housePlaintext);
 
 		if (decorationVO.getSupervisor() != null && this.getSupervisor() != null) {
 

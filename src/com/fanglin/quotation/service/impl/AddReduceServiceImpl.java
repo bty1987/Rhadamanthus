@@ -176,7 +176,7 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 			BeanUtil.copyProperties(addReduceDO.getConstructionNode(), addReduceVO.getConstructionNode(), Arrays.asList("startSurvey", "endSurvey"));
 
-			addReduceDO.getDecoration().ptvcascade(addReduceVO.getDecoration());
+			addReduceDO.getDecoration().ptvcascade(addReduceVO.getDecoration(), true);
 
 			addReduceVOs.add(addReduceVO);
 		}

@@ -139,7 +139,7 @@ public class RuotationPO implements Serializable{
 
 		BeanUtil.copyProperties(this, ruotationVO, Arrays.asList("decoration", "quotation", "version", "creater"));
 
-		if (ruotationVO.getDecoration() != null) getDecoration().ptvcascade(ruotationVO.getDecoration());
+		if (ruotationVO.getDecoration() != null) getDecoration().ptvcascade(ruotationVO.getDecoration(), true);
 		if (ruotationVO.getQuotation() != null) BeanUtil.copyProperties(getQuotation(), ruotationVO.getQuotation(), Arrays.asList("decoration", "creater", "version"));
 		if (ruotationVO.getVersion() != null) BeanUtil.copyProperties(getVersion(), ruotationVO.getVersion());
 		if (ruotationVO.getCreater() != null) BeanUtil.copyProperties(getCreater(), ruotationVO.getCreater(), Arrays.asList("duty", "dept", "role"));

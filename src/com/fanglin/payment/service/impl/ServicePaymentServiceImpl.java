@@ -124,7 +124,7 @@ public class ServicePaymentServiceImpl implements ServicePaymentService {
 		for (ServicePaymentPO servicePaymentPO : servicePaymentPOs) {
 			ServicePaymentVO _servicePaymentVO = new ServicePaymentVO(new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new DecorationVO(), new ServiceReceiptVO());
 			BeanUtil.copyProperties(servicePaymentPO, _servicePaymentVO, Arrays.asList("decoration", "creater", "collecter", "confirmer", "serviceReceipt"));
-			servicePaymentPO.getDecoration().ptvcascade(servicePaymentVO.getDecoration());
+			servicePaymentPO.getDecoration().ptvcascade(servicePaymentVO.getDecoration(), true);
 			BeanUtil.copyProperties(servicePaymentPO.getServiceReceipt(), _servicePaymentVO.getServiceReceipt(), Arrays.asList("collecter", "confirmer"));
 
 			servicePaymentVOs.add(_servicePaymentVO);

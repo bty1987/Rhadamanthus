@@ -190,7 +190,7 @@ public class QuotationServiceImpl implements QuotationService {
 			BeanUtil.copyProperties(quotationDO.getCreater(), quotationVO.getCreater(), Arrays.asList("duty", "dept", "role"));
 			BeanUtil.copyProperties(quotationDO.getVersion(), quotationVO.getVersion());
 
-			quotationDO.getDecoration().ptvcascade(quotationVO.getDecoration());
+			quotationDO.getDecoration().ptvcascade(quotationVO.getDecoration(), true);
 
 			quotationVOs.add(quotationVO);
 		}

@@ -299,7 +299,7 @@ public class ConstructionInfoDO implements Serializable {
 
 		BeanUtil.copyProperties(this, constructionInfoVO, "decoration");
 
-		if (constructionInfoVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(constructionInfoVO.getDecoration());
+		if (constructionInfoVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(constructionInfoVO.getDecoration(), true);
 
 		return constructionInfoVO;
 	}

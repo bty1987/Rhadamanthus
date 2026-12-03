@@ -245,7 +245,7 @@ public class SalesPaymentDO implements Serializable {
 
         if (getCreater() != null && salesPaymentVO.getCreater() != null) salesPaymentVO.getCreater().setBaseInfo(getCreater());
 
-		if (getDecoration() != null && getSales() != null && salesPaymentVO.getSales() != null && salesPaymentVO.getSales().getDecoration() != null) getDecoration().ptvcascade(salesPaymentVO.getSales().getDecoration());
+		if (getDecoration() != null && getSales() != null && salesPaymentVO.getSales() != null && salesPaymentVO.getSales().getDecoration() != null) getDecoration().ptvcascade(salesPaymentVO.getSales().getDecoration(), true);
 
 		return salesPaymentVO;
 	}

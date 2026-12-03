@@ -148,7 +148,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 			BeanUtil.copyProperties(normtionDO.getCreater(), normtionVO.getCreater(), Arrays.asList("duty", "dept", "role"));
 
-			normtionDO.getDecoration().ptvcascade(normtionVO.getDecoration());
+			normtionDO.getDecoration().ptvcascade(normtionVO.getDecoration(), true);
 
 			normtionVOs.add(normtionVO);
 		}

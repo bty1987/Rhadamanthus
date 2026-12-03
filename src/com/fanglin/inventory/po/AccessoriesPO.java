@@ -444,7 +444,7 @@ public class AccessoriesPO implements Serializable {
 
 		BeanUtil.copyProperties(this, accessoriesVO, Arrays.asList("house", "creater", "approver", "supervisor", "deliver", "supplier", "balancer"));
 
-		if (accessoriesVO.getHouse() != null && getHouse() != null) getHouse().ptv(accessoriesVO.getHouse());
+		if (accessoriesVO.getHouse() != null && getHouse() != null) getHouse().ptv(accessoriesVO.getHouse(), true);
 
 		if (accessoriesVO.getCreater() != null && getCreater() != null) accessoriesVO.getCreater().setBaseInfo(getCreater());
 		if (accessoriesVO.getApprover() != null && getApprover() != null) accessoriesVO.getApprover().setBaseInfo(getApprover());

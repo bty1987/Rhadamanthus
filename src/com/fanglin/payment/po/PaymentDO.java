@@ -207,7 +207,7 @@ public class PaymentDO implements Serializable {
 
 			paymentVO.setDecoration(new DecorationVO());
 
-			decorationPO.ptvcascade(paymentVO.getDecoration());
+			decorationPO.ptvcascade(paymentVO.getDecoration(), true);
 		}
 
 		return paymentVO;

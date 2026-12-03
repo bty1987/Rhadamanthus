@@ -139,7 +139,7 @@ public class MaterialPaymentServiceImpl implements MaterialPaymentService {
 			BeanUtil.copyProperties(materialPaymentPO.getMaterial(), materialPaymentVO.getMaterial(), Arrays.asList("house", "customer", "salesman", "materialer", "instorer", "region", "department", "materialDepartment"));
 			BeanUtil.copyProperties(materialPaymentPO.getMaterial().getCustomer(), materialPaymentVO.getMaterial().getCustomer());
 
-			if (materialPaymentPO.getMaterial().getHouse() != null) materialPaymentPO.getMaterial().getHouse().ptv(materialPaymentVO.getMaterial().getHouse());
+			if (materialPaymentPO.getMaterial().getHouse() != null) materialPaymentPO.getMaterial().getHouse().ptv(materialPaymentVO.getMaterial().getHouse(), true);
 
 			MaterialReceiptPO materialReceipt = materialPaymentPO.getMaterialReceipt();
 
@@ -197,7 +197,7 @@ public class MaterialPaymentServiceImpl implements MaterialPaymentService {
 			BeanUtil.copyProperties(materialPaymentPO.getCreater(), materialPaymentVO.getCreater(), Arrays.asList("dept", "duty"));
 			BeanUtil.copyProperties(materialPaymentPO.getMaterial().getCustomer(), materialPaymentVO.getMaterial().getCustomer());
 
-			if (materialPaymentPO.getMaterial().getHouse() != null) materialPaymentPO.getMaterial().getHouse().ptv(materialPaymentVO.getMaterial().getHouse());
+			if (materialPaymentPO.getMaterial().getHouse() != null) materialPaymentPO.getMaterial().getHouse().ptv(materialPaymentVO.getMaterial().getHouse(), true);
 
 			materialPaymentVOs.add(materialPaymentVO);
 		}

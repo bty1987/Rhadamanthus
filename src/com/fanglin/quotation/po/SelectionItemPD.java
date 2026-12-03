@@ -495,7 +495,7 @@ public class SelectionItemPD implements Serializable {
 
 		if (selectionItemVO.getSoods() != null) BeanUtil.copyProperties(getSoods(), selectionItemVO.getSoods(), Arrays.asList("goods", "quotationItem"));
 
-		if (selectionItemVO.getDecoration() != null) getDecoration().ptvcascade(selectionItemVO.getDecoration());
+		if (selectionItemVO.getDecoration() != null) getDecoration().ptvcascade(selectionItemVO.getDecoration(), true);
 		if (selectionItemVO.getSelection() != null) getSelection().ptvcascade(selectionItemVO.getSelection());
 
 		return selectionItemVO;

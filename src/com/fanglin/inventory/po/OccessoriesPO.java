@@ -446,7 +446,7 @@ public class OccessoriesPO implements Serializable {
 
 		if (occessoriesVO.getSupplier() != null && getSupplier() != null) occessoriesVO.getSupplier().setBaseInfo(getSupplier());
 
-		if (occessoriesVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(occessoriesVO.getDecoration());
+		if (occessoriesVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(occessoriesVO.getDecoration(), true);
 
 		return occessoriesVO;
 	}

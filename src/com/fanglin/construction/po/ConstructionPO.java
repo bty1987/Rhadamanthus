@@ -402,7 +402,7 @@ public class ConstructionPO implements Serializable {
 
 		BeanUtil.copyProperties(this, constructionVO, Arrays.asList("decoration", "supervisor", "locker", "balancer"));
 
-		if (constructionVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(constructionVO.getDecoration());
+		if (constructionVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(constructionVO.getDecoration(), true);
 
 		if (constructionVO.getSupervisor() != null && getSupervisor() != null) {
 

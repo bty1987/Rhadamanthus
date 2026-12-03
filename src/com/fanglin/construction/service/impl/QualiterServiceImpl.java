@@ -56,7 +56,7 @@ public class QualiterServiceImpl implements QualiterService {
 
 			decorationVO.setSupervisor(new UserBaseVO());
 
-			qualiterPO.getDecoration().ptvcascade(decorationVO);
+			qualiterPO.getDecoration().ptvcascade(decorationVO, true);
 
 			decorationVOs.add(decorationVO);
 		}
@@ -78,7 +78,7 @@ public class QualiterServiceImpl implements QualiterService {
 
 			BeanUtil.copyProperties(qualiterPO, qualiter, Arrays.asList("decoration", "user", "creater"));
 
-			qualiterPO.getDecoration().ptvcascade(qualiterVO.getDecoration());
+			qualiterPO.getDecoration().ptvcascade(qualiterVO.getDecoration(), true);
 
 			BeanUtil.copyProperties(qualiterPO.getUser(), qualiter.getUser(), Arrays.asList("role", "dept", "duty"));
 			BeanUtil.copyProperties(qualiterPO.getUser().getDuty(), qualiter.getUser().getDuty(), Arrays.asList("departmentType"));

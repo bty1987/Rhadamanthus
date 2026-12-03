@@ -257,7 +257,7 @@ public class ExtensionDO implements Serializable {
 
 		if (extensionVO.getCreater() != null && getCreater() != null) extensionVO.getCreater().setBaseInfo(getCreater());
 		if (extensionVO.getQuotation() != null && getQuotation() != null) getQuotation().ptv(extensionVO.getQuotation());
-		if (extensionVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(extensionVO.getDecoration());
+		if (extensionVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(extensionVO.getDecoration(), true);
 
 		return extensionVO;
 	}

@@ -204,7 +204,7 @@ public class ServicePaymentPO implements java.io.Serializable {
 		BeanUtil.copyProperties(this, servicePaymentVO, Arrays.asList("creater", "collecter", "confirmer", "decoration", "serviceReceipt"));
 		if (getCreater() != null) servicePaymentVO.getCreater().setBaseInfo(getCreater());
 
-		if (getDecoration() != null) getDecoration().ptvcascade(servicePaymentVO.getDecoration());
+		if (getDecoration() != null) getDecoration().ptvcascade(servicePaymentVO.getDecoration(), true);
 
 		if (getServiceReceipt() != null) getServiceReceipt().ptv(servicePaymentVO.getServiceReceipt());
 

@@ -421,7 +421,7 @@ public class ConstructionScheduleDO implements Serializable {
 		BeanUtil.copyProperties(this, constructionScheduleVO, Arrays.asList("decoration", "construction", "node"));
 
 		if (constructionScheduleVO.getDecoration() != null && getDecoration() != null) {
-			getDecoration().ptvcascade(constructionScheduleVO.getDecoration());
+			getDecoration().ptvcascade(constructionScheduleVO.getDecoration(), true);
 
 			constructionScheduleVO.setOrderId(getDecoration().getOrderId());
 		}

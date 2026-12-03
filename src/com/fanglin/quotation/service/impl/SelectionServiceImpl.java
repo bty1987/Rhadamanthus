@@ -90,7 +90,7 @@ public class SelectionServiceImpl implements SelectionService {
 
 			BeanUtil.copyProperties(selectionDO.getTraner(), selectionVO.getTraner(), Arrays.asList("duty", "dept", "role"));
 
-			selectionDO.getDecoration().ptvcascade(selectionVO.getDecoration());
+			selectionDO.getDecoration().ptvcascade(selectionVO.getDecoration(), true);
 
 			selectionVOs.add(selectionVO);
 		}

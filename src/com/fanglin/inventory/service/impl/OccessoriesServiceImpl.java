@@ -98,7 +98,7 @@ public class OccessoriesServiceImpl implements OccessoriesService {
 
 			occessoriesVO.getSupplier().setBaseInfo(occessoriesPO.getSupplier());
 
-			occessoriesPO.getDecoration().ptvcascade(occessoriesVO.getDecoration());
+			occessoriesPO.getDecoration().ptvcascade(occessoriesVO.getDecoration(), true);
 
 			occessoriesVOs.add(occessoriesVO);
 		}
@@ -125,7 +125,7 @@ public class OccessoriesServiceImpl implements OccessoriesService {
 			occessoriesVO.getSupervisor().setBaseInfo(occessoriesPO.getSupervisor());
 			occessoriesVO.getSupplier().setBaseInfo(occessoriesPO.getSupplier());
 
-			occessoriesPO.getDecoration().ptvcascade(occessoriesVO.getDecoration());
+			occessoriesPO.getDecoration().ptvcascade(occessoriesVO.getDecoration(), true);
 
 			occessoriesVOs.add(occessoriesVO);
 		}
@@ -148,7 +148,7 @@ public class OccessoriesServiceImpl implements OccessoriesService {
 			occessoriesVO.getSupervisor().setBaseInfo(occessoriesPO.getSupervisor());
 			occessoriesVO.getSupplier().setBaseInfo(occessoriesPO.getSupplier());
 
-			occessoriesPO.getDecoration().ptvcascade(occessoriesVO.getDecoration());
+			occessoriesPO.getDecoration().ptvcascade(occessoriesVO.getDecoration(), true);
 
 			occessoriesVOs.add(occessoriesVO);
 		}
