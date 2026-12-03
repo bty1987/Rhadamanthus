@@ -50,13 +50,15 @@ def main():
 
     results = []
     for source, id_col, cols, bak in TASKS:
+        # 🔴多列必须逐列加t.前缀: f"t.{cols}"只粘第一列, JOIN下裸列名会1052歧义(customer两列踩坑)
+        cols_t = ', '.join(['t.' + c.strip() for c in cols.split(',')])
         if table_exists(cur, bak):
             cur.execute(f"SELECT COUNT(*) FROM {bak}")
             bak_cnt = cur.fetchone()[0]
             cur.execute(f"SELECT COUNT(*) FROM {source}")
             src_cnt = cur.fetchone()[0]
             # 增量补备: 源中备份后新增的行补入 bak(关死"备份后新增行无备份"窗口)
-            cur.execute(f"INSERT INTO {bak} ({id_col}, {cols}) SELECT t.{id_col}, t.{cols} FROM {source} t LEFT JOIN {bak} b ON b.{id_col} = t.{id_col} WHERE b.{id_col} IS NULL")
+            cur.execute(f"INSERT INTO {bak} ({id_col}, {cols}) SELECT {cols_t} FROM {source} t LEFT JOIN {bak} b ON b.{id_col} = t.{id_col} WHERE b.{id_col} IS NULL")
             topped = cur.rowcount
             conn.commit()
             cur.execute(f"SELECT COUNT(*) FROM {bak}")
