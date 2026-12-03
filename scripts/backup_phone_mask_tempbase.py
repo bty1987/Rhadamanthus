@@ -34,6 +34,19 @@ TASKS = [
 
 MANIFEST = f'tempbase.phonemask_bak_manifest_{BAK_DATE}'
 
+# 签约客户快照(用户口径2026-12-03修正): decoration.decoration.customerid 关联, decoration.status IN (3签约,7决算)
+SIGNED_TABLE = f'tempbase.signed_customerids_phonemask_{BAK_DATE}'
+
+
+def build_signed(cur, conn):
+    cur.execute(f"DROP TABLE IF EXISTS {SIGNED_TABLE}")
+    cur.execute(f"CREATE TABLE {SIGNED_TABLE} AS SELECT DISTINCT customerid AS cid FROM decoration.decoration WHERE status IN (3, 7)")
+    conn.commit()
+    cur.execute(f"ALTER TABLE {SIGNED_TABLE} ADD INDEX idx_cid (cid)")
+    conn.commit()
+    cur.execute(f"SELECT COUNT(*) FROM {SIGNED_TABLE}")
+    print(f"  [签约快照] {SIGNED_TABLE} = {cur.fetchone()[0]} 户 (decoration.status IN (3,7))")
+
 
 def table_exists(cur, qualified):
     schema, table = qualified.split('.')
@@ -48,6 +61,7 @@ def main():
     cur = conn.cursor()
     print(f"[备份开始] {datetime.now():%Y-%m-%d %H:%M:%S}")
 
+    build_signed(cur, conn)
     results = []
     for source, id_col, cols, bak in TASKS:
         # 🔴SELECT列必须逐列加t.前缀且显式含主键列: f"t.{cols}"只粘第一列(1052歧义), cols_t漏主键(1136列数不匹配)

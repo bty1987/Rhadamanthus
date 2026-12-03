@@ -4,7 +4,8 @@
 #
 # 规则(用户拍板):
 #   1. 迁移前自动建 bak 备份表(全量列备份, 已存在即跳过)
-#   2. 签约客户(customer.status=2 STATUS_AUTHED_INT) 保留完整电话——其名下 7 表电话行全部不动
+#   2. 签约客户 = decoration.decoration.customerid 关联且 decoration.status IN (3签约,7决算) 的客户
+#      (2026-12-03 用户修正, 非customer.status) —— 名下 7 表电话行全部不动
 #   3. 其余电话行: 库值解密(全号) -> 前三后四脱敏(138****5678) -> ENC(V1:) 重加密回写
 #      旧格式Base64/明文/新ENC 全号一律处理; 已是脱敏形态(含*)跳过; <7字符非标值跳过保真
 #
@@ -48,22 +49,35 @@ ENCRYPT_SUFFIX = ")"
 BATCH_SIZE = 1000
 CURSOR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cursor_phonemask.json')
 
+# 签约客户快照(用户口径): decoration.decoration.customerid 关联且 decoration.status IN (3签约,7决算) 的客户,
+# 名下 7 表电话行全部保留; 快照表由 backup_phone_mask_tempbase.py 构建, 迁移器启动时刷新
+SIGNED_TABLE = f'tempbase.signed_customerids_phonemask_{BAK_DATE}'
+
 # ========== 迁移任务 (小表先行验证, customer/customerorigin 大头殿后) ==========
-# join: 取 customer.status 的 JOIN(status_expr 为 c.status); customer 表自持 status 无 join
+# join: LEFT JOIN 签约客户快照表(status_expr=s.cid, 非NULL即签约保留)
 TASKS = [
     {'target': 'communion.customeraccount', 'id': 'caid', 'columns': ['phone'],
-     'join': 'LEFT JOIN communion.customer c ON c.cid = t.cid', 'status_expr': 'c.status'},
+     'join': f'LEFT JOIN {SIGNED_TABLE} s ON s.cid = t.cid', 'status_expr': 's.cid'},
     {'target': 'customer.customersource',   'id': 'csid', 'columns': ['phone'],
-     'join': 'LEFT JOIN communion.customer c ON c.cid = t.cid', 'status_expr': 'c.status'},
+     'join': f'LEFT JOIN {SIGNED_TABLE} s ON s.cid = t.cid', 'status_expr': 's.cid'},
     {'target': 'communion.customerphone',   'id': 'cpid', 'columns': ['phone'],
-     'join': 'LEFT JOIN communion.customer c ON c.cid = t.cid', 'status_expr': 'c.status'},
+     'join': f'LEFT JOIN {SIGNED_TABLE} s ON s.cid = t.cid', 'status_expr': 's.cid'},
     {'target': 'communion.customer',        'id': 'cid',  'columns': ['phone', 'companyPhone'],
-     'join': '', 'status_expr': 't.status'},
+     'join': f'LEFT JOIN {SIGNED_TABLE} s ON s.cid = t.cid', 'status_expr': 's.cid'},
     {'target': 'customer.customerorigin',   'id': 'coid', 'columns': ['phone'],
-     'join': 'LEFT JOIN communion.customer c ON c.cid = t.cid', 'status_expr': 'c.status'},
+     'join': f'LEFT JOIN {SIGNED_TABLE} s ON s.cid = t.cid', 'status_expr': 's.cid'},
 ]
 
-STATUS_SIGNED = 2  # customer.STATUS_AUTHED_INT 已签署(签约), 保留完整电话
+
+def build_signed(cur, conn):
+    """刷新签约客户快照(迁移启动时), 途经 backup 脚本亦可构建"""
+    cur.execute(f"DROP TABLE IF EXISTS {SIGNED_TABLE}")
+    cur.execute(f"CREATE TABLE {SIGNED_TABLE} AS SELECT DISTINCT customerid AS cid FROM decoration.decoration WHERE status IN (3, 7)")
+    conn.commit()
+    cur.execute(f"ALTER TABLE {SIGNED_TABLE} ADD INDEX idx_cid (cid)")
+    conn.commit()
+    cur.execute(f"SELECT COUNT(*) FROM {SIGNED_TABLE}")
+    print(f"  [签约快照] {SIGNED_TABLE} = {cur.fetchone()[0]} 户 (decoration.status IN (3,7))")
 
 # ========== AES 加解密 (与 P2 迁移器/AESHelper 完全兼容) ==========
 
@@ -213,10 +227,9 @@ def scan_batch(conn, task, last_id, limit=BATCH_SIZE):
 def process_row(conn, task, row, dry, counters):
     """单行处理, 返回本行新id; counters 累计各类行数"""
     row_id = row[task['id']]
-    status = row['cust_status']
 
-    # 签约客户: 名下电话行全部保留(含明文行), 不动
-    if status is not None and int(status) == STATUS_SIGNED:
+    # 签约客户(s.cid非NULL, decoration.status IN (3,7)): 名下电话行全部保留(含明文行), 不动
+    if row['cust_status'] is not None:
         counters['signed_keep'] += 1
         return row_id
 
@@ -306,6 +319,10 @@ def run(conn, mode):
         return
 
     dry = (mode == 'dry')
+    if not dry:
+        # 迁移启动刷新签约快照(新签约单在备份后落库的也纳入保留)
+        build_signed(conn.cursor(), conn)
+
     total = {'migrated': 0, 'signed_keep': 0, 'already_masked': 0, 'short_skip': 0,
              'decrypt_error': 0, 'cas_miss': 0, 'update_error': 0, 'would_mask': 0, 'empty': 0}
 
