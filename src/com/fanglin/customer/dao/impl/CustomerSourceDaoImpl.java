@@ -59,11 +59,11 @@ public class CustomerSourceDaoImpl extends DaoImpl<CustomerSourcePO> implements 
 	@Override
 	public Integer countCustomerSource(int uid, String phone, int company) {
 
-		String sql = "SELECT count(1) as count FROM customer.customersource sc, customer.customerchance cc WHERE sc.csid = cc.csid AND cc.buid = :buid AND sc.company = :company AND sc.phone = :phone limit 1";
+		String sql = "SELECT count(1) as count FROM customer.customersource sc, customer.customerchance cc WHERE sc.csid = cc.csid AND cc.buid = :buid AND sc.company = :company AND sc.phone in (:phones) limit 1";
 
 		SQLQuery query = session().createSQLQuery(sql.toString());
 
-		query.setInteger("company", company).setString("phone", phone).setInteger("buid", uid);
+		query.setInteger("company", company).setParameterList("phones", SensitiveDataHelper.getAllPhoneForms(SensitiveDataHelper.decrypt(phone))).setInteger("buid", uid);
 
 		return ((BigInteger) query.uniqueResult()).intValue();
 	}

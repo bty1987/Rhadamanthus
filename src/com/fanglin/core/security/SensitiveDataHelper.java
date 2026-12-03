@@ -224,11 +224,12 @@ public class SensitiveDataHelper {
 	}
 
 	/**
-	 * 手机号比对(脱敏存储切换期兼容): 输入明文与库值是否同一手机号
+	 * 手机号比对(前三后四脱敏口径): 输入号与库值是否同一手机号
 	 *
-	 * 库值三层回退解密后: 存量全号行与输入全号相等, 或脱敏行与输入脱敏形态相等(脱敏幂等)
+	 * 库值三层回退解密后, 两侧统一按前三后四脱敏形态比对(幂等):
+	 * 全号/脱敏号 × 存量全号库值/新脱敏库值 四种组合均成立
 	 *
-	 * @param inputPlain 输入明文手机号(微信phoneCode/表单回传)
+	 * @param inputPlain 输入手机号(全号或脱敏号, 如微信phoneCode/表单回传)
 	 * @param storedValue 库值(密文)
 	 * @return 是否同一手机号
 	 */
@@ -239,7 +240,7 @@ public class SensitiveDataHelper {
 
 		String plain = decrypt(storedValue);
 
-		return plain != null && (plain.equals(inputPlain.trim()) || plain.equals(maskPhone(inputPlain)));
+		return plain != null && maskPhone(plain).equals(maskPhone(inputPlain));
 	}
 
 	// ========== 查询辅助 ==========

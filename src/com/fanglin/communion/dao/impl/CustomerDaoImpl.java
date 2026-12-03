@@ -71,7 +71,8 @@ public class CustomerDaoImpl extends DaoImpl<CustomerPO> implements CustomerDao 
 		SQLQuery query = session().createSQLQuery(sql.toString()).addEntity(CustomerPO.class);
 		query.setString("pinyinAll", likestr).setString("pinyinAB", likestr).setString("name", likestr).setShort("status", CustomerPhonePO.STATUS_ENABLE_INT).setInteger("limit", limit);
 
-		if (pinyinName != null && pinyinName.matches("1[3-9]\\d{9}")) {
+		// 同时识别 11 位全号与前三后四脱敏号(如 138****5678), 展开双时代形态匹配密文列
+		if (pinyinName != null && pinyinName.matches("1[3-9]\\d(\\d{4}|\\*{4})\\d{4}")) {
 			query.setParameterList("phones", SensitiveDataHelper.getAllPhoneForms(pinyinName));
 		} else {
 			query.setParameterList("phones", Arrays.asList(pinyinName));

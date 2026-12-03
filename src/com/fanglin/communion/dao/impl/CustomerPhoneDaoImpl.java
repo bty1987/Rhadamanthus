@@ -38,7 +38,7 @@ public class CustomerPhoneDaoImpl extends DaoImpl<CustomerPhonePO> implements Cu
 
 	@Override
 	public List<CustomerPhonePO> queryCustomerPhoneByPhone(String phone, Short status, Integer company) {
-		return queryCustomerPhone(Arrays.asList(phone), status, null, company);
+		return queryCustomerPhone(SensitiveDataHelper.getAllPhoneForms(phone), status, null, company);
 	}
 
 	@Override

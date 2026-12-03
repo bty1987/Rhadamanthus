@@ -431,7 +431,7 @@ public class CustomerServiceImpl implements CustomerService {
 			throw new FLException(130184, "客户状态不可操作");
 		}
 
-		BeanUtil.copyProperties(customerVO, customerPO, "phone", "identity");
+		BeanUtil.copyProperties(customerVO, customerPO, "phone", "identity", "companyPhone");
 
 		if (customerVO.getName() == null || customerVO.getName().trim().isEmpty()) {
 			customerPO.setPinyinAB(PinYin4Util.getPinYinHeadChar(customerVO.getName()).get(0));
@@ -467,6 +467,10 @@ public class CustomerServiceImpl implements CustomerService {
 
 		if (customerVO.getIdentity() != null) {
 			customerPO.setIdentity(SensitiveDataHelper.encrypt(customerVO.getIdentity()));
+		}
+
+		if (customerVO.getCompanyPhone() != null) {
+			customerPO.setCompanyPhone(SensitiveDataHelper.encryptPhone(customerVO.getCompanyPhone()));
 		}
 
 		customerDao.update(customerPO);
@@ -786,7 +790,7 @@ public class CustomerServiceImpl implements CustomerService {
 		customerPO.setIdentity(SensitiveDataHelper.encrypt(person.getString("idCard")));
 		customerPO.setAddress(person.getString("address"));
 
-		customerPO.setPhone(SensitiveDataHelper.encrypt(person.getString("mobile")));
+		customerPO.setPhone(SensitiveDataHelper.encryptPhone(person.getString("mobile")));
 
 		customerPO.setPhotoPath(person.getString("photoUuid"));
 		customerPO.setIdentityPathF(person.getString("headPhotoPath"));
@@ -871,8 +875,8 @@ public class CustomerServiceImpl implements CustomerService {
 		String no = customerPO.getCompanyNo();
 		String name = customerPO.getCompanyName();
 		String address = customerPO.getCompanyAddr();
-		// contentHash 保持明文口径, companyPhone 库值为密文, 先解密参与指纹
-		String phone = SensitiveDataHelper.decrypt(customerPO.getCompanyPhone());
+		String plainPhone = SensitiveDataHelper.decrypt(customerPO.getCompanyPhone());
+		String maskedPhone = SensitiveDataHelper.maskPhone(plainPhone);
 		String bank = customerPO.getCompanyBank();
 		String bankno = customerPO.getCompanyBankno();
 
@@ -881,12 +885,19 @@ public class CustomerServiceImpl implements CustomerService {
 			return;
 		}
 
-		String contentHash = CustomerAccountPO.computeContentHash(no, name, address, phone, bank, bankno);
+		// contentHash 统一脱敏口径; 存量全号行若未命中再用原明文 hash 兜底查一次防重复建账
+		String contentHash = CustomerAccountPO.computeContentHash(no, name, address, maskedPhone, bank, bankno);
 
-		// cid + contentHash 查询, 存在则忽略
 		CustomerAccountPO existing = customerAccountDao.queryCustomerAccount(customerPO.getCid(), contentHash);
 		if (existing != null) {
 			return;
+		}
+
+		if (plainPhone != null && !plainPhone.equals(maskedPhone)) {
+			String legacyHash = CustomerAccountPO.computeContentHash(no, name, address, plainPhone, bank, bankno);
+			if (customerAccountDao.queryCustomerAccount(customerPO.getCid(), legacyHash) != null) {
+				return;
+			}
 		}
 
 		// 不存在, 新建 account
@@ -896,7 +907,7 @@ public class CustomerServiceImpl implements CustomerService {
 		newAccount.setNo(no);
 		newAccount.setName(name);
 		newAccount.setAddress(address);
-		newAccount.setPhone(SensitiveDataHelper.encryptPhone(phone));
+		newAccount.setPhone(SensitiveDataHelper.encrypt(maskedPhone));
 		newAccount.setBank(bank);
 		newAccount.setBankno(bankno);
 		newAccount.setStatus(CustomerAccountPO.STATUS_ENABLE);

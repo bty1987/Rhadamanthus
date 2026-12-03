@@ -66,10 +66,12 @@ public class CustomerAccountServiceImpl implements CustomerAccountService {
 		customerAccountPO.setCreateTime(DateUtil.current());
 		customerAccountPO.setUpdateTime(DateUtil.current());
 
-		customerAccountPO.setContentHash(CustomerAccountPO.computeContentHash(customerAccountPO.getNo(), customerAccountPO.getName(), customerAccountPO.getAddress(), customerAccountPO.getPhone(), customerAccountPO.getBank(), customerAccountPO.getBankno()));
+		// VO 传入 phone 先做前三后四脱敏, 后续 contentHash 与入库均基于脱敏值(与 matchCustomerAccount 同口径)
+		String maskedPhone = SensitiveDataHelper.maskPhone(customerAccountPO.getPhone());
 
-		// contentHash 保持明文口径(存量行可比对), phone 脱敏后加密存储
-		customerAccountPO.setPhone(SensitiveDataHelper.encryptPhone(customerAccountPO.getPhone()));
+		customerAccountPO.setContentHash(CustomerAccountPO.computeContentHash(customerAccountPO.getNo(), customerAccountPO.getName(), customerAccountPO.getAddress(), maskedPhone, customerAccountPO.getBank(), customerAccountPO.getBankno()));
+
+		customerAccountPO.setPhone(SensitiveDataHelper.encrypt(maskedPhone));
 
 		int count = customerAccountDao.countCustomerAccountByCid(cid);
 
@@ -110,11 +112,13 @@ public class CustomerAccountServiceImpl implements CustomerAccountService {
 
 		BeanUtil.copyPropertie(customerAccountVO, customerAccountPO, "cid", "defaults", "status", "createTime");
 
-		customerAccountPO.setUpdateTime(DateUtil.current());
-		customerAccountPO.setContentHash(CustomerAccountPO.computeContentHash(customerAccountPO.getNo(), customerAccountPO.getName(), customerAccountPO.getAddress(), customerAccountPO.getPhone(), customerAccountPO.getBank(), customerAccountPO.getBankno()));
+		// VO 传入 phone 先做前三后四脱敏, 后续 contentHash 与入库均基于脱敏值(与 matchCustomerAccount 同口径)
+		String maskedPhone = SensitiveDataHelper.maskPhone(customerAccountPO.getPhone());
 
-		// contentHash 保持明文口径(存量行可比对), phone 脱敏后加密存储
-		customerAccountPO.setPhone(SensitiveDataHelper.encryptPhone(customerAccountPO.getPhone()));
+		customerAccountPO.setUpdateTime(DateUtil.current());
+		customerAccountPO.setContentHash(CustomerAccountPO.computeContentHash(customerAccountPO.getNo(), customerAccountPO.getName(), customerAccountPO.getAddress(), maskedPhone, customerAccountPO.getBank(), customerAccountPO.getBankno()));
+
+		customerAccountPO.setPhone(SensitiveDataHelper.encrypt(maskedPhone));
 
 		customerAccountDao.update(customerAccountPO);
 
