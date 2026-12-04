@@ -41,4 +41,6 @@ public interface WeChatApi {
     public static final String WAAPI_GET_SESSION_STR = "%s/sns/jscode2session?appid=%s&secret=%s&js_code=%s&grant_type=authorization_code";
 
     public static final String WXAPI_GET_PHONE_INFO_STR = "%s/wxa/business/getuserphonenumber?access_token=%s";
+
+    public static final String WAAPI_GET_WXA_CODE_UNLIMIT_STR = "%s/wxa/getwxacodeunlimit?access_token=%s";
 }

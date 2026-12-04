@@ -98,4 +98,30 @@ public interface WeChatAppService {
 	 */
 	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException;
 
+	/**
+	 * 生成小程序绑定码图片(2026-12-04 扫码绑定方案):
+	 * 为当前登录用户签发一次性 bindToken(30分钟, 一次性) 并调微信 getwxacodeunlimit 生成小程序码,
+	 * scene 携带 bindToken — 员工微信扫码 → bindByToken 完成绑定并免登
+	 *
+	 * @param userId    已认证工号(登录态解析)
+	 * @param companyId 公司ID
+	 * @param ip        签发IP(审计)
+	 * @return 小程序码图片的 base64(png)
+	 */
+	public String createBindTokenImage(String userId, int companyId, String ip) throws FLException;
+
+	/**
+	 * 扫码绑定+一步登录(2026-12-04):
+	 * wx.login code → unionId; bindToken 校验(一次性/30分钟) → 取关联工号
+	 * → 在职校验 → 写 hades.puser 绑定 → 签发小程序 T1-
+	 *
+	 * @param code      wx.login 一次性凭证
+	 * @param bindToken PC 端生成的一次性绑定令牌(scene 携带)
+	 * @param company   公司标识(加密串)
+	 * @param loginIp   客户端IP(审计)
+	 * @param userAgent 客户端UA(审计)
+	 * @return T1- 令牌原文
+	 */
+	public String loginByBindToken(String code, String bindToken, String company, String loginIp, String userAgent) throws FLException;
+
 }

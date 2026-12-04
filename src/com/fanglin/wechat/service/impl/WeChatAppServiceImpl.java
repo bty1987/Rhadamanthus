@@ -17,6 +17,7 @@ import com.fanglin.core.vo.Authentication;
 import com.fanglin.dingding.utils.HttpHelper;
 import com.fanglin.factory.po.AuthTokenPO;
 import com.fanglin.factory.service.AuthTokenService;
+import com.fanglin.factory.service.BindTokenService;
 import com.fanglin.log.service.LoginLogService;
 import com.fanglin.log.po.LoginLogPO;
 import com.fanglin.log.vo.LoginLogVO;
@@ -28,6 +29,7 @@ import com.fanglin.utils.FormatUtil;
 import com.fanglin.wechat.dao.WeChatAppSessionDao;
 import com.fanglin.wechat.dao.WeChatOpenUnionDao;
 import com.fanglin.wechat.dao.WeChatUserBindDao;
+import com.fanglin.wechat.po.WeChatUserBindPO;
 import com.fanglin.wechat.po.WeChatUserBindPO;
 import com.fanglin.wechat.po.WeChatAppSessionPO;
 import com.fanglin.wechat.po.WeChatOpenUnionPO;
@@ -79,6 +81,9 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 
 	@Autowired
 	private AuthTokenService authTokenService;
+
+	@Autowired
+	private BindTokenService bindTokenService;
 
 	@Autowired
 	private LoginLogService loginLogService;
@@ -390,6 +395,179 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		} catch (Throwable t) {
 			log.warn("loginByCode fail-audit error", t);
 		}
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
+	public String createBindTokenImage(String userId, int companyId, String ip) throws FLException {
+
+		// 在职校验(绑定授权对象必须是在编员工)
+		UserPO userPO = userDao.queryUserByUserId(userId);
+
+		if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
+			throw new FLException(110004, "该用户不能登陆系统");
+		}
+
+		// 签发一次性绑定令牌(30分钟, 服务端落 SHA-256, 客户端不可指定 userId)
+		String bindToken;
+
+		try {
+			bindToken = bindTokenService.create(userId, ip);
+		} catch (Exception e) {
+			log.error("createBindToken failed uid={}", userId, e);
+			throw new FLException(110000, "系统繁忙,请稍后重试");
+		}
+
+		// 调微信生成小程序码(scene=bindToken), 失败则回收令牌并明确报错
+		String imageBase64;
+
+		try {
+			imageBase64 = getWxaCodeBase64(bindToken, FormatUtil.encodeCompany(companyId));
+		} catch (Exception e) {
+			log.error("getWxaCode failed bindToken={}", bindToken, e);
+			try {
+				bindTokenService.recycle(bindToken);
+			} catch (Exception recycleError) {
+				log.warn("recycle bindToken failed", recycleError);
+			}
+			throw new FLException(110000, "系统繁忙,请稍后重试");
+		}
+
+		return imageBase64;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
+	public String loginByBindToken(String code, String bindToken, String company, String loginIp, String userAgent) throws FLException {
+
+		String step = "makeSession";
+
+		try {
+
+			// wx code → openId/unionId
+			WeChatUserInfoVO userInfoVO = makeSession(code, company);
+
+			if (userInfoVO == null || userInfoVO.getUnionid() == null) {
+				throw new FLException(910144, "微信登录凭证无效或未获取到UnionID");
+			}
+
+			String unionId = userInfoVO.getUnionid();
+
+			// bindToken 校验(一次性/未过期) → 关联工号(服务端落库, 客户端不可指定)
+			step = "consumeBind";
+
+			String userId = bindTokenService.consume(bindToken);
+
+			step = "queryUser";
+
+			UserPO userPO = userDao.queryUserByUserId(userId);
+
+			if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
+				recordLoginFail(userId, loginIp, unionId, 110004, "该用户不能登陆系统");
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
+			// 写 puser 绑定(unionId↔userId, 已绑定则幂等校验一致)
+			step = "savePuser";
+
+			WeChatUserBindPO exists = weChatUserBindDao.queryWeChatUserBind(unionId);
+
+			if (exists == null) {
+				weChatUserBindDao.save(new WeChatUserBindPO(unionId, userId));
+			} else if (!userId.equals(exists.getUserId())) {
+				recordLoginFail(userId, loginIp, unionId, 910151, "该微信已绑定其他工号");
+				throw new FLException(910151, "该微信已绑定其他工号");
+			}
+
+			// 签发小程序 T1-
+			step = "issueToken";
+
+			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), new Date().getTime(), true, userPO.getCompany(), userPO.getFreedom());
+
+			String token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_MINI_INT, loginIp, userAgent);
+
+			// 免登审计
+			step = "recordLogin";
+
+			LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), loginIp == null ? "" : loginIp, DateUtil.getDateToTimestamp(new Date()));
+			loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WXAPP);
+			loginLogVO.setCompanyId(userPO.getCompany());
+			loginLogService.recordLogin(loginLogVO, true, null, null);
+
+			return token;
+
+		} catch (FLException e) {
+
+			org.springframework.transaction.TransactionStatus status = TransactionAspectSupport.currentTransactionStatus();
+
+			if (status.isRollbackOnly()) {
+				status.setRollbackOnly();
+			}
+
+			throw e;
+
+		} catch (Exception e) {
+
+			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+			log.error("loginByBindToken failed step={}", step, e);
+			throw new FLException(stepErrorCode(step), "系统繁忙,请稍后重试(" + step + ")");
+		}
+
+	}
+
+	/**
+	 * 调微信 getwxacodeunlimit 生成小程序码(POST JSON, 成功响应为图片字节, 失败为 JSON)
+	 */
+	private String getWxaCodeBase64(String scene, String company) throws Exception {
+
+		String accessToken = accessTokenService.queryAccessToken(company).getAccesstoken();
+
+		SystemConfigPO wapi = systemConfigDao.querySystemConfig("WECHAT_WXAPI_PATH_STR");
+
+		if (wapi == null || wapi.getValue() == null) {
+			throw new FLException(910142, "小程序配置缺失,请检查 WECHAT_WXAPI_PATH_STR");
+		}
+
+		String url = String.format(WeChatApi.WAAPI_GET_WXA_CODE_UNLIMIT_STR, wapi.getValue(), accessToken);
+
+		java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+
+		java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+		conn.setRequestMethod("POST");
+		conn.setDoOutput(true);
+		conn.setConnectTimeout(10000);
+		conn.setReadTimeout(15000);
+		conn.setRequestProperty("Content-Type", "application/json");
+
+		String body = String.format("{\"page\":\"pages/index/index\",\"scene\":\"%s\",\"width\":280,\"check_path\":false}", scene.replace("\\", "\\\\"));
+
+		java.io.OutputStream os = conn.getOutputStream();
+		os.write(body.getBytes("UTF-8"));
+		os.flush();
+		os.close();
+
+		java.io.InputStream in = conn.getInputStream();
+
+		byte[] buffer = new byte[4096];
+		int len;
+
+		while ((len = in.read(buffer)) != -1) {
+			out.write(buffer, 0, len);
+		}
+
+		in.close();
+		conn.disconnect();
+
+		byte[] image = out.toByteArray();
+
+		// 失败响应为 JSON(以 { 开头), 成功为图片二进制
+		if (image.length > 0 && image[0] == '{') {
+			String error = new String(image, "UTF-8");
+			log.error("getWxaCode error response: {}", error);
+			throw new FLException(110000, "系统繁忙,请稍后重试");
+		}
+
+		return org.apache.commons.codec.binary.Base64.encodeBase64String(image);
 	}
 
 	@Override

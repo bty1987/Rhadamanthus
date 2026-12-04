@@ -63,6 +63,16 @@ public class WeChatAppAction extends BaseListAction {
 	private String company;
 
 	/**
+	 * 一次性绑定令牌(扫码绑定场景)
+	 */
+	private String bindToken;
+
+	/**
+	 * 生成的小程序绑定码图片(base64)
+	 */
+	private String imageBase64;
+
+	/**
 	 * 微信用户信息
 	 */
 	private WeChatUserInfoVO userInfo;
@@ -95,6 +105,73 @@ public class WeChatAppAction extends BaseListAction {
 		userInfo = weChatAppService.makeSession(code, company);
 
 		return SUCCESS;
+	}
+
+	/**
+	 * 生成小程序绑定码(2026-12-04 扫码绑定方案):
+	 * 须持有效登录态(authentication), 服务端解析工号并签发一次性 bindToken(30分钟),
+	 * 返回以 bindToken 为 scene 的小程序码图片 — 微信扫码直达小程序完成绑定并免登
+	 */
+	@Action(value = "createBindToken", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String createBindToken() throws FLException {
+
+		try {
+			Authentication au = authentication();
+
+			if (au == null || au.getUserId() == null) {
+				throw new FLException(110005, "登陆超时");
+			}
+
+			imageBase64 = weChatAppService.createBindTokenImage(au.getUserId(), au.getCompany(), IPUtil.getIpAddr(request));
+		} catch (FLException e) {
+			setErrorCode(e.getCode());
+			setErrorMsg(e.getErrorMessage());
+		} catch (Exception e) {
+			setErrorCode(110000);
+			setErrorMsg("系统繁忙,请稍后重试");
+
+			LogUtils.logging(logger, e, "createBindToken", "wechat");
+		}
+
+		return SUCCESS;
+	}
+
+	/**
+	 * 扫码绑定+一步登录(2026-12-04, 匿名):
+	 * wx.login code + bindToken → 服务端校验令牌取出工号 → 在职校验 → 写 puser 绑定 → 签发小程序 T1-
+	 */
+	@Action(value = "bindByWeChatCodeToken", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String bindByWeChatCodeToken() throws FLException {
+
+		try {
+			authentication = weChatAppService.loginByBindToken(code, bindToken, company, IPUtil.getIpAddr(request), request.getHeader("User-Agent"));
+		} catch (FLException e) {
+			setErrorCode(e.getCode());
+			setErrorMsg(e.getErrorMessage());
+		} catch (Exception e) {
+			setErrorCode(110000);
+			setErrorMsg("系统繁忙,请稍后重试");
+
+			LogUtils.logging(logger, e, "bindByWeChatCodeToken", "wechat");
+		}
+
+		return SUCCESS;
+	}
+
+	public String getBindToken() {
+		return bindToken;
+	}
+
+	public void setBindToken(String bindToken) {
+		this.bindToken = bindToken;
+	}
+
+	public String getImageBase64() {
+		return imageBase64;
+	}
+
+	public void setImageBase64(String imageBase64) {
+		this.imageBase64 = imageBase64;
 	}
 
 	/**
