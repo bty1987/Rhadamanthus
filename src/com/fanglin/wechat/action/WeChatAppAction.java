@@ -20,6 +20,7 @@ import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.utils.IPUtil;
 import com.fanglin.wechat.service.WeChatAppService;
 import com.fanglin.wechat.vo.WeChatGroupInfoVO;
 import com.fanglin.wechat.vo.WeChatPhoneInfoVO;
@@ -64,6 +65,11 @@ public class WeChatAppAction extends BaseListAction {
 	private WeChatUserInfoVO userInfo;
 
 	/**
+	 * 一步免登签发的 T1- 令牌
+	 */
+	private String authentication;
+
+	/**
 	 * 微信群组信息
 	 */
 	private WeChatGroupInfoVO groupInfo;
@@ -84,6 +90,35 @@ public class WeChatAppAction extends BaseListAction {
 		userInfo = weChatAppService.makeSession(code, company);
 
 		return SUCCESS;
+	}
+
+	/**
+	 * 微信小程序一步免登(2026-12-04 requestAuthCode 平替):
+	 * 客户端只提交 wx.login 一次性 code, 服务端 unionId→puser 绑定→在职校验→签发 T1- 并记登录审计;
+	 * 取代"queryPuser + requestAuthCode(静态secret)"两步链, 客户端不再持有任何换票密钥
+	 */
+	@Action(value = "loginByWeChatCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String loginByWeChatCode() throws FLException {
+
+		try {
+			authentication = weChatAppService.loginByCode(code, company, IPUtil.getIpAddr(request), request.getHeader("User-Agent"));
+		} catch (FLException e) {
+			setErrorCode(e.getCode());
+			setErrorMsg(e.getErrorMessage());
+		} catch (Exception e) {
+			setErrorCode(110000);
+			setErrorMsg("系统繁忙,请稍后重试");
+		}
+
+		return SUCCESS;
+	}
+
+	public String getAuthentication() {
+		return authentication;
+	}
+
+	public void setAuthentication(String authentication) {
+		this.authentication = authentication;
 	}
 
 	/**

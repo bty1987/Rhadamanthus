@@ -79,9 +79,23 @@ public interface WeChatAppService {
 
 	/**
 	 * 删除过期的 Session
-	 * 
+	 *
 	 * @return 处理结果码
 	 */
 	public int deleteSession();
+
+	/**
+	 * 微信小程序一步免登(2026-12-04 requestAuthCode 平替):
+	 * wx.login 一次性 code → makeSession 换 unionId → hades.puser 绑定换 userId → 在职校验 → 服务端签发 T1- 令牌
+	 * 替代"queryPuser+requestAuthCode(静态secret)"两步链, 客户端不再持有任何换票密钥
+	 *
+	 * @param code      wx.login 一次性凭证
+	 * @param company   公司标识(加密串)
+	 * @param loginIp   客户端IP(审计)
+	 * @param userAgent 客户端UA(审计)
+	 * @return T1- 令牌原文
+	 * @throws FLException 业务异常(910140=微信账号未绑定, 引导首页账号密码登录绑定)
+	 */
+	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException;
 
 }

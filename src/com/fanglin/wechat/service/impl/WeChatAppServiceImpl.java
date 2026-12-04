@@ -13,12 +13,22 @@ package com.fanglin.wechat.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.vo.Authentication;
 import com.fanglin.dingding.utils.HttpHelper;
+import com.fanglin.factory.po.AuthTokenPO;
+import com.fanglin.factory.service.AuthTokenService;
+import com.fanglin.log.service.LoginLogService;
+import com.fanglin.log.po.LoginLogPO;
+import com.fanglin.log.vo.LoginLogVO;
+import com.fanglin.personel.dao.UserDao;
+import com.fanglin.personel.po.UserPO;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.FormatUtil;
 import com.fanglin.wechat.dao.WeChatAppSessionDao;
 import com.fanglin.wechat.dao.WeChatOpenUnionDao;
+import com.fanglin.wechat.dao.WeChatUserBindDao;
+import com.fanglin.wechat.po.WeChatUserBindPO;
 import com.fanglin.wechat.po.WeChatAppSessionPO;
 import com.fanglin.wechat.po.WeChatOpenUnionPO;
 import com.fanglin.wechat.service.WeChatAccessTokenService;
@@ -40,6 +50,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.fanglin.utils.DateUtil;
+import com.fanglin.utils.IPUtil;
+
 /**
  * 微信小程序服务实现
  */
@@ -57,6 +70,18 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 
 	@Autowired
 	private WeChatAppSessionDao weChatAppSessionDao;
+
+	@Autowired
+	private WeChatUserBindDao weChatUserBindDao;
+
+	@Autowired
+	private UserDao userDao;
+
+	@Autowired
+	private AuthTokenService authTokenService;
+
+	@Autowired
+	private LoginLogService loginLogService;
 
 	@Autowired
 	private WeChatOpenUnionDao weChatOpenUnionDao;
@@ -235,6 +260,55 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		phoneInfoVO = JSONObject.parseObject(JSONObject.toJSONString(response.get("phone_info")), WeChatPhoneInfoVO.class);
 
 		return phoneInfoVO;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException {
+
+		try {
+
+			// wx 一次性 code → openId/unionId(makeSession 内含 session 落库与 company 解码)
+			WeChatUserInfoVO userInfoVO = makeSession(code, company);
+
+			if (userInfoVO == null || userInfoVO.getUnionid() == null) {
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
+			// unionId → 绑定工号(hades.puser, 与 ISV queryPuser 同源)
+			// 兼容: 未绑定/绑定禁用走专用码 910140 — 首次使用需在首页以账号密码登录建立绑定(index→addPuser, 不经本接口),
+			// 前端凭该码引导用户去绑定页; 与停用账号(110004)区分, 避免误导
+			WeChatUserBindPO bindPO = weChatUserBindDao.queryWeChatUserBind(userInfoVO.getUnionid());
+
+			if (bindPO == null || bindPO.getUserId() == null || bindPO.getStatus() != WeChatUserBindPO.STATUS_ENABLED_INT) {
+				throw new FLException(910140, "微信账号未绑定,请先在首页使用账号密码登录完成绑定");
+			}
+
+			UserPO userPO = userDao.queryUserByUserId(bindPO.getUserId());
+
+			if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
+			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), new Date().getTime(), true, userPO.getCompany(), userPO.getFreedom());
+
+			String token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_MINI_INT, loginIp, userAgent);
+
+			// 免登审计(消除小程序免登无登录日志盲区)
+			LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), loginIp == null ? "" : loginIp, DateUtil.getDateToTimestamp(new Date()));
+			loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WXAPP);
+			loginLogVO.setCompanyId(userPO.getCompany());
+			loginLogService.recordLogin(loginLogVO, true, null, null);
+
+			return token;
+
+		} catch (FLException e) {
+			throw e;
+		} catch (Exception e) {
+			log.error("loginByCode failed", e);
+			throw new FLException(110000, "系统繁忙,请稍后重试");
+		}
+
 	}
 
 	@Override
