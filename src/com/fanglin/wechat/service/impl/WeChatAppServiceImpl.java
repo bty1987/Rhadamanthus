@@ -105,17 +105,23 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		SystemConfigPO appid = systemConfigDao.querySystemConfig("WECHAT_APPID_1", $company);
 		SystemConfigPO appsecret = systemConfigDao.querySystemConfig("WECHAT_SECRET_1", $company);
 
-		// 前置校验(2026-12-04): 微信配置缺失时明确报错, 不再 NPE 进 110000 吞栈
+		// 前置校验(2026-12-04): 微信配置缺失时明确报错, 不再 NPE 进 110000 吞栈(合并: 采用上游判定口径, 码统一为分步码 910142)
 		if (wapi == null || appid == null || appsecret == null || appid.getValue() == null || appsecret.getValue() == null) {
-			log.error("wechat session config missing: company={} hasAppid={} hasSecret={}", $company, appid != null, appsecret != null);
-			throw new FLException(110000, "小程序配置缺失,请检查 WECHAT_APPID_1/WECHAT_SECRET_1");
+			log.error("wechat session config missing: company={} hasWapi={} hasAppid={} hasSecret={}", $company, wapi != null, appid != null, appsecret != null);
+			throw new FLException(910142, "小程序配置缺失,请检查 WECHAT_APPID_1/WECHAT_SECRET_1");
 		}
 
 		String url = String.format(WeChatApi.WAAPI_GET_SESSION_STR, wapi.getValue(), appid.getValue(), appsecret.getValue(), code);
 
 		JSONObject response = HttpHelper.httpGet(url);
 
-		if (response != null && response.containsKey("session_key")) {
+		// 微信接口无响应(超时/网络/非200)显式报错(原 else 分支 response.toJSONString() 空指针)
+		if (response == null) {
+			log.error("makeSession WeChat API no response company={}", $company);
+			throw new FLException(910143, "微信接口无响应");
+		}
+
+		if (response.containsKey("session_key")) {
 
 			String sessionKey = response.getString("session_key");
 			String openId = response.getString("openid");
@@ -282,13 +288,17 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 
 		String ip = loginIp == null ? "" : loginIp;
 
+		// 分步错误码: 每步非预期异常映射独立码并记堆栈(带 step 标记), 返回码即可定位失败环节, 不向客户端暴露异常细节
+		String step = "makeSession";
+
 		try {
 
 			// wx 一次性 code → openId/unionId(makeSession 内含 session 落库与 company 解码)
 			WeChatUserInfoVO userInfoVO = makeSession(code, company);
 
+			// code 无效/已用(微信 errcode)或小程序未绑定开放平台(无 unionid)
 			if (userInfoVO == null || userInfoVO.getUnionid() == null) {
-				throw new FLException(110004, "该用户不能登陆系统");
+				throw new FLException(910144, "微信登录凭证无效或未获取到UnionID");
 			}
 
 			String unionId = userInfoVO.getUnionid();
@@ -296,12 +306,16 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 			// unionId → 绑定工号(hades.puser, 与 ISV queryPuser 同源); 只取启用绑定, 多行取最新, 结果确定
 			// 未绑定/绑定禁用走专用码 910140 — 首次使用需在首页以账号密码登录建立绑定(index→addPuser, 不经本接口),
 			// 前端凭该码引导用户去绑定页; 与停用账号(110004)区分, 避免误导
+			step = "queryBind";
+
 			WeChatUserBindPO bindPO = weChatUserBindDao.queryEnabledWeChatUserBind(unionId);
 
 			if (bindPO == null || bindPO.getUserId() == null) {
 				recordLoginFail("wxapp:unbound", ip, unionId, 910140, "微信账号未绑定");
 				throw new FLException(910140, "微信账号未绑定,请先在首页使用账号密码登录完成绑定");
 			}
+
+			step = "queryUser";
 
 			UserPO userPO = userDao.queryUserByUserId(bindPO.getUserId());
 
@@ -310,11 +324,15 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
+			step = "issueToken";
+
 			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), new Date().getTime(), true, userPO.getCompany(), userPO.getFreedom());
 
 			String token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_MINI_INT, ip, userAgent);
 
 			// 免登审计(消除小程序免登无登录日志盲区)
+			step = "recordLogin";
+
 			LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), ip, DateUtil.getDateToTimestamp(new Date()));
 			loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WXAPP);
 			loginLogVO.setCompanyId(userPO.getCompany());
@@ -323,13 +341,40 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 			return token;
 
 		} catch (FLException e) {
+			// 失败审计(recordLogin 参与本事务)若内部异常会置全局 rollback-only, 此时 noRollbackFor 照常提交将抛
+			// UnexpectedRollbackException → Action 兜底 110000, 业务码(910140/110004)丢失; 改标本地回滚, 静默回滚并保留业务码
+			org.springframework.transaction.TransactionStatus status = TransactionAspectSupport.currentTransactionStatus();
+
+			if (status.isRollbackOnly()) {
+				status.setRollbackOnly();
+			}
+
 			throw e;
 		} catch (Exception e) {
+			// 显式标记本地回滚: 参与事务(issue/recordLogin)抛异常已置全局 rollback-only, 不标本地回滚则提交时抛
+			// UnexpectedRollbackException, 越过本方法的错误码映射在 Action 兜底成 110000
 			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-			log.error("loginByCode failed", e);
-			throw new FLException(110000, "系统繁忙,请稍后重试");
+			log.error("loginByCode failed step={}", step, e);
+			throw new FLException(stepErrorCode(step), "系统繁忙,请稍后重试(" + step + ")");
 		}
 
+	}
+
+	private static int stepErrorCode(String step) {
+
+		if ("makeSession".equals(step)) {
+			return 910141;
+		} else if ("queryBind".equals(step)) {
+			return 910145;
+		} else if ("queryUser".equals(step)) {
+			return 910146;
+		} else if ("issueToken".equals(step)) {
+			return 910147;
+		} else if ("recordLogin".equals(step)) {
+			return 910148;
+		}
+
+		return 110000;
 	}
 
 	/**
