@@ -50,8 +50,8 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	/** 硬顶: 移动端 30d */
 	private static final long HARD_MOBILE_MILLIS = 30 * 24 * 60 * 60 * 1000L;
 
-	/** 滑动窗口: PC 30min */
-	private static final long SLIDE_PC_MILLIS = 30 * 60 * 1000L;
+	/** 滑动窗口: PC 120min(并行期对齐现网 cookieOvertime 缺省 120, 避免上线即频繁掉线; 收紧另行拍板) */
+	private static final long SLIDE_PC_MILLIS = 120 * 60 * 1000L;
 
 	/** 滑动窗口: 移动端 7d */
 	private static final long SLIDE_MOBILE_MILLIS = 7 * 24 * 60 * 60 * 1000L;

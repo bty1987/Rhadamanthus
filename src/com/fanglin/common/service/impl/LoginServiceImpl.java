@@ -37,6 +37,8 @@ import com.fanglin.system.po.CompanyPO;
 import com.fanglin.utils.FormatUtil;
 import com.fanglin.utils.SystemConfig;
 import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.core.interceptor.AuthResolver;
+import com.fanglin.factory.service.AuthTokenService;
 
 @Service("loginService")
 @Transactional(readOnly = true)
@@ -55,6 +57,29 @@ public class LoginServiceImpl implements LoginService {
 
 	@Autowired
 	private UserDao userDao;
+
+	@Autowired
+	private AuthTokenService authTokenService;
+
+	/**
+	 * 解析调用方当前凭证(双轨): T1- 走令牌表, 其余按老串 authKey 解密。
+	 * T1- 解析结果为 60s 缓存共享对象, 下游会改 company/updateTime, 必须复制一份再用。
+	 */
+	private Authentication parseAuth(String auth) throws Exception {
+
+		if (auth != null && auth.startsWith(AuthResolver.TOKEN_PREFIX)) {
+
+			Authentication resolved = authTokenService.resolve(auth);
+
+			if (resolved == null) {
+				throw new FLException(110005, "登陆超时");
+			}
+
+			return new Authentication(resolved.getAuthenticationStr());
+		}
+
+		return new Authentication(AESHelper.decrypt(auth, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
+	}
 
 	@Override
 	public String requestAuthCode(String userId, String code, String secret) throws FLException {
@@ -159,7 +184,7 @@ public class LoginServiceImpl implements LoginService {
 	public String changeAuthCode(String auth, String company) throws FLException {
 
 		try {
-			Authentication authentication = new Authentication(AESHelper.decrypt(auth, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
+			Authentication authentication = parseAuth(auth);
 
 			CompanyPO companyPO = companyDao.get(FormatUtil.decodeCompany(AESHelper.decrypt(company, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv())));
 
@@ -200,7 +225,7 @@ public class LoginServiceImpl implements LoginService {
 	public String updateAuthCode(String auth, String password) throws FLException {
 
 		try {
-			Authentication authentication = new Authentication(AESHelper.decrypt(auth, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()));
+			Authentication authentication = parseAuth(auth);
 
 			UserPO userPO = userDao.queryUserByUserId(authentication.getUserId());
 

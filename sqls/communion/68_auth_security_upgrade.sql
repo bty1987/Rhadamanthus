@@ -11,7 +11,7 @@
 --   3. 需 communion 库 CREATE/ALTER 权限
 --
 -- 回滚方式:
---   ALTER TABLE communion.operation DROP COLUMN write;  (需先回退新 jar, PO 映射了该列, 回退 jar 后才能删列)
+--   ALTER TABLE communion.operation DROP COLUMN `write`;  (需先回退新 jar, PO 映射了该列, 回退 jar 后才能删列)
 --   DROP TABLE IF EXISTS communion.authtoken / authrevoke / usedsecuritycode;  (新表无存量业务数据, 可直接删)
 --
 -- 验证语句: 见文件尾
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS communion.usedsecuritycode (
 --    MySQL 5.6 无 ADD COLUMN IF NOT EXISTS, 用 information_schema 判存(重复执行安全)
 SET @has_write_col := (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='communion' AND TABLE_NAME='operation' AND COLUMN_NAME='write');
 SET @ddl := IF(@has_write_col = 0,
-  'ALTER TABLE communion.operation ADD COLUMN write TINYINT NOT NULL DEFAULT 1 COMMENT ''写操作标记: 1=写(默认,宁严勿松) 0=只读; authWriteGuard 开启后免检写接口强制要求凭证''',
+  'ALTER TABLE communion.operation ADD COLUMN `write` TINYINT NOT NULL DEFAULT 1 COMMENT ''写操作标记: 1=写(默认,宁严勿松) 0=只读; authWriteGuard 开启后免检写接口强制要求凭证''',
   'SELECT ''column write already exists''');
 PREPARE stmt FROM @ddl;
 EXECUTE stmt;
@@ -69,7 +69,7 @@ DEALLOCATE PREPARE stmt;
 -- 4.1 🔴 只读接口显式标 0(初始化建议值, 按 query/get/page/count/amount 前缀; 人工核对后执行)
 --     🔴 注意: 本条为注释状态, 拦截器守卫由 sysconfig authWriteGuard 控制(默认关),
 --        开启守卫前必须先执行本条把只读接口标 0, 否则全站免检查询被 110005 拒绝
--- UPDATE communion.operation SET write = 0
+-- UPDATE communion.operation SET `write` = 0
 --  WHERE operation LIKE 'query%' OR operation LIKE 'get%' OR operation LIKE 'page%'
 --     OR operation LIKE 'count%' OR operation LIKE 'amount%' OR operation LIKE 'fetch%'
 --     OR operation IN ('queryVode','verifyCode','requestLoginChallenge','current','ping');

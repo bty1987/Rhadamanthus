@@ -123,11 +123,19 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 			if (operationVO.getThrough() != null && operationVO.getThrough() == OperationPO.THROUGH_PASS_INT) {
 
+				// 先尽力解析凭证再执行业务: 业务侧 queryUserId() 依赖 FL_AUTH, T1- 令牌无法在 BaseAction 兜底解密;
+				// PASS 通道不因凭证问题拦截(解析异常吞掉, 与改造前一致)
+				Authentication authentication = null;
+
+				try {
+					authentication = resolveAuthentication(request);
+				} catch (Exception e) {
+					logger.warn("pass-through auth resolve failed action={}", actionName, e);
+				}
+
 				String result = invocation.invoke();
 
 				// P2a(2026-12-03): 统一解析(AuthResolver, T1-/老串双轨+authKey 域), PASS 通道只做尽力补种
-				Authentication authentication = resolveAuthentication(request);
-
 				if (authentication == null) return result;
 
 				if (authentication.getUserId() != null && authentication.getRoleId() != null) {

@@ -180,7 +180,7 @@ public class OperationPO implements java.io.Serializable {
 		this.type = type;
 	}
 
-	@Column(name = "write")
+	@Column(name = "`write`") // write 为 MySQL 保留字, 反引号令 Hibernate 生成 SQL 时加引号
 	public short getWrite() {
 		return write;
 	}

@@ -286,7 +286,9 @@ public class LoginAction extends BaseListAction {
 
 			authentication = authTokenService.issue(authenticationUtil, mobile ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT, ip, userAgent);
 
-			CookieUtil.addCookie(response, Constant.COOKIE_AUTHENTICATION, authentication, mobile ? 30 * 24 * 60 * 60 : 12 * 60 * 60, true);
+			// 并行期 httpOnly=false: 前端(login.js 写 Cookie / index.html 读 window.authentication / nw.js 初始化)依赖 JS 可读写同名 Cookie,
+			// HttpOnly 会使 JS 写入被浏览器拒绝、读取为空; 令牌本身已随 JSON 返回给 JS, HttpOnly 增益有限。P4 前端 Header 化后再开启
+			CookieUtil.addCookie(response, Constant.COOKIE_AUTHENTICATION, authentication, mobile ? 30 * 24 * 60 * 60 : 12 * 60 * 60, false);
 
 			// Phase 8: 原子化写入成功日志（同时写 successFlag=1 和 resultState=0）
 			loginLogVO.setCompanyId(Integer.parseInt(user.getCompanys()));
