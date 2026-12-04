@@ -95,8 +95,10 @@ public class A20251113ServiceImpl implements A20251113Service {
 		}
 	}
 
+	// 写事务: 类级 readOnly, T1- 签发与登录审计必须在写事务内
 	@Override
-	public String exchangeAuthCode(String osstoken) throws FLException {
+	@Transactional(rollbackFor = Exception.class)
+	public String exchangeAuthCode(String osstoken, String loginIp, String userAgent) throws FLException {
 
 		try {
 
@@ -112,11 +114,12 @@ public class A20251113ServiceImpl implements A20251113Service {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
-			if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
+			if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
-			return buildAuthentication(userPO);
+			// 2026-12-04 SSO 回跳(含 SSO 页企微扫码)切 T1-: 取代老格式 AES 自包含串
+			return issueToken(userPO, loginIp, userAgent, LoginLogPO.OPERATETYPE_SSO);
 
 		} catch (FLException e) {
 			throw e;
@@ -180,7 +183,31 @@ public class A20251113ServiceImpl implements A20251113Service {
 		}
 	}
 
-	// 按用户信息签发 ERP 会话票据(AES 密文), 供各授权码换票路径复用
+	/**
+	 * 服务端签发 T1-(CLIENT_H5) + 免登成功审计; 调用方须处于写事务
+	 */
+	private String issueToken(UserPO userPO, String loginIp, String userAgent, String operateType) throws FLException {
+
+		Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), new Date().getTime(), true, userPO.getCompany(), userPO.getFreedom());
+
+		String token;
+
+		try {
+			token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_H5_INT, loginIp, userAgent);
+		} catch (Exception e) {
+			logger.error("issue T1- failed uid={}", userPO.getUserId(), e);
+			throw new FLException(110000, "系统繁忙,请稍后重试");
+		}
+
+		LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), loginIp == null ? "" : loginIp, DateUtil.getDateToTimestamp(new Date()));
+		loginLogVO.setOperateType(operateType);
+		loginLogVO.setCompanyId(userPO.getCompany());
+		loginLogService.recordLogin(loginLogVO, true, null, null);
+
+		return token;
+	}
+
+	// 按用户信息签发 ERP 会话票据(AES 密文); 仅 exchangeAuthCodeForToken(外部中台对接)仍在用, 其余已切 T1-
 	private String buildAuthentication(UserPO userPO) throws FLException {
 
 		Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), (new Date()).getTime(), true, userPO.getCompany(), userPO.getFreedom());

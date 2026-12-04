@@ -47,6 +47,8 @@ public class LoginLogPO implements Serializable {
 	public static final String OPERATETYPE_WECOM = "WECOM";
 	/** 微信小程序免登一步签发 T1-（loginByWeChatCode） */
 	public static final String OPERATETYPE_WXAPP = "WXAPP";
+	/** SSO 回跳换票一步签发 T1-（exchangeAuthCode，含 SSO 页企微扫码） */
+	public static final String OPERATETYPE_SSO = "SSO";
 
 	private long llId;
 

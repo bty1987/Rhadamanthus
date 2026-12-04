@@ -56,7 +56,7 @@ public class A20251113Action extends BaseListAction {
 	@Action(value = "exchangeAuthCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String exchangeAuthCode() throws FLException {
 
-		osstoken = a20251113Service.exchangeAuthCode(osstoken);
+		osstoken = a20251113Service.exchangeAuthCode(osstoken, IPUtil.getIpAddr(request), request.getHeader("User-Agent"));
 
 		return SUCCESS;
 	}

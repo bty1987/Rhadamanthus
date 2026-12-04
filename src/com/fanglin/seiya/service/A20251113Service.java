@@ -6,7 +6,11 @@ public interface A20251113Service {
 
 	public String registAuthCode(String osstoken) throws FLException;
 
-	public String exchangeAuthCode(String osstoken) throws FLException;
+	/**
+	 * SSO 回跳换票(dlogin ssoToken, 含 SSO 页企微扫码): 解 ssoToken 取工号→在职校验→服务端签发 T1-(CLIENT_H5)+SSO 审计
+	 * 2026-12-04 由老格式 AES 自包含串切 T1-(可吊销/改密即踢)
+	 */
+	public String exchangeAuthCode(String osstoken, String loginIp, String userAgent) throws FLException;
 
 	public String exchangeAuthCodeForToken(String accessToken, String userId) throws FLException;
 
