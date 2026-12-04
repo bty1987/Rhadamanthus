@@ -22,6 +22,7 @@ import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.vo.Authentication;
 import com.fanglin.utils.IPUtil;
 import com.fanglin.utils.LogUtils;
 import com.fanglin.wechat.service.WeChatAppService;
