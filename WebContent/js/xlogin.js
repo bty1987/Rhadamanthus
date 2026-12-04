@@ -861,7 +861,8 @@ jQuery(function($) {
                     }, 3000);
 
                 } else {
-                    showLoginFailure('登录认证失败，响应数据无效');
+                    // 展示服务端原因(如 110004 停用/110032 未匹配员工/110000), 便于定位
+                    showLoginFailure((response && response.errorMsg) ? response.errorMsg : '登录认证失败，响应数据无效');
                 }
             },
             error: function(xhr, status, error) {

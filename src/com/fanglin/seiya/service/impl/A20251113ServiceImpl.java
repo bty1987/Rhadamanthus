@@ -253,7 +253,10 @@ public class A20251113ServiceImpl implements A20251113Service {
 		return response.getString("data");
 	}
 
+	// 写事务(2026-12-04 修复): 类级 readOnly=true 时 authtoken 签发与登录审计会并入只读事务 —
+	// 连接被置只读(MySQL 拒写 / Hibernate 不提交), 签发失败返回 110000、domain 为空, 前端停在"登录认证失败"不跳转
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public String stateAuthCode(String socialCode, String socialState, String loginIp, String userAgent) throws FLException {
 
 		SystemConfigPO ssourl = systemConfigDao.querySystemConfig("SSO_URL_STR");
