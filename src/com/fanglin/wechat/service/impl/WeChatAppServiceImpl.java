@@ -30,7 +30,6 @@ import com.fanglin.wechat.dao.WeChatAppSessionDao;
 import com.fanglin.wechat.dao.WeChatOpenUnionDao;
 import com.fanglin.wechat.dao.WeChatUserBindDao;
 import com.fanglin.wechat.po.WeChatUserBindPO;
-import com.fanglin.wechat.po.WeChatUserBindPO;
 import com.fanglin.wechat.po.WeChatAppSessionPO;
 import com.fanglin.wechat.po.WeChatOpenUnionPO;
 import com.fanglin.wechat.service.WeChatAccessTokenService;
@@ -52,6 +51,7 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.fanglin.utils.DateUtil;
 
@@ -63,6 +63,21 @@ import com.fanglin.utils.DateUtil;
 public class WeChatAppServiceImpl implements WeChatAppService {
 
 	private static final Logger log = LoggerFactory.getLogger(WeChatAppServiceImpl.class);
+
+	/** 小程序 stable_token 进程内缓存(按公司); stable_token 普通模式各节点取到同一枚, 不会互相顶掉 */
+	private static final Map<Integer, CachedToken> MINI_TOKEN_CACHE = new ConcurrentHashMap<Integer, CachedToken>();
+
+	private static final class CachedToken {
+
+		private final String token;
+
+		private final long expireAt;
+
+		private CachedToken(String token, long expireAt) {
+			this.token = token;
+			this.expireAt = expireAt;
+		}
+	}
 
 	@Autowired
 	private WeChatAccessTokenService accessTokenService;
@@ -377,6 +392,10 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 			return 910147;
 		} else if ("recordLogin".equals(step)) {
 			return 910148;
+		} else if ("consumeBind".equals(step)) {
+			return 910152;
+		} else if ("savePuser".equals(step)) {
+			return 910153;
 		}
 
 		return 110000;
@@ -398,7 +417,7 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 	}
 
 	@Override
-	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
+	@Transactional(rollbackFor = Exception.class)
 	public String createBindTokenImage(String userId, int companyId, String ip) throws FLException {
 
 		// 在职校验(绑定授权对象必须是在编员工)
@@ -408,32 +427,29 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 			throw new FLException(110004, "该用户不能登陆系统");
 		}
 
-		// 签发一次性绑定令牌(30分钟, 服务端落 SHA-256, 客户端不可指定 userId)
+		// 签发一次性绑定令牌(5分钟, 服务端落 SHA-256, 客户端不可指定 userId)
 		String bindToken;
 
 		try {
 			bindToken = bindTokenService.create(userId, ip);
+		} catch (FLException e) {
+			throw e;
 		} catch (Exception e) {
 			log.error("createBindToken failed uid={}", userId, e);
 			throw new FLException(110000, "系统繁忙,请稍后重试");
 		}
 
-		// 调微信生成小程序码(scene=bindToken), 失败则回收令牌并明确报错
-		String imageBase64;
-
+		// 调微信生成小程序码(scene=bindToken); 任何失败都抛出, 整个事务回滚, 令牌行不落库, 无需另行回收
+		// 日志只记工号, 不记 bindToken 原文(原文即授权凭证)
 		try {
-			imageBase64 = getWxaCodeBase64(bindToken, FormatUtil.encodeCompany(companyId));
+			return getWxaCodeBase64(bindToken, companyId);
+		} catch (FLException e) {
+			log.error("getWxaCode failed uid={} code={} msg={}", userId, e.getCode(), e.getErrorMessage());
+			throw e;
 		} catch (Exception e) {
-			log.error("getWxaCode failed bindToken={}", bindToken, e);
-			try {
-				bindTokenService.recycle(bindToken);
-			} catch (Exception recycleError) {
-				log.warn("recycle bindToken failed", recycleError);
-			}
-			throw new FLException(110000, "系统繁忙,请稍后重试");
+			log.error("getWxaCode failed uid={}", userId, e);
+			throw new FLException(910154, "生成小程序码失败,请稍后重试");
 		}
-
-		return imageBase64;
 	}
 
 	@Override
@@ -467,17 +483,21 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
-			// 写 puser 绑定(unionId↔userId, 已绑定则幂等校验一致)
+			// 写 puser 绑定: 本微信已启用绑定到其他工号则拒绝;
+			// 一个工号只保留一个绑定 — 先按工号删除旧绑定再写入(与 addUserBind 同口径), 防止被旁人扫码后悄悄多出一个长期免登的微信
 			step = "savePuser";
 
-			WeChatUserBindPO exists = weChatUserBindDao.queryWeChatUserBind(unionId);
+			WeChatUserBindPO exists = weChatUserBindDao.queryEnabledWeChatUserBind(unionId);
 
-			if (exists == null) {
-				weChatUserBindDao.save(new WeChatUserBindPO(unionId, userId));
-			} else if (!userId.equals(exists.getUserId())) {
+			if (exists != null && !userId.equals(exists.getUserId())) {
 				recordLoginFail(userId, loginIp, unionId, 910151, "该微信已绑定其他工号");
 				throw new FLException(910151, "该微信已绑定其他工号");
 			}
+
+			weChatUserBindDao.deleteWeChatUserBind(userId);
+			weChatUserBindDao.save(new WeChatUserBindPO(unionId, userId));
+
+			log.info("puser bind by token uid={} unionId=...{}", userId, unionId.length() > 8 ? unionId.substring(unionId.length() - 8) : unionId);
 
 			// 签发小程序 T1-
 			step = "issueToken";
@@ -517,10 +537,94 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 
 	/**
 	 * 调微信 getwxacodeunlimit 生成小程序码(POST JSON, 成功响应为图片字节, 失败为 JSON)
+	 * access_token 用小程序自身的 stable_token(WECHAT_APPID_1/SECRET_1), 不用 hades.waccesstoken(不分应用类型, 可能是公众号的)
 	 */
-	private String getWxaCodeBase64(String scene, String company) throws Exception {
+	private String getWxaCodeBase64(String scene, int companyId) throws Exception {
 
-		String accessToken = accessTokenService.queryAccessToken(company).getAccesstoken();
+		String accessToken = queryMiniStableToken(companyId);
+
+		String url = String.format(WeChatApi.WAAPI_GET_WXA_CODE_UNLIMIT_STR, apiBase(), accessToken);
+
+		JSONObject body = new JSONObject();
+		body.put("page", "pages/index/index");
+		body.put("scene", scene);
+		body.put("width", 280);
+		body.put("check_path", false);
+
+		byte[] image = postJson(url, body.toJSONString());
+
+		// 失败响应为 JSON(以 { 开头), 成功为图片二进制
+		if (image.length == 0 || image[0] == '{') {
+
+			JSONObject error = image.length == 0 ? new JSONObject() : JSONObject.parseObject(new String(image, "UTF-8"));
+			Integer errcode = error.getInteger("errcode");
+
+			// 令牌失效(40001 无效 / 42001 过期)时丢弃缓存, 下次重新获取
+			if (errcode != null && (errcode == 40001 || errcode == 42001)) {
+				MINI_TOKEN_CACHE.remove(companyId);
+			}
+
+			log.error("getWxaCode error company={} errcode={} errmsg={}", companyId, errcode, error.getString("errmsg"));
+			throw new FLException(910154, "生成小程序码失败,请稍后重试");
+		}
+
+		return Base64.encodeBase64String(image);
+	}
+
+	/**
+	 * 小程序 stable_token(cgi-bin/stable_token, force_refresh=false):
+	 * 与 cgi-bin/token 获取的凭证相互隔离, 不会顶掉外部系统正在用的 access_token; 多节点各自获取得到同一枚
+	 */
+	private String queryMiniStableToken(int companyId) throws Exception {
+
+		long now = System.currentTimeMillis();
+
+		CachedToken cached = MINI_TOKEN_CACHE.get(companyId);
+
+		if (cached != null && cached.expireAt > now) {
+			return cached.token;
+		}
+
+		SystemConfigPO appid = systemConfigDao.querySystemConfig("WECHAT_APPID_1", companyId);
+		SystemConfigPO appsecret = systemConfigDao.querySystemConfig("WECHAT_SECRET_1", companyId);
+
+		if (appid == null || appsecret == null || appid.getValue() == null || appsecret.getValue() == null) {
+			log.error("wechat mini config missing: company={} hasAppid={} hasSecret={}", companyId, appid != null, appsecret != null);
+			throw new FLException(910142, "小程序配置缺失,请检查 WECHAT_APPID_1/WECHAT_SECRET_1");
+		}
+
+		JSONObject body = new JSONObject();
+		body.put("grant_type", "client_credential");
+		body.put("appid", appid.getValue());
+		body.put("secret", appsecret.getValue());
+		body.put("force_refresh", false);
+
+		// 不走 HttpHelper: 其成功响应(无 errcode)也会整段打日志, 会把 access_token 写进日志
+		byte[] raw = postJson(String.format(WeChatApi.WXAPI_GET_STABLE_TOKEN_STR, apiBase()), body.toJSONString());
+
+		JSONObject response = raw.length == 0 ? new JSONObject() : JSONObject.parseObject(new String(raw, "UTF-8"));
+
+		String token = response.getString("access_token");
+
+		if (token == null) {
+			log.error("stable_token failed company={} errcode={} errmsg={}", companyId, response.get("errcode"), response.get("errmsg"));
+			throw new FLException(910154, "生成小程序码失败,请稍后重试");
+		}
+
+		long expiresIn = response.getLongValue("expires_in");
+
+		if (expiresIn <= 0) expiresIn = 7200;
+
+		// 提前 5 分钟过期, 留出刷新余量
+		MINI_TOKEN_CACHE.put(companyId, new CachedToken(token, now + Math.max(60L, expiresIn - 300L) * 1000L));
+
+		return token;
+	}
+
+	/**
+	 * 微信 API 根地址(去掉结尾斜杠, 避免拼出 //cgi-bin 之类的双斜杠)
+	 */
+	private String apiBase() throws FLException {
 
 		SystemConfigPO wapi = systemConfigDao.querySystemConfig("WECHAT_WXAPI_PATH_STR");
 
@@ -528,46 +632,62 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 			throw new FLException(910142, "小程序配置缺失,请检查 WECHAT_WXAPI_PATH_STR");
 		}
 
-		String url = String.format(WeChatApi.WAAPI_GET_WXA_CODE_UNLIMIT_STR, wapi.getValue(), accessToken);
+		String base = wapi.getValue().trim();
 
-		java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+		while (base.endsWith("/")) {
+			base = base.substring(0, base.length() - 1);
+		}
+
+		return base;
+	}
+
+	/**
+	 * POST JSON 并读回原始字节; 非 200 抛异常(异常信息不含 URL, URL 里带 access_token)
+	 */
+	private static byte[] postJson(String url, String body) throws Exception {
 
 		java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-		conn.setRequestMethod("POST");
-		conn.setDoOutput(true);
-		conn.setConnectTimeout(10000);
-		conn.setReadTimeout(15000);
-		conn.setRequestProperty("Content-Type", "application/json");
 
-		String body = String.format("{\"page\":\"pages/index/index\",\"scene\":\"%s\",\"width\":280,\"check_path\":false}", scene.replace("\\", "\\\\"));
+		try {
+			conn.setRequestMethod("POST");
+			conn.setDoOutput(true);
+			conn.setConnectTimeout(10000);
+			conn.setReadTimeout(15000);
+			conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
 
-		java.io.OutputStream os = conn.getOutputStream();
-		os.write(body.getBytes("UTF-8"));
-		os.flush();
-		os.close();
+			java.io.OutputStream os = conn.getOutputStream();
 
-		java.io.InputStream in = conn.getInputStream();
+			try {
+				os.write(body.getBytes("UTF-8"));
+				os.flush();
+			} finally {
+				os.close();
+			}
 
-		byte[] buffer = new byte[4096];
-		int len;
+			int status = conn.getResponseCode();
 
-		while ((len = in.read(buffer)) != -1) {
-			out.write(buffer, 0, len);
+			if (status != 200) {
+				throw new java.io.IOException("wechat http status " + status);
+			}
+
+			java.io.InputStream in = conn.getInputStream();
+			java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+
+			try {
+				byte[] buffer = new byte[4096];
+				int len;
+
+				while ((len = in.read(buffer)) != -1) {
+					out.write(buffer, 0, len);
+				}
+			} finally {
+				in.close();
+			}
+
+			return out.toByteArray();
+		} finally {
+			conn.disconnect();
 		}
-
-		in.close();
-		conn.disconnect();
-
-		byte[] image = out.toByteArray();
-
-		// 失败响应为 JSON(以 { 开头), 成功为图片二进制
-		if (image.length > 0 && image[0] == '{') {
-			String error = new String(image, "UTF-8");
-			log.error("getWxaCode error response: {}", error);
-			throw new FLException(110000, "系统繁忙,请稍后重试");
-		}
-
-		return org.apache.commons.codec.binary.Base64.encodeBase64String(image);
 	}
 
 	@Override

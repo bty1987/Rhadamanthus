@@ -10,6 +10,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.http.HttpEntity;
@@ -50,6 +51,20 @@ public class HttpHelper {
 
 	private static final String RESPONSE_PRINT_EXCEPTION_STR = "request url=%s, exception, msg=%s";
 
+	/** 日志脱敏: URL 查询串里的凭证参数(微信 secret/access_token/js_code, 企微 corpsecret 等) */
+	private static final Pattern SENSITIVE_QUERY = Pattern.compile("(?i)([?&](?:secret|appsecret|corpsecret|access_token|js_code|code|ticket|signature|sign)=)[^&#]*");
+
+	/** 日志脱敏: 响应 JSON 里的会话/令牌字段 */
+	private static final Pattern SENSITIVE_JSON = Pattern.compile("(?i)(\"(?:session_key|access_token|refresh_token|ticket|secret|accessToken|unionid|openid)\"\\s*:\\s*\")[^\"]*");
+
+	static String maskUrl(String url) {
+		return url == null ? null : SENSITIVE_QUERY.matcher(url).replaceAll("$1***");
+	}
+
+	static String maskBody(String body) {
+		return body == null ? null : SENSITIVE_JSON.matcher(body).replaceAll("$1***");
+	}
+
 	public static final Logger logger = LoggerFactory.getLogger(HttpHelper.class);
 
 	public static JSONObject httpGet(String url) {
@@ -63,7 +78,7 @@ public class HttpHelper {
 			response = httpClient.execute(httpGet, new BasicHttpContext());
 
 			if (response.getStatusLine().getStatusCode() != RESPONSE_CODE_SUCCESS_INT) {
-				logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), url));
+				logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), maskUrl(url)));
 				return null;
 			}
 
@@ -78,19 +93,19 @@ public class HttpHelper {
 				Integer errorCode = result.getInteger("errorCode");
 
 				if ((errcode == null || errcode != RESPONSE_ERRCODE_SUCCESS_INT) && (errorCode == null || errorCode != RESPONSE_ERRCODE_SUCCESS_INT)) {
-					logger.error(String.format(RESPONSE_PRINT_FAIL_STR, url, resultStr));
+					logger.error(String.format(RESPONSE_PRINT_FAIL_STR, maskUrl(url), maskBody(resultStr)));
 				}
 
 				return result;
 			}
 		} catch (IOException e) {
-			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 		} finally {
 			if (response != null) {
 				try {
 					response.close();
 				} catch (IOException e) {
-					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 				}
 			}
 		}
@@ -162,7 +177,7 @@ public class HttpHelper {
 			response = httpClient.execute(httpPost, new BasicHttpContext());
 
 			if (response.getStatusLine().getStatusCode() != RESPONSE_CODE_SUCCESS_INT) {
-				logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), url));
+				logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), maskUrl(url)));
 				return null;
 			}
 
@@ -177,19 +192,19 @@ public class HttpHelper {
 				Integer errorCode = result.getInteger("errorCode");
 
 				if ((errcode == null || errcode != RESPONSE_ERRCODE_SUCCESS_INT) && (errorCode == null || errorCode != RESPONSE_ERRCODE_SUCCESS_INT)) {
-					logger.error(String.format(RESPONSE_PRINT_FAIL_STR, url, resultStr));
+					logger.error(String.format(RESPONSE_PRINT_FAIL_STR, maskUrl(url), maskBody(resultStr)));
 				}
 
 				return result;
 			}
 		} catch (IOException e) {
-			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 		} finally {
 			if (response != null) {
 				try {
 					response.close();
 				} catch (IOException e) {
-					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 				}
 			}
 		}
@@ -211,7 +226,7 @@ public class HttpHelper {
 			response = httpClient.execute(httpPost, new BasicHttpContext());
 
 			if (response.getStatusLine().getStatusCode() != RESPONSE_CODE_SUCCESS_INT) {
-				logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), url));
+				logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), maskUrl(url)));
 				return null;
 			}
 			HttpEntity entity = response.getEntity();
@@ -222,17 +237,17 @@ public class HttpHelper {
 				if (result.getInteger("errcode") == RESPONSE_ERRCODE_SUCCESS_INT) {
 					return result;
 				} else {
-					logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), url));
+					logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), maskUrl(url)));
 				}
 			}
 		} catch (IOException e) {
-			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 		} finally {
 			if (response != null) {
 				try {
 					response.close();
 				} catch (IOException e) {
-					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 				}
 			}
 		}
@@ -257,7 +272,7 @@ public class HttpHelper {
 				URI downloadUrl = locations.getAll().get(0);
 				String filename = downloadUrl.toURL().getFile();
 
-				logger.info("downloadUrl=" + downloadUrl);
+				logger.info("downloadUrl=" + maskUrl(String.valueOf(downloadUrl)));
 
 				File downloadFile = new File(fileDir + File.separator + filename);
 				FileUtils.writeByteArrayToFile(downloadFile, EntityUtils.toByteArray(response.getEntity()));
@@ -268,7 +283,7 @@ public class HttpHelper {
 				return obj;
 			} else {
 				if (response.getStatusLine().getStatusCode() != RESPONSE_CODE_SUCCESS_INT) {
-					logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), url));
+					logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), maskUrl(url)));
 					return null;
 				}
 				HttpEntity entity = response.getEntity();
@@ -279,18 +294,18 @@ public class HttpHelper {
 					if (result.getInteger("errcode") == RESPONSE_ERRCODE_SUCCESS_INT) {
 						return result;
 					} else {
-						logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), url));
+						logger.error(String.format(RESPONSE_PRINT_ISSUES_STR, response.getStatusLine().getStatusCode(), maskUrl(url)));
 					}
 				}
 			}
 		} catch (IOException e) {
-			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+			logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 		} finally {
 			if (response != null) {
 				try {
 					response.close();
 				} catch (IOException e) {
-					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, url, e.getMessage()));
+					logger.error(String.format(RESPONSE_PRINT_EXCEPTION_STR, maskUrl(url), e.getMessage()));
 				}
 			}
 		}

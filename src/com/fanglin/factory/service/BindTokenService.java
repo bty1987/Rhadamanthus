@@ -14,7 +14,7 @@ package com.fanglin.factory.service;
 public interface BindTokenService {
 
 	/**
-	 * 为当前登录用户签发一次性绑定令牌(22 字符 base64url, TTL 30 分钟, 一次性)
+	 * 为当前登录用户签发一次性绑定令牌(22 字符 base64url, TTL 5 分钟, 一次性)
 	 *
 	 * @param userId 已认证的工号(由服务端登录态取, 客户端不可指定)
 	 * @param ip     签发IP(审计)
@@ -28,10 +28,5 @@ public interface BindTokenService {
 	 * @return 令牌关联的工号; 令牌无效时抛 910150
 	 */
 	String consume(String token) throws Exception;
-
-	/**
-	 * 回收令牌(生成小程序码失败等场景), 按原文删除
-	 */
-	void recycle(String token) throws Exception;
 
 }

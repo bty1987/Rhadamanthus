@@ -100,8 +100,8 @@ public interface WeChatAppService {
 
 	/**
 	 * 生成小程序绑定码图片(2026-12-04 扫码绑定方案):
-	 * 为当前登录用户签发一次性 bindToken(30分钟, 一次性) 并调微信 getwxacodeunlimit 生成小程序码,
-	 * scene 携带 bindToken — 员工微信扫码 → bindByToken 完成绑定并免登
+	 * 为当前登录用户签发一次性 bindToken(5分钟, 一次性) 并调微信 getwxacodeunlimit 生成小程序码,
+	 * scene 携带 bindToken — 员工微信扫码 → bindByWeChatCodeToken 完成绑定并免登
 	 *
 	 * @param userId    已认证工号(登录态解析)
 	 * @param companyId 公司ID
@@ -112,8 +112,8 @@ public interface WeChatAppService {
 
 	/**
 	 * 扫码绑定+一步登录(2026-12-04):
-	 * wx.login code → unionId; bindToken 校验(一次性/30分钟) → 取关联工号
-	 * → 在职校验 → 写 hades.puser 绑定 → 签发小程序 T1-
+	 * wx.login code → unionId; bindToken 校验(一次性/5分钟) → 取关联工号
+	 * → 在职校验 → 写 hades.puser 绑定(一个工号只保留一个绑定) → 签发小程序 T1-
 	 *
 	 * @param code      wx.login 一次性凭证
 	 * @param bindToken PC 端生成的一次性绑定令牌(scene 携带)

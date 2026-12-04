@@ -1297,6 +1297,72 @@ $(function() {
         $('li', 'ul.nav-list').removeClass('open').removeClass('active');
         $('ul.nav-list li').first().addClass('active');
     }
+    // 扫码绑定微信小程序: 服务端按当前登录态签发一次性绑定码(5分钟), 返回以其为 scene 的小程序码;
+    // 员工用自己的微信扫码 → 小程序完成 unionId↔工号 绑定并免登。码等同授权凭证, 不要截图转发
+    var BIND_TTL_SECONDS = 300;
+    var bindTimer = null;
+
+    function openBindWxApp() {
+
+        com.post(api.common.createBindToken, {}, function(res) {
+
+            if (!res.imageBase64) return;
+
+            if (bindTimer) {
+                clearInterval(bindTimer);
+                bindTimer = null;
+            }
+
+            var remain = BIND_TTL_SECONDS;
+
+            var content = '<div style="padding:16px 24px;text-align:center;">'
+                + '<img id="bindWxAppImg" style="width:220px;height:220px;" src="data:image/png;base64,' + res.imageBase64 + '">'
+                + '<div style="margin-top:10px;">请用<b>本人微信</b>扫码完成绑定，<span id="bindWxAppRemain">' + remain + '</span> 秒后失效</div>'
+                + '<div style="margin-top:6px;color:#d15b47;">绑定码仅限本人使用，请勿截图或转发；重新绑定会替换该工号原有的微信</div>'
+                + '</div>';
+
+            var index = layer.open({
+                type: 1,
+                title: '绑定微信小程序',
+                area: ['360px', 'auto'],
+                content: content,
+                btn: ['刷新', '关闭'],
+                yes: function(i) {
+                    layer.close(i);
+                    openBindWxApp();
+                },
+                end: function() {
+                    if (bindTimer) {
+                        clearInterval(bindTimer);
+                        bindTimer = null;
+                    }
+                }
+            });
+
+            bindTimer = setInterval(function() {
+
+                remain--;
+
+                if (remain <= 0) {
+                    clearInterval(bindTimer);
+                    bindTimer = null;
+                    $('#bindWxAppImg').css('opacity', 0.15);
+                    $('#bindWxAppRemain').closest('div').html('绑定码已失效，请点击“刷新”重新生成');
+                    return;
+                }
+
+                $('#bindWxAppRemain').text(remain);
+            }, 1000);
+        });
+    }
+
+    $("#bindWxApp").on("click", function(e) {
+
+        openBindWxApp();
+
+        return false;
+    });
+
     // 生成二维码
     $('#qrcode').qrcode({
         render: "canvas", // 也可以替换为table

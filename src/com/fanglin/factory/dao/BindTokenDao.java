@@ -22,18 +22,13 @@ public interface BindTokenDao extends Dao<BindTokenPO> {
 	BindTokenPO queryUsable(String token);
 
 	/**
-	 * 标记已使用
+	 * 标记已使用(条件更新 usedFlag=0 → 1), 返回影响行数; 并发消费只有一方得到 1
 	 */
-	void markUsed(String token);
+	int markUsed(String token);
 
 	/**
 	 * 清理过期令牌
 	 */
 	void deleteExpired(long expireBefore);
-
-	/**
-	 * 按 token hash 删除
-	 */
-	void deleteByToken(String tokenHash);
 
 }

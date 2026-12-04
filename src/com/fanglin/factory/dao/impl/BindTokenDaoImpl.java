@@ -38,11 +38,13 @@ public class BindTokenDaoImpl extends DaoImpl<BindTokenPO> implements BindTokenD
 	}
 
 	@Override
-	public void markUsed(String token) {
+	public int markUsed(String token) {
 
-		String hql = "update BindTokenPO set usedFlag = 1, usedTime = :usedTime where token = :token and usedFlag = 0";
+		String hql = "update BindTokenPO set usedFlag = 1, usedTime = :usedTime where token = :token and usedFlag = 0 and expireTime > :now";
 
-		session().createQuery(hql).setLong("usedTime", new Date().getTime()).setString("token", token).executeUpdate();
+		long now = new Date().getTime();
+
+		return session().createQuery(hql).setLong("usedTime", now).setString("token", token).setLong("now", now).executeUpdate();
 	}
 
 	@Override
@@ -51,14 +53,6 @@ public class BindTokenDaoImpl extends DaoImpl<BindTokenPO> implements BindTokenD
 		String hql = "delete BindTokenPO where expireTime < :expireTime";
 
 		session().createQuery(hql).setLong("expireTime", expireBefore).executeUpdate();
-	}
-
-	@Override
-	public void deleteByToken(String tokenHash) {
-
-		String hql = "delete BindTokenPO where tokenHash = :tokenHash";
-
-		session().createQuery(hql).setString("tokenHash", tokenHash).executeUpdate();
 	}
 
 }

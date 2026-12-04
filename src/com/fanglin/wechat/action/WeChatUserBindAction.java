@@ -19,12 +19,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseListAction;
+import com.fanglin.core.interceptor.FLException;
 import com.fanglin.wechat.service.WeChatUserBindService;
 import com.fanglin.wechat.vo.WeChatUserBindVO;
 
 /**
  * 微信用户绑定控制器
  * 用于管理微信用户与系统用户的绑定关系
+ *
+ * 2026-12-04 安全收口: hades.puser 现为 loginByWeChatCode 签发令牌的唯一依据,
+ * 三个接口一律要求登录态, 工号只取服务端登录态(忽略客户端传入的 userId), 只能查/绑/解 自己的绑定;
+ * 否则任何人可把自己的微信绑到任意工号上, 再用 loginByWeChatCode 免登冒充。
+ * 新绑定请走 createBindToken → bindByWeChatCodeToken(unionId 由微信 code 换得, 不信任客户端)。
  */
 @ParentPackage("base")
 @Namespace("/")
@@ -48,9 +54,18 @@ public class WeChatUserBindAction extends BaseListAction {
 	@Action(value = "queryWeChatUserBind", results = {
 			@Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) },
 			params = { "contentType", "text/html" })
-	public String queryUserBind() {
+	public String queryUserBind() throws FLException {
+
+		String userId = authentication().getUserId();
+
+		if (userBindVO == null) return SUCCESS;
 
 		userBindVO = weChatUserBindService.queryUserBind(userBindVO);
+
+		// 只回显本人的绑定, 不暴露 unionId → 他人工号 的映射
+		if (userBindVO.getUserId() != null && !userBindVO.getUserId().equals(userId)) {
+			userBindVO.setUserId(null);
+		}
 
 		return SUCCESS;
 	}
@@ -62,7 +77,16 @@ public class WeChatUserBindAction extends BaseListAction {
 	@Action(value = "addWeChatUserBind", results = {
 			@Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) },
 			params = { "contentType", "text/html" })
-	public String addUserBind() {
+	public String addUserBind() throws FLException {
+
+		String userId = authentication().getUserId();
+
+		if (userBindVO == null || userBindVO.getUnionId() == null || userBindVO.getUnionId().isEmpty()) {
+			throw new FLException(910155, "缺少微信标识");
+		}
+
+		// 工号以登录态为准, 客户端传入的 userId 一律覆盖
+		userBindVO.setUserId(userId);
 
 		weChatUserBindService.addUserBind(userBindVO);
 
@@ -76,7 +100,14 @@ public class WeChatUserBindAction extends BaseListAction {
 	@Action(value = "deleteWeChatUserBind", results = {
 			@Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) },
 			params = { "contentType", "text/html" })
-	public String deleteUserBind() {
+	public String deleteUserBind() throws FLException {
+
+		String userId = authentication().getUserId();
+
+		if (userBindVO == null) return SUCCESS;
+
+		// 只能解除本人的绑定
+		userBindVO.setUserId(userId);
 
 		weChatUserBindService.deleteUserBind(userBindVO);
 

@@ -71,7 +71,7 @@ public class BindTokenPO implements java.io.Serializable {
 		this.btId = btId;
 	}
 
-	@Column(name = "token", unique = true, length = 22)
+	@Column(name = "token", unique = true, length = 64)
 	public String getToken() {
 		return token;
 	}

@@ -34,6 +34,13 @@ $.extend(api, {
             server: "communion"
         },
 
+        // 扫码绑定: 为当前登录用户生成一次性(5分钟)小程序绑定码
+        createBindToken: {
+            url: "createBindToken.do",
+            server: "communion",
+            intercept: true
+        },
+
         current: {
             url: "current.do",
             intercept: true

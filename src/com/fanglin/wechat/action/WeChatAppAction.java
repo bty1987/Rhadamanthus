@@ -110,7 +110,7 @@ public class WeChatAppAction extends BaseListAction {
 
 	/**
 	 * 生成小程序绑定码(2026-12-04 扫码绑定方案):
-	 * 须持有效登录态(authentication), 服务端解析工号并签发一次性 bindToken(30分钟),
+	 * 须持有效登录态(authentication), 服务端解析工号并签发一次性 bindToken(5分钟),
 	 * 返回以 bindToken 为 scene 的小程序码图片 — 微信扫码直达小程序完成绑定并免登
 	 */
 	@Action(value = "createBindToken", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
