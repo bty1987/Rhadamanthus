@@ -811,6 +811,16 @@ jQuery(function($) {
      */
     function handleSocialAuthCallback(socialCode, socialState) {
 
+        // 幂等守卫(2026-12-04): 同一 socialCode 只处理一次 — iframe 内页面带 code&state 重载时
+        // 二次调 stateAuthCode 会被 SSO 拒绝(900 用户已登录), 直接用首签发的 T1- 跳转
+        var doneKey = 'socialAuth_' + socialCode;
+        var doneToken = sessionStorage.getItem(doneKey);
+
+        if (doneToken) {
+            window.top.location.replace(config.server + "/redirect.html?authentication=" + doneToken.replace(/[\r\n]/g, ""));
+            return;
+        }
+
         // 显示加载状态
         $('body').html(`
             <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Arial, sans-serif;">
@@ -838,13 +848,16 @@ jQuery(function($) {
 
                     window.authentication = response.domain;
 
+                    // iframe 回调场景: 必须 top.location 跳出, 否则 redirect→index 困在 iframe 内(外层登录页不动)
+                    sessionStorage.setItem(doneKey, response.domain);
+
                     setTimeout(function(){
                         
                         setCookie("authentication", response.domain.replace(/[\r\n]/g, ""), config.timeout);
                         setCookie("loginTime", new Date().getTime(), config.timeout);
                         setCookie("versionCode", config.versionCode, config.timeout);
                         
-                        window.location.replace(config.server + "/redirect.html?authentication=" + response.domain.replace(/[\r\n]/g, ""));
+                        window.top.location.replace(config.server + "/redirect.html?authentication=" + response.domain.replace(/[\r\n]/g, ""));
                     }, 3000);
 
                 } else {

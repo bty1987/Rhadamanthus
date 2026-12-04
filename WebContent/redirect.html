@@ -71,7 +71,9 @@
 		    var args = window.location.search.substr(1);
 		
 		    if (args.indexOf('authentication=') != -1) {
-		        authentication = getUrlParams()["authentication"] + "==";
+		        // 2026-12-04 双轨: T1-(base64url 无 padding)原样透传, URL split 截断老串尾部"=="故保留补齐逻辑
+		        var rawAuth = getUrlParams()["authentication"];
+		        authentication = (rawAuth && rawAuth.indexOf('T1-') === 0) ? rawAuth : rawAuth + "==";
 		        
 		        var osstoken = getUrlParams()["osstoken"];
 		
