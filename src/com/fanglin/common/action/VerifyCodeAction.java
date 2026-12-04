@@ -65,7 +65,18 @@ public class VerifyCodeAction extends BaseAction {
 	public String verifyCode() throws FLException {
 
 		try {
-			imageStream = SecurityImageHelper.getImageAsInputStream(AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv()));
+			String plain;
+
+			try {
+				// 首选 verifyKey 域(P1b)
+				plain = AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv());
+			} catch (Exception e) {
+				// 兜底 encryptKey 域(2026-12-04 生产回归修复): 多节点/多 war 混布与 sysconfig 未配 verifyKey 期间,
+				// 密文可能由 encryptKey 签发 — 双 key 顺序解, 消除跨节点密钥不一致导致的 500 空流
+				plain = AESHelper.decrypt(securityCode, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
+			}
+
+			imageStream = SecurityImageHelper.getImageAsInputStream(plain);
 		} catch (Exception e) {
 			setErrorCode(110000);
 			setErrorMsg("系统繁忙,请稍后重试");
