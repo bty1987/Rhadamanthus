@@ -45,13 +45,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
 import com.fanglin.utils.DateUtil;
-import com.fanglin.utils.IPUtil;
 
 /**
  * 微信小程序服务实现
@@ -262,9 +262,13 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		return phoneInfoVO;
 	}
 
+	// noRollbackFor FLException: 业务拒绝(未绑定/停用)时提交事务, 失败审计随之落库(此时尚未签发令牌);
+	// 非预期异常在 catch 中显式标记回滚, 避免已签发令牌在报错时被提交
 	@Override
-	@Transactional(rollbackFor = Exception.class)
+	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
 	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException {
+
+		String ip = loginIp == null ? "" : loginIp;
 
 		try {
 
@@ -275,27 +279,31 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
-			// unionId → 绑定工号(hades.puser, 与 ISV queryPuser 同源)
-			// 兼容: 未绑定/绑定禁用走专用码 910140 — 首次使用需在首页以账号密码登录建立绑定(index→addPuser, 不经本接口),
-			// 前端凭该码引导用户去绑定页; 与停用账号(110004)区分, 避免误导
-			WeChatUserBindPO bindPO = weChatUserBindDao.queryWeChatUserBind(userInfoVO.getUnionid());
+			String unionId = userInfoVO.getUnionid();
 
-			if (bindPO == null || bindPO.getUserId() == null || bindPO.getStatus() != WeChatUserBindPO.STATUS_ENABLED_INT) {
+			// unionId → 绑定工号(hades.puser, 与 ISV queryPuser 同源); 只取启用绑定, 多行取最新, 结果确定
+			// 未绑定/绑定禁用走专用码 910140 — 首次使用需在首页以账号密码登录建立绑定(index→addPuser, 不经本接口),
+			// 前端凭该码引导用户去绑定页; 与停用账号(110004)区分, 避免误导
+			WeChatUserBindPO bindPO = weChatUserBindDao.queryEnabledWeChatUserBind(unionId);
+
+			if (bindPO == null || bindPO.getUserId() == null) {
+				recordLoginFail("wxapp:unbound", ip, unionId, 910140, "微信账号未绑定");
 				throw new FLException(910140, "微信账号未绑定,请先在首页使用账号密码登录完成绑定");
 			}
 
 			UserPO userPO = userDao.queryUserByUserId(bindPO.getUserId());
 
-			if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
+			if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
+				recordLoginFail(bindPO.getUserId(), ip, unionId, 110004, "该用户不能登陆系统");
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
 			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), new Date().getTime(), true, userPO.getCompany(), userPO.getFreedom());
 
-			String token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_MINI_INT, loginIp, userAgent);
+			String token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_MINI_INT, ip, userAgent);
 
 			// 免登审计(消除小程序免登无登录日志盲区)
-			LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), loginIp == null ? "" : loginIp, DateUtil.getDateToTimestamp(new Date()));
+			LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), ip, DateUtil.getDateToTimestamp(new Date()));
 			loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WXAPP);
 			loginLogVO.setCompanyId(userPO.getCompany());
 			loginLogService.recordLogin(loginLogVO, true, null, null);
@@ -305,10 +313,26 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		} catch (FLException e) {
 			throw e;
 		} catch (Exception e) {
+			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 			log.error("loginByCode failed", e);
 			throw new FLException(110000, "系统繁忙,请稍后重试");
 		}
 
+	}
+
+	/**
+	 * 免登失败审计: traceId 只记 unionId 尾 8 位(可关联排查, 不落完整标识); 审计失败不影响主流程
+	 */
+	private void recordLoginFail(String loginId, String ip, String unionId, int errorCode, String errorMsg) {
+
+		try {
+			LoginLogVO loginLogVO = new LoginLogVO(loginId, ip, DateUtil.getDateToTimestamp(new Date()));
+			loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WXAPP);
+			loginLogVO.setTraceId("unionid:" + unionId.substring(Math.max(0, unionId.length() - 8)));
+			loginLogService.recordLogin(loginLogVO, false, errorCode, errorMsg);
+		} catch (Throwable t) {
+			log.warn("loginByCode fail-audit error", t);
+		}
 	}
 
 	@Override

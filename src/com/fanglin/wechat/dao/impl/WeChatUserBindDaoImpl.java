@@ -11,6 +11,7 @@
 
 package com.fanglin.wechat.dao.impl;
 
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
@@ -31,6 +32,11 @@ public class WeChatUserBindDaoImpl extends DaoImpl<WeChatUserBindPO> implements 
 	@Override
 	public WeChatUserBindPO queryWeChatUserBind(String unionId) {
 		return (WeChatUserBindPO) session().createCriteria(WeChatUserBindPO.class).add(Restrictions.eq(WeChatUserBindPO.COLUMN_UNIONID_STR, unionId)).setMaxResults(1).uniqueResult();
+	}
+
+	@Override
+	public WeChatUserBindPO queryEnabledWeChatUserBind(String unionId) {
+		return (WeChatUserBindPO) session().createCriteria(WeChatUserBindPO.class).add(Restrictions.eq(WeChatUserBindPO.COLUMN_UNIONID_STR, unionId)).add(Restrictions.eq("status", WeChatUserBindPO.STATUS_ENABLED_INT)).addOrder(Order.desc("puid")).setMaxResults(1).uniqueResult();
 	}
 
 	@Override

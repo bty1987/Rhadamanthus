@@ -28,6 +28,11 @@ public interface WeChatUserBindDao extends Dao<WeChatUserBindPO> {
 	public WeChatUserBindPO queryWeChatUserBind(String unionId);
 
 	/**
+	 * 免登专用: 只取启用状态的绑定, 多行时取最新(puid 最大), 结果确定
+	 */
+	public WeChatUserBindPO queryEnabledWeChatUserBind(String unionId);
+
+	/**
 	 * 根据 userId 删除用户绑定
 	 * 
 	 * @param userId 系统用户ID

@@ -270,6 +270,9 @@ POST  Header: X-App-Id/X-Timestamp/X-Nonce/X-Signature(HMAC-SHA256, through=5 �
 - 钉钉以 `user.userid`、企微以通讯录工号 `work_code` 作 ERP userId(企微原前端误传企微 userid,一步签发已纠正)。
 - 钉钉 `getUserInfo` 在 errcode≠0 时仍返回空 user,`issueToken` 对空 userid 直接不签发。
 
-**未落(依赖仓外信息,阶段 B 再做)**:`loginByWeChatCode.do`(queryPuser 不在本仓,需先定位 puser 所在库)、D4 扫码链、D5 Store 会员接口、E8 切公司返回 T1-、Ding/Wechat 两仓前端改造。
+**微信侧(4f7c7d999 + 修订)**:`loginByWeChatCode.do` 已落——unionId 只取微信服务端返回值,`hades.puser` 只取启用绑定(多行取最新),未绑定 910140 / 停用 110004 均记 WXAPP 失败审计;接口登记见 `69_loginbywechatcode_operation.sql`。
+**authWriteGuard 前置**:`70_login_family_write_flag.sql` 将登录族(doLogin/phoneAuthCode/requestAuthCode/免登/makeWeChatAppSession/logout 等)标 `write`=0,**开启守卫前必须执行**,否则登录全线 110005。
+
+**未落(依赖仓外信息,阶段 B 再做)**:D4 扫码链、D5 Store 会员接口、E8 切公司返回 T1-、Ding/Wechat 两仓前端改造。
 
 **已知遗留(本方案外)**:`resetPassword` 把新密码明文放在发往 platform 的 GET URL 里(`message.contents`),会进访问日志,建议另立任务改 POST。

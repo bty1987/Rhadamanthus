@@ -79,7 +79,7 @@ public interface WeChatAppService {
 
 	/**
 	 * 删除过期的 Session
-	 *
+	 * 
 	 * @return 处理结果码
 	 */
 	public int deleteSession();

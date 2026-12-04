@@ -15,12 +15,15 @@ import org.apache.struts2.convention.annotation.Action;
 import org.apache.struts2.convention.annotation.Namespace;
 import org.apache.struts2.convention.annotation.ParentPackage;
 import org.apache.struts2.convention.annotation.Result;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.utils.IPUtil;
+import com.fanglin.utils.LogUtils;
 import com.fanglin.wechat.service.WeChatAppService;
 import com.fanglin.wechat.vo.WeChatGroupInfoVO;
 import com.fanglin.wechat.vo.WeChatPhoneInfoVO;
@@ -64,8 +67,10 @@ public class WeChatAppAction extends BaseListAction {
 	 */
 	private WeChatUserInfoVO userInfo;
 
+	private static final Logger logger = LoggerFactory.getLogger(WeChatAppAction.class);
+
 	/**
-	 * 一步免登签发的 T1- 令牌
+	 * 一步免登签发的 T1- 令牌(只读输出: 不提供 setter, 防 params 拦截器把客户端传入的 authentication 原样回显)
 	 */
 	private String authentication;
 
@@ -108,6 +113,8 @@ public class WeChatAppAction extends BaseListAction {
 		} catch (Exception e) {
 			setErrorCode(110000);
 			setErrorMsg("系统繁忙,请稍后重试");
+
+			LogUtils.logging(logger, e, "loginByWeChatCode", "wechat");
 		}
 
 		return SUCCESS;
@@ -115,10 +122,6 @@ public class WeChatAppAction extends BaseListAction {
 
 	public String getAuthentication() {
 		return authentication;
-	}
-
-	public void setAuthentication(String authentication) {
-		this.authentication = authentication;
 	}
 
 	/**
