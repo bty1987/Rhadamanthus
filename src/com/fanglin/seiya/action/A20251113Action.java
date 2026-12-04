@@ -21,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.seiya.service.A20251113Service;
+import com.fanglin.utils.IPUtil;
 
 @ParentPackage("base")
 @Namespace("/")
@@ -79,7 +80,7 @@ public class A20251113Action extends BaseListAction {
 	@Action(value = "stateAuthCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String stateAuthCode() throws FLException {
 
-		domain = a20251113Service.stateAuthCode(socialCode, socialState);
+		domain = a20251113Service.stateAuthCode(socialCode, socialState, IPUtil.getIpAddr(request), request.getHeader("User-Agent"));
 
 		return SUCCESS;
 	}

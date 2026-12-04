@@ -38,6 +38,11 @@ import com.alibaba.fastjson.JSONObject;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.po.AuthTokenPO;
+import com.fanglin.factory.service.AuthTokenService;
+import com.fanglin.log.po.LoginLogPO;
+import com.fanglin.log.service.LoginLogService;
+import com.fanglin.log.vo.LoginLogVO;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.seiya.service.A20251113Service;
@@ -45,6 +50,7 @@ import com.fanglin.seiya.utils.CryptoUtils;
 import com.fanglin.seiya.vo.SsoToken;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
+import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.SystemConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fanglin.core.security.AuthKeyManager;
@@ -57,6 +63,12 @@ public class A20251113ServiceImpl implements A20251113Service {
 
 	@Autowired
 	private UserDao userDao;
+
+	@Autowired
+	private AuthTokenService authTokenService;
+
+	@Autowired
+	private LoginLogService loginLogService;
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
@@ -242,7 +254,7 @@ public class A20251113ServiceImpl implements A20251113Service {
 	}
 
 	@Override
-	public String stateAuthCode(String socialCode, String socialState) throws FLException {
+	public String stateAuthCode(String socialCode, String socialState, String loginIp, String userAgent) throws FLException {
 
 		SystemConfigPO ssourl = systemConfigDao.querySystemConfig("SSO_URL_STR");
 
@@ -274,8 +286,35 @@ public class A20251113ServiceImpl implements A20251113Service {
 
 			UserPO userPO = userPOs.get(0);
 
-			return buildAuthentication(userPO);
+			// 2026-12-04 企微扫码一步免登: 在职校验后服务端签发 T1-(可吊销/改密即踢), 取代老格式 AES 自包含串
+			if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
+			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), new Date().getTime(), true, userPO.getCompany(), userPO.getFreedom());
+
+			String token;
+
+			try {
+				token = authTokenService.issue(authentication, AuthTokenPO.CLIENT_H5_INT, loginIp, userAgent);
+			} catch (Exception e) {
+				logger.error("stateAuthCode issue T1- failed uid={}", userPO.getUserId(), e);
+				throw new FLException(110000, "系统繁忙,请稍后重试");
+			}
+
+			// 免登审计(企微扫码, 消除无登录日志盲区)
+			LoginLogVO loginLogVO = new LoginLogVO(userPO.getUserId(), loginIp == null ? "" : loginIp, DateUtil.getDateToTimestamp(new Date()));
+			loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WECOM);
+			loginLogVO.setCompanyId(userPO.getCompany());
+			loginLogService.recordLogin(loginLogVO, true, null, null);
+
+			return token;
 		}
+
+		// 失败审计: SSO 手机号未匹配到员工
+		LoginLogVO loginLogVO = new LoginLogVO("", loginIp == null ? "" : loginIp, DateUtil.getDateToTimestamp(new Date()));
+		loginLogVO.setOperateType(LoginLogPO.OPERATETYPE_WECOM);
+		loginLogService.recordLogin(loginLogVO, false, 110032, "SSO登录失败,未匹配到员工");
 
 		return null;
 	}
