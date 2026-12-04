@@ -98,6 +98,9 @@ public class UserServiceImpl implements UserService {
 	private com.fanglin.factory.service.AuthRevokeService authRevokeService;
 
 	@Autowired
+	private com.fanglin.factory.service.AuthTokenService authTokenService;
+
+	@Autowired
 	private UserDao userDao;
 
 	@Autowired
@@ -1008,43 +1011,85 @@ public class UserServiceImpl implements UserService {
 
 		String params = String.format("message.receiver.userId=%s&message.sender.userId=%s&message.type=%s&message.contents=%s&company=%s", userVO.getUserId(), "", MessagePO.TYPE_SEND_PERSONEL_INT, "修改密码为:" + newPassword, company);
 
-		String communion = systemConfigDao.querySystemConfig("communion").getValue();
-		String code = systemConfigDao.querySystemConfig("tokenkey").getValue();
-		String secret = systemConfigDao.querySystemConfig("tokensecret").getValue();
-
 		String server = systemConfigDao.querySystemConfig("platform").getValue();
-
-		String str = String.format("%s/requestAuthCode.do?userId=%s&code=%s&secret=%s", communion, userPO.getUserId(), code, secret);
-
-		JSONObject result = HttpUtil.httpGet(str);
 
 		String authentication;
 
-		if (result != null && result.containsKey("authentication")) {
-			authentication = result.get("authentication").toString().replaceAll("[\\r\\n]", "").replaceAll("\\+", "%2B");
+		// E2(2026-12-04): 开关 authProxyLocalToken(缺省关)开启后改本地签发 5min 代理令牌, 不再经 requestAuthCode+静态 secret;
+		// 目标 war(platform)须已部署认证 jar 方可开启; 令牌用后 finally 吊销, 留在访问日志里的令牌已失效
+		String proxyToken = null;
+
+		if (SystemConfig.getBoolean("authProxyLocalToken", false)) {
+
+			try {
+				proxyToken = authTokenService.issueProxy(userPO.getUserId(), "server-proxy");
+			} catch (Exception e) {
+				LogUtils.logging(logger, e, "issueProxy", "personel");
+			}
+
+			if (proxyToken == null) {
+				throw new FLException(110010, "请求处理失败");
+			}
+
+			authentication = proxyToken;
 		} else {
-			throw new FLException(110010, "请求处理失败");
+
+			String communion = systemConfigDao.querySystemConfig("communion").getValue();
+			String code = systemConfigDao.querySystemConfig("tokenkey").getValue();
+			String secret = systemConfigDao.querySystemConfig("tokensecret").getValue();
+
+			String str = String.format("%s/requestAuthCode.do?userId=%s&code=%s&secret=%s", communion, userPO.getUserId(), code, secret);
+
+			JSONObject result = HttpUtil.httpGet(str);
+
+			if (result != null && result.containsKey("authentication")) {
+				authentication = result.get("authentication").toString().replaceAll("[\\r\\n]", "").replaceAll("\\+", "%2B");
+			} else {
+				throw new FLException(110010, "请求处理失败");
+			}
 		}
 
-		String url = String.format("%s/%s?authentication=%s&%s", server, api, authentication, params);
+		try {
 
-		JSONObject results = HttpUtil.httpGet(url);
+			String url = String.format("%s/%s?authentication=%s&%s", server, api, authentication, params);
 
-		int errorCode = results.getInteger("errorCode");
-		String errorMsg = results.getString("errorMsg");
+			JSONObject results = HttpUtil.httpGet(url);
 
-		if (errorCode == 0) {
+			int errorCode = results.getInteger("errorCode");
+			String errorMsg = results.getString("errorMsg");
 
-			userPO.setPassword(MD5Helper.MD5(newPassword));
+			if (errorCode == 0) {
 
-			userDao.update(userPO);
+				userPO.setPassword(MD5Helper.MD5(newPassword));
 
-			// P1c(2026-12-03): 管理员重置密码即全踢
-			authRevokeService.revokeUser(userVO.getUserId(), "password_admin_reset");
+				userDao.update(userPO);
 
-		} else {
-			LogUtils.logging(logger, server, results.getString("errorMsg"), api);
-			throw new FLException(errorCode, errorMsg);
+				// P1c(2026-12-03): 管理员重置密码即全踢
+				authRevokeService.revokeUser(userVO.getUserId(), "password_admin_reset");
+
+			} else {
+				LogUtils.logging(logger, server, results.getString("errorMsg"), api);
+				throw new FLException(errorCode, errorMsg);
+			}
+
+		} finally {
+			revokeProxyToken(proxyToken);
+		}
+	}
+
+	/**
+	 * E2: 代理令牌用后即吊销(独立事务); 失败只记日志, 令牌 5min 硬顶兜底
+	 */
+	private void revokeProxyToken(String proxyToken) {
+
+		if (proxyToken == null) {
+			return;
+		}
+
+		try {
+			authTokenService.revoke(proxyToken, "proxy-done");
+		} catch (Exception e) {
+			LogUtils.logging(logger, e, "revokeProxy", "personel");
 		}
 	}
 

@@ -47,4 +47,19 @@ public interface AuthTokenService {
 	 */
 	int revoke(String token, String reason) throws Exception;
 
+	/**
+	 * 服务端代理令牌(CLIENT_PROXY, 5min): 替代内部自调 requestAuthCode+静态 secret;
+	 * 用户须在职; 调用方必须在 finally 中 revoke
+	 *
+	 * @return T1- 令牌; 用户不存在/非在职返回 null
+	 */
+	String issueProxy(String userId, String loginIp) throws Exception;
+
+	/**
+	 * 清理硬顶已过 retentionDays 天的令牌行(E9); 吊销行同样保留到硬顶后再清, 供审计追溯
+	 *
+	 * @return 删除行数
+	 */
+	int purgeExpired(int retentionDays) throws Exception;
+
 }

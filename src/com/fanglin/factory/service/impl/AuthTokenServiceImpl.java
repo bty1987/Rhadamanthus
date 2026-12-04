@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.apache.commons.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.AuthResolver;
@@ -55,6 +56,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 	/** 滑动窗口: 移动端 7d */
 	private static final long SLIDE_MOBILE_MILLIS = 7 * 24 * 60 * 60 * 1000L;
+
+	/** 服务端代理(CLIENT_PROXY): 硬顶=滑动=5min, 调用方用后即吊销(E2: 防代理令牌进日志后长期可用) */
+	private static final long PROXY_MILLIS = 5 * 60 * 1000L;
 
 	/** last_active 续期节流: ≥60s 才写库 */
 	private static final long RENEW_THROTTLE_MILLIS = 60 * 1000L;
@@ -99,8 +103,7 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 		long now = System.currentTimeMillis();
 
-		boolean mobile = clientType != AuthTokenPO.CLIENT_PC_INT;
-		long hardMillis = mobile ? HARD_MOBILE_MILLIS : HARD_PC_MILLIS;
+		long hardMillis = hardMillis(clientType);
 
 		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), authentication.getUserId(), authentication.getCompany(), clientType, loginIp == null ? "" : userAgentFp(loginIp, 45), userAgentFp(userAgent, 64), now, now, now + hardMillis);
 
@@ -143,7 +146,7 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		}
 
 		// 滑动窗口(按客户端类型)
-		long slideMillis = authTokenPO.getClientType() == AuthTokenPO.CLIENT_PC_INT ? SLIDE_PC_MILLIS : SLIDE_MOBILE_MILLIS;
+		long slideMillis = slideMillis(authTokenPO.getClientType());
 
 		if (now - authTokenPO.getLastActive() > slideMillis) {
 			return null;
@@ -194,8 +197,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		return count;
 	}
 
+	// REQUIRES_NEW: 代理令牌在外层 readOnly 事务的 finally 中吊销, 须独立提交
 	@Override
-	@Transactional(rollbackFor = Exception.class)
+	@Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
 	public int revoke(String token, String reason) throws Exception {
 
 		if (token == null || !token.startsWith(AuthResolver.TOKEN_PREFIX)) {
@@ -207,6 +211,46 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		CACHE.remove(tokenHash);
 
 		return authTokenDao.revokeByTokenHash(tokenHash, reason);
+	}
+
+	private static long hardMillis(int clientType) {
+
+		if (clientType == AuthTokenPO.CLIENT_PROXY_INT) {
+			return PROXY_MILLIS;
+		}
+
+		return clientType == AuthTokenPO.CLIENT_PC_INT ? HARD_PC_MILLIS : HARD_MOBILE_MILLIS;
+	}
+
+	private static long slideMillis(int clientType) {
+
+		if (clientType == AuthTokenPO.CLIENT_PROXY_INT) {
+			return PROXY_MILLIS;
+		}
+
+		return clientType == AuthTokenPO.CLIENT_PC_INT ? SLIDE_PC_MILLIS : SLIDE_MOBILE_MILLIS;
+	}
+
+	// REQUIRES_NEW: 调用方(resetPassword/Assassin.proxy)处于外层事务(含 readOnly), 令牌必须在跨 war HTTP 调用前独立提交, 否则目标 war 查不到
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
+	public String issueProxy(String userId, String loginIp) throws Exception {
+
+		UserPO userPO = userId == null ? null : userDao.queryUserByUserId(userId);
+
+		if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
+			return null;
+		}
+
+		Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), System.currentTimeMillis(), false, userPO.getCompany(), userPO.getFreedom());
+
+		return issue(authentication, AuthTokenPO.CLIENT_PROXY_INT, loginIp, "server-proxy");
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int purgeExpired(int retentionDays) throws Exception {
+		return authTokenDao.deleteExpiredBefore(System.currentTimeMillis() - retentionDays * 24L * 60 * 60 * 1000);
 	}
 
 	/**

@@ -23,4 +23,10 @@ public interface LoginService {
 
 	public String updateAuthCode(String authentication, String password) throws FLException;
 
+	/**
+	 * 一步签发 T1-(钉钉/企微/微信免登): userId 必须是服务端由三方一次性 code 换得的值, 不得取客户端入参;
+	 * 查无用户/非在职拒绝, 不回退任何静态密钥路径
+	 */
+	public String issueTokenForUser(String userId, int clientType, String ip, String userAgent) throws FLException;
+
 }

@@ -22,4 +22,6 @@ public interface AuthTokenDao extends Dao<AuthTokenPO> {
 
 	int revokeByTokenHash(String tokenHash, String reason);
 
+	int deleteExpiredBefore(long cutoffMillis);
+
 }

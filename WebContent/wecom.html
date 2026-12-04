@@ -35,30 +35,6 @@
 				window.location.href = "redirect.html?authentication=" + authentication.replace(/[\r\n]/g, "");
 			}
 
-			function requestAuthentication(userid) {
-
-				$.ajax({
-					type: 'POST',
-					url: 'requestAuthCode.do?timestamp=' + new Date().getTime(),
-					data: {
-						"userId": userid,
-						"code": "baitianyu",
-						"secret": "0C7134AAC334FBD88AAC850E51F2CE69"
-					},
-					dataType: 'json',
-					success: function (data) {
-						if (data.errorCode == 0 && data.authentication) {
-							entry(data.authentication);
-						} else {
-							alertError(data.errorMsg || "获取认证信息失败");
-						}
-					},
-					error: function (xhr, errorType, error) {
-						alertError("系统错误" + error);
-					}
-				});
-			}
-
 			function requestUser(code) {
 
 				$.ajax({
@@ -67,8 +43,9 @@
 					data: { "code": code, "company": config.wecom.company },
 					dataType: 'json',
 					success: function (data) {
-						if (data.errorCode == 0 && data.wecomUser && data.wecomUser.userid) {
-							requestAuthentication(data.wecomUser.userid);
+						// 一步签发: 服务端验企微 code 后直接返回 T1- 令牌, 前端不再持有任何静态密钥
+						if (data.errorCode == 0 && data.authentication) {
+							entry(data.authentication);
 						} else {
 							alertError(data.errorMsg || "获取人员信息失败");
 						}

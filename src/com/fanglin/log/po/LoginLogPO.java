@@ -41,6 +41,12 @@ public class LoginLogPO implements Serializable {
 	public static final String OPERATETYPE_CHANGE = "CHANGE";
 	/** 刷新令牌（updateAuthCode） */
 	public static final String OPERATETYPE_UPDATE = "UPDATE";
+	/** 钉钉免登一步签发 T1-（queryDDUserInfo） */
+	public static final String OPERATETYPE_DINGTALK = "DINGTALK";
+	/** 企微免登一步签发 T1-（queryWecomUserInfo） */
+	public static final String OPERATETYPE_WECOM = "WECOM";
+	/** 微信小程序免登一步签发 T1-（loginByWeChatCode） */
+	public static final String OPERATETYPE_WXAPP = "WXAPP";
 
 	private long llId;
 

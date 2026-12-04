@@ -44,4 +44,10 @@ public class AuthTokenDaoImpl extends DaoImpl<AuthTokenPO> implements AuthTokenD
 		return session().createQuery(hql).setString("reason", reason).setString("tokenHash", tokenHash).executeUpdate();
 	}
 
+	@Override
+	public int deleteExpiredBefore(long cutoffMillis) {
+		String hql = "delete AuthTokenPO where expireTime < :cutoff";
+		return session().createQuery(hql).setLong("cutoff", cutoffMillis).executeUpdate();
+	}
+
 }

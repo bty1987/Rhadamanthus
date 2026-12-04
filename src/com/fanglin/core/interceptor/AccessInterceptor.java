@@ -234,7 +234,12 @@ public class AccessInterceptor extends AbstractInterceptor {
 						throw new FLException(110005, "登陆超时");
 					}
 
-					if (authentication.getTimout() != Authentication.TIMEOUT_INT && authentication.isOverTime(readCookieOvertime())) {
+					// E1(2026-12-04): T1- 的滑动/硬顶已由 authtoken 表按客户端类型判定(移动端 7d/30d), 此处不再叠加 cookieOvertime,
+					// 否则移动端 T1- 闲置 120min 即被截断; 老串行为不变
+					String rawCredential = AuthResolver.resolveRaw(request);
+					boolean tokenCredential = rawCredential != null && rawCredential.startsWith(AuthResolver.TOKEN_PREFIX);
+
+					if (!tokenCredential && authentication.getTimout() != Authentication.TIMEOUT_INT && authentication.isOverTime(readCookieOvertime())) {
 						throw new FLException(110005, "登陆超时");
 					}
 

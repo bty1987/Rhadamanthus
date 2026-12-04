@@ -34,6 +34,7 @@ import com.fanglin.personel.po.UserCompanyPO;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.system.dao.CompanyDao;
 import com.fanglin.system.po.CompanyPO;
+import com.fanglin.system.po.RolePO;
 import com.fanglin.utils.FormatUtil;
 import com.fanglin.utils.SystemConfig;
 import com.fanglin.core.security.AuthKeyManager;
@@ -115,12 +116,22 @@ public class LoginServiceImpl implements LoginService {
 				throw new FLException(110008, "验证信息错误");
 			}
 
+			// D7(2026-12-04): 兼容期特权账号拒签 — 静态 secret 已泄露, 封住"冒充 root/指定账号换票";
+			// 名单 authcodeDenyUsers 恒生效(缺省空); root 用户/角色受开关 authcodeDenyPrivileged 控制(缺省关, 自有端切完后开)
+			if (isAuthCodeDenied(userPO)) {
+				logger.warn("requestAuthCode denied privileged userId={}", userPO.getUserId());
+				throw new FLException(110008, "验证信息错误");
+			}
+
 			$company = userPO.getCompany();
 
 			authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), (new Date()).getTime(), true, $company, userPO.getFreedom());
 
 			// 加固: 超时档位按码配置(0=正常超时,-1=永久映射TIMEOUT_INT);原 setTimout(1) 一律永久
-			authentication.setTimout(tokenPO.getTimeout() == -1 ? Authentication.TIMEOUT_INT : (short) 0);
+			// D2①(2026-12-04): 开关 authcodeNoPermanent(缺省关)开启后 -1 也按正常超时, 泄露票闲置 cookieOvertime 即失效;
+			// 测试环境确认钉钉/小程序遇 110005 会自动重新免登后再开
+			boolean permanent = tokenPO.getTimeout() == -1 && !SystemConfig.getBoolean("authcodeNoPermanent", false);
+			authentication.setTimout(permanent ? Authentication.TIMEOUT_INT : (short) 0);
 
 			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 		} catch (FLException e) {
@@ -172,6 +183,62 @@ public class LoginServiceImpl implements LoginService {
 		} catch (FLException e) {
 			throw e;
 		} catch (Exception e) {
+			throw new FLException(110000, "系统繁忙,请稍后重试");
+		}
+	}
+
+	/**
+	 * D7: requestAuthCode 特权拒签判定
+	 */
+	private boolean isAuthCodeDenied(UserPO userPO) {
+
+		String denyUsers = SystemConfig.getString("authcodeDenyUsers", "");
+
+		if (denyUsers != null && denyUsers.trim().length() > 0) {
+
+			for (String denyUser : denyUsers.split(",")) {
+
+				if (denyUser.trim().equals(userPO.getUserId())) {
+					return true;
+				}
+			}
+		}
+
+		if (!SystemConfig.getBoolean("authcodeDenyPrivileged", false)) {
+			return false;
+		}
+
+		if (UserPO.SUPER_USERID_STR.equals(userPO.getUserId())) {
+			return true;
+		}
+
+		return userPO.getRole() != null && RolePO.SUPER_NO_STR.equals(userPO.getRole().getNo());
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String issueTokenForUser(String userId, int clientType, String ip, String userAgent) throws FLException {
+
+		try {
+
+			if (userId == null || userId.trim().length() == 0) {
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
+			UserPO userPO = userDao.queryUserByUserId(userId);
+
+			if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
+			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), (new Date()).getTime(), true, userPO.getCompany(), userPO.getFreedom());
+
+			return authTokenService.issue(authentication, clientType, ip, userAgent);
+
+		} catch (FLException e) {
+			throw e;
+		} catch (Exception e) {
+			logger.error("一步签发失败 userId={}", userId, e);
 			throw new FLException(110000, "系统繁忙,请稍后重试");
 		}
 	}
