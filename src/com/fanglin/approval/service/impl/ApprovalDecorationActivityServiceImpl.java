@@ -147,6 +147,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 			if (activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
 
+				// 限量明细 type 服务端按配置覆盖(不信前端): 通过链按明细 type 判限量分支, 前端漏传(如31被归1)会绕过扣数/每单一张
+				approvalDecorationActivityItemVO.setType(activityItemPO.getType());
+
 				Date submitNow = DateUtil.getDateToTimestamp(new Date());
 
 				ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityVO.getActivityId());
@@ -157,7 +160,8 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 				AwardStockPO limitStockPO = awardStockDao.get(approvalDecorationActivityItemVO.getAsid());
 
-				long needMilli = (approvalDecorationActivityItemVO.getNum() == null ? 0 : approvalDecorationActivityItemVO.getNum()) * 1000L;
+				// 明细 num 已经前端 tranargs ×1000 为毫口径, 与 awardstock.num 同单位直接比较(勿再 ×1000)
+				long needMilli = approvalDecorationActivityItemVO.getNum() == null ? 0 : approvalDecorationActivityItemVO.getNum();
 
 				if (limitStockPO == null || limitStockPO.getNum() < needMilli) {
 					throw new FLException(140123, "奖品数量不足");
@@ -309,7 +313,8 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 				limitItemPO.setActivityItemName(limitStockPO.getName());
 				limitItemPO.setType(approvalDecorationActivityItemPO.getType());
 				limitItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
-				limitItemPO.setNum(1);
+				// 30限量券沿用券行惯例 num=1(同引擎 LT/LD 券行); 31限量物品走 type=1 物品链, 数量按毫口径 1个=1000
+				limitItemPO.setNum(isLadderCoupon ? 1 : 1000);
 				limitItemPO.setMoney(isLadderCoupon ? approvalDecorationActivityItemPO.getMoney() : 0);
 				limitItemPO.setExpendPrice(0);
 				limitItemPO.setDiscountPrice(0);

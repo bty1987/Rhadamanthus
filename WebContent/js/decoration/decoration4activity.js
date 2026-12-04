@@ -63,7 +63,8 @@ jQuery(function($) {
 
                 if (activityItem.type == 0 || activityItem.type == 10 || activityItem.type == 30) {
                     coupons.push(item);
-                } else if (activityItem.type == 1 || activityItem.type == 11) {
+                } else if (activityItem.type == 1 || activityItem.type == 11 || activityItem.type == 31) {
+                    // 31限量物品归入物品组(申领审批链同type=1, 对齐 decoration4detail)
                     things.push(item);
                 } else if (activityItem.type == 2 || activityItem.type == 12) {
                     papers.push(item);
@@ -544,7 +545,7 @@ jQuery(function($) {
             options["approvalDecorationActivityItems[" + index + "].activityName"] = activityName;
             options["approvalDecorationActivityItems[" + index + "].activityItemName"] = _.children('span').attr("typename").split(" ")[0];
             var costType = decorationActivityItem.activityItemMap[_.children('span').attr("asid")];
-            options["approvalDecorationActivityItems[" + index + "].type"] = costType == 10 || costType == 11 || costType == 12 || costType == 30 ? costType : 1;
+            options["approvalDecorationActivityItems[" + index + "].type"] = costType == 10 || costType == 11 || costType == 12 || costType == 30 || costType == 31 ? costType : 1;
             options["approvalDecorationActivityItems[" + index + "].num"] = _.children('span').attr('num');
             options["approvalDecorationActivityItems[" + index + "].money"] = _.children('span').attr("typename").split(" ")[1].split(':')[1];
             options["approvalDecorationActivityItems[" + index + "].content"] = "";
@@ -561,7 +562,7 @@ jQuery(function($) {
             options["approvalDecorationActivityItems[" + index + "].activityName"] = activityName;
             options["approvalDecorationActivityItems[" + index + "].activityItemName"] = _.children('span').attr("typename").split(" ")[0];
             var costType = decorationActivityItem.activityItemMap[_.children('span').attr("asid")];
-            options["approvalDecorationActivityItems[" + index + "].type"] = costType == 10 || costType == 11 || costType == 12 || costType == 30 ? costType : 0;
+            options["approvalDecorationActivityItems[" + index + "].type"] = costType == 10 || costType == 11 || costType == 12 || costType == 30 || costType == 31 ? costType : 0;
             options["approvalDecorationActivityItems[" + index + "].num"] = _.children('span').attr('num');
             options["approvalDecorationActivityItems[" + index + "].money"] = _.children('span').attr("typename").split(" ")[1].split(':')[1];
             options["approvalDecorationActivityItems[" + index + "].content"] = "";
@@ -579,7 +580,7 @@ jQuery(function($) {
             options["approvalDecorationActivityItems[" + index + "].activityName"] = activityName;
             options["approvalDecorationActivityItems[" + index + "].activityItemName"] = _.children('span').attr("typename").split(" ")[0];
             var costType = decorationActivityItem.activityItemMap[_.children('span').attr("asid")];
-            options["approvalDecorationActivityItems[" + index + "].type"] = costType == 10 || costType == 11 || costType == 12 || costType == 30 ? costType : 2;
+            options["approvalDecorationActivityItems[" + index + "].type"] = costType == 10 || costType == 11 || costType == 12 || costType == 30 || costType == 31 ? costType : 2;
             options["approvalDecorationActivityItems[" + index + "].num"] = _.children('span').attr('num');
             options["approvalDecorationActivityItems[" + index + "].money"] = _.children('span').attr("typename").split(" ")[1].split(':')[1];
             options["approvalDecorationActivityItems[" + index + "].content"] = "";
