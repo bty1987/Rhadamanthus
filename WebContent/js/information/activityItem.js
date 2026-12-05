@@ -126,10 +126,10 @@ jQuery(function($) {
         var validLi = $("<li></li>").text("有效期:").appendTo(ul);
         var validSpan = $("<span></span>").attr("id", "valid_" + _activityItem.aiid).text(_activityItem.startTime || _activityItem.endTime ? (_activityItem.startTime || "").substring(0, 10) + " ~ " + (_activityItem.endTime || "").substring(0, 10) : "不限").appendTo(validLi);
 
-        // 限量物品(type=31)展示每单上限
-        if (_activityItem.type == 31) {
+        // 限量奖品(type=30限量券/31限量物品)展示每单上限
+        if (_activityItem.type == 30 || _activityItem.type == 31) {
             var orderLimitLi = $("<li></li>").text("每单上限:").appendTo(ul);
-            $("<span></span>").attr("id", "orderLimit_" + _activityItem.aiid).text((_activityItem.orderLimit || 1) + "件").appendTo(orderLimitLi);
+            $("<span></span>").attr("id", "orderLimit_" + _activityItem.aiid).text((_activityItem.orderLimit || 1) + (_activityItem.type == 30 ? "张" : "件")).appendTo(orderLimitLi);
         }
 
         var uiPgDiv = $("<div></div>").addClass("ui-pg-div").appendTo(widgetBody);
