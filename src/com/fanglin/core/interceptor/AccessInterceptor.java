@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.core.security.IpRateLimiter;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.core.vo.Duthentication;
 import com.fanglin.factory.dao.AuthRevokeDao;
@@ -46,6 +47,12 @@ import com.opensymphony.xwork2.util.ValueStack;
 public class AccessInterceptor extends AbstractInterceptor {
 
 	private static final long serialVersionUID = -1754802896214390640L;
+
+	/** 大批量查询判定: rows 超过该值或 noPage=1 */
+	private static final int BULK_ROWS = 100;
+
+	/** 大批量查询按用户限速: 10 分钟 30 次 */
+	private static final IpRateLimiter BULK_LIMITER = new IpRateLimiter(30, 10 * 60 * 1000L);
 
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -274,6 +281,8 @@ public class AccessInterceptor extends AbstractInterceptor {
 					// P1c(2026-12-03): 老格式吊销比对 — 签发时间早于改密/禁用吊销时间点即拒(T1- 在 authtoken 表侧已校验)
 					checkRevoke(request, authentication);
 
+					checkBulkQuery(request, authentication.getUserId(), actionName, ip);
+
 					if (authentication.getUpdateTime() == -1) {
 						CookieUtil.delCookie(request, response, Constant.COOKIE_AUTHENTICATION);
 						throw new FLException(110005, "登陆超时");
@@ -424,6 +433,27 @@ public class AccessInterceptor extends AbstractInterceptor {
 	 * 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)仅放行 RESTRICTED_ALLOW 白名单, 其余 110022; 改密成功全踢重登后解除;
 	 * 短信待验令牌仅放行 SMS_PENDING_ALLOW, 其余 110045; verifySmsCode 通过换发不带待验位的新令牌
 	 */
+	/**
+	 * 大数据量查询降权: 带 paging.noPage=1 或 paging.rows>100 的请求按用户限速(10 分钟 30 次, 110048), 每次记审计日志
+	 */
+	private void checkBulkQuery(HttpServletRequest request, String userId, String actionName, String ip) throws FLException {
+
+		String noPage = request.getParameter("paging.noPage");
+		String rows = request.getParameter("paging.rows");
+
+		boolean bulk = "1".equals(noPage) || rows != null && rows.matches("\\d{1,9}") && Integer.parseInt(rows) > BULK_ROWS;
+
+		if (!bulk) {
+			return;
+		}
+
+		logger.warn("[bulkQuery] userId={} action={} ip={} noPage={} rows={}", userId, actionName, ip, noPage, rows);
+
+		if (BULK_LIMITER.hit("u:" + userId)) {
+			throw new FLException(110048, "大批量查询过于频繁, 请稍后再试");
+		}
+	}
+
 	private void checkRestricted(Authentication authentication, String actionName) throws FLException {
 
 		// 短信二验先于改密: 待验令牌只放行发码/验码/退出, 验过换发新令牌后再进改密受限判定
