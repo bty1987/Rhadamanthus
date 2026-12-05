@@ -141,22 +141,14 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 		for (ApprovalDecorationActivityItemVO approvalDecorationActivityItemVO : approvalDecorationActivityItemVOs) {
 
-			List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(approvalDecorationActivityItemVO.getAsid());
-
-			ActivityItemPO activityItemPO = activityItemPOs != null && activityItemPOs.size() > 0 ? activityItemPOs.get(0) : null;
+			ActivityItemPO activityItemPO = resolveActivityItem(approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
 
 			if (activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
 
 				// 限量明细 type 服务端按配置覆盖(不信前端): 通过链按明细 type 判限量分支, 前端漏传(如31被归1)会绕过扣数/每单一张
 				approvalDecorationActivityItemVO.setType(activityItemPO.getType());
 
-				Date submitNow = DateUtil.getDateToTimestamp(new Date());
-
-				ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityVO.getActivityId());
-
-				if (limitActivityPO == null || (limitActivityPO.getStartTime() != null && submitNow.before(limitActivityPO.getStartTime())) || (limitActivityPO.getEndTime() != null && submitNow.after(limitActivityPO.getEndTime()))) {
-					throw new FLException(140116, "阶梯活动不在参与有效期");
-				}
+				ensureLimitItemInWindow(activityDao.get(approvalDecorationActivityVO.getActivityId()), activityItemPO);
 
 				AwardStockPO limitStockPO = awardStockDao.get(approvalDecorationActivityItemVO.getAsid());
 
@@ -270,13 +262,13 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 		if (hasLimitItem) {
 
-			// 窗口校验: 活动窗内方可通过(窗在提交时已校验, 此处复查拦截跨窗审批)
+			// 窗口校验: 逐限量明细按物品有效期(空则逐边界回退活动窗)复查, 拦截提交~通过间隙出窗的审批
 			ActivityPO limitActivityPO = activityDao.get(approvalDecorationActivityPO.getActivityId());
 
-			Date limitNow = DateUtil.getDateToTimestamp(new Date());
-
-			if (limitActivityPO == null || (limitActivityPO.getStartTime() != null && limitNow.before(limitActivityPO.getStartTime())) || (limitActivityPO.getEndTime() != null && limitNow.after(limitActivityPO.getEndTime()))) {
-				throw new FLException(140116, "阶梯活动不在参与有效期");
+			for (ApprovalDecorationActivityItemPO approvalDecorationActivityItemPO : approvalDecorationActivityItemPOs) {
+				if (approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || approvalDecorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) {
+					ensureLimitItemInWindow(limitActivityPO, resolveActivityItem(approvalDecorationActivityItemPO.getAsid(), approvalDecorationActivityPO.getActivityId()));
+				}
 			}
 
 			// 每单一张闸(30/31各自独立): 该单已存在非失效限量行(预占0/已领2/已抵扣7)即拦
@@ -452,6 +444,43 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 			approvalDecorationActivityItemVOs.add(approvalDecorationActivityItemVO);
 		}
 		return approvalDecorationActivityItemVOs;
+	}
+
+	// 按 asid 定位活动奖品配置: 同一奖品可能挂多个活动, 优先取本活动(aid)行, 无则回退首行(兼容存量)
+	private ActivityItemPO resolveActivityItem(long asid, Long activityId) {
+
+		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(asid);
+
+		if (activityItemPOs == null || activityItemPOs.size() == 0) {
+			return null;
+		}
+
+		if (activityId != null) {
+			for (ActivityItemPO activityItemPO : activityItemPOs) {
+				if (activityItemPO.getAid() == activityId.longValue()) {
+					return activityItemPO;
+				}
+			}
+		}
+
+		return activityItemPOs.get(0);
+	}
+
+	// 限量奖品(30/31)有效期守卫: 活动须存在(140116); 物品有效期优先, 逐边界空则回退活动窗, 均空=不设限, 窗外拒绝(140121)
+	private void ensureLimitItemInWindow(ActivityPO activityPO, ActivityItemPO activityItemPO) throws FLException {
+
+		if (activityPO == null) {
+			throw new FLException(140116, "阶梯活动不在参与有效期");
+		}
+
+		Date now = DateUtil.getDateToTimestamp(new Date());
+
+		Date start = activityItemPO != null && activityItemPO.getStartTime() != null ? activityItemPO.getStartTime() : activityPO.getStartTime();
+		Date end = activityItemPO != null && activityItemPO.getEndTime() != null ? activityItemPO.getEndTime() : activityPO.getEndTime();
+
+		if ((start != null && now.before(start)) || (end != null && now.after(end))) {
+			throw new FLException(140121, "活动奖品不在有效期内,不可发放");
+		}
 	}
 
 }

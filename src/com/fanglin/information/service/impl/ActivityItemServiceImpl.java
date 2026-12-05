@@ -52,7 +52,7 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAid(activityVO.getAid(), activityVO.getLevel());
 		List<ActivityItemVO> activityItemVOs = new ArrayList<ActivityItemVO>();
 
-		// 阶梯奖品(type=30)物品级有效期过滤: 业务侧选品传 filterWindow=1 启用, 维护页不传全量可见(引擎守卫140116/140117 fail-closed兜底);
+		// 限量奖品(type=30限量券/31限量物品)物品级有效期过滤: 业务侧选品传 filterWindow=1 启用, 维护页不传全量可见(引擎守卫140116/140117 fail-closed兜底);
 		// 逐边界兜底活动窗(item.startTime ?? activity.startTime / item.endTime ?? activity.endTime, 物品优先, null=不设限)
 		ActivityPO activityPO = activityVO.getFilterWindow() != null && activityVO.getFilterWindow() == 1 ? activityDao.get(activityVO.getAid()) : null;
 
@@ -64,7 +64,7 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 
 			if (activityItemPO.getAsid() == 0) continue;
 
-			if (now != null && activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT) {
+			if (now != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
 
 				Timestamp start = activityItemPO.getStartTime() != null ? activityItemPO.getStartTime() : activityPO.getStartTime();
 				Timestamp end = activityItemPO.getEndTime() != null ? activityItemPO.getEndTime() : activityPO.getEndTime();
