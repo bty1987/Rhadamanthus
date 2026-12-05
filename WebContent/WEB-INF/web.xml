@@ -23,6 +23,61 @@
     <filter-name>Struts2</filter-name>
     <url-pattern>*.do</url-pattern>
   </filter-mapping>
+  <!-- 平台war合并(2026-12-05): 6个支付/签约/电话回调Servlet(service-erp根路径原样映射), 注册见web.xml合并段 -->
+  <servlet>
+    <servlet-name>signServlet</servlet-name>
+    <servlet-class>com.fanglin.core.servlet.SignServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>signServlet</servlet-name>
+    <url-pattern>/signServlet</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>paymentServlet</servlet-name>
+    <servlet-class>com.fanglin.core.servlet.PaymentServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>paymentServlet</servlet-name>
+    <url-pattern>/paymentServlet</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>decorationPaymentServlet</servlet-name>
+    <servlet-class>com.fanglin.core.servlet.DecorationPaymentServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>decorationPaymentServlet</servlet-name>
+    <url-pattern>/decorationPaymentServlet</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>materialPaymentServlet</servlet-name>
+    <servlet-class>com.fanglin.core.servlet.MaterialPaymentServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>materialPaymentServlet</servlet-name>
+    <url-pattern>/materialPaymentServlet</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>storePaymentServlet</servlet-name>
+    <servlet-class>com.fanglin.core.servlet.StorePaymentServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>storePaymentServlet</servlet-name>
+    <url-pattern>/storePaymentServlet</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>phoneCallbackServlet</servlet-name>
+    <servlet-class>com.fanglin.core.servlet.PhoneCallbackServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>phoneCallbackServlet</servlet-name>
+    <url-pattern>/phoneCallbackServlet</url-pattern>
+  </servlet-mapping>
+
   <filter>
     <filter-name>Encoding</filter-name>
     <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>

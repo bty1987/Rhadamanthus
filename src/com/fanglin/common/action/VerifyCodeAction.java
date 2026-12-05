@@ -19,12 +19,14 @@ import org.apache.struts2.convention.annotation.ParentPackage;
 import org.apache.struts2.convention.annotation.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.common.service.VerifyCodeService;
 import com.fanglin.core.security.SecurityCodeHelper;
 import com.fanglin.core.security.SecurityImageHelper;
 import com.fanglin.utils.LogUtils;
@@ -42,8 +44,24 @@ public class VerifyCodeAction extends BaseAction {
 
 	private String securityCode;
 
+	// 平台war合并(2026-12-05): 短信码三参(多通道短信网关, VerifyCodeService 按 isvconfig 路由通道)
+	@Autowired
+	private VerifyCodeService verifyCodeService;
+
+	private String phone;
+
+	private String company;
+
+	private String platform;
+
 	@Action(value = "queryVode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryVode() throws Exception {
+
+		// 平台war合并(2026-12-05): 带 phone=短信码下发(平台链); 无 phone=图形码密文签发(登录加固链, 12-03)
+		if (phone != null && !phone.trim().isEmpty()) {
+			securityCode = verifyCodeService.queryVode(phone, platform, company);
+			return SUCCESS;
+		}
 
 		try {
 			String tmp = SecurityCodeHelper.getSecurityCode();
@@ -85,6 +103,30 @@ public class VerifyCodeAction extends BaseAction {
 		}
 
 		return SUCCESS;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public String getCompany() {
+		return company;
+	}
+
+	public void setCompany(String company) {
+		this.company = company;
+	}
+
+	public String getPlatform() {
+		return platform;
+	}
+
+	public void setPlatform(String platform) {
+		this.platform = platform;
 	}
 
 	public ByteArrayInputStream getImageStream() {

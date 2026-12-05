@@ -11,6 +11,13 @@
 
 package com.fanglin.utils;
 
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.AuthKeyManager;
@@ -97,4 +104,31 @@ public class FormatUtil {
 
 		System.out.println(FormatUtil.encodePhone(null));
 	}
+
+	// 平台war合并(2026-12-05): 支付签名参数串(平台OPayment/WPayment依赖)
+
+	public static String paramsToStr(Map<String, String> params, boolean encoding) {
+
+		StringBuffer buffer = new StringBuffer();
+
+		List<String> keys = new ArrayList<String>(params.keySet());
+		Collections.sort(keys);
+		for (String key : keys) {
+			buffer.append(key).append("=");
+			try {
+				if (encoding) {
+					buffer.append(URLEncoder.encode(params.get(key), "UTF-8"));
+				} else {
+					buffer.append(params.get(key));
+				}
+			} catch (UnsupportedEncodingException e) {
+				buffer.append(params.get(key));
+			}
+			buffer.append("&");
+		}
+		buffer.setLength(buffer.length() - 1);
+
+		return buffer.toString();
+	}
+
 }

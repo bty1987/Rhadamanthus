@@ -11,7 +11,10 @@
 
 package com.fanglin.core.security;
 
+import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
+
+import org.apache.commons.codec.digest.DigestUtils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +63,34 @@ public class MD5Helper {
 	public static void main(String[] args) {
 		System.out.println(MD5Helper.MD5("fanglin").equals("35FD596186101F2733C1DD2DD6FBFC6C"));
 		System.out.println(MD5Helper.MD5("加密"));
+	}
+
+
+	// 平台war合并(2026-12-05): RSA签名验签(支付回调Servlet依赖)
+
+	public static String sign(String content, String input_charset) {
+		return DigestUtils.md5Hex(getContentBytes(content, input_charset));
+	}
+
+	public static boolean verify(String content, String sign, String input_charset) {
+		String mysign = DigestUtils.md5Hex(getContentBytes(content, input_charset));
+		if (mysign.equals(sign)) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+
+private static byte[] getContentBytes(String content, String charset) {
+		if (charset == null || "".equals(charset)) {
+			return content.getBytes();
+		}
+		try {
+			return content.getBytes(charset);
+		} catch (UnsupportedEncodingException e) {
+			throw new RuntimeException("MD5签名过程中出现错误,指定的编码集不对,您目前指定的编码集是:" + charset);
+		}
 	}
 
 }
