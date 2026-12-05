@@ -46,14 +46,14 @@
 
 ### 3.3 批量迁移 + 弱密码处置
 
-- 提供一次性迁移入口(Action, operation 表登记 through=0 强权限, 只授给系统管理员), 分批(每批 500)把 `pwdalgo=0` 的行转为 algo=1, 幂等可重跑, 返回迁移数/弱密码命中数。
+- 提供一次性迁移入口(Action, operation 表登记 through=0 强权限, 只授给系统管理员), 分批(每批 100, 每行 PBKDF2 10 万轮, 控制单请求在 60s 内)把 `pwdalgo=0` 的行转为 algo=1, 幂等可重跑, 返回迁移数/弱密码命中数。
 - 迁移**之前**先用原 MD5 比对弱密码清单(见 3.6)和各公司默认密码: 命中的行同时置 `pwdreset=1`, 并调用 `authRevokeService.revokeUser` 踢掉其现有会话。
 - 迁移完成后验证: `SELECT COUNT(*) FROM personel.user WHERE pwdalgo=0` 应为 0。
 
 ### 3.4 服务端强制改密(pwdreset=1)
 
 - 登录成功但 `pwdreset=1`: 仍签发令牌, 但令牌标记为"仅限改密"(`authtoken` 加列 `restricted TINYINT DEFAULT 0`)。
-- `AccessInterceptor` 的 T1- 分支: `restricted=1` 时只放行白名单(改密、退出、取当前用户信息、菜单加载等首页必需接口, 以代码实际为准列清单), 其余抛 `110021 请先修改密码`(错误码登记 error.md)。
+- `AccessInterceptor` 的 T1- 分支: `restricted=1` 时只放行白名单(改密、退出、取当前用户信息、菜单加载等首页必需接口, 以代码实际为准列清单), 其余抛 `110022 请先修改密码`(110021 已被占用; 错误码登记 error.md)。
 - 改密成功 → `pwdreset=0`、`pwdexpire=NULL`, 沿用现有改密即全踢(`revokeUser`), 用户重新登录拿到正常令牌。
 - 前端 `index.js:846` 的提示保留, 并引导到改密页面。
 
@@ -98,7 +98,8 @@
 1. 执行 DDL(加列, 幂等);
 2. 同批换 jar(personel/common/core/factory 等实际涉及模块) + 前端(version.js 升号);
 3. 管理员调用迁移入口直到 `pwdalgo=0` 计数为 0;
-4. 观察登录日志失败率与 `110021` 命中量 1~3 天。
+4. 观察登录日志失败率与 `110022` 命中量 1~3 天;
+5. 确认无需回滚后 `DROP TABLE communion.bak_user_pwd_20261205_73`(备份表是全员 MD5, 本方案下 MD5 即可登录, 不能长期保留)。
 
 回滚: 新代码兼容 algo=0 行, 但旧代码不认识 algo=1 行 — **迁移入口执行后不可回滚 jar**。因此先发版观察 1 天(只发生登录即升级的少量行), 再执行批量迁移。
 
@@ -107,7 +108,7 @@
 - 用库中某账号的 password 列值(PBKDF2 后)作为密码提交 → 登录失败;
 - 用 `MD5(正确密码)` 或明文正确密码登录 → 成功(老客户端无感);
 - algo=0 账号登录成功后该行变为 algo=1;
-- 弱密码账号登录后, 除白名单外的接口返回 110021, 改密后恢复;
+- 弱密码账号登录后, 除白名单外的接口返回 110022, 改密后恢复;
 - 绕过前端直接调改密接口提交弱密码 / 只传 rePassword → 被拒;
 - 管理员重置后, 消息表中无明文密码; 临时密码 24h 后失效;
 - 全仓 grep `validateUserByChallenge|requestLoginChallenge` 为 0。

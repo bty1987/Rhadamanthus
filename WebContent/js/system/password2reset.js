@@ -65,7 +65,12 @@ jQuery(function($) {
 
     function resetPassword(userId, userName){
         com.showConfirm("是否确定重置(" + userName + ")的密码", function(){
-            com.post(api.personel.resetPassword, {'user.userId': userId});
+            // 密码加固§3.7: 临时密码只经本次响应交给操作管理员(不落库/不发消息), 用确认框常驻展示便于抄录转告
+            com.post(api.personel.resetPassword, {
+                'user.userId': userId
+            }, function(res) {
+                com.showConfirm("(" + userName + ")的临时密码: " + res.tempPassword + " , 24小时内有效, 首次登录须修改密码, 请转告本人.", function() {});
+            });
         });
     }
 

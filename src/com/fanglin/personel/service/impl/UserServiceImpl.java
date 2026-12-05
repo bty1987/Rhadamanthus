@@ -90,8 +90,8 @@ import com.fanglin.utils.SystemConfig;
 @Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
-	/** 密码算法批量迁移每批行数(方案§3.3: 分批500) */
-	private static final int MIGRATE_BATCH_SIZE = 500;
+	/** 密码算法批量迁移每批行数: 每行 PBKDF2 10万轮约 50~100ms, 100 行/批控制单请求在 nginx 60s 超时内 */
+	private static final int MIGRATE_BATCH_SIZE = 100;
 
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -302,10 +302,9 @@ public class UserServiceImpl implements UserService {
 
 		userInfoVO.getUser().setIdentity(SensitiveDataHelper.decrypt(userPO.getIdentity()));
 
-		SystemConfigPO defaultPassword = systemConfigDao.querySystemConfig("password", userPO.getCompany());
-
-		// 默认密码判定改走 verify(§3.2 不再直接比较MD5串; 兼容双存储格式)
-		if (PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), defaultPassword == null ? "helloworld" : defaultPassword.getValue()) && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
+		// 密码加固§3.4: 首页强制改密引导改读 pwdreset(默认/弱/临时密码均由登录链与迁移链置位), 不再每次加载首页算一次 PBKDF2;
+		// 覆盖弱密码/临时密码账号(原仅判默认密码, 受限令牌账号首页无引导)
+		if (userPO.getPwdreset() == 1 && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
 			userInfoVO.getUser().setPassword("resetPassword");
 		}
 
@@ -396,6 +395,13 @@ public class UserServiceImpl implements UserService {
 		// 密码加固(PASSWORD_LOGIN_HARDENING_PLAN §3.2): algo=1 只走 PBKDF2 比对(库值==提交值分支已废除, 堵 pass-the-hash);
 		// algo=0 存量行走 MD5 比对
 		if (!PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), password)) return userVO;
+
+		// 弱密码检测(每次登录成功, 仅查内存清单无额外开销): 命中即置 pwdreset=1 强制改密;
+		// 必须在登录链做, 否则"先发版观察1天"期间登录即升级的弱密码账号已成 algo=1, 批量迁移再也比对不到
+		if (userPO.getPwdreset() != 1 && PasswordHasher.isWeak(PasswordHasher.normalize(password))) {
+			userPO.setPwdreset(1);
+			userDao.update(userPO);
+		}
 
 		// 登录即迁移: algo=0 命中当场升级 algo=1(批量迁移的兜底)
 		if (userPO.getPwdalgo() != PasswordHasher.ALGO_PBKDF2_INT) {

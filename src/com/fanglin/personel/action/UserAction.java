@@ -291,7 +291,7 @@ public class UserAction extends BaseListAction {
 			throw new FLException(-1, "无操作权限");
 		}
 
-		// 密码加固§3.3: 批量迁移一批(500), 响应回传本批迁移数/弱密码命中数/剩余数; operation 2317 through=0 仅系统管理员
+		// 密码加固§3.3: 批量迁移一批(100), 响应回传本批迁移数/弱密码命中数/剩余数; operation 2317 through=0 仅系统管理员
 		Map<String, Integer> migrateResult = userService.updateUserForPasswordAlgo();
 
 		migratedCount = migrateResult.get("migrated");

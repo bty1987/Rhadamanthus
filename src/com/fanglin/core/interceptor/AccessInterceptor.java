@@ -145,6 +145,12 @@ public class AccessInterceptor extends AbstractInterceptor {
 					logger.warn("pass-through auth resolve failed action={}", actionName, e);
 				}
 
+				// 密码加固§3.4: PASS 档只拦受限令牌调用显式写接口(operation.write=1); 读接口与登录族(write=0)照常放行,
+				// 避免受限账号带着旧 Cookie 重新登录/取验证码被误拦
+				if (authentication != null && operationVO.getWrite() != null && operationVO.getWrite().shortValue() == OperationPO.WRITE_INT) {
+					checkRestricted(authentication, actionName);
+				}
+
 				String result = invocation.invoke();
 
 				// P2a(2026-12-03): 统一解析(AuthResolver, T1-/老串双轨+authKey 域), PASS 通道只做尽力补种
@@ -185,6 +191,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 				if (authentication.getUserId() == null) {
 					throw new FLException(-2, "无操作权限");
 				}
+
+				// 密码加固§3.4: COMMON 档(仅验登录)同样受限令牌白名单外一律 110022
+				checkRestricted(authentication, actionName);
 
 				// 补齐后的上下文写回 FL_AUTH, 供 BaseAction 等免二次解密
 				request.setAttribute(AuthResolver.ATTR_AUTH_CONTEXT, authentication);
@@ -256,9 +265,7 @@ public class AccessInterceptor extends AbstractInterceptor {
 					}
 
 					// 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)白名单外一律 110022, 改密成功重新登录后解除
-					if (authentication.isRestricted() && !RESTRICTED_ALLOW.contains(actionName)) {
-						throw new FLException(110022, "请先修改密码");
-					}
+					checkRestricted(authentication, actionName);
 
 					if (operationService.checkOperation(authentication.getUserId(), actionName, authentication.getRollcall())) {
 
@@ -386,6 +393,16 @@ public class AccessInterceptor extends AbstractInterceptor {
 	/**
 	 * P2a(2026-12-03) write 守卫判定: authWriteGuard 开启 + 免检(PASS) + write=1(缺省视同写, 宁严勿松)
 	 */
+	/**
+	 * 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)仅放行 RESTRICTED_ALLOW 白名单, 其余 110022; 改密成功全踢重登后解除
+	 */
+	private void checkRestricted(Authentication authentication, String actionName) throws FLException {
+
+		if (authentication != null && authentication.isRestricted() && !RESTRICTED_ALLOW.contains(actionName)) {
+			throw new FLException(110022, "请先修改密码");
+		}
+	}
+
 	private boolean isWriteGuardHit(OperationVO operationVO) {
 
 		if (!SystemConfig.getBoolean("authWriteGuard", false)) {

@@ -29,6 +29,9 @@ import java.util.Set;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class PasswordHasher {
 
 	/** 算法版本: 0=旧MD5(迁移期), 1=PBKDF2(MD5); 调整轮次/算法新增版本号, 不改旧版本含义 */
@@ -51,6 +54,8 @@ public class PasswordHasher {
 	private static final char[] HEX_DIGITS = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 
 	private static final SecureRandom RANDOM = new SecureRandom();
+
+	private static final Logger logger = LoggerFactory.getLogger(PasswordHasher.class);
 
 	/** 弱密码清单(conf/weakpasswords.txt)的MD5大写集合, 懒加载一次 */
 	private static volatile Set<String> weakMd5Set;
@@ -212,7 +217,9 @@ public class PasswordHasher {
 
 					is = PasswordHasher.class.getResourceAsStream("/weakpasswords.txt");
 
-					if (is != null) {
+					if (is == null) {
+						logger.warn("weakpasswords.txt not found on classpath, weak password list is empty");
+					} else {
 
 						BufferedReader reader = new BufferedReader(new InputStreamReader(is, "UTF-8"));
 
@@ -229,7 +236,8 @@ public class PasswordHasher {
 					}
 
 				} catch (Exception e) {
-					// utils/core 豁免: 清单解析防护属工具类本职; 加载失败不阻断校验链路
+					// utils/core 豁免: 清单解析防护属工具类本职; 加载失败不阻断校验链路, 记日志便于发现清单失效
+					logger.error("weakpasswords.txt load failed, weak password list is empty", e);
 				} finally {
 
 					if (is != null) {

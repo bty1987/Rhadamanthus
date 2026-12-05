@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 import com.fanglin.common.service.LoginService;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
-import com.fanglin.core.security.MD5Helper;
+import com.fanglin.core.security.PasswordHasher;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.factory.dao.TokenDao;
@@ -300,7 +300,8 @@ public class LoginServiceImpl implements LoginService {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
-			if (!userPO.getPassword().equals(MD5Helper.MD5(password)) || userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
+			// 密码加固: 锁屏解锁走 PasswordHasher.verify(兼容 MD5/PBKDF2 双存储格式, 明文/MD5 双提交形态), 临时密码过期同样拒绝
+			if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT || (userPO.getPwdexpire() != null && userPO.getPwdexpire().getTime() < System.currentTimeMillis()) || !PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), password)) {
 				throw new FLException(110011, "无权限登陆");
 			}
 

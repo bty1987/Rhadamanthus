@@ -17,6 +17,11 @@
 -- 幂等性: ALTER 重复执行报 1060(列已存在)可跳过; operation/roleoperation NOT EXISTS 守卫可重跑;
 --         bak 表 IF NOT EXISTS 守卫; password 列 MODIFY 幂等。
 --
+-- 🔴 迁移收尾(必做): 备份表 bak_user_pwd_20261205_73 存的是全员原始 MD5, 本方案下 MD5 仍可直接作为密码提交登录,
+--   该表泄露 = 改造前库泄露。批量迁移完成且 SELECT COUNT(*) FROM communion.user WHERE pwdalgo=0 为 0、观察无回滚需要后,
+--   立即执行: DROP TABLE communion.bak_user_pwd_20261205_73;
+--   (DROP 后即失去回滚到旧 MD5 的数据基础 —— 与"迁移执行后 jar 不可回退"一致)
+--
 -- 回滚方式:
 --   ALTER TABLE communion.user DROP COLUMN pwdalgo, DROP COLUMN pwdsalt, DROP COLUMN pwdreset, DROP COLUMN pwdexpire;
 --   ALTER TABLE communion.user MODIFY COLUMN password varchar(32) ...;

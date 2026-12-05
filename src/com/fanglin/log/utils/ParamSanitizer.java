@@ -108,6 +108,8 @@ public final class ParamSanitizer {
 
 		String lower = fieldName.toLowerCase();
 		if (SENSITIVE_KEYS.contains(lower)) return MASK;
+		// 密码加固: 精确匹配漏 newPassword / user.password / rePassword 等变体(改密明文会进操作日志), 含 password/pwd 一律全掩码
+		if (lower.contains("password") || lower.contains("pwd")) return MASK;
 		if (SENSITIVE_PATTERN.matcher(lower).matches()){
 			// 手机号/身份证等部分脱敏：保留前 3 后 4，其余打码
 			return maskPartial(value);

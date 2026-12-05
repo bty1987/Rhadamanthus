@@ -76,7 +76,7 @@ public interface UserService {
 	public String resetPassword(UserVO userVO, Integer company) throws FLException;
 
 	/**
-	 * 密码算法批量迁移(PASSWORD_LOGIN_HARDENING_PLAN §3.3): 每批500把 pwdalgo=0 行转 algo=1,
+	 * 密码算法批量迁移(PASSWORD_LOGIN_HARDENING_PLAN §3.3): 每批100把 pwdalgo=0 行转 algo=1,
 	 * 迁移前命中弱密码清单/公司默认密码的行同时置 pwdreset=1 并全踢; 幂等可重跑
 	 *
 	 * @return migrated=本批迁移数, weak=弱密码/默认密码命中数
