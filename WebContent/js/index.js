@@ -845,7 +845,10 @@ $(function() {
 
         if (params.userInfo.user.password == "resetPassword") {
 
-            com.showAlert(com.warning, "请重置密码 , 重新登陆.");
+            // 密码加固§3.4: 默认/弱密码账号服务端强制改密(受限令牌仅放行改密等白名单接口), 引导到改密页
+            com.showAlert(com.warning, "当前账号使用默认密码或弱密码 , 请修改密码后重新登陆.");
+
+            com.loadPage(api.index.changePasswordIndex.url + "?timestamp=" + new Date().getTime(), $("<a/>").attr({ "mid": "passwordChange", "text": "修改密码" }));
 
             return false;
         }

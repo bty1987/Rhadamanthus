@@ -5,11 +5,7 @@ $.extend(api.index, {
 $.extend(api, {
     common: {
         
-        // 登录相关
-        requestLoginChallenge: {
-            url: "requestLoginChallenge.do",
-            intercept: false
-        },
+        // 登录相关(挑战-响应死代码已删, 密码加固方案§3.8)
         doLogin: {
             url: "doLogin.do",
             intercept: false

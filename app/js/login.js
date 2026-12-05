@@ -4,7 +4,7 @@
  * 对齐旧 WebContent/js/login.js 的核心流程：
  *   1. 内外网/communion 地址初始化（外网时 communion.do 回填）
  *   2. 验证码获取/刷新（queryVode.do + verifyCode.do）
- *   3. 登录：requestLoginChallenge.do → MD5(password)+nonce → doLogin.do → authentication
+ *   3. 登录：doLogin.do 提交 MD5(password) → authentication(挑战-响应死代码已删, 密码加固方案§3.8)
  *   4. 成功后写 Cookie(authentication + loginTime)，跳 index.html
  *
  * 只用 layui（form / layer / 内置 jquery），不依赖 ace/bootstrap。
@@ -187,51 +187,35 @@ layui.use(['form', 'layer', 'jquery'], function () {
             return;
         }
 
-        // 第一步：请求挑战 nonce
+        // 登录提交(挑战-响应死代码已删, 密码加固方案§3.8): 前端继续提交 MD5(密码)
+        var passwordMD5 = AppMD5.hex(password);
+
         $.ajax({
             type: 'POST', dataType: 'json',
-            url: cfg.communion + 'requestLoginChallenge.do',
-            data: { userId: userId },
-            success: function (data) {
-                if (data.errorCode != 0) {
-                    showError(data.errorMsg || '获取登录挑战失败');
-                    return;
+            url: cfg.communion + 'doLogin.do',
+            data: {
+                userId: userId,
+                password: passwordMD5,           // MD5 密码（旧约定）
+                verifyCode: verifyCode,
+                securityCode: pageData.securityCode || '',
+                company: cfg.company || ''
+            },
+            success: function (res) {
+                if (res.errorCode == 0) {
+                    // 登录成功：写 Cookie，跳首页
+                    var auth = (res.authentication || '').replace(/[\r\n]/g, '');
+                    app.cookie.set('authentication', auth, cfg.timeout);
+                    app.cookie.set('loginTime', Date.now(), cfg.timeout);
+                    app.cookie.set('versionCode', cfg.versionCode, cfg.timeout);
+                    location.href = 'index.html?timestamp=' + Date.now();
+                } else if (res.errorCode == 1) {
+                    // 验证码错误
+                    showError(res.errorMsg || '验证码错误');
+                    refreshVerifyCode();
+                } else {
+                    showError(res.errorMsg || '账号或密码错误');
+                    refreshVerifyCode();
                 }
-                // 第二步：计算响应哈希（与旧逻辑一致：MD5(MD5(password) + nonce)）
-                var passwordMD5 = AppMD5.hex(password);
-                var responseHash = AppMD5.hex(passwordMD5 + data.nonce);
-
-                // 第三步：提交登录
-                $.ajax({
-                    type: 'POST', dataType: 'json',
-                    url: cfg.communion + 'doLogin.do',
-                    data: {
-                        userId: userId,
-                        password: passwordMD5,           // MD5 密码（旧约定）
-                        verifyCode: verifyCode,
-                        securityCode: pageData.securityCode || '',
-                        responseHash: responseHash,       // 挑战响应（增强安全，后端可选校验）
-                        company: cfg.company || ''
-                    },
-                    success: function (res) {
-                        if (res.errorCode == 0) {
-                            // 登录成功：写 Cookie，跳首页
-                            var auth = (res.authentication || '').replace(/[\r\n]/g, '');
-                            app.cookie.set('authentication', auth, cfg.timeout);
-                            app.cookie.set('loginTime', Date.now(), cfg.timeout);
-                            app.cookie.set('versionCode', cfg.versionCode, cfg.timeout);
-                            location.href = 'index.html?timestamp=' + Date.now();
-                        } else if (res.errorCode == 1) {
-                            // 验证码错误
-                            showError(res.errorMsg || '验证码错误');
-                            refreshVerifyCode();
-                        } else {
-                            showError(res.errorMsg || '账号或密码错误');
-                            refreshVerifyCode();
-                        }
-                    },
-                    error: function () { showError('网络错误，请重试'); }
-                });
             },
             error: function () { showError('网络错误，请重试'); }
         });

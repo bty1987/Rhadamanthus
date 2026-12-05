@@ -401,63 +401,43 @@ jQuery(function (a) {
         var password = $("#password").val();
         var nowCode = $("#nowCode").val();
 
-        // 第一步：请求登录挑战（nonce）
+        // 登录提交(挑战-响应死代码已删, 密码加固方案§3.8): 前端继续提交 MD5(密码)
+        var passwordMD5 = getMD5(password);
+
         $.ajax({
             type: "POST",
             dataType: "json",
-            url: config.communion + "requestLoginChallenge.do",
-            data: { userId: userId },
+            url: config.communion + "doLogin.do",
+            data: {
+                userId: userId,
+                password: passwordMD5,
+                verifyCode: nowCode,
+                company: config.company,
+                securityCode: params.securityCode,
+            },
             success: function (data) {
-                if (data.errorCode != 0) {
-                    $("#errorMsg").html(data.errorMsg || "获取登录挑战失败");
-                    return;
-                }
+                initPage();
 
-                var nonce = data.nonce;
-
-                var passwordMD5 = getMD5(password);
-                var responseHash = getMD5(passwordMD5 + nonce);
-
-                $.ajax({
-                    type: "POST",
-                    dataType: "json",
-                    url: config.communion + "doLogin.do",
-                    data: {
-                        userId: userId,
-//                        responseHash: responseHash,
-                        password: passwordMD5,
-                        verifyCode: nowCode,
-                        company: config.company,
-                        securityCode: params.securityCode,
-                    },
-                    success: function (data) {
-                        initPage();
-
-                        if (data.errorCode == 1) {
-                            $("#newCodeIcon").attr("class", "icon-remove red");
-                            $("#newCodeIcon").attr("data-content", data.errorMsg);
-                            $("#errorMsg").html(data.errorMsg);
-                            verifyCode();
-                        } else if (data.errorCode == 0) {
-                            setCookie("authentication", data.authentication.replace(/[\r\n]/g, ""), config.timeout);
-                            setCookie("loginTime", new Date().getTime(), config.timeout);
-                            setCookie("versionCode", config.versionCode, config.timeout);
-                            if (!parent.window.isPC) {
-                                document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                            } else {
-                                openChildWindow();
-                            }
-                        } else {
-                            $("#passwordIcon").attr("class", "icon-remove red");
-                            $("#passwordIcon").attr("data-content", data.errorMsg);
-                            $("#errorMsg").html(data.errorMsg);
-                            verifyCode();
-                        }
-                    },
-                    error: function () {
-                        $("#errorMsg").html("网络错误, 请重试");
+                if (data.errorCode == 1) {
+                    $("#newCodeIcon").attr("class", "icon-remove red");
+                    $("#newCodeIcon").attr("data-content", data.errorMsg);
+                    $("#errorMsg").html(data.errorMsg);
+                    verifyCode();
+                } else if (data.errorCode == 0) {
+                    setCookie("authentication", data.authentication.replace(/[\r\n]/g, ""), config.timeout);
+                    setCookie("loginTime", new Date().getTime(), config.timeout);
+                    setCookie("versionCode", config.versionCode, config.timeout);
+                    if (!parent.window.isPC) {
+                        document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    } else {
+                        openChildWindow();
                     }
-                });
+                } else {
+                    $("#passwordIcon").attr("class", "icon-remove red");
+                    $("#passwordIcon").attr("data-content", data.errorMsg);
+                    $("#errorMsg").html(data.errorMsg);
+                    verifyCode();
+                }
             },
             error: function () {
                 $("#errorMsg").html("网络错误, 请重试");

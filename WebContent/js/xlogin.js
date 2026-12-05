@@ -307,80 +307,57 @@ jQuery(function($) {
             }
         }
 
-        // 第一步：请求登录挑战（nonce）
+        // 登录提交(挑战-响应死代码已删, 密码加固方案§3.8): 前端继续提交 MD5(密码)
+        var passwordMD5 = getMD5(password);
+
         $.ajax({
             type: "POST",
             dataType: "json",
-            url: config.communion + "requestLoginChallenge.do",
-            data: { userId: userId },
+            url: config.communion + "doLogin.do",
+            data: {
+                userId: userId,
+                password: passwordMD5,  // 使用 MD5 密码
+                verifyCode: verifyCode,
+                company: config.company || '',
+                securityCode: params.securityCode || ''
+            },
             success: function(data) {
-                if (data.errorCode != 0) {
-                    showError(data.errorMsg || "获取登录挑战失败");
+                if (data.errorCode == 1) {
+                    // 验证码错误
+                    showError(data.errorMsg || "验证码错误");
+                    refreshVerifyCode();
                     resetLoginButton();
-                    return;
+                } else if (data.errorCode == 0) {
+                    // 登录成功
+                    var authentication = data.authentication.replace(/[\r\n]/g, "");
+                    setCookie("authentication", authentication, config.timeout);
+                    setCookie("loginTime", new Date().getTime(), config.timeout);
+                    setCookie("versionCode", config.versionCode, config.timeout);
+                    showLoginSuccess();
+                    setTimeout(function() {
+                        window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    }, 1000);
+                } else {
+                    // 其他错误（账号或密码错误）
+                    var errorMsg = data.errorMsg || data.msg || "登录失败，请检查用户名和密码";
+                    showError(errorMsg);
+                    refreshVerifyCode();
+                    resetLoginButton();
                 }
-
-                var nonce = data.nonce;
-
-                // 第二步：计算响应哈希
-                var passwordMD5 = getMD5(password);
-                var responseHash = getMD5(passwordMD5 + nonce);
-
-                // 第三步：发送响应哈希进行登录
-                $.ajax({
-                    type: "POST",
-                    dataType: "json",
-                    url: config.communion + "doLogin.do",
-                    data: {
-                        userId: userId,
-                        password: passwordMD5,  // 使用 MD5 密码
-                        verifyCode: verifyCode,
-                        company: config.company || '',
-                        securityCode: params.securityCode || ''
-                    },
-                    success: function(data) {
-                        if (data.errorCode == 1) {
-                            // 验证码错误
-                            showError(data.errorMsg || "验证码错误");
-                            refreshVerifyCode();
-                            resetLoginButton();
-                        } else if (data.errorCode == 0) {
-                            // 登录成功
-                            var authentication = data.authentication.replace(/[\r\n]/g, "");
-                            setCookie("authentication", authentication, config.timeout);
-                            setCookie("loginTime", new Date().getTime(), config.timeout);
-                            setCookie("versionCode", config.versionCode, config.timeout);
-                            showLoginSuccess();
-                            setTimeout(function() {
-                                window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                            }, 1000);
-                        } else {
-                            // 其他错误（账号或密码错误）
-                            var errorMsg = data.errorMsg || data.msg || "登录失败，请检查用户名和密码";
-                            showError(errorMsg);
-                            refreshVerifyCode();
-                            resetLoginButton();
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // 尝试解析响应内容
-                        var errorMsg = "网络错误，请重试";
-                        try {
-                            if (xhr.responseText) {
-                                var response = JSON.parse(xhr.responseText);
-                                errorMsg = response.errorMsg || response.msg || errorMsg;
-                            }
-                        } catch (e) {
-                            // 解析失败，使用默认错误信息
-                        }
-
-                        showError(errorMsg);
-                        resetLoginButton();
-                    }
-                });
             },
             error: function(xhr, status, error) {
-                showError("网络错误，请重试");
+                // 尝试解析响应内容
+                var errorMsg = "网络错误，请重试";
+                try {
+                    if (xhr.responseText) {
+                        var response = JSON.parse(xhr.responseText);
+                        errorMsg = response.errorMsg || response.msg || errorMsg;
+                    }
+                } catch (e) {
+                    // 解析失败，使用默认错误信息
+                }
+
+                showError(errorMsg);
                 resetLoginButton();
             }
         });

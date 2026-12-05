@@ -7,7 +7,7 @@
   不依赖 jQuery 2.0.3 / ace / bootstrap。
 
   登录方式：
-    1. 账号密码：挑战-响应（requestLoginChallenge.do → doLogin.do），对齐旧 login.js:343-429
+    1. 账号密码：doLogin.do 提交 MD5(password)（挑战-响应死代码已删, 密码加固方案§3.8）
     2. 扫码登录：钉钉二维码（QRCode.do → queryLoginInfoByLoginFlag.do 轮询），对齐旧 login.js:189-261
 
   成功后写 Cookie authentication + loginTime，跳 index.html。

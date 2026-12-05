@@ -24,9 +24,10 @@ jQuery(function($) {
             return false;
         }
         
+        // 密码加固§3.5: 旧密码仍提交哈希(flcry=MD5), 新密码必须明文提交(服务端强度校验后 PBKDF2 落库, 仅传哈希的老请求被拒)
         var param = {
             "password": flcry($("#oldPassword").val()),
-            "rePassword": flcry($("#password").val())
+            "newPassword": $("#password").val()
         };
         
         if(!validatePassword($("#password").val())){
