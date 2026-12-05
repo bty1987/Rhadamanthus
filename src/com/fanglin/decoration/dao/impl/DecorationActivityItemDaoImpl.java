@@ -45,6 +45,11 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 	}
 
 	@Override
+	public void lockDecorationForLimit(String orderId) {
+		session().createSQLQuery("SELECT doid FROM decoration.decoration WHERE orderId = :orderId FOR UPDATE").setString("orderId", orderId).list();
+	}
+
+	@Override
 	@SuppressWarnings("unchecked")
 	public List<DecorationActivityItemPO> queryDecorationActivityItem(String orderId, String no) {
 		return session().createCriteria(DecorationActivityItemPO.class).add(Restrictions.eq(DecorationActivityItemPO.COLUMN_ORDERID_STR, orderId)).add(Restrictions.eq("no", no)).list();

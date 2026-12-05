@@ -19,6 +19,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.decoration.vo.DecorationActivityItemVO;
 import com.fanglin.decoration.vo.DecorationVO;
+import com.fanglin.information.po.ActivityItemPO;
 
 public interface DecorationActivityItemService {
 
@@ -89,4 +90,21 @@ public interface DecorationActivityItemService {
 	 * 限量券选券数据源: 本装修单 type=30/state=2 已领的限量券行(销售收款选券抵扣用)
 	 */
 	public List<DecorationActivityItemVO> queryDecorationActivityItemForScale(DecorationVO decorationVO);
+
+	/**
+	 * 限量奖品(type=30限量券/31限量物品)配置识别: aiid 指向限量配置优先; 否则按 asid 反查全部配置, 同活动的限量配置优先, 任一配置为限量即视为限量奖品
+	 *
+	 * @return 限量配置; 非限量奖品返回 null
+	 */
+	public ActivityItemPO queryLimitActivityItem(Long aiid, long asid, Long activityId);
+
+	/**
+	 * 限量奖品(30/31)每单数量管控 — 所有写入 decorationactivityitem 限量行的链路共用(申领审批提交/通过、积分商城同步):
+	 * ① 活动/物品有效期(140116/140121); ② 件数须为正整数(140126);
+	 * ③ 同单同奖品(asid)已持有 + 本次 ≤ orderLimit(配置 <1 按 1; 30 按行计张, 31 按 num 毫口径折件; 失效行不计, 退货行计)(140127);
+	 * ④ 奖品库存够本次件数(140123, 扣减由调用方原子执行)
+	 *
+	 * @param requestQty 本次件数(张/件)
+	 */
+	public void ensureLimitQuota(String orderId, ActivityItemPO limitItem, long asid, long requestQty) throws FLException;
 }

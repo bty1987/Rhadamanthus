@@ -165,7 +165,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		// 限量奖品(type=30限量券/31限量物品, 2026-12-01 拍板): 不允许直接添加(无预占/无直插生效), 统一走申领审批流程——
 		// 提交审批(submitApprovalForDecorationActivity)校验活动窗+库存数量, 审批通过即扣减数量生效(30=已领可抵扣/31=初始走物品链)
-		if (activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
+		// 识别不只看 aiid/asid 首条配置: 前端传 type=30/31, 或该奖品(asid)任一配置为限量, 均拒(防 aiid 指向普通配置/asid 多配置取首条绕过 orderLimit)
+		Short requestType = decorationActivityItemVO.getType();
+
+		if (isLimitItem(activityItemPO) || requestType != null && (requestType == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || requestType == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) || decorationActivityItemVO.getAsid() != null && queryLimitActivityItem(null, decorationActivityItemVO.getAsid(), decorationActivityItemVO.getAid()) != null) {
 			throw new FLException(140125, "限量奖品请通过申领审批流程添加");
 		}
 
@@ -1097,4 +1100,113 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		return decorationActivityItemVOs;
 	}
+
+	@Override
+	public ActivityItemPO queryLimitActivityItem(Long aiid, long asid, Long activityId) {
+
+		if (aiid != null) {
+
+			ActivityItemPO activityItemPO = activityItemDao.get(aiid);
+
+			if (isLimitItem(activityItemPO)) {
+				return activityItemPO;
+			}
+		}
+
+		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(asid);
+
+		if (activityItemPOs == null) {
+			return null;
+		}
+
+		ActivityItemPO anyLimit = null;
+
+		for (ActivityItemPO activityItemPO : activityItemPOs) {
+
+			if (!isLimitItem(activityItemPO)) {
+				continue;
+			}
+
+			if (activityId != null && activityItemPO.getAid() == activityId.longValue()) {
+				return activityItemPO;
+			}
+
+			if (anyLimit == null) {
+				anyLimit = activityItemPO;
+			}
+		}
+
+		return anyLimit;
+	}
+
+	// 非只读: 由写链路(审批提交/通过、积分商城同步)在其事务内调用, 行锁须随调用方事务持有至提交
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void ensureLimitQuota(String orderId, ActivityItemPO limitItem, long asid, long requestQty) throws FLException {
+
+		if (!isLimitItem(limitItem)) {
+			return;
+		}
+
+		// 锁装修单行: 同单限量写入串行, 已持有数在锁内统计
+		decorationActivityItemDao.lockDecorationForLimit(orderId);
+
+		// ① 有效期: 物品有效期优先, 逐边界空则回退活动窗, 均空=不设限
+		ActivityPO activityPO = activityDao.get(limitItem.getAid());
+
+		if (activityPO == null) {
+			throw new FLException(140116, "阶梯活动不在参与有效期");
+		}
+
+		Date now = DateUtil.getDateToTimestamp(new Date());
+
+		Date start = limitItem.getStartTime() != null ? limitItem.getStartTime() : activityPO.getStartTime();
+		Date end = limitItem.getEndTime() != null ? limitItem.getEndTime() : activityPO.getEndTime();
+
+		if ((start != null && now.before(start)) || (end != null && now.after(end))) {
+			throw new FLException(140121, "活动奖品不在有效期内,不可发放");
+		}
+
+		// ② 件数
+		if (requestQty <= 0) {
+			throw new FLException(140126, "限量物品申领件数须为正整数");
+		}
+
+		// ③ 每单上限: 同单同奖品同类型非失效行
+		boolean coupon = limitItem.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT;
+
+		long held = 0;
+
+		List<DecorationActivityItemPO> existedItems = decorationActivityItemDao.queryDecorationActivityItemByOrderId(orderId);
+
+		if (existedItems != null) {
+			for (DecorationActivityItemPO existed : existedItems) {
+
+				if (existed.getType() != limitItem.getType() || existed.getAsid() != asid || existed.getState() == DecorationActivityItemPO.STATUS_UNVALID_INT) {
+					continue;
+				}
+
+				// 30 一行一张(行 num 沿券行惯例=1); 31 num 毫口径(1件=1000)
+				held += coupon ? 1 : existed.getNum() / 1000;
+			}
+		}
+
+		int orderLimit = limitItem.getOrderLimit() < 1 ? 1 : limitItem.getOrderLimit();
+
+		if (held + requestQty > orderLimit) {
+			throw new FLException(140127, String.format("超出每单领取上限(上限%d%s,已领%d%s)", orderLimit, coupon ? "张" : "件", held, coupon ? "张" : "件"));
+		}
+
+		// ④ 库存(毫口径)
+		AwardStockPO awardStockPO = awardStockDao.get(asid);
+
+		if (awardStockPO == null || awardStockPO.getNum() < requestQty * 1000L) {
+			throw new FLException(140123, "奖品数量不足");
+		}
+	}
+
+	private static boolean isLimitItem(ActivityItemPO activityItemPO) {
+		return activityItemPO != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT);
+	}
+
 }
