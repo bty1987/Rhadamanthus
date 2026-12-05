@@ -1371,6 +1371,50 @@ $(function() {
         text: "fanglinserver:" + params.userInfo.user.userId
     });
 
+    // 2026-12-04 扫码绑定: 身份码下方加"绑定小程序"入口 —
+    // 点击生成一次性绑定小程序码(PC 登录态签发, 30分钟一次性), 微信扫码直达小程序完成 unionId↔工号 绑定并免登
+    (function () {
+
+        $('<div id="bindMiniArea" style="padding:4px 8px;text-align:center;">'
+            + '<a id="bindMiniBtn" href="javascript:void(0);" style="font-size:12px;">绑定小程序</a>'
+            + '<div id="bindMiniImg" style="display:none;margin-top:4px;"></div>'
+            + '</div>').insertAfter($('#qrcode').closest('li'));
+
+        $('#bindMiniBtn').on('click', function () {
+
+            var $btn = $(this).prop('disabled', true).text('生成中...');
+
+            $.ajax({
+                type: 'POST',
+                dataType: 'json',
+                url: config.communion + 'createBindToken.do?timestamp=' + new Date().getTime(),
+                data: {},
+                success: function (res) {
+
+                    if (res && res.errorCode === 0 && res.imageBase64) {
+
+                        $btn.hide();
+
+                        $('#bindMiniImg').show().html(
+                            '<img src="data:image/png;base64,' + res.imageBase64 + '" width="120" height="120"/>'
+                            + '<p style="font-size:11px;color:#999;margin:2px 0;">微信扫一扫，绑定并登录小程序</p>');
+
+                    } else {
+
+                        $btn.prop('disabled', false).text('绑定小程序(重试)');
+
+                        $('#bindMiniImg').show().html('<p style="font-size:11px;color:#c00;margin:2px 0;">'
+                            + ((res && res.errorMsg) || '生成失败') + '</p>');
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false).text('绑定小程序(重试)');
+                }
+            });
+        });
+
+    })();
+
 
 // 系统运行时长:起点为系统上线日(生产 communion.version 最早发版记录 2015-01-01 00:00:00),纯前端折算无请求
 // 展示在顶栏查询输入框左侧(#nav-search 内),所有页面常驻
