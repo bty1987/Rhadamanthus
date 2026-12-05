@@ -56,6 +56,7 @@ public class HouseServiceImpl implements HouseService {
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class) // 类级 readOnly=true, 留痕 housenumberrecord 写库须显式开写事务(否则 could not insert)
 	public String queryHouseForNumber(HouseVO houseVO, String orderId, String userId, Integer company) throws FLException {
 
 		HousePO housePO = houseDao.get(houseVO.getHid());
