@@ -1139,17 +1139,12 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		return anyLimit;
 	}
 
-	// 非只读: 由写链路(审批提交/通过、积分商城同步)在其事务内调用, 行锁须随调用方事务持有至提交
 	@Override
-	@Transactional(rollbackFor = Exception.class)
 	public void ensureLimitQuota(String orderId, ActivityItemPO limitItem, long asid, long requestQty) throws FLException {
 
 		if (!isLimitItem(limitItem)) {
 			return;
 		}
-
-		// 锁装修单行: 同单限量写入串行, 已持有数在锁内统计
-		decorationActivityItemDao.lockDecorationForLimit(orderId);
 
 		// ① 有效期: 物品有效期优先, 逐边界空则回退活动窗, 均空=不设限
 		ActivityPO activityPO = activityDao.get(limitItem.getAid());

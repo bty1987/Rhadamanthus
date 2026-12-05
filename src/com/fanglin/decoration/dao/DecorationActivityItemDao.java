@@ -23,11 +23,6 @@ public interface DecorationActivityItemDao extends Dao<DecorationActivityItemPO>
 
 	public List<DecorationActivityItemPO> queryDecorationActivityItemByOrderId(String orderId);
 
-	/**
-	 * 限量奖品每单上限校验前锁装修单行(SELECT ... FOR UPDATE): 串行化同单的审批通过/积分商城同步, 防并发各自通过后合计超 orderLimit
-	 */
-	public void lockDecorationForLimit(String orderId);
-
 	public List<DecorationActivityItemPO> queryDecorationActivityItem(String orderId, String no);
 
 	/**
