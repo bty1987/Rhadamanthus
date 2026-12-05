@@ -20,6 +20,12 @@ public class Paging implements Serializable {
 	private static final long serialVersionUID = -236455755726836664L;
 
 	public static final int DEFAULT_MAX_RESULTS = 20;
+
+	/** 单页条数上限缺省值(sysconfig paging.maxRows) */
+	public static final int DEFAULT_MAX_ROWS = 1000;
+
+	/** 不分页(noPage=1)单次总量上限缺省值(sysconfig paging.noPageMax) */
+	public static final int DEFAULT_NO_PAGE_MAX = 5000;
 	
 	private List<?> data = Collections.EMPTY_LIST; // 查询结果
 	
@@ -63,8 +69,17 @@ public class Paging implements Serializable {
 		return rows;
 	}
 
+	/**
+	 * 客户端传参入口(Struts 绑定 paging.rows): 每页条数收敛到 [1, paging.maxRows(默认1000)], 防一页拉全表;
+	 * 服务端自建 Paging 走构造器不受影响
+	 */
 	public void setRows(Integer rows){
-		this.rows = rows;
+		int max = SystemConfig.getInt("paging.maxRows", DEFAULT_MAX_ROWS);
+		if (rows == null || rows < 1) {
+			this.rows = DEFAULT_MAX_RESULTS;
+		} else {
+			this.rows = rows > max ? max : rows;
+		}
 	}
 
 	public Integer getTotalRecords(){

@@ -25,9 +25,11 @@ import org.hibernate.criterion.Restrictions;
 import org.hibernate.type.StringType;
 
 import com.fanglin.core.dao.GenericDao;
+import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.Paging;
+import com.fanglin.utils.SystemConfig;
 
 public abstract class GenericDaoImpl implements GenericDao {
 
@@ -473,6 +475,11 @@ public abstract class GenericDaoImpl implements GenericDao {
 
 				if (criterions == null || criterions.size() == 0) return results;
 
+				// 客户端 noPage=1 不分页: 先计数, 超总量上限拒绝(不截断, 防导出/打印静默少数)
+				if (pagingFlag) {
+					checkNoPageTotal(((Number) criteria(false).setProjection(Projections.rowCount()).uniqueResult()).intValue());
+				}
+
 				Criteria c = criteria(true);
 				results = c.list();
 			}
@@ -511,6 +518,10 @@ public abstract class GenericDaoImpl implements GenericDao {
 
 				if (where == null || "".equals(where)) return results;
 
+				if (pagingFlag) {
+					checkNoPageTotal(totalCount);
+				}
+
 				results = createQuery(hql).list();
 			}
 
@@ -523,6 +534,13 @@ public abstract class GenericDaoImpl implements GenericDao {
 		public List<T> allList() {
 			int totalCount = ((Number) criteria(false).setProjection(Projections.rowCount()).uniqueResult()).intValue();
 			return criteria(true).setFirstResult(0).setMaxResults(totalCount).list();
+		}
+
+		private void checkNoPageTotal(int totalCount) {
+			int max = SystemConfig.getInt("paging.noPageMax", Paging.DEFAULT_NO_PAGE_MAX);
+			if (totalCount > max) {
+				throw new FLException(110047, "数据量过大(" + totalCount + "条, 上限" + max + "条), 请缩小查询范围后再试");
+			}
 		}
 
 		public void notPaging() {
