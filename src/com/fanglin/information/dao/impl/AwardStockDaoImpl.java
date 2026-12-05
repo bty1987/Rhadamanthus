@@ -78,4 +78,10 @@ public class AwardStockDaoImpl extends DaoImpl<AwardStockPO> implements AwardSto
 		return session().createSQLQuery("UPDATE information.awardstock SET num = num - 1000 WHERE asId = :asid AND num >= 1000").setLong("asid", asid).executeUpdate();
 	}
 
+	@Override
+	public int deductAwardStockNum(long asid, long milli) {
+		// 毫口径(1件=1000毫): 余量不足本次件数即整体不发(原子守卫, 不部分扣减)
+		return session().createSQLQuery("UPDATE information.awardstock SET num = num - :milli WHERE asId = :asid AND num >= :milli").setLong("milli", milli).setLong("asid", asid).executeUpdate();
+	}
+
 }

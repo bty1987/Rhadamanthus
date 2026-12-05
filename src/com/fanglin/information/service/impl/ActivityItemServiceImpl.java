@@ -117,6 +117,11 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 		activityItemPO.setName(awardStockPO.getName());
 		activityItemPO.setAid(activityPO.getAid());
 
+		// 每单上限(限量物品type=31): 未填或<1 一律按1(与改造前"每单一件"口径一致)
+		if (activityItemPO.getOrderLimit() < 1) {
+			activityItemPO.setOrderLimit(1);
+		}
+
 		activityItemDao.save(activityItemPO);
 
 		BeanUtil.copyProperties(activityItemPO, activityItemVO);

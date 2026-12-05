@@ -26,6 +26,7 @@ public class ActivityItemVO implements java.io.Serializable {
 	private Short level; // 资格层级 0:普通(申领可见) 1:管理专用(仅添加活动物品功能可见)
 	private Timestamp startTime; // 物品有效期起(阶梯奖品type=30, 优先级高于活动窗口)
 	private Timestamp endTime; // 物品有效期止(同上)
+	private Integer orderLimit; // 每单上限(件, 限量物品type=31用)
 
 	public ActivityItemVO() {
 		super();
@@ -125,6 +126,14 @@ public class ActivityItemVO implements java.io.Serializable {
 
 	public void setEndTime(Timestamp endTime) {
 		this.endTime = endTime;
+	}
+
+	public Integer getOrderLimit() {
+		return orderLimit;
+	}
+
+	public void setOrderLimit(Integer orderLimit) {
+		this.orderLimit = orderLimit;
 	}
 
 }

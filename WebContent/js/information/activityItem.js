@@ -19,7 +19,8 @@ jQuery(function($) {
             money: com.focusPage("#money", "#activityItemModal"),
             integral: com.focusPage("#integral", "#activityItemModal"),
             startTime: com.focusPage("#startTime", "#activityItemModal"),
-            endTime: com.focusPage("#endTime", "#activityItemModal")
+            endTime: com.focusPage("#endTime", "#activityItemModal"),
+            orderLimit: com.focusPage("#orderLimit", "#activityItemModal")
         },
 
         activityItemPostData: {
@@ -125,6 +126,12 @@ jQuery(function($) {
         var validLi = $("<li></li>").text("有效期:").appendTo(ul);
         var validSpan = $("<span></span>").attr("id", "valid_" + _activityItem.aiid).text(_activityItem.startTime || _activityItem.endTime ? (_activityItem.startTime || "").substring(0, 10) + " ~ " + (_activityItem.endTime || "").substring(0, 10) : "不限").appendTo(validLi);
 
+        // 限量物品(type=31)展示每单上限
+        if (_activityItem.type == 31) {
+            var orderLimitLi = $("<li></li>").text("每单上限:").appendTo(ul);
+            $("<span></span>").attr("id", "orderLimit_" + _activityItem.aiid).text((_activityItem.orderLimit || 1) + "件").appendTo(orderLimitLi);
+        }
+
         var uiPgDiv = $("<div></div>").addClass("ui-pg-div").appendTo(widgetBody);
         var deleteBtn = $("<span></span>").addClass("ui-icon ui-icon-trash").attr("id", "delete_" + _activityItem.aiid).appendTo(uiPgDiv);
 
@@ -161,6 +168,11 @@ jQuery(function($) {
             "activityItem.startTime": activityItem.items.startTime.val(),
             "activityItem.endTime": activityItem.items.endTime.val()
         };
+
+        // 每单上限(件, 限量物品type=31用): 有值才传(空串转 Integer 会触发参数转换失败), 空则服务端按1
+        if (activityItem.items.orderLimit.val()) {
+            options["activityItem.orderLimit"] = activityItem.items.orderLimit.val();
+        }
 
         com.post(api.information.addActivityItem, options, function(res) {
 

@@ -22,4 +22,9 @@ public interface AwardStockDao extends Dao<AwardStockPO> {
 	 */
 	public int deductAwardStockNum(long asid);
 
+	/**
+	 * 原子按量扣减库存(限量物品type=31按件数发放): num=num-milli WHERE num>=milli, 返回受影响行数(0=数量不足)
+	 */
+	public int deductAwardStockNum(long asid, long milli);
+
 }

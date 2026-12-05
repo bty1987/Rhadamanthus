@@ -69,6 +69,8 @@ public class ActivityItemPO implements java.io.Serializable {
 	private Timestamp startTime; // 物品有效期起(阶梯奖品type=30判窗用, 优先级高于活动窗口, 空=逐边界回退活动)
 	private Timestamp endTime; // 物品有效期止(同上)
 
+	private int orderLimit; // 每单上限(件, 限量物品type=31: 同单同奖品累计持有件数上限, <1按1)
+
 	public ActivityItemPO() {
 		super();
 	}
@@ -182,6 +184,15 @@ public class ActivityItemPO implements java.io.Serializable {
 
 	public void setEndTime(Timestamp endTime) {
 		this.endTime = endTime;
+	}
+
+	@Column(name = "orderLimit")
+	public int getOrderLimit() {
+		return orderLimit;
+	}
+
+	public void setOrderLimit(int orderLimit) {
+		this.orderLimit = orderLimit;
 	}
 
 }
