@@ -48,6 +48,7 @@ import com.fanglin.construction.vo.ConstructionScheduleVO;
 import com.fanglin.construction.vo.ConstructionVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.MD5Helper;
+import com.fanglin.core.security.PasswordHasher;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.customer.service.DecorationService;
 import com.fanglin.customer.service.SurveyService;
@@ -272,7 +273,15 @@ public class A20251208ServiceImpl implements A20251208Service {
 		userPO.setUserId(_userId.toString());
 
 		userPO.setGender(String.valueOf(userInfoVO.getGender()).equals("0") ? "女" : "男");
-		userPO.setPassword(MD5Helper.MD5(password == null ? "helloworld" : password.getValue()));
+
+		// 密码加固: 同步新建账号默认密码 PBKDF2 落库 + 置 pwdreset=1(默认密码账号服务端强制改密)
+		String pwdSalt = PasswordHasher.newSalt();
+		userPO.setPwdsalt(pwdSalt);
+		userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(password == null ? "helloworld" : password.getValue()), pwdSalt));
+		userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+		userPO.setPwdreset(1);
+		userPO.setPwdexpire(null);
+
 		userPO.setLoginId(userVO.getLoginId());
 
 		RolePO rolePO = new RolePO(Integer.valueOf(visitor.getValue()));
