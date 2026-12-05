@@ -23,7 +23,6 @@ import com.fanglin.common.service.SmsCodeService;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.security.IpRateLimiter;
 import com.fanglin.utils.IPUtil;
 
 @ParentPackage("base")
@@ -43,9 +42,6 @@ public class SmsCodeAction extends BaseListAction {
 	/** verifySmsCode 响应: 换发后的正常令牌, 客户端须替换原令牌(原令牌已吊销) */
 	private String authentication;
 
-	/** 验码失败限速: 同 IP / 同用户 10 分钟内失败 ≥10 次拒绝(叠加单码 5 次作废) */
-	private static final IpRateLimiter VERIFY_FAIL_LIMITER = new IpRateLimiter(10, 10 * 60 * 1000L);
-
 	@Action(value = "sendSmsCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String sendSmsCode() throws FLException {
 
@@ -55,29 +51,9 @@ public class SmsCodeAction extends BaseListAction {
 	}
 
 	@Action(value = "verifySmsCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String verifySmsCode() throws FLException {
+	public String verifySmsCode() throws Exception {
 
-		String userId = queryUserId();
-		String ipKey = "ip:" + IPUtil.getIpAddr(request);
-		String userKey = "u:" + userId;
-
-		if (VERIFY_FAIL_LIMITER.isLimited(ipKey) || VERIFY_FAIL_LIMITER.isLimited(userKey)) {
-			throw new FLException(110003, "错误次数过多,请稍后重试");
-		}
-
-		try {
-			authentication = smsCodeService.verifySmsCode(userId, phone, code, AuthResolver.resolveRaw(request));
-		} catch (FLException e) {
-
-			if (e.getCode() == 330010) {
-				VERIFY_FAIL_LIMITER.record(ipKey);
-				VERIFY_FAIL_LIMITER.record(userKey);
-			}
-
-			throw e;
-		}
-
-		VERIFY_FAIL_LIMITER.clear(userKey);
+		authentication = smsCodeService.verifySmsCode(queryUserId(), phone, code, AuthResolver.resolveRaw(request), IPUtil.getIpAddr(request));
 
 		return SUCCESS;
 	}

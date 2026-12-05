@@ -21,6 +21,7 @@ import com.aliyuncs.exceptions.ClientException;
 import com.aliyuncs.http.MethodType;
 import com.aliyuncs.profile.DefaultProfile;
 import com.alibaba.fastjson.JSONObject;
+import com.fanglin.core.interceptor.FLException;
 
 public class AliyunSmsHelper {
 
@@ -36,9 +37,9 @@ public class AliyunSmsHelper {
 	/**
 	 * 发送验证码短信(模板须含 ${code} 变量)
 	 *
-	 * @return Code=OK 提交成功; 其他抛 IllegalStateException(utils/core 豁免: 外部通道异常上抛)
+	 * Code=OK 提交成功; 通道返回非 OK 或调用异常统一抛 FLException(110046), 由拦截器接管
 	 */
-	public static void sendSms(String accessKeyId, String accessKeySecret, String signName, String templateCode, String phone, String code) {
+	public static void sendSms(String accessKeyId, String accessKeySecret, String signName, String templateCode, String phone, String code) throws FLException {
 
 		DefaultProfile profile = DefaultProfile.getProfile(REGION, accessKeyId, accessKeySecret);
 		IAcsClient client = new DefaultAcsClient(profile);
@@ -61,11 +62,11 @@ public class AliyunSmsHelper {
 			JSONObject result = JSONObject.parseObject(response.getData());
 
 			if (!"OK".equals(result.getString("Code"))) {
-				throw new IllegalStateException("alisms send failed: " + result.getString("Code") + " " + result.getString("Message"));
+				throw new FLException(110046, "短信发送失败, 请稍后重试(" + result.getString("Code") + ")");
 			}
 
 		} catch (ClientException e) {
-			throw new IllegalStateException("alisms client failed", e);
+			throw new FLException(110046, "短信发送失败, 请稍后重试");
 		}
 	}
 

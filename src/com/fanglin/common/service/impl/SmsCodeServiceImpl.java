@@ -29,6 +29,7 @@ import com.fanglin.common.dao.SmsCodeDao;
 import com.fanglin.common.po.SmsCodePO;
 import com.fanglin.common.service.SmsCodeService;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.IpRateLimiter;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.security.Sha256Helper;
 import com.fanglin.factory.service.AuthTokenService;
@@ -61,6 +62,9 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	private static final Charset UTF8 = Charset.forName("UTF-8");
+
+	/** 验码失败限速: 同 IP / 同用户 10 分钟内失败 ≥10 次拒绝(叠加单码 5 次作废) */
+	private static final IpRateLimiter VERIFY_FAIL_LIMITER = new IpRateLimiter(10, 10 * 60 * 1000L);
 
 	@Autowired
 	private SmsCodeDao smsCodeDao;
@@ -101,13 +105,8 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 
 		smsCodeDao.insertSmsCode(new SmsCodePO(SensitiveDataHelper.encrypt(phone), sha256Hex(code), new Timestamp(now + TTL_MILLIS)));
 
-		try {
-			AliyunSmsHelper.sendSms(smsConfig("sms.accessKeyId"), smsConfig("sms.accessKeySecret"), smsConfig("sms.signName"), smsConfig("sms.templateCode"), phone, code);
-		} catch (RuntimeException e) {
-			// 通道失败: 整体回滚(不留无效码占频控), 错误码化返回
-			logger.error("smscode send failed: userId={}, phone=***{}", userId, phone.substring(phone.length() - 4), e);
-			throw new FLException(110046, "短信发送失败, 请稍后重试");
-		}
+		// 通道失败抛 FLException(110046): 事务回滚, 不留无效码占频控
+		AliyunSmsHelper.sendSms(smsConfig("sms.accessKeyId"), smsConfig("sms.accessKeySecret"), smsConfig("sms.signName"), smsConfig("sms.templateCode"), phone, code);
 
 		logger.info("smscode sent: userId={}, phone=***{}", userId, phone.substring(phone.length() - 4));
 	}
@@ -115,18 +114,27 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 	// 校验失败须保留 failCount 自增: FLException 不回滚(noRollbackFor 比 rollbackFor 更具体, 优先生效)
 	@Override
 	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
-	public String verifySmsCode(String userId, String phone, String code, String token) throws FLException {
+	public String verifySmsCode(String userId, String phone, String code, String token, String ip) throws Exception {
+
+		String ipKey = "ip:" + ip;
+		String userKey = "u:" + userId;
+
+		if (VERIFY_FAIL_LIMITER.isLimited(ipKey) || VERIFY_FAIL_LIMITER.isLimited(userKey)) {
+			throw new FLException(110003, "错误次数过多,请稍后重试");
+		}
 
 		checkUserAndPhone(userId, phone);
 
 		SmsCodePO smsCodePO = smsCodeDao.querySmsCodeForVerify(SensitiveDataHelper.getAllEncryptedForms(phone), new Timestamp(System.currentTimeMillis()));
 
 		if (smsCodePO == null) {
+			recordVerifyFail(ipKey, userKey);
 			throw new FLException(330010, "验证码错误");
 		}
 
 		if (code == null || !MessageDigest.isEqual(smsCodePO.getCodeHash().getBytes(UTF8), sha256Hex(code).getBytes(UTF8))) {
 			smsCodeDao.failSmsCode(smsCodePO.getScid(), MAX_VERIFY_FAIL);
+			recordVerifyFail(ipKey, userKey);
 			throw new FLException(330010, "验证码错误");
 		}
 
@@ -135,20 +143,20 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 			throw new FLException(330010, "验证码错误");
 		}
 
-		String newToken;
+		VERIFY_FAIL_LIMITER.clear(userKey);
 
-		try {
-			newToken = authTokenService.exchangeSmsVerified(token, userId);
-		} catch (Exception e) {
-			logger.error("smscode exchange token failed: userId={}", userId, e);
-			throw new FLException(110000, "系统繁忙,请稍后重试");
-		}
+		String newToken = authTokenService.exchangeSmsVerified(token, userId);
 
 		if (newToken == null) {
 			throw new FLException(110005, "登录超时,请重新登录");
 		}
 
 		return newToken;
+	}
+
+	private static void recordVerifyFail(String ipKey, String userKey) {
+		VERIFY_FAIL_LIMITER.record(ipKey);
+		VERIFY_FAIL_LIMITER.record(userKey);
 	}
 
 	/**
