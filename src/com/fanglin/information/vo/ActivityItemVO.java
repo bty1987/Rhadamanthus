@@ -28,6 +28,12 @@ public class ActivityItemVO implements java.io.Serializable {
 	private Timestamp endTime; // 物品有效期止(同上)
 	private Integer orderLimit; // 每单上限(件, 限量物品type=31用)
 
+	private Integer price; // 价格(厘, 维护展示用)
+
+	private Integer freight; // 运费(厘, 维护展示用)
+
+	private Integer unitPrice; // 奖品库单价(awardstock.unitPrice, 厘, 展示用非映射字段; 31限量物品申领金额取该值)
+
 	public ActivityItemVO() {
 		super();
 	}
@@ -134,6 +140,30 @@ public class ActivityItemVO implements java.io.Serializable {
 
 	public void setOrderLimit(Integer orderLimit) {
 		this.orderLimit = orderLimit;
+	}
+
+	public Integer getPrice() {
+		return price;
+	}
+
+	public void setPrice(Integer price) {
+		this.price = price;
+	}
+
+	public Integer getFreight() {
+		return freight;
+	}
+
+	public void setFreight(Integer freight) {
+		this.freight = freight;
+	}
+
+	public Integer getUnitPrice() {
+		return unitPrice;
+	}
+
+	public void setUnitPrice(Integer unitPrice) {
+		this.unitPrice = unitPrice;
 	}
 
 }

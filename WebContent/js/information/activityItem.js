@@ -20,7 +20,9 @@ jQuery(function($) {
             integral: com.focusPage("#integral", "#activityItemModal"),
             startTime: com.focusPage("#startTime", "#activityItemModal"),
             endTime: com.focusPage("#endTime", "#activityItemModal"),
-            orderLimit: com.focusPage("#orderLimit", "#activityItemModal")
+            orderLimit: com.focusPage("#orderLimit", "#activityItemModal"),
+            price: com.focusPage("#price", "#activityItemModal"),
+            freight: com.focusPage("#freight", "#activityItemModal")
         },
 
         activityItemPostData: {
@@ -123,6 +125,12 @@ jQuery(function($) {
         var integralLi = $("<li></li>").text("积分:").appendTo(ul);
         var integralSpan = $("<span></span>").attr("id", "integral_" + _activityItem.aiid).text(_activityItem.integral).appendTo(integralLi);
 
+        var priceLi = $("<li></li>").text("价格:").appendTo(ul);
+        $("<span></span>").attr("id", "price_" + _activityItem.aiid).text(_activityItem.price || 0).appendTo(priceLi);
+
+        var freightLi = $("<li></li>").text("运费:").appendTo(ul);
+        $("<span></span>").attr("id", "freight_" + _activityItem.aiid).text(_activityItem.freight || 0).appendTo(freightLi);
+
         var validLi = $("<li></li>").text("有效期:").appendTo(ul);
         var validSpan = $("<span></span>").attr("id", "valid_" + _activityItem.aiid).text(_activityItem.startTime || _activityItem.endTime ? (_activityItem.startTime || "").substring(0, 10) + " ~ " + (_activityItem.endTime || "").substring(0, 10) : "不限").appendTo(validLi);
 
@@ -172,6 +180,15 @@ jQuery(function($) {
         // 每单上限(件, 限量物品type=31用): 有值才传(空串转 Integer 会触发参数转换失败), 空则服务端按1
         if (activityItem.items.orderLimit.val()) {
             options["activityItem.orderLimit"] = activityItem.items.orderLimit.val();
+        }
+
+        // 价格/运费(元, tranargs ×1000): 维护展示用, 有值才传, 空则按0
+        if (activityItem.items.price.val()) {
+            options["activityItem.price"] = activityItem.items.price.val();
+        }
+
+        if (activityItem.items.freight.val()) {
+            options["activityItem.freight"] = activityItem.items.freight.val();
         }
 
         com.post(api.information.addActivityItem, options, function(res) {

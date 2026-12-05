@@ -71,6 +71,10 @@ public class ActivityItemPO implements java.io.Serializable {
 
 	private int orderLimit; // 每单上限(件, 限量物品type=31: 同单同奖品累计持有件数上限, <1按1)
 
+	private int price; // 价格(厘, 维护展示用, 不参与申领计算)
+
+	private int freight; // 运费(厘, 维护展示用, 不参与申领计算)
+
 	public ActivityItemPO() {
 		super();
 	}
@@ -193,6 +197,24 @@ public class ActivityItemPO implements java.io.Serializable {
 
 	public void setOrderLimit(int orderLimit) {
 		this.orderLimit = orderLimit;
+	}
+
+	@Column(name = "price")
+	public int getPrice() {
+		return price;
+	}
+
+	public void setPrice(int price) {
+		this.price = price;
+	}
+
+	@Column(name = "freight")
+	public int getFreight() {
+		return freight;
+	}
+
+	public void setFreight(int freight) {
+		this.freight = freight;
 	}
 
 }

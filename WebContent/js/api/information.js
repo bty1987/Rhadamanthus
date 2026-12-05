@@ -137,7 +137,7 @@ $.extend(api, {
             type: "query",
             tranargs: [{
                 result: "activityItems",
-                args: ["money", "integral", "stockNum"]
+                args: ["money", "integral", "stockNum", "unitPrice", "price", "freight"]
             }]
         },
         queryActivityItemByAiid: {
@@ -146,17 +146,17 @@ $.extend(api, {
             type: "query",
             tranargs: [{
                 result: "activityItem",
-                args: ["money"]
+                args: ["money", "price", "freight"]
             }]
         },
         addActivityItem: {
             url: "addActivityItem.do",
             type: "update",
             tranargs: {
-                args: ["activityItem.money", "activityItem.integral"],
+                args: ["activityItem.money", "activityItem.integral", "activityItem.price", "activityItem.freight"],
                 query: [{
                     result: "activityItem",
-                    args: ["money", "integral"]
+                    args: ["money", "integral", "price", "freight"]
                 }]
             }
         },

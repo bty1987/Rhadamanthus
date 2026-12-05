@@ -79,6 +79,7 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 
 			if (awardStockPO != null) {
 				activityItemVO.setStockNum((int) awardStockPO.getNum());
+				activityItemVO.setUnitPrice(awardStockPO.getUnitPrice());
 			}
 
 			activityItemVOs.add(activityItemVO);
