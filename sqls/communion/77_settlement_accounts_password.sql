@@ -29,6 +29,9 @@
 --   SET u.password=b.password, u.pwdsalt=b.pwdsalt, u.pwdalgo=b.pwdalgo, u.pwdreset=b.pwdreset, u.pwdexpire=b.pwdexpire, u.isLogin=b.isLogin
 --   WHERE u.uid=b.uid;
 --
+-- 备份表清理(必做): bak 表存全部 61 账号旧 MD5(多为弱口令, 可反推明文), 观察 1~3 天确认无需回滚后执行:
+--   DROP TABLE IF EXISTS communion.bak_user_pwd_settle_20261205_77;
+--
 -- 验证语句:
 --   SELECT COUNT(*) FROM communion.user WHERE pwdalgo=1 AND loginId IN (/*清单*/) AND password IS NOT NULL AND pwdsalt IS NOT NULL;
 --   -- 应=61; 逐账号密码哈希见各 UPDATE 语句
@@ -721,3 +724,6 @@ WHERE pwdalgo = 1 AND pwdsalt IS NOT NULL AND isLogin = 1
   'aqflshimisiranqireshuiqi',
   'aqflwanglifangdaomen'
 );  -- 应=61
+
+-- ---------- 段3: 备份表清理(生产已于 2026-12-05 执行本脚本并确认无需回滚, 可直接手工执行) ----------
+-- DROP TABLE IF EXISTS communion.bak_user_pwd_settle_20261205_77;

@@ -88,12 +88,9 @@ jQuery(function() {
         "departmentType.name": ""
     }, 'autoFillKeyValue', 'key', 'value', null);
     // 驻店/导购走 instorer 专用接口(type=4 池): queryUserByPinyin 查不到调整后的 type=4 人员
-    com.initTypeahead('instorer', api.personel.queryInstorerByPinyin, "instorer.pinYin", {
-        "user.status": 0
-    }, 'autoFillKeyValue', 'key', 'value', null);
-    com.initTypeahead('guider', api.personel.queryInstorerByPinyin, "instorer.pinYin", {
-        "user.status": 0
-    }, 'autoFillKeyValue', 'key', 'value', null);
+    // 结果集为 instorers(UserVO 列表), 非 autoFillKeyValue; 在职过滤在服务端 DAO 固定
+    com.initTypeahead('instorer', api.personel.queryInstorerByPinyin, "instorer.pinYin", {}, 'instorers', 'userId', 'userName', null);
+    com.initTypeahead('guider', api.personel.queryInstorerByPinyin, "instorer.pinYin", {}, 'instorers', 'userId', 'userName', null);
     com.initTypeahead('brands', api.data.queryBrandByPinyin, "brand.pinyin", {
         "brand.atttype": 0
     }, 'brands', 'no', 'name', function(list, k, v) {

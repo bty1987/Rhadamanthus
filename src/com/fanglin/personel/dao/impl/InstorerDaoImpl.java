@@ -59,6 +59,9 @@ public class InstorerDaoImpl extends DaoImpl<UserPO> implements InstorerDao {
 
 		query.add(Restrictions.eq("type", UserPO.TYPE_INSTORER_INT));
 
+		// 选人补全只出在职人员(前端传的 user.status 本 Action 不接收, 过滤固定在此)
+		query.add(Restrictions.eq("status", UserPO.STATUS_ONJOB_INT));
+
 		query.alias("role", "role");
 
 		if (StringUtils.isNotEmpty(pinyin)) {
