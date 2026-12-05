@@ -87,13 +87,12 @@ jQuery(function() {
         "user.status": 0,
         "departmentType.name": ""
     }, 'autoFillKeyValue', 'key', 'value', null);
-    com.initTypeahead('instorer', api.personel.queryUserByPinyin, "pinyinName", {
-        "user.status": 0,
-        "departmentType.name": ""
+    // 驻店/导购走 instorer 专用接口(type=4 池): queryUserByPinyin 查不到调整后的 type=4 人员
+    com.initTypeahead('instorer', api.personel.queryInstorerByPinyin, "instorer.pinYin", {
+        "user.status": 0
     }, 'autoFillKeyValue', 'key', 'value', null);
-    com.initTypeahead('guider', api.personel.queryUserByPinyin, "pinyinName", {
-        "user.status": 0,
-        "departmentType.name": ""
+    com.initTypeahead('guider', api.personel.queryInstorerByPinyin, "instorer.pinYin", {
+        "user.status": 0
     }, 'autoFillKeyValue', 'key', 'value', null);
     com.initTypeahead('brands', api.data.queryBrandByPinyin, "brand.pinyin", {
         "brand.atttype": 0
