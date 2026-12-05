@@ -30,11 +30,16 @@ public class LoginInfoDaoImpl extends DaoImpl<LoginInfoPO> implements LoginInfoD
 		return (LoginInfoPO) session().createCriteria(LoginInfoPO.class).add(Restrictions.eq(LoginInfoPO.COLUMN_LOGINFLAG_STR, loginFlag)).setMaxResults(1).uniqueResult();
 	}
 
+	/** 清理阈值: 扫码会话有效期(5min)的 2 倍 */
+	private static final long EXPIRED_RETAIN_MILLIS = 10 * 60 * 1000L;
+
 	@Override
 	public int deleteLoginInfoByOptime(long optime) {
 
-		String sql = "delete from factory.logininfo where optime < :optime and code = -1";
-		session().createSQLQuery(sql).setLong("optime", optime).executeUpdate();
+		// 只清理已过期(超过扫码有效期 2 倍)的会话, 含已确认/已使用行: 免检接口被任意调用也无法清掉进行中的扫码;
+		// 已确认行同时带走残留凭证(读取时已作废, 此处兜底未被读取的)
+		String sql = "delete from factory.logininfo where optime < :optime";
+		session().createSQLQuery(sql).setLong("optime", optime - EXPIRED_RETAIN_MILLIS).executeUpdate();
 
 		return 0;
 	}

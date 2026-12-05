@@ -21,6 +21,8 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.common.vo.LoginInfoVO;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.IpRateLimiter;
+import com.fanglin.utils.IPUtil;
 import com.fanglin.factory.service.LoginInfoService;
 import com.fanglin.utils.QRCodeUtil;
 import com.fanglin.utils.SystemConfig;
@@ -43,6 +45,9 @@ public class LoginInfoAction extends BaseListAction {
 
 	private short type;
 
+	/** 免登生成二维码限速: 同 IP 每分钟 ≤20 次(防刷 logininfo 表) */
+	private static final IpRateLimiter QRCODE_LIMITER = new IpRateLimiter(20, 60 * 1000L);
+
 	@Action(value = "QRCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String QRCode() throws FLException {
 
@@ -50,6 +55,10 @@ public class LoginInfoAction extends BaseListAction {
 
 			if (SystemConfig.getString("communion") == null) {
 				throw new FLException(-1, "无操作权限");
+			}
+
+			if (QRCODE_LIMITER.hit(IPUtil.getIpAddr(request))) {
+				throw new FLException(110003, "操作过于频繁,请稍后重试");
 			}
 
 			loginInfo = loginInfoService.addLoginInfo();
@@ -111,11 +120,20 @@ public class LoginInfoAction extends BaseListAction {
 				throw new FLException(-1, "无操作权限");
 			}
 
-			loginInfoService.updateLoginInfoForAuthentication(loginInfo);
+			// 扫码确认: 校验 loginInfo.authentication 属于 loginInfo.userId 本人, 服务端为 PC 新签发令牌(不再原样落库调用方的串)
+			loginInfoService.updateLoginInfoForAuthentication(loginInfo, IPUtil.getIpAddr(request), request.getHeader("User-Agent"));
 
 		} catch (FLException e) {
 			setErrorCode(e.getCode());
 			setErrorMsg(e.getErrorMessage());
+		} catch (Exception e) {
+			setErrorCode(110000);
+			setErrorMsg("系统繁忙,请稍后重试");
+		}
+
+		// 响应不回显凭证
+		if (loginInfo != null) {
+			loginInfo.setAuthentication(null);
 		}
 
 		return SUCCESS;

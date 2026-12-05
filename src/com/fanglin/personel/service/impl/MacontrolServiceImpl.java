@@ -59,8 +59,9 @@ public class MacontrolServiceImpl implements MacontrolService {
 
 		UserPO userPO = userDao.queryUserByUserId(userId);
 
+		// 不区分"人员不存在"与"设备无权限", 防按返回值枚举员工
 		if (userPO == null) {
-			throw new FLException(190005, "人员不存在");
+			throw new FLException(110013, "设备无使用权限");
 		}
 
 		List<String> macs = new ArrayList<String>();
@@ -72,6 +73,11 @@ public class MacontrolServiceImpl implements MacontrolService {
 		}
 
 		short extranet = userPO.getExtranet();
+
+		// 开启了设备限制却未上报任何设备信息: 直接拒绝(避免空 IN 查询)
+		if (macs.isEmpty() && ((extranet & UserPO.EXTRANET_MAC_INT) == UserPO.EXTRANET_MAC_INT || (extranet & UserPO.EXTRANET_IP_INT) == UserPO.EXTRANET_IP_INT)) {
+			throw new FLException(110013, "设备无使用权限");
+		}
 
 		if ((extranet & UserPO.EXTRANET_MAC_INT) == UserPO.EXTRANET_MAC_INT && macontrolDao.checkMacontrolForMac(userPO.getUid(), macs) == 0) {
 			throw new FLException(110013, "设备无使用权限");
