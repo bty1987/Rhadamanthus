@@ -24,6 +24,9 @@ import com.fanglin.utils.Paging;
 @Transactional(readOnly = true)
 public class SystemConfigServiceImpl implements SystemConfigService {
 
+	/** 密钥类配置值对外掩码 */
+	public static final String SECRET_MASK = "******";
+
 	@Autowired
 	private SystemConfigDao systemConfigDao;
 
@@ -44,6 +47,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
 			BeanUtil.copyProperties(systemConfigPO, systemConfigVO, Arrays.asList("creater"));
 			BeanUtil.copyProperties(systemConfigPO.getCreater(), systemConfigVO.getCreater(), Arrays.asList("dept", "duty"));
+			maskSecret(systemConfigVO);
 
 			systemConfigVOs.add(systemConfigVO);
 		}
@@ -63,6 +67,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
 			BeanUtil.copyProperties(systemConfigPO, systemConfigVO, Arrays.asList("creater"));
 			BeanUtil.copyProperties(systemConfigPO.getCreater(), systemConfigVO.getCreater(), Arrays.asList("dept", "duty"));
+			maskSecret(systemConfigVO);
 
 			systemConfigVOs.add(systemConfigVO);
 		}
@@ -82,6 +87,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
 			BeanUtil.copyProperties(systemConfigPO, systemConfigVO, Arrays.asList("creater"));
 			BeanUtil.copyProperties(systemConfigPO.getCreater(), systemConfigVO.getCreater(), Arrays.asList("dept", "duty"));
+			maskSecret(systemConfigVO);
 
 			systemConfigVOs.add(systemConfigVO);
 		}
@@ -100,6 +106,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
 		BeanUtil.copyProperties(systemConfigPO, systemConfigVO, Arrays.asList("creater"));
 		BeanUtil.copyProperties(systemConfigPO.getCreater(), systemConfigVO.getCreater(), Arrays.asList("dept", "duty"));
+		maskSecret(systemConfigVO);
 
 		return systemConfigVO;
 	}
@@ -115,7 +122,11 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		}
 
 		systemConfigPO.setGroup(systemConfigVO.getGroup());
-		systemConfigPO.setValue(systemConfigVO.getValue());
+
+		// 密钥类配置查询时回的是掩码: 原样提交掩码 = 未修改, 保留库值(防止编辑页保存把密钥覆盖成 ******)
+		if (!(isSecretKey(systemConfigPO.getKey()) && SECRET_MASK.equals(systemConfigVO.getValue()))) {
+			systemConfigPO.setValue(systemConfigVO.getValue());
+		}
 		systemConfigPO.setComment(systemConfigVO.getComment());
 
 		systemConfigDao.update(systemConfigPO);
@@ -166,6 +177,27 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		systemConfigDao.delete(systemConfigPO);
 
 		return 0;
+	}
+
+	/**
+	 * 密钥类配置(key 含 secret/password/privatekey/apikey)不经查询接口回传明文; 服务端读取走 DAO/SystemConfig 不受影响
+	 */
+	public static boolean isSecretKey(String key) {
+
+		if (key == null) {
+			return false;
+		}
+
+		String lower = key.toLowerCase();
+
+		return lower.contains("secret") || lower.contains("password") || lower.contains("privatekey") || lower.contains("apikey");
+	}
+
+	private static void maskSecret(SystemConfigVO systemConfigVO) {
+
+		if (isSecretKey(systemConfigVO.getKey()) && systemConfigVO.getValue() != null && !systemConfigVO.getValue().isEmpty()) {
+			systemConfigVO.setValue(SECRET_MASK);
+		}
 	}
 
 }

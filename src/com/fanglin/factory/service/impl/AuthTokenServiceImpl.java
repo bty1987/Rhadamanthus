@@ -94,6 +94,12 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
+	/** authtoken.restricted 位: 仅限改密(密码加固§3.4) */
+	private static final int RESTRICTED_PASSWORD = 1;
+
+	/** authtoken.restricted 位: 登录短信二验未完成 */
+	private static final int RESTRICTED_SMS = 2;
+
 	// 本地缓存: tokenHash -> CachedAuth(认证上下文 + 缓存时刻)
 	private static final Map<String, CachedAuth> CACHE = new ConcurrentHashMap<String, CachedAuth>();
 
@@ -118,11 +124,14 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public String issue(Authentication authentication, int clientType, String loginIp, String userAgent, boolean restricted) throws Exception {
+		return issue(authentication, clientType, loginIp, userAgent, restricted, false);
+	}
 
-		byte[] random = new byte[32];
-		SECURE_RANDOM.nextBytes(random);
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String issue(Authentication authentication, int clientType, String loginIp, String userAgent, boolean restricted, boolean smsPending) throws Exception {
 
-		String token = AuthResolver.TOKEN_PREFIX + Base64.encodeBase64URLSafeString(random);
+		String token = newToken();
 
 		long now = System.currentTimeMillis();
 
@@ -131,11 +140,58 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), authentication.getUserId(), authentication.getCompany(), clientType, loginIp == null ? "" : userAgentFp(loginIp, 45), userAgentFp(userAgent, 64), now, now, now + hardMillis);
 
 		// 密码加固§3.4: 受限令牌仅限改密白名单(AccessInterceptor 按 authentication.restricted 拦截)
-		authTokenPO.setRestricted(restricted ? (short) 1 : (short) 0);
+		// 按位: 1=仅限改密, 2=短信待验(两者可并存, 短信先验)
+		authTokenPO.setRestricted((short) ((restricted ? RESTRICTED_PASSWORD : 0) | (smsPending ? RESTRICTED_SMS : 0)));
 
 		authTokenDao.save(authTokenPO);
 
 		return token;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String exchangeSmsVerified(String token, String uid) throws Exception {
+
+		if (token == null || !token.startsWith(AuthResolver.TOKEN_PREFIX) || uid == null) {
+			return null;
+		}
+
+		String tokenHash = Sha256Helper.sha256Hex(token);
+
+		AuthTokenPO oldPO = authTokenDao.queryByTokenHash(tokenHash);
+
+		long now = System.currentTimeMillis();
+
+		if (oldPO == null || oldPO.getRevokeFlag() == 1 || now > oldPO.getExpireTime() || !uid.equals(oldPO.getUid())) {
+			return null;
+		}
+
+		if ((oldPO.getRestricted() & RESTRICTED_SMS) == 0) {
+			return token;
+		}
+
+		String newToken = newToken();
+
+		// 硬顶沿用原令牌(二验不延长会话寿命); 来源指纹沿用登录时记录
+		AuthTokenPO newPO = new AuthTokenPO(Sha256Helper.sha256Hex(newToken), oldPO.getUid(), oldPO.getCompanyId(), oldPO.getClientType(), oldPO.getLoginIp(), oldPO.getUaFp(), now, now, oldPO.getExpireTime());
+
+		newPO.setRestricted((short) (oldPO.getRestricted() & ~RESTRICTED_SMS));
+
+		authTokenDao.save(newPO);
+
+		authTokenDao.revokeByTokenHash(tokenHash, "smsVerified");
+
+		CACHE.remove(tokenHash);
+
+		return newToken;
+	}
+
+	private static String newToken() {
+
+		byte[] random = new byte[32];
+		SECURE_RANDOM.nextBytes(random);
+
+		return AuthResolver.TOKEN_PREFIX + Base64.encodeBase64URLSafeString(random);
 	}
 
 	@Override
@@ -198,7 +254,8 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		Authentication authentication = new Authentication(authTokenPO.getUid(), userPO.getCurrentName(), roleId, authTokenPO.getLastActive(), false, authTokenPO.getCompanyId(), userPO.getFreedom());
 
 		// 密码加固§3.4: 受限标记随认证上下文回填(随令牌进本地缓存, 零额外查询)
-		authentication.setRestricted(authTokenPO.getRestricted() == 1);
+		authentication.setRestricted((authTokenPO.getRestricted() & RESTRICTED_PASSWORD) != 0);
+		authentication.setSmsPending((authTokenPO.getRestricted() & RESTRICTED_SMS) != 0);
 
 		// 集成方服务令牌: 回填接口/IP白名单; 集成方已停用或配置被删 → 令牌即刻失效(本地缓存 ≤60s)
 		if (authTokenPO.getAppId() != null && !authTokenPO.getAppId().isEmpty()) {

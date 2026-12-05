@@ -192,8 +192,8 @@ public class LoginInfoServiceImpl implements LoginInfoService {
 				}
 			}
 
-			// 服务令牌(集成方)不得用于扫码登录
-			return authentication != null && authentication.getServiceAppId() == null && userId.equals(authentication.getUserId());
+			// 服务令牌(集成方)不得用于扫码登录; 短信待验令牌(二验未完成)不得确认扫码, 否则可借扫码换出不受限的 PC 令牌
+			return authentication != null && authentication.getServiceAppId() == null && !authentication.isSmsPending() && userId.equals(authentication.getUserId());
 		} catch (Exception e) {
 			return false;
 		}

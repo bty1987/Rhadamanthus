@@ -135,6 +135,9 @@ public class LoginAction extends BaseListAction {
 
 	private String authentication;
 
+	/** doLogin 响应: true=本次登录须短信二验(令牌为短信待验令牌, 须 sendSmsCode/verifySmsCode 换发正常令牌) */
+	private boolean smsVerify;
+
 	private UserVO user;
 
 	private String current;
@@ -224,7 +227,11 @@ public class LoginAction extends BaseListAction {
 			// 密码加固§3.4: 默认密码(validateUser 标记 resetPassword)或 pwdreset=1(弱/临时密码) → 受限令牌, 仅限改密白名单
 			boolean restricted = "resetPassword".equals(user.getPassword()) || Boolean.TRUE.equals(user.getPwdreset());
 
-			authentication = authTokenService.issue(authenticationUtil, mobile ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT, ip, userAgent, restricted);
+			// 登录短信二验(sysconfig loginSmsVerify): off=不验(缺省) / mobile=移动端登录须验 / all=全部须验;
+			// 须验时签发短信待验令牌, 仅可发码/验码/退出, verifySmsCode 通过换发正常令牌
+			smsVerify = requireSmsVerify(mobile, user, loginId);
+
+			authentication = authTokenService.issue(authenticationUtil, mobile ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT, ip, userAgent, restricted, smsVerify);
 
 			// 并行期 httpOnly=false: 前端(login.js 写 Cookie / index.html 读 window.authentication / nw.js 初始化)依赖 JS 可读写同名 Cookie,
 			// HttpOnly 会使 JS 写入被浏览器拒绝、读取为空; 令牌本身已随 JSON 返回给 JS, HttpOnly 增益有限。P4 前端 Header 化后再开启
@@ -343,58 +350,15 @@ public class LoginAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	/**
+	 * 已停用(2026-12-05): 平台 queryVode 不再下发短信, 客户端持密文回执的旧链路可被重放/绕过;
+	 * 登录短信二验改走 doLogin(短信待验令牌) → sendSmsCode → verifySmsCode(换发正常令牌)
+	 */
 	@Action(value = "phoneAuthCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String phoneAuthCode() throws FLException {
 
-		String userId = request.getParameter("userId");
-		String ip = IPUtil.getIpAddr(request);
-
-		// Phase 8: 补登录日志（原代码完全不记录手机验证码登录路径）
-		LoginLogVO loginLogVO = new LoginLogVO(userId, ip, DateUtil.getDateToTimestamp(new Date()));
-		loginLogVO.setOperateType(com.fanglin.log.po.LoginLogPO.OPERATETYPE_PHONE);
-
-		try {
-			String phone = request.getParameter("phone");
-			String code = request.getParameter("code");
-			String secret = request.getParameter("secret");
-
-			// 审计: traceId 记验证码尾6位
-			loginLogVO.setTraceId("phoneauthcode:" + (code == null ? "null" : code.substring(Math.max(0, code.length() - 6))));
-
-			// 加固: 同ip失败限速,同 requestAuthCode
-			if (isAuthRateLimited(ip)) {
-				throw new FLException(110008, "验证信息错误");
-			}
-
-			if (SystemConfig.getString("disable") != null && !SystemConfig.getString("disable").equals(userId)) {
-				throw new FLException(110018, "平台暂停使用");
-			}
-
-			setAuthentication(loginService.phoneAuthCode(userId, phone, code, secret));
-
-			// 成功
-			clearAuthFail(ip);
-			loginLogService.recordLogin(loginLogVO, true, null, null);
-		} catch (FLException e) {
-			setErrorCode(e.getCode());
-			setErrorMsg(e.getErrorMessage());
-			recordAuthFail(ip);
-			try {
-				loginLogService.recordLogin(loginLogVO, false, e.getCode(), e.getErrorMessage());
-			} catch (Throwable ignore) {
-			}
-		} catch (Exception e) {
-			setErrorCode(110000);
-			setErrorMsg("系统繁忙,请稍后重试");
-			recordAuthFail(ip);
-			try {
-				loginLogVO.setResultState(com.fanglin.log.po.LoginLogPO.RESULTSTATE_ERROR);
-				loginLogService.recordLogin(loginLogVO, false, 110000, "系统繁忙,请稍后重试");
-			} catch (Throwable ignore) {
-			}
-
-			LogUtils.logging(logger, e, "phoneAuthCode", "common");
-		}
+		setErrorCode(110018);
+		setErrorMsg("该登录方式已停用,请升级客户端");
 
 		return SUCCESS;
 	}
@@ -455,6 +419,29 @@ public class LoginAction extends BaseListAction {
 		current = DateUtil.current(current == null ? "yyyy-MM-dd hh:mm:ss" : current);
 
 		return SUCCESS;
+	}
+
+	public boolean isSmsVerify() {
+		return smsVerify;
+	}
+
+	/**
+	 * 登录短信二验策略: loginSmsVerify=off(缺省)/mobile/all。
+	 * 注意 mobile 按 UA 判定, 可被伪造 UA 绕过, 仅作灰度过渡; 防撞库须用 all。
+	 * 未绑定手机的账号无法二验, 放行并告警(须尽快补绑定)
+	 */
+	private boolean requireSmsVerify(boolean mobile, UserVO user, String loginId) {
+
+		String policy = SystemConfig.getString("loginSmsVerify", "off");
+
+		boolean required = "all".equalsIgnoreCase(policy) || "mobile".equalsIgnoreCase(policy) && mobile;
+
+		if (required && (user.getPhone() == null || user.getPhone().trim().isEmpty())) {
+			logger.warn("login sms verify skipped, no bound phone: loginId={}", loginId);
+			return false;
+		}
+
+		return required;
 	}
 
 	public String getAuthentication() {

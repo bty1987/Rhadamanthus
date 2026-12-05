@@ -24,7 +24,6 @@ import com.fanglin.common.service.LoginService;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.PasswordHasher;
-import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.factory.dao.TokenDao;
 import com.fanglin.factory.po.TokenPO;
@@ -74,6 +73,15 @@ public class LoginServiceImpl implements LoginService {
 
 			if (resolved == null) {
 				throw new FLException(110005, "登陆超时");
+			}
+
+			// 换发链(切公司/锁屏解锁)产出不带受限标记的老加密串: 短信待验/改密受限令牌不得借此脱出限制(不依赖 operation.through 登记)
+			if (resolved.isSmsPending()) {
+				throw new FLException(110045, "请先完成短信验证");
+			}
+
+			if (resolved.isRestricted()) {
+				throw new FLException(110022, "请先修改密码");
 			}
 
 			return new Authentication(resolved.getAuthenticationStr());
@@ -132,52 +140,6 @@ public class LoginServiceImpl implements LoginService {
 			// 测试环境确认钉钉/小程序遇 110005 会自动重新免登后再开
 			boolean permanent = tokenPO.getTimeout() == -1 && !SystemConfig.getBoolean("authcodeNoPermanent", false);
 			authentication.setTimout(permanent ? Authentication.TIMEOUT_INT : (short) 0);
-
-			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
-		} catch (FLException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new FLException(110000, "系统繁忙,请稍后重试");
-		}
-	}
-
-	@Override
-	public String phoneAuthCode(String userId, String phone, String code, String secret) throws FLException {
-
-		try {
-
-			try {
-				if (!code.equals(AESHelper.decrypt(secret, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv()))) {
-					throw new FLException(330010, "验证码错误");
-				}
-			} catch (Exception e) {
-				throw new FLException(330010, "验证码错误");
-			}
-
-			Authentication authentication = null;
-
-			int $company = 0;
-
-			UserPO userPO = userDao.queryUserByUserId(userId);
-
-			if (userPO == null) {
-				throw new FLException(110004, "该用户不能登陆系统");
-			}
-
-			if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT) {
-				throw new FLException(110004, "该用户不能登陆系统");
-			}
-
-			if (phone != null && !phone.equals(SensitiveDataHelper.decrypt(userPO.getPhone()))) {
-				throw new FLException(110021, "电话不匹配");
-			}
-
-			$company = userPO.getCompany();
-
-			authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), (new Date()).getTime(), true, $company, userPO.getFreedom());
-
-			// 加固: 强制正常超时,同 requestAuthCode
-			authentication.setTimout((short) 0);
 
 			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());
 		} catch (FLException e) {

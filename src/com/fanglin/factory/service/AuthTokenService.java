@@ -34,6 +34,19 @@ public interface AuthTokenService {
 	String issue(Authentication authentication, int clientType, String loginIp, String userAgent, boolean restricted) throws Exception;
 
 	/**
+	 * 签发 T1- 令牌, 可同时带改密受限与短信待验标记(authtoken.restricted 按位: 1=仅限改密, 2=短信待验)
+	 *
+	 * @param smsPending true=登录短信二验未完成, 拦截器仅放行发码/验码/退出(110045)
+	 */
+	String issue(Authentication authentication, int clientType, String loginIp, String userAgent, boolean restricted, boolean smsPending) throws Exception;
+
+	/**
+	 * 短信二验通过换发令牌: 旧令牌须属 uid、有效且带短信待验位; 换发去掉待验位的新令牌(保留改密受限位、客户端类型与原硬顶, 不延长), 旧令牌吊销。
+	 * 旧令牌本不带待验位时原样返回(幂等); 旧令牌无效/不属该用户返回 null
+	 */
+	String exchangeSmsVerified(String token, String uid) throws Exception;
+
+	/**
 	 * 解析 T1- 令牌(查表+吊销/硬顶/滑动校验+节流续期+本地缓存60s)
 	 *
 	 * @return 有效返回认证上下文; 无效/过期/吊销返回 null

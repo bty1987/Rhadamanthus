@@ -23,7 +23,7 @@
 -- 回滚方式:
 --   DROP TABLE communion.smscode;
 --   DELETE FROM communion.operation WHERE oid IN (2318, 2319);
---   DELETE FROM communion.systemconfig WHERE `group`='payment' AND `key` LIKE 'sms.%';
+--   DELETE FROM communion.systemconfig WHERE `key` LIKE 'sms.%';
 --
 -- 验证语句:
 --   SHOW COLUMNS FROM communion.smscode;
@@ -37,10 +37,12 @@ CREATE TABLE communion.smscode (
     phone VARCHAR(128) NOT NULL COMMENT '手机号(AES加密)',
     codeHash VARCHAR(64) NOT NULL COMMENT 'SHA-256(验证码)',
     expireTime TIMESTAMP NOT NULL COMMENT '过期时间(5min)',
-    usedFlag TINYINT(1) NOT NULL DEFAULT 0 COMMENT '0=未用, 1=已用',
+    usedFlag TINYINT(1) NOT NULL DEFAULT 0 COMMENT '0=未用, 1=已用, 2=错误次数超限作废',
+    failCount INT(11) NOT NULL DEFAULT 0 COMMENT '校验失败次数(5次作废)',
     createTime TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '生成时间',
     PRIMARY KEY (scid),
-    KEY idx_phone (phone)
+    KEY idx_phone (phone),
+    KEY idx_createTime (createTime)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8 COMMENT = '登录短信验证码';
 
 -- ---------- 段2: operation 登记(through=2 仅验登录) ----------
@@ -54,19 +56,19 @@ WHERE NOT EXISTS (SELECT 1 FROM communion.operation WHERE operation = 'verifySms
 
 -- ---------- 段3: 阿里云短信 sysconfig 占位(company=0, 值待审批后填) ----------
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'payment', 'sms.accessKeyId', '', 34, '阿里云短信AccessKey(独立RAM子账号, 仅授Dysms)', 0 FROM DUAL
+SELECT 'sms', 'sms.accessKeyId', '', 34, '阿里云短信AccessKey(独立RAM子账号, 仅授Dysms)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.accessKeyId');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'payment', 'sms.accessKeySecret', '', 34, '阿里云短信AccessSecret', 0 FROM DUAL
+SELECT 'sms', 'sms.accessKeySecret', '', 34, '阿里云短信AccessSecret', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.accessKeySecret');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'payment', 'sms.signName', '', 34, '短信签名(如: 方林装饰, 待审批)', 0 FROM DUAL
+SELECT 'sms', 'sms.signName', '', 34, '短信签名(如: 方林装饰, 待审批)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.signName');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'payment', 'sms.templateCode', '', 34, '验证码模板Code(含${code}变量, 待审批)', 0 FROM DUAL
+SELECT 'sms', 'sms.templateCode', '', 34, '验证码模板Code(含${code}变量, 待审批)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.templateCode');
 
 -- ---------- 验证 ----------

@@ -20,4 +20,19 @@ public interface SmsCodeDao extends Dao<SmsCodePO> {
 	 */
 	public Timestamp querySmsCodeLastTime(List<String> phoneForms);
 
+	/**
+	 * 日上限: 该手机号 since 之后生成的验证码条数
+	 */
+	public long countSmsCodeSince(List<String> phoneForms, Timestamp since);
+
+	/**
+	 * 校验成功消费: 仅当仍为未使用时置已用(条件更新防并发重复消费), 返回影响行数
+	 */
+	public int consumeSmsCode(long scid);
+
+	/**
+	 * 校验失败计数 +1, 达 maxFail 次同时置作废; 返回影响行数
+	 */
+	public int failSmsCode(long scid, int maxFail);
+
 }

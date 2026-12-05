@@ -25,6 +25,9 @@ public class SmsCodePO implements Serializable {
 
 	public static final short USEDFLAG_USED_INT = 1;
 
+	/** 作废: 连续错误达上限 */
+	public static final short USEDFLAG_VOID_INT = 2;
+
 	private long scid;
 
 	// 手机号(AES加密存储, 查询走 getAllEncryptedForms 三形态)
@@ -36,6 +39,9 @@ public class SmsCodePO implements Serializable {
 	private Timestamp expireTime;
 
 	private short usedFlag;
+
+	// 校验失败次数(达上限即作废, 防暴力枚举 6 位码)
+	private int failCount;
 
 	private Timestamp createTime;
 
@@ -97,6 +103,15 @@ public class SmsCodePO implements Serializable {
 
 	public void setUsedFlag(short usedFlag) {
 		this.usedFlag = usedFlag;
+	}
+
+	@Column(name = "failCount")
+	public int getFailCount() {
+		return failCount;
+	}
+
+	public void setFailCount(int failCount) {
+		this.failCount = failCount;
 	}
 
 	@Column(name = "createTime")

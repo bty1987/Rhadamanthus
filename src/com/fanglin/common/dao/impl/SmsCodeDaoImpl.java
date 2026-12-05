@@ -27,7 +27,8 @@ import com.fanglin.core.dao.impl.DaoImpl;
 @Repository("smsCodeDao")
 public class SmsCodeDaoImpl extends DaoImpl<SmsCodePO> implements SmsCodeDao {
 
-	private static final long KEEP_MILLIS = 30 * 60 * 1000L;
+	// 保留 25h: 日上限按近 24h 条数统计, 清理窗口须覆盖
+	private static final long KEEP_MILLIS = 25 * 60 * 60 * 1000L;
 
 	private static final Random CLEAN_RANDOM = new Random();
 
@@ -40,7 +41,7 @@ public class SmsCodeDaoImpl extends DaoImpl<SmsCodePO> implements SmsCodeDao {
 
 		session().save(smsCodePO);
 
-		// 1/20 概率顺带清理 30 分钟前旧记录(TTL 5min, 保留窗口富余)
+		// 1/20 概率顺带清理 25 小时前旧记录(TTL 5min; 保留近 24h 供日上限统计)
 		if (CLEAN_RANDOM.nextInt(20) == 0) {
 			session().createQuery("delete SmsCodePO where createTime < :limit").setTimestamp("limit", new Timestamp(System.currentTimeMillis() - KEEP_MILLIS)).executeUpdate();
 		}
@@ -62,6 +63,25 @@ public class SmsCodeDaoImpl extends DaoImpl<SmsCodePO> implements SmsCodeDao {
 		List<SmsCodePO> smsCodePOs = session().createCriteria(SmsCodePO.class).add(Restrictions.in("phone", phoneForms)).addOrder(Order.desc("scid")).setMaxResults(1).list();
 
 		return smsCodePOs.isEmpty() ? null : smsCodePOs.get(0).getCreateTime();
+	}
+
+	@Override
+	public long countSmsCodeSince(List<String> phoneForms, Timestamp since) {
+
+		Object count = session().createQuery("select count(*) from SmsCodePO where phone in (:phones) and createTime >= :since").setParameterList("phones", phoneForms).setTimestamp("since", since).uniqueResult();
+
+		return count == null ? 0 : ((Number) count).longValue();
+	}
+
+	@Override
+	public int consumeSmsCode(long scid) {
+		return session().createQuery("update SmsCodePO set usedFlag = :used where scid = :scid and usedFlag = :unused").setShort("used", SmsCodePO.USEDFLAG_USED_INT).setLong("scid", scid).setShort("unused", SmsCodePO.USEDFLAG_UNUSED_INT).executeUpdate();
+	}
+
+	@Override
+	public int failSmsCode(long scid, int maxFail) {
+		// MySQL 单表 UPDATE 按 SET 顺序求值: usedFlag 放前面, 判定基于自增前的 failCount
+		return session().createSQLQuery("update communion.smscode set usedFlag = IF(failCount + 1 >= :maxFail, :void, usedFlag), failCount = failCount + 1 where scid = :scid and usedFlag = :unused").setInteger("maxFail", maxFail).setShort("void", SmsCodePO.USEDFLAG_VOID_INT).setLong("scid", scid).setShort("unused", SmsCodePO.USEDFLAG_UNUSED_INT).executeUpdate();
 	}
 
 }

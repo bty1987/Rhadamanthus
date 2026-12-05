@@ -57,6 +57,12 @@ public class AccessInterceptor extends AbstractInterceptor {
 			"queryModuleForLogin",
 			"queryCompanyByCid"));
 
+	/** 登录短信二验未完成(短信待验令牌)可用的白名单 — 发码/验码/退出 */
+	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList(
+			"sendSmsCode",
+			"verifySmsCode",
+			"logout"));
+
 	/** 只验登录档 AES(userId) 裸串凭证的观察日志: 同 uid+action 每小时至多一条 */
 	private static final Map<String, Long> BARE_CREDENTIAL_AUDIT = new ConcurrentHashMap<String, Long>();
 
@@ -415,9 +421,15 @@ public class AccessInterceptor extends AbstractInterceptor {
 	 * P2a(2026-12-03) write 守卫判定: authWriteGuard 开启 + 免检(PASS) + write=1(缺省视同写, 宁严勿松)
 	 */
 	/**
-	 * 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)仅放行 RESTRICTED_ALLOW 白名单, 其余 110022; 改密成功全踢重登后解除
+	 * 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)仅放行 RESTRICTED_ALLOW 白名单, 其余 110022; 改密成功全踢重登后解除;
+	 * 短信待验令牌仅放行 SMS_PENDING_ALLOW, 其余 110045; verifySmsCode 通过换发不带待验位的新令牌
 	 */
 	private void checkRestricted(Authentication authentication, String actionName) throws FLException {
+
+		// 短信二验先于改密: 待验令牌只放行发码/验码/退出, 验过换发新令牌后再进改密受限判定
+		if (authentication != null && authentication.isSmsPending() && !SMS_PENDING_ALLOW.contains(actionName)) {
+			throw new FLException(110045, "请先完成短信验证");
+		}
 
 		if (authentication != null && authentication.isRestricted() && !RESTRICTED_ALLOW.contains(actionName)) {
 			throw new FLException(110022, "请先修改密码");

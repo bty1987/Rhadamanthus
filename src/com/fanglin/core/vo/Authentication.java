@@ -55,6 +55,9 @@ public class Authentication {
 	// T1- 令牌受限标记(authtoken.restricted, 仅 resolve 链路回填; 不参与老加密串内容, 灰度期老串恒为 false)
 	private boolean restricted;
 
+	// T1- 令牌短信待验标记(authtoken.restricted 位2, 仅 resolve 链路回填): 登录短信二验未完成, 仅放行发码/验码/退出
+	private boolean smsPending;
+
 	// 集成方服务令牌(authtoken.appId 非空, 仅 resolve 链路回填): 接口白名单 + 来源IP白名单, AccessInterceptor 校验
 	private String serviceAppId;
 
@@ -73,6 +76,14 @@ public class Authentication {
 
 	public void setRestricted(boolean restricted) {
 		this.restricted = restricted;
+	}
+
+	public boolean isSmsPending() {
+		return smsPending;
+	}
+
+	public void setSmsPending(boolean smsPending) {
+		this.smsPending = smsPending;
 	}
 
 	public String getServiceAppId() {
