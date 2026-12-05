@@ -48,4 +48,14 @@ public interface UserDao extends Dao<UserPO> {
 
 	public int countUserByDeptId(Integer deptId);
 
+	/**
+	 * 密码算法迁移取批: pwdalgo=0 的存量行, 按 uid 升序取 limit 行(方案§3.3 分批500)
+	 */
+	public List<UserPO> queryUserForPasswordAlgo(int limit);
+
+	/**
+	 * 迁移进度: 指定算法版本的行数(迁移完成验证 count(pwdalgo=0)=0)
+	 */
+	public int countUserByPasswordAlgo(int pwdalgo);
+
 }

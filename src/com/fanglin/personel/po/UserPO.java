@@ -10,6 +10,7 @@
 package com.fanglin.personel.po;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 import java.util.Arrays;
 
 import javax.persistence.Column;
@@ -108,6 +109,18 @@ public class UserPO implements Serializable {
 	private String loginId;
 
 	private String password;
+
+	// 密码加固(PASSWORD_LOGIN_HARDENING_PLAN §3.1): 0=旧MD5, 1=PBKDF2(MD5)
+	private int pwdalgo;
+
+	// PBKDF2 盐(hex大写32字符)
+	private String pwdsalt;
+
+	// 1=必须先改密(弱密码/默认密码/临时密码)
+	private int pwdreset;
+
+	// 临时密码过期时间(空=不过期)
+	private Timestamp pwdexpire;
 
 	private String userName;
 
@@ -241,6 +254,42 @@ public class UserPO implements Serializable {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	@Column(name = "pwdalgo")
+	public int getPwdalgo() {
+		return pwdalgo;
+	}
+
+	public void setPwdalgo(int pwdalgo) {
+		this.pwdalgo = pwdalgo;
+	}
+
+	@Column(name = "pwdsalt")
+	public String getPwdsalt() {
+		return pwdsalt;
+	}
+
+	public void setPwdsalt(String pwdsalt) {
+		this.pwdsalt = pwdsalt;
+	}
+
+	@Column(name = "pwdreset")
+	public int getPwdreset() {
+		return pwdreset;
+	}
+
+	public void setPwdreset(int pwdreset) {
+		this.pwdreset = pwdreset;
+	}
+
+	@Column(name = "pwdexpire")
+	public Timestamp getPwdexpire() {
+		return pwdexpire;
+	}
+
+	public void setPwdexpire(Timestamp pwdexpire) {
+		this.pwdexpire = pwdexpire;
 	}
 
 	@Column(name = "userName")

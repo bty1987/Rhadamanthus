@@ -50,17 +50,10 @@ public interface UserService {
 	public UserVO validateUser(String loginId, String password) throws FLException;
 
 	/**
-	 * 使用挑战-响应方式验证用户
-	 * 
-	 * @param loginId 登录ID
-	 * @param responseHash 客户端计算的响应哈希
-	 * @param nonce 服务器端生成的随机数
-	 * @return 用户信息（验证失败返回null）
-	 * @throws FLException
+	 * 改密: password=旧密码(MD5/明文均可, normalize+verify), newPassword=新密码明文(服务端强度校验后 PBKDF2 落库);
+	 * 仅传旧 rePassword(哈希形态)的老请求由 newPassword 判空拒绝
 	 */
-	public UserVO validateUserByChallenge(String loginId, String responseHash, String nonce) throws FLException;
-
-	public void checkUserForPassword(String userId, String password, String rePassword) throws FLException;
+	public void checkUserForPassword(String userId, String password, String newPassword) throws FLException;
 
 	public void addUser(UserInfoVO userInfoVO, List<UserContractVO> userContractVOs, List<UserEducationVO> userEducationVOs, List<UserOperationVO> userOperationVOs, int company, String userId) throws FLException;
 
@@ -76,7 +69,24 @@ public interface UserService {
 
 	public void updateUserForProfile(UserInfoVO userInfoVO) throws FLException;
 
-	public void resetPassword(UserVO userVO, Integer company) throws FLException;
+	/**
+	 * 管理员重置: 生成随机临时密码 PBKDF2 落库 + 置 pwdreset=1/pwdexpire=24h + 全踢;
+	 * 临时密码仅经返回值交操作管理员(不落库/不进消息/不写日志)
+	 */
+	public String resetPassword(UserVO userVO, Integer company) throws FLException;
+
+	/**
+	 * 密码算法批量迁移(PASSWORD_LOGIN_HARDENING_PLAN §3.3): 每批500把 pwdalgo=0 行转 algo=1,
+	 * 迁移前命中弱密码清单/公司默认密码的行同时置 pwdreset=1 并全踢; 幂等可重跑
+	 *
+	 * @return migrated=本批迁移数, weak=弱密码/默认密码命中数
+	 */
+	public java.util.Map<String, Integer> updateUserForPasswordAlgo() throws FLException;
+
+	/**
+	 * 迁移进度: pwdalgo=0 剩余行数(方案§3.3 迁移完成验证=0)
+	 */
+	public int countUserForPasswordAlgo() throws FLException;
 
 	public void defaultPassword(String userId, int company) throws FLException;
 

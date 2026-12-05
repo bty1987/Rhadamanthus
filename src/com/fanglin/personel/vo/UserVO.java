@@ -49,6 +49,9 @@ public class UserVO implements Serializable {
 
 	private String password;
 
+	// 密码加固: 1=必须先改密(弱/默认/临时密码), validateUser 回传供 doLogin 签发受限令牌
+	private Boolean pwdreset;
+
 	private String gender;
 
 	private String identity;
@@ -170,6 +173,14 @@ public class UserVO implements Serializable {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public Boolean getPwdreset() {
+		return pwdreset;
+	}
+
+	public void setPwdreset(Boolean pwdreset) {
+		this.pwdreset = pwdreset;
 	}
 
 	public String getUserName() {

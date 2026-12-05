@@ -198,6 +198,23 @@ public class UserDaoImpl extends DaoImpl<UserPO> implements UserDao {
 		return count.intValue();
 	}
 
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<UserPO> queryUserForPasswordAlgo(int limit) {
+
+		return session().createCriteria(UserPO.class).add(Restrictions.eq("pwdalgo", 0)).addOrder(org.hibernate.criterion.Order.asc("uid")).setMaxResults(limit).list();
+	}
+
+	@Override
+	public int countUserByPasswordAlgo(int pwdalgo) {
+
+		String sql = "select count(*) from communion.user where pwdalgo = :pwdalgo";
+		BigInteger count = (BigInteger) session().createSQLQuery(sql).setInteger("pwdalgo", pwdalgo).uniqueResult();
+
+		return count.intValue();
+	}
+
+
 	private void queryFilterExcute(PagingQuery<?> query, List<Filter> filters) {
 
 		if (filters == null) return;

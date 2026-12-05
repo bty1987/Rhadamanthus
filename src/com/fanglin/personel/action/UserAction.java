@@ -11,6 +11,7 @@ package com.fanglin.personel.action;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.struts2.convention.annotation.Action;
 import org.apache.struts2.convention.annotation.Namespace;
@@ -60,6 +61,19 @@ public class UserAction extends BaseListAction {
 	private String password;
 
 	private String rePassword;
+
+	// 密码加固§3.5: 新密码明文(HTTPS 下提交, 服务端强度校验后 PBKDF2 落库)
+	private String newPassword;
+
+	// 密码加固§3.7: resetPassword 响应回传随机临时密码(只给操作管理员, 不落库/不写日志)
+	private String tempPassword;
+
+	// 密码加固§3.3: updateUserForPasswordAlgo 响应回传迁移统计
+	private Integer migratedCount;
+
+	private Integer weakCount;
+
+	private Integer remainCount;
 
 	private DepartmentTypeVO departmentType;
 
@@ -165,7 +179,7 @@ public class UserAction extends BaseListAction {
 			throw new FLException(-1, "无操作权限");
 		}
 
-		userService.resetPassword(user, queryCompany());
+		tempPassword = userService.resetPassword(user, queryCompany());
 
 		return SUCCESS;
 	}
@@ -265,7 +279,24 @@ public class UserAction extends BaseListAction {
 			throw new FLException(-1, "无操作权限");
 		}
 
-		userService.checkUserForPassword(queryUserId(), password, rePassword);
+		userService.checkUserForPassword(queryUserId(), password, newPassword);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "updateUserForPasswordAlgo", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String updateUserForPasswordAlgo() throws FLException {
+
+		if (SystemConfig.getString("communion") == null) {
+			throw new FLException(-1, "无操作权限");
+		}
+
+		// 密码加固§3.3: 批量迁移一批(500), 响应回传本批迁移数/弱密码命中数/剩余数; operation 2317 through=0 仅系统管理员
+		Map<String, Integer> migrateResult = userService.updateUserForPasswordAlgo();
+
+		migratedCount = migrateResult.get("migrated");
+		weakCount = migrateResult.get("weak");
+		remainCount = Integer.valueOf(userService.countUserForPasswordAlgo());
 
 		return SUCCESS;
 	}
@@ -427,6 +458,46 @@ public class UserAction extends BaseListAction {
 
 	public void setRePassword(String rePassword) {
 		this.rePassword = rePassword;
+	}
+
+	public String getNewPassword() {
+		return newPassword;
+	}
+
+	public void setNewPassword(String newPassword) {
+		this.newPassword = newPassword;
+	}
+
+	public String getTempPassword() {
+		return tempPassword;
+	}
+
+	public void setTempPassword(String tempPassword) {
+		this.tempPassword = tempPassword;
+	}
+
+	public Integer getMigratedCount() {
+		return migratedCount;
+	}
+
+	public void setMigratedCount(Integer migratedCount) {
+		this.migratedCount = migratedCount;
+	}
+
+	public Integer getWeakCount() {
+		return weakCount;
+	}
+
+	public void setWeakCount(Integer weakCount) {
+		this.weakCount = weakCount;
+	}
+
+	public Integer getRemainCount() {
+		return remainCount;
+	}
+
+	public void setRemainCount(Integer remainCount) {
+		this.remainCount = remainCount;
 	}
 
 	public DepartmentTypeVO getDepartmentType() {

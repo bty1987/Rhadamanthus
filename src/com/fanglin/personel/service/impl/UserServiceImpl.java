@@ -13,10 +13,14 @@ import com.fanglin.elecsign.enums.ElecsignProvider;
 import com.fanglin.elecsign.enums.ElecsignScene;
 import com.fanglin.elecsign.router.ElecsignRouter;
 import com.fanglin.elecsign.service.ElecsignService;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,12 +41,11 @@ import com.fanglin.communion.vo.DepartmentVO;
 import com.fanglin.communion.vo.DutyVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
-import com.fanglin.core.security.MD5Helper;
+import com.fanglin.core.security.PasswordHasher;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.security.SecurityCodeHelper;
 import com.fanglin.core.security.SecurityCodeHelper.SecurityCodeLevel;
 import com.fanglin.core.vo.Filter;
-import com.fanglin.information.po.MessagePO;
 import com.fanglin.personel.dao.DutmentDao;
 import com.fanglin.personel.dao.UserCompanyDao;
 import com.fanglin.personel.dao.UserContractDao;
@@ -78,7 +81,6 @@ import com.fanglin.system.vo.RoleVO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.FormatUtil;
-import com.fanglin.utils.HttpUtil;
 import com.fanglin.utils.LogUtils;
 import com.fanglin.utils.Paging;
 import com.fanglin.utils.PinYin4Util;
@@ -88,6 +90,9 @@ import com.fanglin.utils.SystemConfig;
 @Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
+	/** 密码算法批量迁移每批行数(方案§3.3: 分批500) */
+	private static final int MIGRATE_BATCH_SIZE = 500;
+
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
 	@Autowired
@@ -96,9 +101,6 @@ public class UserServiceImpl implements UserService {
 	private CompanyDao companyDao;
 	@Autowired
 	private com.fanglin.factory.service.AuthRevokeService authRevokeService;
-
-	@Autowired
-	private com.fanglin.factory.service.AuthTokenService authTokenService;
 
 	@Autowired
 	private UserDao userDao;
@@ -302,7 +304,8 @@ public class UserServiceImpl implements UserService {
 
 		SystemConfigPO defaultPassword = systemConfigDao.querySystemConfig("password", userPO.getCompany());
 
-		if (userPO.getPassword().equals(MD5Helper.MD5(defaultPassword == null ? "helloworld" : defaultPassword.getValue())) && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
+		// 默认密码判定改走 verify(§3.2 不再直接比较MD5串; 兼容双存储格式)
+		if (PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), defaultPassword == null ? "helloworld" : defaultPassword.getValue()) && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
 			userInfoVO.getUser().setPassword("resetPassword");
 		}
 
@@ -377,6 +380,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public UserVO validateUser(String loginId, String password) throws FLException {
 
 		UserPO userPO = userDao.queryUserByLoginId(loginId);
@@ -386,7 +390,24 @@ public class UserServiceImpl implements UserService {
 
 		if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT) return userVO;
 
-		if (!userPO.getPassword().equals(MD5Helper.MD5(password)) && !userPO.getPassword().toUpperCase().equals(password.toUpperCase())) return userVO;
+		// 临时密码过期 → 按密码错误处理(不提示过期细节防探测, doLogin 侧记登录日志)
+		if (userPO.getPwdexpire() != null && userPO.getPwdexpire().getTime() < System.currentTimeMillis()) return userVO;
+
+		// 密码加固(PASSWORD_LOGIN_HARDENING_PLAN §3.2): algo=1 只走 PBKDF2 比对(库值==提交值分支已废除, 堵 pass-the-hash);
+		// algo=0 存量行走 MD5 比对
+		if (!PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), password)) return userVO;
+
+		// 登录即迁移: algo=0 命中当场升级 algo=1(批量迁移的兜底)
+		if (userPO.getPwdalgo() != PasswordHasher.ALGO_PBKDF2_INT) {
+
+			String salt = PasswordHasher.newSalt();
+
+			userPO.setPwdsalt(salt);
+			userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(password), salt));
+			userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+
+			userDao.update(userPO);
+		}
 
 		userVO = new UserVO(new RoleVO(), new DepartmentVO(), new DutyVO());
 
@@ -395,48 +416,19 @@ public class UserServiceImpl implements UserService {
 
 		SystemConfigPO defaultPassword = systemConfigDao.querySystemConfig("password", userPO.getCompany());
 
-		if (userPO.getPassword().equals(MD5Helper.MD5(defaultPassword == null ? "helloworld" : defaultPassword.getValue())) && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
+		// 默认密码判定改走 verify(不再直接比较MD5串); 命中即置 pwdreset=1 服务端强制改密(幂等)
+		if (PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), defaultPassword == null ? "helloworld" : defaultPassword.getValue()) && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
+
 			userVO.setPassword("resetPassword");
+
+			if (userPO.getPwdreset() != 1) {
+				userPO.setPwdreset(1);
+				userDao.update(userPO);
+			}
 		}
 
-		userVO.setCompanys(String.valueOf(userPO.getCompany()));
-
-		return userVO;
-	}
-
-	@Override
-	public UserVO validateUserByChallenge(String loginId, String responseHash, String nonce) throws FLException {
-
-		// 1. 查询用户
-		UserPO userPO = userDao.queryUserByLoginId(loginId);
-		UserVO userVO = null;
-
-		if (userPO == null) return userVO;
-
-		if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT) return userVO;
-
-		// 2. 获取数据库中存储的MD5密码
-		String storedMD5 = userPO.getPassword();
-
-		// 3. 服务器端计算期望的响应哈希：MD5(stored_MD5 + nonce)
-		String expectedHash = MD5Helper.MD5(storedMD5 + nonce);
-
-		// 4. 对比客户端发送的哈希和服务器计算的哈希
-		if (!expectedHash.equalsIgnoreCase(responseHash)) {
-			return userVO; // 验证失败
-		}
-
-		// 5. 验证成功，构建返回对象（与原validateUser方法相同）
-		userVO = new UserVO(new RoleVO(), new DepartmentVO(), new DutyVO());
-
-		BeanUtil.copyProperties(userPO, userVO, Arrays.asList("role", "dept", "duty", "password", "identity", "company"));
-		BeanUtil.copyProperties(userPO.getRole(), userVO.getRole(), Arrays.asList("creater"));
-
-		SystemConfigPO defaultPassword = systemConfigDao.querySystemConfig("password", userPO.getCompany());
-
-		if (userPO.getPassword().equals(MD5Helper.MD5(defaultPassword == null ? "helloworld" : defaultPassword.getValue())) && userPO.getIsLogin() != UserPO.ISLOGIN_NOT_INT) {
-			userVO.setPassword("resetPassword");
-		}
+		// pwdreset=1 由 doLogin 签发受限令牌(仅限改密)
+		userVO.setPwdreset(userPO.getPwdreset() == 1 ? Boolean.TRUE : Boolean.FALSE);
 
 		userVO.setCompanys(String.valueOf(userPO.getCompany()));
 
@@ -537,7 +529,15 @@ public class UserServiceImpl implements UserService {
 		userPO.setUserId(_userId.toString());
 
 		userPO.setGender(String.valueOf(userInfoVO.getGender()).equals("0") ? "女" : "男");
-		userPO.setPassword(MD5Helper.MD5(password == null ? "helloworld" : password.getValue()));
+
+		// 密码加固: 新建账号默认密码 PBKDF2 落库 + 置 pwdreset=1(默认密码账号服务端强制改密)
+		String salt = PasswordHasher.newSalt();
+		userPO.setPwdsalt(salt);
+		userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(password == null ? "helloworld" : password.getValue()), salt));
+		userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+		userPO.setPwdreset(1);
+		userPO.setPwdexpire(null);
+
 		userPO.setLoginId(userVO.getLoginId());
 
 		RolePO rolePO = new RolePO(Integer.valueOf(visitor.getValue()));
@@ -970,8 +970,8 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	@Transactional
-	public void checkUserForPassword(String userId, String password, String rePassword) throws FLException {
+	@Transactional(rollbackFor = Exception.class)
+	public void checkUserForPassword(String userId, String password, String newPassword) throws FLException {
 
 		UserPO userPO = userDao.queryUserByUserId(userId);
 
@@ -979,15 +979,32 @@ public class UserServiceImpl implements UserService {
 			throw new FLException(220005, "员工不存在");
 		}
 
-		if (userPO.getPassword() == null || password == null || rePassword == null) {
+		// 方案§3.5: 只传旧 rePassword(哈希形态)的老请求一律拒绝 — 新密码必须明文提交, 服务端强度校验不可绕过
+		if (newPassword == null || newPassword.trim().isEmpty()) {
+			throw new FLException(190041, "请提供新密码");
+		}
+
+		if (userPO.getPassword() == null || password == null) {
 			throw new FLException(190001, "旧密码输入错误");
 		}
 
-		if (!userPO.getPassword().equals(MD5Helper.MD5(password)) && !userPO.getPassword().toUpperCase().equals(password.toUpperCase())) {
+		// 旧密码校验: normalize+verify 兼容 MD5/明文提交与双存储格式
+		if (!PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), password)) {
 			throw new FLException(190001, "旧密码输入错误");
 		}
 
-		userPO.setPassword(rePassword.toUpperCase());
+		// 方案§3.6: 新密码强度服务端校验
+		if (!PasswordHasher.checkStrength(newPassword, userPO.getLoginId(), userId, userPO.getPhone())) {
+			throw new FLException(190040, "新密码强度不足");
+		}
+
+		String salt = PasswordHasher.newSalt();
+
+		userPO.setPwdsalt(salt);
+		userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(newPassword), salt));
+		userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+		userPO.setPwdreset(0);
+		userPO.setPwdexpire(null);
 
 		userDao.update(userPO);
 
@@ -996,8 +1013,8 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	@Transactional
-	public void resetPassword(UserVO userVO, Integer company) throws FLException {
+	@Transactional(rollbackFor = Exception.class)
+	public String resetPassword(UserVO userVO, Integer company) throws FLException {
 
 		UserPO userPO = userDao.queryUserByUserId(userVO.getUserId());
 
@@ -1007,90 +1024,70 @@ public class UserServiceImpl implements UserService {
 
 		String newPassword = SecurityCodeHelper.getSecurityCode(8, SecurityCodeLevel.Medium, false).toUpperCase();
 
-		String api = "sendMessage.do";
+		// 方案§3.7: 随机临时密码 PBKDF2 落库 + 强制改密 + 24h 过期; 明文只经返回值交操作管理员(不落库/不进消息/不写日志)
+		String salt = PasswordHasher.newSalt();
 
-		String params = String.format("message.receiver.userId=%s&message.sender.userId=%s&message.type=%s&message.contents=%s&company=%s", userVO.getUserId(), "", MessagePO.TYPE_SEND_PERSONEL_INT, "修改密码为:" + newPassword, company);
+		userPO.setPwdsalt(salt);
+		userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(newPassword), salt));
+		userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+		userPO.setPwdreset(1);
+		userPO.setPwdexpire(new Timestamp(System.currentTimeMillis() + 24 * 60 * 60 * 1000L));
 
-		String server = systemConfigDao.querySystemConfig("platform").getValue();
+		userDao.update(userPO);
 
-		String authentication;
+		// P1c(2026-12-03): 管理员重置密码即全踢
+		authRevokeService.revokeUser(userVO.getUserId(), "password_admin_reset");
 
-		// E2(2026-12-04): 开关 authProxyLocalToken(缺省关)开启后改本地签发 5min 代理令牌, 不再经 requestAuthCode+静态 secret;
-		// 目标 war(platform)须已部署认证 jar 方可开启; 令牌用后 finally 吊销, 留在访问日志里的令牌已失效
-		String proxyToken = null;
-
-		if (SystemConfig.getBoolean("authProxyLocalToken", false)) {
-
-			try {
-				proxyToken = authTokenService.issueProxy(userPO.getUserId(), "server-proxy");
-			} catch (Exception e) {
-				LogUtils.logging(logger, e, "issueProxy", "personel");
-			}
-
-			if (proxyToken == null) {
-				throw new FLException(110010, "请求处理失败");
-			}
-
-			authentication = proxyToken;
-		} else {
-
-			String communion = systemConfigDao.querySystemConfig("communion").getValue();
-			String code = systemConfigDao.querySystemConfig("tokenkey").getValue();
-			String secret = systemConfigDao.querySystemConfig("tokensecret").getValue();
-
-			String str = String.format("%s/requestAuthCode.do?userId=%s&code=%s&secret=%s", communion, userPO.getUserId(), code, secret);
-
-			JSONObject result = HttpUtil.httpGet(str);
-
-			if (result != null && result.containsKey("authentication")) {
-				authentication = result.get("authentication").toString().replaceAll("[\\r\\n]", "").replaceAll("\\+", "%2B");
-			} else {
-				throw new FLException(110010, "请求处理失败");
-			}
-		}
-
-		try {
-
-			String url = String.format("%s/%s?authentication=%s&%s", server, api, authentication, params);
-
-			JSONObject results = HttpUtil.httpGet(url);
-
-			int errorCode = results.getInteger("errorCode");
-			String errorMsg = results.getString("errorMsg");
-
-			if (errorCode == 0) {
-
-				userPO.setPassword(MD5Helper.MD5(newPassword));
-
-				userDao.update(userPO);
-
-				// P1c(2026-12-03): 管理员重置密码即全踢
-				authRevokeService.revokeUser(userVO.getUserId(), "password_admin_reset");
-
-			} else {
-				LogUtils.logging(logger, server, results.getString("errorMsg"), api);
-				throw new FLException(errorCode, errorMsg);
-			}
-
-		} finally {
-			revokeProxyToken(proxyToken);
-		}
+		return newPassword;
 	}
 
-	/**
-	 * E2: 代理令牌用后即吊销(独立事务); 失败只记日志, 令牌 5min 硬顶兜底
-	 */
-	private void revokeProxyToken(String proxyToken) {
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public Map<String, Integer> updateUserForPasswordAlgo() throws FLException {
 
-		if (proxyToken == null) {
-			return;
+		// 方案§3.3: 批量迁移 pwdalgo=0 行 → algo=1; 弱密码/默认密码命中同时置 pwdreset=1 并全踢; 幂等可重跑
+		List<UserPO> userPOs = userDao.queryUserForPasswordAlgo(MIGRATE_BATCH_SIZE);
+
+		int weak = 0;
+
+		for (UserPO userPO : userPOs) {
+
+			String storedMd5 = userPO.getPassword();
+
+			// password 为空的行无密码可比对, 只翻算法位封死登录(迁移前 NULL 密码本就无法通过校验), 保证迁移可收敛到 0
+			if (storedMd5 != null) {
+
+				String salt = PasswordHasher.newSalt();
+
+				userPO.setPwdsalt(salt);
+				userPO.setPassword(PasswordHasher.hash(storedMd5.toUpperCase(Locale.ROOT), salt));
+
+				SystemConfigPO defaultPassword = systemConfigDao.querySystemConfig("password", userPO.getCompany());
+
+				if (PasswordHasher.isWeak(storedMd5) || PasswordHasher.verify(PasswordHasher.ALGO_MD5_INT, null, storedMd5, defaultPassword == null ? "helloworld" : defaultPassword.getValue())) {
+					userPO.setPwdreset(1);
+					weak++;
+					authRevokeService.revokeUser(userPO.getUserId(), "password_weak_migrate");
+				}
+			}
+
+			userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+
+			userDao.update(userPO);
 		}
 
-		try {
-			authTokenService.revoke(proxyToken, "proxy-done");
-		} catch (Exception e) {
-			LogUtils.logging(logger, e, "revokeProxy", "personel");
-		}
+		Map<String, Integer> result = new HashMap<String, Integer>();
+
+		result.put("migrated", Integer.valueOf(userPOs.size()));
+		result.put("weak", Integer.valueOf(weak));
+
+		return result;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public int countUserForPasswordAlgo() throws FLException {
+		return userDao.countUserByPasswordAlgo(PasswordHasher.ALGO_MD5_INT);
 	}
 
 	@Override
@@ -1105,7 +1102,14 @@ public class UserServiceImpl implements UserService {
 
 		SystemConfigPO password = systemConfigDao.querySystemConfig("password", company);
 
-		userPO.setPassword(MD5Helper.MD5(password == null ? "helloworld" : password.getValue()));
+		// 方案§3.7: 恢复默认密码同样 PBKDF2 落库 + 置 pwdreset=1 强制改密
+		String salt = PasswordHasher.newSalt();
+
+		userPO.setPwdsalt(salt);
+		userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(password == null ? "helloworld" : password.getValue()), salt));
+		userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+		userPO.setPwdreset(1);
+		userPO.setPwdexpire(null);
 
 		userDao.update(userPO);
 
