@@ -15,8 +15,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -73,8 +71,6 @@ import com.fanglin.utils.SystemConfig;
 @Service("memberservice")
 @Transactional(readOnly = true)
 public class MemberServiceImpl implements MemberService {
-
-	private static final Logger logger = LoggerFactory.getLogger(MemberServiceImpl.class);
 
 	@Autowired
 	private MemberDao memberDao;
@@ -1236,8 +1232,6 @@ public class MemberServiceImpl implements MemberService {
 
 	public static final String ITEM_SKIPPED = "SKIPPED";
 
-	public static final String ITEM_ERROR = "ERROR";
-
 	/** 单次请求项上限(与 resultMap 原口径一致, 超出项逐项标 LIMIT_EXCEEDED, 不静默丢弃) */
 	public static final int MATCH_ITEM_LIMIT = 10;
 
@@ -1255,7 +1249,7 @@ public class MemberServiceImpl implements MemberService {
 	/**
 	 * 手机号前三后四逐项候选: 每个请求项返回该查询范围内全部匹配客户(主号 + 启用备用号, 按客户去重), 及其装修单(withRelation=false)或作为推荐人的推荐关系(withRelation=true)
 	 * 
-	 * 只返回掩码, 不回传任何完整号码; 单项异常只影响该项
+	 * 只返回掩码, 不回传任何完整号码; 查询异常整请求失败(拦截器接管 110000), 不做单项吞异常
 	 */
 	@Override
 	public List<MemberMatchItemVO> queryMemberMatch(List<MemberVO> members, Integer company, boolean withRelation) {
@@ -1314,14 +1308,7 @@ public class MemberServiceImpl implements MemberService {
 				continue;
 			}
 
-			try {
-				fillMatchItem(item, phone, masked, company, multicompany, withRelation);
-			} catch (RuntimeException e) {
-				logger.error("queryMemberMatch failed phone={} relation={}", masked, withRelation, e);
-				item.setCustomerCount(null);
-				item.setCustomerMatches(null);
-				markItem(item, ITEM_ERROR, "查询失败, 可重试");
-			}
+			fillMatchItem(item, phone, masked, company, multicompany, withRelation);
 
 			phoneCache.put(phone, item);
 		}

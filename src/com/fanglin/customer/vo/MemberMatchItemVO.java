@@ -19,7 +19,7 @@ public class MemberMatchItemVO implements Serializable {
 	/** 请求项下标 i */
 	private Integer index;
 
-	/** MATCHED 有候选 / NO_MATCH 完整查询无候选 / INCOMPLETE 候选超上限未取全 / INVALID_PHONE 号码格式不符 / LIMIT_EXCEEDED 超出单次项数上限未查询 / SKIPPED 按单号查询不参与 / ERROR 查询失败 */
+	/** MATCHED 有候选 / NO_MATCH 完整查询无候选 / INCOMPLETE 候选超上限未取全 / INVALID_PHONE 号码格式不符 / LIMIT_EXCEEDED 超出单次项数上限未查询 / SKIPPED 按单号查询不参与(查询异常整请求失败, 无单项 ERROR) */
 	private String itemStatus;
 
 	/** 非成功状态的原因 */
