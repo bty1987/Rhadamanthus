@@ -27,6 +27,13 @@ public interface AuthTokenService {
 	String issue(Authentication authentication, int clientType, String loginIp, String userAgent) throws Exception;
 
 	/**
+	 * 签发受限 T1- 令牌(密码加固§3.4: pwdreset=1 账号仅限改密, 拦截器白名单外接口 110022)
+	 *
+	 * @param restricted true=仅限改密令牌
+	 */
+	String issue(Authentication authentication, int clientType, String loginIp, String userAgent, boolean restricted) throws Exception;
+
+	/**
 	 * 解析 T1- 令牌(查表+吊销/硬顶/滑动校验+节流续期+本地缓存60s)
 	 *
 	 * @return 有效返回认证上下文; 无效/过期/吊销返回 null

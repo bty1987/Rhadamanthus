@@ -95,6 +95,12 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public String issue(Authentication authentication, int clientType, String loginIp, String userAgent) throws Exception {
+		return issue(authentication, clientType, loginIp, userAgent, false);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String issue(Authentication authentication, int clientType, String loginIp, String userAgent, boolean restricted) throws Exception {
 
 		byte[] random = new byte[32];
 		SECURE_RANDOM.nextBytes(random);
@@ -106,6 +112,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		long hardMillis = hardMillis(clientType);
 
 		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), authentication.getUserId(), authentication.getCompany(), clientType, loginIp == null ? "" : userAgentFp(loginIp, 45), userAgentFp(userAgent, 64), now, now, now + hardMillis);
+
+		// 密码加固§3.4: 受限令牌仅限改密白名单(AccessInterceptor 按 authentication.restricted 拦截)
+		authTokenPO.setRestricted(restricted ? (short) 1 : (short) 0);
 
 		authTokenDao.save(authTokenPO);
 
@@ -170,6 +179,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		Integer roleId = userPO.getRole() != null ? Integer.valueOf(userPO.getRole().getRid()) : null;
 
 		Authentication authentication = new Authentication(authTokenPO.getUid(), userPO.getCurrentName(), roleId, authTokenPO.getLastActive(), false, authTokenPO.getCompanyId(), userPO.getFreedom());
+
+		// 密码加固§3.4: 受限标记随认证上下文回填(随令牌进本地缓存, 零额外查询)
+		authentication.setRestricted(authTokenPO.getRestricted() == 1);
 
 		CACHE.put(tokenHash, new CachedAuth(authentication, now));
 

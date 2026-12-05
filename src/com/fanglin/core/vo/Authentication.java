@@ -50,9 +50,21 @@ public class Authentication {
 	private short timout;
 	
 	private short rollcall;
+
+	// T1- 令牌受限标记(authtoken.restricted, 仅 resolve 链路回填; 不参与老加密串内容, 灰度期老串恒为 false)
+	private boolean restricted;
+
 	
 	public Authentication() {
 		super();
+	}
+
+	public boolean isRestricted() {
+		return restricted;
+	}
+
+	public void setRestricted(boolean restricted) {
+		this.restricted = restricted;
 	}
 
 	public Authentication(String userId, String userName, Integer roleId, long updateTime, boolean isMobile, int company, short freedom) {

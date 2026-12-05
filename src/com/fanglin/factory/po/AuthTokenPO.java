@@ -66,6 +66,9 @@ public class AuthTokenPO implements java.io.Serializable {
 
 	private String revokeReason;
 
+	// 密码加固(方案§3.4): 1=仅限改密令牌(弱/默认/临时密码账号), 拦截器按白名单放行
+	private short restricted;
+
 	public AuthTokenPO() {
 		super();
 	}
@@ -192,6 +195,15 @@ public class AuthTokenPO implements java.io.Serializable {
 
 	public void setRevokeReason(String revokeReason) {
 		this.revokeReason = revokeReason;
+	}
+
+	@Column(name = "restricted")
+	public short getRestricted() {
+		return restricted;
+	}
+
+	public void setRestricted(short restricted) {
+		this.restricted = restricted;
 	}
 
 }

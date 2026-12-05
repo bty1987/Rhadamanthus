@@ -1,5 +1,9 @@
 package com.fanglin.core.interceptor;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -42,6 +46,14 @@ public class AccessInterceptor extends AbstractInterceptor {
 	private static final long serialVersionUID = -1754802896214390640L;
 
 	protected Logger logger = LoggerFactory.getLogger(getClass());
+
+	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 */
+	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList(
+			"changePassword",
+			"logout",
+			"queryUserForSelfByUserId",
+			"queryModuleForLogin",
+			"queryCompanyByCid"));
 
 	/** query 串携带凭证的审计聚合: 每 60s 至多一条 INFO, 避免灰度期日志风暴 */
 	private static volatile long queryAuditWindow = 0L;
@@ -241,6 +253,11 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 					if (!tokenCredential && authentication.getTimout() != Authentication.TIMEOUT_INT && authentication.isOverTime(readCookieOvertime())) {
 						throw new FLException(110005, "登陆超时");
+					}
+
+					// 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)白名单外一律 110022, 改密成功重新登录后解除
+					if (authentication.isRestricted() && !RESTRICTED_ALLOW.contains(actionName)) {
+						throw new FLException(110022, "请先修改密码");
 					}
 
 					if (operationService.checkOperation(authentication.getUserId(), actionName, authentication.getRollcall())) {
