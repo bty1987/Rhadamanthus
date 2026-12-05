@@ -13,10 +13,8 @@ package com.fanglin.factory.action;
 
 import java.util.List;
 
-import org.apache.struts2.convention.annotation.Action;
 import org.apache.struts2.convention.annotation.Namespace;
 import org.apache.struts2.convention.annotation.ParentPackage;
-import org.apache.struts2.convention.annotation.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
@@ -40,7 +38,7 @@ public class SecretAction extends BaseListAction {
 
 	private String ASDFGHJ;
 
-	@Action(value = "QWQMVERQMVTYU", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	// @Action(value = "QWQMVERQMVTYU", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String QWEQMVRTQMVYU() {
 
 		ASDFGHJ = viequppl.DECRYPT(QWERTYU);

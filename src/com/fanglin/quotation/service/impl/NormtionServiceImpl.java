@@ -34,19 +34,16 @@ import com.fanglin.data.po.NormtimePO;
 import com.fanglin.data.quotation.vo.NormoodVO;
 import com.fanglin.data.quotation.vo.NormriceVO;
 import com.fanglin.data.quotation.vo.NormtimeVO;
-import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.vo.DecorationVO;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.vo.UserBaseVO;
-import com.fanglin.system.dao.SystemConfigDao;
-import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.quotation.dao.AddReduceDao;
 import com.fanglin.quotation.dao.ExtensionDao;
+import com.fanglin.quotation.dao.NormChangeRecordDao;
 import com.fanglin.quotation.dao.NormoodItemDao;
 import com.fanglin.quotation.dao.NormriceItemDao;
 import com.fanglin.quotation.dao.NormtimeItemDao;
 import com.fanglin.quotation.dao.NormtionDao;
-import com.fanglin.quotation.dao.NormChangeRecordDao;
 import com.fanglin.quotation.dao.QuotationDao;
 import com.fanglin.quotation.dao.QuotationFunctionAreaDao;
 import com.fanglin.quotation.dao.QuotationNormoodDao;
@@ -56,11 +53,11 @@ import com.fanglin.quotation.po.AddReduceItemPO;
 import com.fanglin.quotation.po.AddReducePO;
 import com.fanglin.quotation.po.ExtensionItemPO;
 import com.fanglin.quotation.po.ExtensionPO;
+import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.quotation.po.NormoodItemPO;
 import com.fanglin.quotation.po.NormriceItemPO;
 import com.fanglin.quotation.po.NormtimeItemPO;
 import com.fanglin.quotation.po.NormtionDO;
-import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.quotation.po.NormtionPO;
 import com.fanglin.quotation.po.QuotationFunctionAreaItemAO;
 import com.fanglin.quotation.po.QuotationFunctionAreaItemMO;
@@ -75,6 +72,8 @@ import com.fanglin.quotation.vo.NormtionVO;
 import com.fanglin.quotation.vo.QuotationFunctionAreaItemVO;
 import com.fanglin.quotation.vo.QuotationFunctionAreaVO;
 import com.fanglin.quotation.vo.QuotationVO;
+import com.fanglin.system.dao.SystemConfigDao;
+import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.Arith;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
@@ -124,9 +123,6 @@ public class NormtionServiceImpl implements NormtionService {
 
 	@Autowired
 	private QuotationNormtimeDao quotationNormtimeDao;
-
-	@Autowired
-	private DecorationDao decorationDao;
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
@@ -1451,10 +1447,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normtionDao.update(normtionPO);
 
 			// 变更记录: 定额单启用/禁用
-			normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_STATUS_INT, normtionVO.getStatus() == NormtionPO.STATUS_INIT_INT ? NormChangeRecordPO.CHANGETYPE_ENABLE_INT : NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId)
-					.orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid())
-					.before(String.format("状态: %s", oldStatus == NormtionPO.STATUS_INIT_INT ? "启用" : "禁用"))
-					.after(String.format("状态: %s", normtionVO.getStatus() == NormtionPO.STATUS_INIT_INT ? "启用" : "禁用")));
+			normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_STATUS_INT, normtionVO.getStatus() == NormtionPO.STATUS_INIT_INT ? NormChangeRecordPO.CHANGETYPE_ENABLE_INT : NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before(String.format("状态: %s", oldStatus == NormtionPO.STATUS_INIT_INT ? "启用" : "禁用")).after(String.format("状态: %s", normtionVO.getStatus() == NormtionPO.STATUS_INIT_INT ? "启用" : "禁用")));
 		}
 
 		return 0;
@@ -1483,9 +1476,7 @@ public class NormtionServiceImpl implements NormtionService {
 		normtionDao.update(normtionPO);
 
 		// 变更记录: 拆单锁定
-		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_ENABLE_INT, userId)
-				.orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid())
-				.before("拆单: 未锁定").after("拆单: 已锁定(进入拆单页)"));
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_ENABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before("拆单: 未锁定").after("拆单: 已锁定(进入拆单页)"));
 
 		return 0;
 	}
@@ -1513,9 +1504,7 @@ public class NormtionServiceImpl implements NormtionService {
 		normtionDao.update(normtionPO);
 
 		// 变更记录: 回退拆单(之后可按基础数据重新生成, 手改数量会被覆盖)
-		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId)
-				.orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid())
-				.before("拆单: 已锁定").after("拆单: 已回退"));
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before("拆单: 已锁定").after("拆单: 已回退"));
 
 		return 0;
 	}
@@ -1764,8 +1753,7 @@ public class NormtionServiceImpl implements NormtionService {
 	}
 
 	/**
-	 * 定额明细分表路由批次: systemConfig normtionIndex 决定新建定额单的 index,
-	 * 0=原表 normxxxitem, >0=normxxxitem{index} 分表(与 qfai 的 quotationFunctionAreaIndex 同款机制)
+	 * 定额明细分表路由批次: systemConfig normtionIndex 决定新建定额单的 index, 0=原表 normxxxitem, >0=normxxxitem{index} 分表(与 qfai 的 quotationFunctionAreaIndex 同款机制)
 	 */
 	private int assignIndex() {
 
