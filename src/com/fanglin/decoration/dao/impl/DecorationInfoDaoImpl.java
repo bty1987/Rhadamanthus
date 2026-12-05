@@ -1,6 +1,9 @@
 package com.fanglin.decoration.dao.impl;
 
+import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.hibernate.SQLQuery;
 import org.hibernate.criterion.Restrictions;
@@ -88,6 +91,33 @@ public class DecorationInfoDaoImpl extends DaoImpl<DecorationInfoPO> implements 
 		SQLQuery query = session().createSQLQuery(sql).addEntity(DecorationPO.class);
 
 		return query.setString("orderId", orderId).list();
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public Map<String, Timestamp> queryReferTime(String source, String referOrderId) {
+
+		Map<String, Timestamp> timeMap = new HashMap<String, Timestamp>();
+
+		String sql;
+
+		if ("customerchance".equals(source)) {
+			sql = "select cc.orderId, min(cs.createTime) from customer.customersource cs, customer.customerchance cc where cs.referOrderId = :orderId and cs.csid = cc.csid group by cc.orderId";
+		} else if ("customerorigin".equals(source)) {
+			sql = "select co.orderId, min(co.createTime) from customer.customerorigin co where co.referOrderId = :orderId group by co.orderId";
+		} else {
+			return timeMap;
+		}
+
+		List<Object[]> rows = session().createSQLQuery(sql).setString("orderId", referOrderId).list();
+
+		for (Object[] row : rows) {
+			if (row[0] != null && row[1] instanceof Timestamp) {
+				timeMap.put(String.valueOf(row[0]), (Timestamp) row[1]);
+			}
+		}
+
+		return timeMap;
 	}
 
 }

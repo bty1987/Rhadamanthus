@@ -6,6 +6,7 @@ import java.util.Map;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.customer.vo.MemberActivityVO;
 import com.fanglin.customer.vo.MemberGoodsVO;
+import com.fanglin.customer.vo.MemberMatchItemVO;
 import com.fanglin.customer.vo.MemberOrderItemVO;
 import com.fanglin.customer.vo.MemberOrderVO;
 import com.fanglin.customer.vo.MemberPointDetailVO;
@@ -39,5 +40,10 @@ public interface MemberService {
 	public int updateMemberGoods(MemberGoodsVO memberGoodsVO);
 
 	public Map<String, List<MemberVO>> queryMemberForInfo(List<MemberVO> members, Integer company) throws FLException;
+
+	/**
+	 * 手机号前三后四逐项候选(响应 items): withRelation=false 返回候选客户及其装修单, true 返回候选客户作为推荐人的推荐关系
+	 */
+	public List<MemberMatchItemVO> queryMemberMatch(List<MemberVO> members, Integer company, boolean withRelation);
 
 }

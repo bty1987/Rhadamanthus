@@ -2,6 +2,7 @@ package com.fanglin.customer.action;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.struts2.convention.annotation.Action;
 import org.apache.struts2.convention.annotation.Namespace;
@@ -15,6 +16,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.customer.service.MemberService;
 import com.fanglin.customer.vo.MemberActivityVO;
 import com.fanglin.customer.vo.MemberGoodsVO;
+import com.fanglin.customer.vo.MemberMatchItemVO;
 import com.fanglin.customer.vo.MemberOrderItemVO;
 import com.fanglin.customer.vo.MemberOrderVO;
 import com.fanglin.customer.vo.MemberPointDetailVO;
@@ -59,10 +61,20 @@ public class MemberAction extends BaseListAction {
 
 	private List<String> companys;
 
+	/** 集成方请求追踪 ID, 原样回传(只接受 64 位以内的字母数字及 -_.:) */
+	private String requestId;
+
+	/** 手机号前三后四逐项候选结果(与 resultMap 并存; 判重/判唯一以此为准) */
+	private List<MemberMatchItemVO> items;
+
+	private static final Pattern REQUEST_ID_PATTERN = Pattern.compile("^[A-Za-z0-9_.:\\-]{1,64}$");
+
 	@Action(value = "queryMemberByPhone", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryMemberByPhone() throws FLException {
 
 		resultMap = memberService.queryMember(members);
+
+		items = memberService.queryMemberMatch(members, queryCompany(), false);
 
 		return SUCCESS;
 	}
@@ -146,7 +158,21 @@ public class MemberAction extends BaseListAction {
 
 		resultMap = memberService.queryMemberForInfo(members, queryCompany());
 
+		items = memberService.queryMemberMatch(members, queryCompany(), true);
+
 		return SUCCESS;
+	}
+
+	public String getRequestId() {
+		return requestId;
+	}
+
+	public void setRequestId(String requestId) {
+		this.requestId = requestId != null && REQUEST_ID_PATTERN.matcher(requestId).matches() ? requestId : null;
+	}
+
+	public List<MemberMatchItemVO> getItems() {
+		return items;
 	}
 
 	public MemberVO getMember() {

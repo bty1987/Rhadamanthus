@@ -57,6 +57,76 @@ public class MemberVO implements Serializable {
 	 */
 	private Integer activityItemCount;
 
+	/**
+	 * 请求项标识(集成方传入, items 原样回传; 不参与查询)
+	 */
+	private String itemId;
+
+	/**
+	 * 客户ID(communion.customer.cid)
+	 */
+	private String customerId;
+
+	/**
+	 * 装修单稳定ID(decoration.doid), 与业务单号 orderId 区分
+	 */
+	private String decorationId;
+
+	/**
+	 * 装修单所属公司编码(company.cid), 与展示名 company 区分
+	 */
+	private String companyCode;
+
+	/**
+	 * 推荐人装修单号(仅推荐关系)
+	 */
+	private String recommenderOrderId;
+
+	/**
+	 * 推荐人装修单 doid(仅推荐关系)
+	 */
+	private String recommenderDecorationId;
+
+	/**
+	 * 推荐人客户ID(仅推荐关系)
+	 */
+	private String recommenderCustomerId;
+
+	/**
+	 * 推荐人装修单公司编码(仅推荐关系)
+	 */
+	private String recommenderCompanyCode;
+
+	/**
+	 * 被推荐人装修单 doid(仅推荐关系)
+	 */
+	private String referDecorationId;
+
+	/**
+	 * 被推荐人客户ID(仅推荐关系)
+	 */
+	private String referCustomerId;
+
+	/**
+	 * 被推荐人装修单公司编码(仅推荐关系)
+	 */
+	private String referCompanyCode;
+
+	/**
+	 * 被推荐人号码掩码(仅推荐关系, 前三后四)
+	 */
+	private String referMaskedPhone;
+
+	/**
+	 * 推荐关系来源: customerchance / customerorigin / decorationInfo
+	 */
+	private String relationSource;
+
+	/**
+	 * 推荐关系登记时间(customersource/customerorigin.createTime; decorationInfo 无时间列为空)
+	 */
+	private Timestamp recommendTime;
+
 	public String getOrderId() {
 		return orderId;
 	}
@@ -195,9 +265,129 @@ public class MemberVO implements Serializable {
 		this.activityItemCount = activityItemCount;
 	}
 
+	public String getItemId() {
+		return itemId;
+	}
+
+	public void setItemId(String itemId) {
+		this.itemId = itemId;
+	}
+
+	public String getCustomerId() {
+		return customerId;
+	}
+
+	public void setCustomerId(String customerId) {
+		this.customerId = customerId;
+	}
+
+	public String getDecorationId() {
+		return decorationId;
+	}
+
+	public void setDecorationId(String decorationId) {
+		this.decorationId = decorationId;
+	}
+
+	public String getCompanyCode() {
+		return companyCode;
+	}
+
+	public void setCompanyCode(String companyCode) {
+		this.companyCode = companyCode;
+	}
+
+	public String getRecommenderOrderId() {
+		return recommenderOrderId;
+	}
+
+	public void setRecommenderOrderId(String recommenderOrderId) {
+		this.recommenderOrderId = recommenderOrderId;
+	}
+
+	public String getRecommenderDecorationId() {
+		return recommenderDecorationId;
+	}
+
+	public void setRecommenderDecorationId(String recommenderDecorationId) {
+		this.recommenderDecorationId = recommenderDecorationId;
+	}
+
+	public String getRecommenderCustomerId() {
+		return recommenderCustomerId;
+	}
+
+	public void setRecommenderCustomerId(String recommenderCustomerId) {
+		this.recommenderCustomerId = recommenderCustomerId;
+	}
+
+	public String getRecommenderCompanyCode() {
+		return recommenderCompanyCode;
+	}
+
+	public void setRecommenderCompanyCode(String recommenderCompanyCode) {
+		this.recommenderCompanyCode = recommenderCompanyCode;
+	}
+
+	public String getReferDecorationId() {
+		return referDecorationId;
+	}
+
+	public void setReferDecorationId(String referDecorationId) {
+		this.referDecorationId = referDecorationId;
+	}
+
+	public String getReferCustomerId() {
+		return referCustomerId;
+	}
+
+	public void setReferCustomerId(String referCustomerId) {
+		this.referCustomerId = referCustomerId;
+	}
+
+	public String getReferCompanyCode() {
+		return referCompanyCode;
+	}
+
+	public void setReferCompanyCode(String referCompanyCode) {
+		this.referCompanyCode = referCompanyCode;
+	}
+
+	public String getReferMaskedPhone() {
+		return referMaskedPhone;
+	}
+
+	public void setReferMaskedPhone(String referMaskedPhone) {
+		this.referMaskedPhone = referMaskedPhone;
+	}
+
+	public String getRelationSource() {
+		return relationSource;
+	}
+
+	public void setRelationSource(String relationSource) {
+		this.relationSource = relationSource;
+	}
+
+	@JSON(format = "yyyy-MM-dd HH:mm:ss")
+	public Timestamp getRecommendTime() {
+		return recommendTime;
+	}
+
+	public void setRecommendTime(Timestamp recommendTime) {
+		this.recommendTime = recommendTime;
+	}
+
 	public MemberVO init(DecorationPO decorationPO, String companyName, Integer companyId) {
 
 		setOrderId(decorationPO.getOrderId());
+		setDecorationId(decorationPO.getDoid() > 0 ? String.valueOf(decorationPO.getDoid()) : null);
+		setCompanyCode(companyId == null ? null : String.valueOf(companyId));
+
+		if (decorationPO.getCustomer() != null) {
+			setCustomerId(String.valueOf(decorationPO.getCustomer().getCid()));
+		}
+
 		setCompany(companyName);
 		setCompanyId(companyId);
 		setPaySacle(decorationPO.getPaySacle());

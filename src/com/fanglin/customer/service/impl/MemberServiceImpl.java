@@ -12,7 +12,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +37,9 @@ import com.fanglin.customer.po.PointRecordPO;
 import com.fanglin.customer.service.MemberService;
 import com.fanglin.customer.vo.BasePaymentVO;
 import com.fanglin.customer.vo.MemberActivityVO;
+import com.fanglin.customer.vo.MemberCustomerMatchVO;
 import com.fanglin.customer.vo.MemberGoodsVO;
+import com.fanglin.customer.vo.MemberMatchItemVO;
 import com.fanglin.customer.vo.MemberOrderItemVO;
 import com.fanglin.customer.vo.MemberOrderVO;
 import com.fanglin.customer.vo.MemberPointDetailVO;
@@ -60,10 +66,13 @@ import com.fanglin.system.service.impl.CompanyServiceImpl;
 import com.fanglin.utils.Arith;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
+import com.fanglin.utils.SystemConfig;
 
 @Service("memberservice")
 @Transactional(readOnly = true)
 public class MemberServiceImpl implements MemberService {
+
+	private static final Logger logger = LoggerFactory.getLogger(MemberServiceImpl.class);
 
 	@Autowired
 	private MemberDao memberDao;
@@ -622,7 +631,8 @@ public class MemberServiceImpl implements MemberService {
 
 			List<CustomerPhonePO> customerPhones = customerPhoneBatchMap.get(customer.getCid());
 			if (customerPhones != null && !customerPhones.isEmpty()) {
-				String phone = SensitiveDataHelper.decrypt(customerPhones.get(0).getPhone());
+				// 只回掩码: 存量未迁移的全号行解密后是完整号码, 不得外泄给集成方
+				String phone = SensitiveDataHelper.maskPhone(SensitiveDataHelper.decrypt(customerPhones.get(0).getPhone()));
 				String parentOrderId = referToParentOrderMap.get(decorationPO.getOrderId());
 				String uniqueId = generateUniqueId(decorationPO.getDoid(), decorationPO.getOrderId(), parentOrderId, orderIdToDoIdMap);
 				Integer activityCount = orderActivityCountMap.get(decorationPO.getOrderId());
@@ -1158,6 +1168,355 @@ public class MemberServiceImpl implements MemberService {
 		});
 
 		return allPayments;
+	}
+
+	// ==================== 手机号前三后四逐项候选(items) ====================
+
+	public static final String ITEM_MATCHED = "MATCHED";
+
+	public static final String ITEM_NO_MATCH = "NO_MATCH";
+
+	public static final String ITEM_INCOMPLETE = "INCOMPLETE";
+
+	public static final String ITEM_INVALID_PHONE = "INVALID_PHONE";
+
+	public static final String ITEM_LIMIT_EXCEEDED = "LIMIT_EXCEEDED";
+
+	public static final String ITEM_SKIPPED = "SKIPPED";
+
+	public static final String ITEM_ERROR = "ERROR";
+
+	/** 单次请求项上限(与 resultMap 原口径一致, 超出项逐项标 LIMIT_EXCEEDED, 不静默丢弃) */
+	public static final int MATCH_ITEM_LIMIT = 10;
+
+	/** 单项候选客户上限(前三后四正常碰撞远低于此值; 超出标 INCOMPLETE, 不得据此判唯一) */
+	public static final int MATCH_CUSTOMER_LIMIT = 50;
+
+	private static final Pattern MOBILE_PATTERN = Pattern.compile("^1\\d{10}$");
+
+	/** 礼品有效状态(与 queryMemberForInfo 原口径一致): 排除失效/退货/采购 */
+	private static final List<Short> ACTIVITY_VALID_STATES = Arrays.asList(DecorationActivityItemPO.STATUS_INIT_INT, DecorationActivityItemPO.STATUS_RECEIVE_INT, DecorationActivityItemPO.STATUS_DELIVERY_INT, DecorationActivityItemPO.STATUS_WAIT_INT, DecorationActivityItemPO.STATUS_UPGRADE_INT, DecorationActivityItemPO.STATUS_CONSUME_INT, DecorationActivityItemPO.STATUS_DISCOUNT_INT, DecorationActivityItemPO.STATUS_VERIFY_INT);
+
+	/** 推荐关系来源(推荐人装修单 → 被推荐人装修单) */
+	private static final String[] RELATION_SOURCES = { "customerchance", "customerorigin", "decorationInfo" };
+
+	/**
+	 * 手机号前三后四逐项候选: 每个请求项返回该查询范围内全部匹配客户(主号 + 启用备用号, 按客户去重), 及其装修单(withRelation=false)或作为推荐人的推荐关系(withRelation=true)
+	 * 
+	 * 只返回掩码, 不回传任何完整号码; 单项异常只影响该项
+	 */
+	@Override
+	public List<MemberMatchItemVO> queryMemberMatch(List<MemberVO> members, Integer company, boolean withRelation) {
+
+		List<MemberMatchItemVO> items = new ArrayList<MemberMatchItemVO>();
+
+		if (members == null) {
+			return items;
+		}
+
+		boolean multicompany = SystemConfig.getInt("multicompany", 0) != 0;
+		String queryScope = multicompany ? "company:" + company : "all";
+
+		// 同号码请求项一次请求内只查一次(不按掩码合并: 存量未迁移的全号行只精确命中, 同掩码不同号码候选可能不同)
+		Map<String, MemberMatchItemVO> phoneCache = new HashMap<String, MemberMatchItemVO>();
+
+		for (int i = 0; i < members.size(); i++) {
+
+			MemberVO member = members.get(i);
+
+			MemberMatchItemVO item = new MemberMatchItemVO();
+			item.setIndex(i);
+			item.setItemId(member == null ? null : member.getItemId());
+			items.add(item);
+
+			if (i >= MATCH_ITEM_LIMIT) {
+				markItem(item, ITEM_LIMIT_EXCEEDED, "单次最多" + MATCH_ITEM_LIMIT + "项, 超出项未查询");
+				continue;
+			}
+
+			if (member != null && member.getOrderId() != null && !member.getOrderId().isEmpty()) {
+				markItem(item, ITEM_SKIPPED, "按装修单号查询, 结果见 resultMap");
+				continue;
+			}
+
+			String phone = member == null || member.getPhone() == null ? null : member.getPhone().trim();
+
+			if (phone == null || !MOBILE_PATTERN.matcher(phone).matches()) {
+				markItem(item, ITEM_INVALID_PHONE, "手机号须为11位完整号码");
+				continue;
+			}
+
+			String masked = SensitiveDataHelper.maskPhone(phone);
+
+			item.setMaskedPhone(masked);
+			item.setQueryScope(queryScope);
+
+			MemberMatchItemVO cached = phoneCache.get(phone);
+
+			if (cached != null) {
+				item.setItemStatus(cached.getItemStatus());
+				item.setErrorMsg(cached.getErrorMsg());
+				item.setComplete(cached.isComplete());
+				item.setCustomerCount(cached.getCustomerCount());
+				item.setCustomerMatches(cached.getCustomerMatches());
+				continue;
+			}
+
+			try {
+				fillMatchItem(item, phone, masked, company, multicompany, withRelation);
+			} catch (RuntimeException e) {
+				logger.error("queryMemberMatch failed phone={} relation={}", masked, withRelation, e);
+				item.setCustomerCount(null);
+				item.setCustomerMatches(null);
+				markItem(item, ITEM_ERROR, "查询失败, 可重试");
+			}
+
+			phoneCache.put(phone, item);
+		}
+
+		return items;
+	}
+
+	private static void markItem(MemberMatchItemVO item, String status, String errorMsg) {
+		item.setItemStatus(status);
+		item.setErrorMsg(errorMsg);
+		item.setComplete(false);
+	}
+
+	private void fillMatchItem(MemberMatchItemVO item, String phone, String masked, Integer company, boolean multicompany, boolean withRelation) {
+
+		List<String> phoneForms = SensitiveDataHelper.getAllPhoneForms(phone);
+
+		// cid 升序, 截断时结果稳定
+		Map<Long, CustomerPO> customerMap = new TreeMap<Long, CustomerPO>();
+		Map<Long, String> matchedByMap = new HashMap<Long, String>();
+
+		for (CustomerPO customerPO : customerDao.queryCustomer(phoneForms)) {
+
+			if (!inScope(customerPO, company, multicompany)) continue;
+
+			customerMap.put(customerPO.getCid(), customerPO);
+			matchedByMap.put(customerPO.getCid(), "main");
+		}
+
+		for (CustomerPhonePO customerPhonePO : customerPhoneDao.queryCustomerPhone(phoneForms, CustomerPhonePO.STATUS_ENABLE_INT, null, company)) {
+
+			Long cid = customerPhonePO.getCid();
+			String matchedBy = matchedByMap.get(cid);
+
+			if (matchedBy == null) {
+
+				CustomerPO customerPO = customerDao.get(cid);
+
+				if (customerPO == null || !inScope(customerPO, company, multicompany)) continue;
+
+				customerMap.put(cid, customerPO);
+				matchedByMap.put(cid, "backup");
+			} else if (!matchedBy.contains("backup")) {
+				matchedByMap.put(cid, matchedBy + ",backup");
+			}
+		}
+
+		int total = customerMap.size();
+
+		item.setCustomerCount(total);
+		item.setCustomerMatches(new ArrayList<MemberCustomerMatchVO>());
+
+		if (total == 0) {
+			item.setItemStatus(ITEM_NO_MATCH);
+			item.setComplete(true);
+			return;
+		}
+
+		List<CustomerPO> customers = new ArrayList<CustomerPO>(customerMap.values());
+
+		if (total > MATCH_CUSTOMER_LIMIT) {
+			customers = customers.subList(0, MATCH_CUSTOMER_LIMIT);
+			markItem(item, ITEM_INCOMPLETE, "匹配客户" + total + "个, 超过上限" + MATCH_CUSTOMER_LIMIT + ", 仅返回前" + MATCH_CUSTOMER_LIMIT + "个");
+		} else {
+			item.setItemStatus(ITEM_MATCHED);
+			item.setComplete(true);
+		}
+
+		List<Long> customerIds = new ArrayList<Long>();
+		Set<Integer> companyIds = new HashSet<Integer>();
+
+		for (CustomerPO customerPO : customers) {
+			customerIds.add(customerPO.getCid());
+			companyIds.add(customerPO.getCompany());
+		}
+
+		Map<Long, List<DecorationPO>> decorationMap = new HashMap<Long, List<DecorationPO>>();
+
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerIds(customerIds);
+
+		if (decorationPOs != null) {
+			for (DecorationPO decorationPO : decorationPOs) {
+
+				if (decorationPO.getCustomer() == null) continue;
+
+				Long cid = decorationPO.getCustomer().getCid();
+				List<DecorationPO> list = decorationMap.get(cid);
+
+				if (list == null) {
+					list = new ArrayList<DecorationPO>();
+					decorationMap.put(cid, list);
+				}
+
+				list.add(decorationPO);
+				companyIds.add(decorationPO.getCompany());
+			}
+		}
+
+		Map<Integer, String> companyNameMap = new HashMap<Integer, String>();
+
+		for (CompanyPO companyPO : companyDao.queryCompanyByIds(new ArrayList<Integer>(companyIds))) {
+			companyNameMap.put(companyPO.getCid(), companyPO.getName());
+		}
+
+		Map<Long, String> referPhoneCache = new HashMap<Long, String>();
+
+		for (CustomerPO customerPO : customers) {
+
+			MemberCustomerMatchVO match = new MemberCustomerMatchVO();
+
+			match.setCustomerId(String.valueOf(customerPO.getCid()));
+			match.setCompanyCode(String.valueOf(customerPO.getCompany()));
+			match.setCompany(companyNameMap.get(customerPO.getCompany()));
+			match.setMaskedPhone(masked);
+			match.setMatchedBy(matchedByMap.get(customerPO.getCid()));
+
+			List<DecorationPO> decorations = decorationMap.get(customerPO.getCid());
+
+			if (decorations == null) {
+				decorations = new ArrayList<DecorationPO>();
+			}
+
+			if (withRelation) {
+				match.setRelations(buildRelations(customerPO, decorations, companyNameMap, referPhoneCache));
+			} else {
+				match.setDecorations(buildDecorations(decorations, masked, companyNameMap));
+			}
+
+			item.getCustomerMatches().add(match);
+		}
+	}
+
+	private static boolean inScope(CustomerPO customerPO, Integer company, boolean multicompany) {
+		return !multicompany || company != null && customerPO.getCompany() == company.intValue();
+	}
+
+	private List<MemberVO> buildDecorations(List<DecorationPO> decorations, String masked, Map<Integer, String> companyNameMap) {
+
+		List<MemberVO> list = new ArrayList<MemberVO>();
+
+		for (DecorationPO decorationPO : decorations) {
+
+			MemberVO vo = new MemberVO().init(decorationPO, companyNameMap.get(decorationPO.getCompany()), decorationPO.getCompany());
+
+			vo.setPhone(masked);
+			vo.setStatus(decorationPO.getStatus());
+			vo.setStoreTime(decorationPO.getCreateTime());
+			vo.setContractTime(decorationPO.getContractTime());
+
+			list.add(vo);
+		}
+
+		return list;
+	}
+
+	/**
+	 * 候选客户作为推荐人的全部推荐关系: 三类来源的"推荐人装修单 → 被推荐人装修单"
+	 * 
+	 * 字段口径: orderId=被推荐人装修单号, referOrderId=recommenderOrderId=推荐人装修单号(与 customersource/customerorigin/decorationInfo.referOrderId 列同义)
+	 */
+	private List<MemberVO> buildRelations(CustomerPO recommender, List<DecorationPO> parents, Map<Integer, String> companyNameMap, Map<Long, String> referPhoneCache) {
+
+		List<MemberVO> relations = new ArrayList<MemberVO>();
+		Set<String> seen = new HashSet<String>();
+
+		for (DecorationPO parent : parents) {
+
+			Map<String, Long> parentDoidMap = new HashMap<String, Long>();
+			parentDoidMap.put(parent.getOrderId(), parent.getDoid());
+
+			for (String source : RELATION_SOURCES) {
+
+				List<DecorationPO> refers;
+
+				if ("customerchance".equals(source)) {
+					refers = decorationInfoDao.queryDecorationForChanceRefer(parent.getOrderId());
+				} else if ("customerorigin".equals(source)) {
+					refers = decorationInfoDao.queryDecorationForOriginRefer(parent.getOrderId());
+				} else {
+					refers = decorationInfoDao.queryDecorationForOrderRefer(parent.getOrderId());
+				}
+
+				if (refers == null || refers.isEmpty()) continue;
+
+				Map<String, Timestamp> timeMap = decorationInfoDao.queryReferTime(source, parent.getOrderId());
+
+				for (DecorationPO refer : refers) {
+
+					if (!seen.add(source + "|" + parent.getOrderId() + "|" + refer.getOrderId())) continue;
+
+					CustomerPO referCustomer = refer.getCustomer();
+					String referPhone = referCustomer == null ? null : queryMaskedPhone(referCustomer, referPhoneCache);
+					String uniqueId = generateUniqueId(refer.getDoid(), refer.getOrderId(), parent.getOrderId(), parentDoidMap);
+					int activityCount = (int) decorationActivityItemDao.countDecorationActivityItem(refer.getOrderId(), null, ACTIVITY_VALID_STATES, null, null);
+
+					MemberVO vo = createMemberVO(refer, referPhone, parent.getOrderId(), uniqueId, activityCount);
+
+					vo.setCompany(companyNameMap.get(refer.getCompany()));
+					vo.setCompanyCode(String.valueOf(refer.getCompany()));
+					vo.setDecorationId(refer.getDoid() > 0 ? String.valueOf(refer.getDoid()) : null);
+					vo.setCustomerId(referCustomer == null ? null : String.valueOf(referCustomer.getCid()));
+
+					vo.setRecommenderOrderId(parent.getOrderId());
+					vo.setRecommenderDecorationId(parent.getDoid() > 0 ? String.valueOf(parent.getDoid()) : null);
+					vo.setRecommenderCustomerId(String.valueOf(recommender.getCid()));
+					vo.setRecommenderCompanyCode(String.valueOf(parent.getCompany()));
+
+					vo.setReferDecorationId(vo.getDecorationId());
+					vo.setReferCustomerId(vo.getCustomerId());
+					vo.setReferCompanyCode(vo.getCompanyCode());
+					vo.setReferMaskedPhone(referPhone);
+
+					vo.setRelationSource(source);
+					vo.setRecommendTime(timeMap.get(refer.getOrderId()));
+
+					relations.add(vo);
+				}
+			}
+		}
+
+		return relations;
+	}
+
+	/** 客户号码掩码: 优先启用的备用号首条, 其次主号 */
+	private String queryMaskedPhone(CustomerPO customerPO, Map<Long, String> cache) {
+
+		if (cache.containsKey(customerPO.getCid())) {
+			return cache.get(customerPO.getCid());
+		}
+
+		String phone = null;
+
+		List<CustomerPhonePO> phones = customerPhoneDao.queryCustomerPhoneByCid(customerPO.getCid(), CustomerPhonePO.STATUS_ENABLE_INT);
+
+		if (phones != null && !phones.isEmpty()) {
+			phone = SensitiveDataHelper.decrypt(phones.get(0).getPhone());
+		}
+
+		if (phone == null || phone.isEmpty()) {
+			phone = SensitiveDataHelper.decrypt(customerPO.getPhone());
+		}
+
+		String masked = SensitiveDataHelper.maskPhone(phone);
+
+		cache.put(customerPO.getCid(), masked);
+
+		return masked;
 	}
 
 	// ==================== queryMemberForInfo 优化方法的辅助方法 ====================
