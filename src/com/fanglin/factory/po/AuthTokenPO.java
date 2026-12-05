@@ -38,6 +38,9 @@ public class AuthTokenPO implements java.io.Serializable {
 	/** 客户端类型: 服务代理(On-Behalf-Of, P3) */
 	public static final int CLIENT_PROXY_INT = 4;
 
+	/** 客户端类型: 集成方服务令牌(appId+appSecret 换取, 硬顶=serviceapp.tokenTtl 不续期, 接口/IP白名单) */
+	public static final int CLIENT_SERVICE_INT = 5;
+
 	public static final String COLUMN_TOKENHASH_STR = "tokenHash";
 
 	public static final String COLUMN_UID_STR = "uid";
@@ -68,6 +71,9 @@ public class AuthTokenPO implements java.io.Serializable {
 
 	// 密码加固(方案§3.4): 1=仅限改密令牌(弱/默认/临时密码账号), 拦截器按白名单放行
 	private short restricted;
+
+	// 集成方服务令牌: 签发方 serviceapp.appId(普通会话为空)
+	private String appId;
 
 	public AuthTokenPO() {
 		super();
@@ -204,6 +210,15 @@ public class AuthTokenPO implements java.io.Serializable {
 
 	public void setRestricted(short restricted) {
 		this.restricted = restricted;
+	}
+
+	@Column(name = "appId", length = 32)
+	public String getAppId() {
+		return appId;
+	}
+
+	public void setAppId(String appId) {
+		this.appId = appId;
 	}
 
 }

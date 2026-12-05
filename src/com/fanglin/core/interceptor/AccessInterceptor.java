@@ -2,7 +2,9 @@ package com.fanglin.core.interceptor;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -54,6 +56,11 @@ public class AccessInterceptor extends AbstractInterceptor {
 			"queryUserForSelfByUserId",
 			"queryModuleForLogin",
 			"queryCompanyByCid"));
+
+	/** 只验登录档 AES(userId) 裸串凭证的观察日志: 同 uid+action 每小时至多一条 */
+	private static final Map<String, Long> BARE_CREDENTIAL_AUDIT = new ConcurrentHashMap<String, Long>();
+
+	private static final long BARE_CREDENTIAL_AUDIT_MILLIS = 60 * 60 * 1000L;
 
 	/** query 串携带凭证的审计聚合: 每 60s 至多一条 INFO, 避免灰度期日志风暴 */
 	private static volatile long queryAuditWindow = 0L;
@@ -172,6 +179,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 				checkRevoke(request, authentication);
 
+				// 集成方服务令牌: 接口白名单 + 来源IP白名单
+				checkServiceScope(authentication, actionName, request);
+
 				if (authentication.getUserId() == null) {
 
 					// AES(userId) 裸串凭证: 以解密后的明文作 userId 反查(与改造前口径一致; 不可传未解密的原串)
@@ -179,6 +189,14 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 					if (plainUserId == null) {
 						throw new FLException(-2, "无操作权限");
+					}
+
+					// 裸串永不过期且无法单独吊销: sysconfig authBareCredentialReject=true 后一律拒绝(集成方改用 issueServiceToken);
+					// 开关关闭期间按 uid+action 记观察日志, 用于盘点仍在使用裸串的集成方
+					auditBareCredential(plainUserId, actionName, request);
+
+					if (SystemConfig.getBoolean("authBareCredentialReject", false)) {
+						throw new FLException(110005, "登陆超时");
 					}
 
 					UserVO userVO = userService.queryUserByUserId(new UserVO(plainUserId));
@@ -266,6 +284,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 					// 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)白名单外一律 110022, 改密成功重新登录后解除
 					checkRestricted(authentication, actionName);
+
+					// 集成方服务令牌: 接口白名单 + 来源IP白名单
+					checkServiceScope(authentication, actionName, request);
 
 					if (operationService.checkOperation(authentication.getUserId(), actionName, authentication.getRollcall())) {
 
@@ -401,6 +422,58 @@ public class AccessInterceptor extends AbstractInterceptor {
 		if (authentication != null && authentication.isRestricted() && !RESTRICTED_ALLOW.contains(actionName)) {
 			throw new FLException(110022, "请先修改密码");
 		}
+	}
+
+	/**
+	 * 集成方服务令牌(authtoken.appId 非空): 只能调 serviceapp.operations 内的接口(110043), 来源IP须在 ipWhitelist 内(110042, 空=不限)
+	 */
+	private void checkServiceScope(Authentication authentication, String actionName, HttpServletRequest request) throws FLException {
+
+		if (authentication == null || authentication.getServiceAppId() == null) {
+			return;
+		}
+
+		Set<String> operations = authentication.getServiceOperations();
+
+		if (operations == null || !operations.contains(actionName)) {
+			logger.warn("service token scope denied appId={} action={}", authentication.getServiceAppId(), actionName);
+			throw new FLException(110043, "集成方无该接口权限");
+		}
+
+		Set<String> ips = authentication.getServiceIps();
+
+		if (ips != null && !ips.isEmpty()) {
+
+			String ip = IPUtil.getIpAddr(request);
+
+			if (ip == null || !ips.contains(ip)) {
+				logger.warn("service token ip denied appId={} action={} ip={}", authentication.getServiceAppId(), actionName, ip);
+				throw new FLException(110042, "来源IP不在集成方白名单内");
+			}
+		}
+	}
+
+	/**
+	 * 裸串凭证观察日志(盘点集成方): 同 uid+action 每小时至多一条 WARN
+	 */
+	private void auditBareCredential(String userId, String actionName, HttpServletRequest request) {
+
+		String key = userId + "|" + actionName;
+		long now = System.currentTimeMillis();
+
+		Long last = BARE_CREDENTIAL_AUDIT.get(key);
+
+		if (last != null && now - last.longValue() < BARE_CREDENTIAL_AUDIT_MILLIS) {
+			return;
+		}
+
+		if (BARE_CREDENTIAL_AUDIT.size() > 10000) {
+			BARE_CREDENTIAL_AUDIT.clear();
+		}
+
+		BARE_CREDENTIAL_AUDIT.put(key, Long.valueOf(now));
+
+		logger.warn("bare credential used uid={} action={} ip={}", userId, actionName, IPUtil.getIpAddr(request));
 	}
 
 	private boolean isWriteGuardHit(OperationVO operationVO) {

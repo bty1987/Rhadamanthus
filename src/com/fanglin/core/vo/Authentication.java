@@ -12,6 +12,7 @@
 package com.fanglin.core.vo;
 
 import java.util.Date;
+import java.util.Set;
 
 public class Authentication {
 	
@@ -54,6 +55,13 @@ public class Authentication {
 	// T1- 令牌受限标记(authtoken.restricted, 仅 resolve 链路回填; 不参与老加密串内容, 灰度期老串恒为 false)
 	private boolean restricted;
 
+	// 集成方服务令牌(authtoken.appId 非空, 仅 resolve 链路回填): 接口白名单 + 来源IP白名单, AccessInterceptor 校验
+	private String serviceAppId;
+
+	private Set<String> serviceOperations;
+
+	private Set<String> serviceIps;
+
 	
 	public Authentication() {
 		super();
@@ -65,6 +73,30 @@ public class Authentication {
 
 	public void setRestricted(boolean restricted) {
 		this.restricted = restricted;
+	}
+
+	public String getServiceAppId() {
+		return serviceAppId;
+	}
+
+	public void setServiceAppId(String serviceAppId) {
+		this.serviceAppId = serviceAppId;
+	}
+
+	public Set<String> getServiceOperations() {
+		return serviceOperations;
+	}
+
+	public void setServiceOperations(Set<String> serviceOperations) {
+		this.serviceOperations = serviceOperations;
+	}
+
+	public Set<String> getServiceIps() {
+		return serviceIps;
+	}
+
+	public void setServiceIps(Set<String> serviceIps) {
+		this.serviceIps = serviceIps;
 	}
 
 	public Authentication(String userId, String userName, Integer roleId, long updateTime, boolean isMobile, int company, short freedom) {

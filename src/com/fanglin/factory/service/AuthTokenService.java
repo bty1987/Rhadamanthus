@@ -63,6 +63,14 @@ public interface AuthTokenService {
 	String issueProxy(String userId, String loginIp) throws Exception;
 
 	/**
+	 * 集成方服务令牌: appId + appSecret 校验(常量时间比较) + 来源IP白名单 → 签发绑定专用账号的短时 T1- 令牌
+	 *
+	 * @return [0]=令牌 [1]=有效期秒数
+	 * @throws FLException 110041 凭证无效/停用, 110042 来源IP不允许
+	 */
+	String[] issueService(String appId, String appSecret, String ip) throws Exception;
+
+	/**
 	 * 清理硬顶已过 retentionDays 天的令牌行(E9); 吊销行同样保留到硬顶后再清, 供审计追溯
 	 *
 	 * @return 删除行数

@@ -15,10 +15,14 @@
 
 package com.fanglin.factory.service.impl;
 
+import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
@@ -31,10 +35,13 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.AuthResolver;
+import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.Sha256Helper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.factory.dao.AuthTokenDao;
+import com.fanglin.factory.dao.ServiceAppDao;
 import com.fanglin.factory.po.AuthTokenPO;
+import com.fanglin.factory.po.ServiceAppPO;
 import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
@@ -74,6 +81,16 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 	@Autowired
 	private UserDao userDao;
+
+	@Autowired
+	private ServiceAppDao serviceAppDao;
+
+	/** 集成方服务令牌有效期护栏: 最短 5min, 最长 12h, 未配置默认 2h */
+	private static final int SERVICE_TTL_MIN_SECONDS = 5 * 60;
+
+	private static final int SERVICE_TTL_MAX_SECONDS = 12 * 60 * 60;
+
+	private static final int SERVICE_TTL_DEFAULT_SECONDS = 2 * 60 * 60;
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
@@ -183,6 +200,20 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		// 密码加固§3.4: 受限标记随认证上下文回填(随令牌进本地缓存, 零额外查询)
 		authentication.setRestricted(authTokenPO.getRestricted() == 1);
 
+		// 集成方服务令牌: 回填接口/IP白名单; 集成方已停用或配置被删 → 令牌即刻失效(本地缓存 ≤60s)
+		if (authTokenPO.getAppId() != null && !authTokenPO.getAppId().isEmpty()) {
+
+			ServiceAppPO serviceAppPO = serviceAppDao.queryServiceApp(authTokenPO.getAppId());
+
+			if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT || !authTokenPO.getUid().equals(serviceAppPO.getUid())) {
+				return null;
+			}
+
+			authentication.setServiceAppId(serviceAppPO.getAppId());
+			authentication.setServiceOperations(splitToSet(serviceAppPO.getOperations()));
+			authentication.setServiceIps(splitToSet(serviceAppPO.getIpWhitelist()));
+		}
+
 		CACHE.put(tokenHash, new CachedAuth(authentication, now));
 
 		return authentication;
@@ -240,6 +271,11 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 			return PROXY_MILLIS;
 		}
 
+		// 集成方服务令牌只看硬顶(签发时按 serviceapp.tokenTtl 落 expireTime), 不做滑动
+		if (clientType == AuthTokenPO.CLIENT_SERVICE_INT) {
+			return SERVICE_TTL_MAX_SECONDS * 1000L;
+		}
+
 		return clientType == AuthTokenPO.CLIENT_PC_INT ? SLIDE_PC_MILLIS : SLIDE_MOBILE_MILLIS;
 	}
 
@@ -257,6 +293,77 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), System.currentTimeMillis(), false, userPO.getCompany(), userPO.getFreedom());
 
 		return issue(authentication, AuthTokenPO.CLIENT_PROXY_INT, loginIp, "server-proxy");
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String[] issueService(String appId, String appSecret, String ip) throws Exception {
+
+		if (appId == null || appId.trim().isEmpty() || appSecret == null || appSecret.isEmpty()) {
+			throw new FLException(110041, "集成方凭证无效");
+		}
+
+		ServiceAppPO serviceAppPO = serviceAppDao.queryServiceApp(appId.trim());
+
+		// 不存在/停用/secret 不符统一 110041, 不区分细节防探测; secretHash 常量时间比较
+		if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT || serviceAppPO.getSecretHash() == null
+				|| !MessageDigest.isEqual(Sha256Helper.sha256Hex(appSecret).getBytes("UTF-8"), serviceAppPO.getSecretHash().trim().toLowerCase().getBytes("UTF-8"))) {
+			throw new FLException(110041, "集成方凭证无效");
+		}
+
+		Set<String> ips = splitToSet(serviceAppPO.getIpWhitelist());
+
+		if (!ips.isEmpty() && (ip == null || !ips.contains(ip))) {
+			logger.warn("service token denied by ip whitelist appId={} ip={}", appId, ip);
+			throw new FLException(110042, "来源IP不在集成方白名单内");
+		}
+
+		UserPO userPO = serviceAppPO.getUid() == null ? null : userDao.queryUserByUserId(serviceAppPO.getUid());
+
+		if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
+			logger.warn("service token bound account unavailable appId={} uid={}", appId, serviceAppPO.getUid());
+			throw new FLException(110041, "集成方凭证无效");
+		}
+
+		int ttl = serviceAppPO.getTokenTtl() <= 0 ? SERVICE_TTL_DEFAULT_SECONDS : Math.max(SERVICE_TTL_MIN_SECONDS, Math.min(SERVICE_TTL_MAX_SECONDS, serviceAppPO.getTokenTtl()));
+
+		byte[] random = new byte[32];
+		SECURE_RANDOM.nextBytes(random);
+
+		String token = AuthResolver.TOKEN_PREFIX + Base64.encodeBase64URLSafeString(random);
+
+		long now = System.currentTimeMillis();
+
+		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), userPO.getUserId(), userPO.getCompany(), AuthTokenPO.CLIENT_SERVICE_INT, ip == null ? "" : userAgentFp(ip, 45), userAgentFp("service:" + serviceAppPO.getAppId(), 64), now, now, now + ttl * 1000L);
+
+		authTokenPO.setAppId(serviceAppPO.getAppId());
+
+		authTokenDao.save(authTokenPO);
+
+		return new String[] { token, String.valueOf(ttl) };
+	}
+
+	/**
+	 * 逗号分隔配置转集合(去空白/去空项); 空配置返回空集合
+	 */
+	private static Set<String> splitToSet(String value) {
+
+		if (value == null || value.trim().isEmpty()) {
+			return Collections.emptySet();
+		}
+
+		Set<String> result = new HashSet<String>();
+
+		for (String part : value.split(",")) {
+
+			String item = part.trim();
+
+			if (!item.isEmpty()) {
+				result.add(item);
+			}
+		}
+
+		return result;
 	}
 
 	@Override
