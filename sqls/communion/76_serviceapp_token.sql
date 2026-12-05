@@ -1,5 +1,5 @@
 -- ============================================================
--- 74: 集成方服务令牌(serviceapp 表 + authtoken.appId + issueServiceToken 登记)
+-- 76: 集成方服务令牌(serviceapp 表 + authtoken.appId + issueServiceToken 登记)
 -- ============================================================
 -- 用途:
 --   集成方不再长期持有固定 authentication(AES(userId) 裸串/老加密串: 永不过期、无法单独吊销、可调全部 through=2 接口),
