@@ -150,6 +150,11 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 				// 限量明细 type 服务端按配置覆盖(不信前端): 通过链按明细 type 判限量分支, 前端漏传(如31被归1)会绕过扣数/每单上限
 				approvalDecorationActivityItemVO.setType(limitItemPO.getType());
 
+				// 31限量物品 money=奖品库单价(awardstock.unitPrice, 单价口径, 合计=money×num); 30限量券 money 为面值(收款抵扣用), 不动
+				if (limitItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT) {
+					approvalDecorationActivityItemVO.setMoney(awardStockDao.get(approvalDecorationActivityItemVO.getAsid()).getUnitPrice());
+				}
+
 				Long sum = limitQty.get(approvalDecorationActivityItemVO.getAsid());
 
 				limitQty.put(approvalDecorationActivityItemVO.getAsid(), limitRequestQty(limitItemPO.getType(), approvalDecorationActivityItemVO.getNum()) + (sum == null ? 0 : sum));
@@ -308,7 +313,8 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 				limitItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
 				// 30限量券沿用券行惯例 num=1(同引擎 LT/LD 券行); 31限量物品走 type=1 物品链, 数量=申领件数(毫口径)
 				limitItemPO.setNum(isLadderCoupon ? 1 : approvalDecorationActivityItemPO.getNum());
-				limitItemPO.setMoney(isLadderCoupon ? approvalDecorationActivityItemPO.getMoney() : 0);
+				// 30限量券=面值(收款抵扣 salespayment 读该值); 31限量物品=奖品库单价(通过时以 awardstock 为准)
+				limitItemPO.setMoney(isLadderCoupon ? approvalDecorationActivityItemPO.getMoney() : limitStockPO.getUnitPrice());
 				limitItemPO.setExpendPrice(0);
 				limitItemPO.setDiscountPrice(0);
 				limitItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);

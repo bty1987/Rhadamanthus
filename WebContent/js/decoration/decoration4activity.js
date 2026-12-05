@@ -56,7 +56,8 @@ jQuery(function($) {
                 var activityItem = activity[i];
                 var item = {
                     asid: activityItem.asid,
-                    activityItemName: activityItem.name + " 金额:" + activityItem.money
+                    // 31限量物品金额取奖品库单价(awardstock.unitPrice, 服务端同口径覆盖), 对齐 decoration4detail
+                    activityItemName: activityItem.name + " 金额:" + (activityItem.type == 31 ? (activityItem.unitPrice || 0) : activityItem.money)
                 };
 
                 decorationActivityItem.activityItemMap[activityItem.asid] = activityItem.type;
