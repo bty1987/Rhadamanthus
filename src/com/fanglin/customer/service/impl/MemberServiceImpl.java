@@ -49,11 +49,13 @@ import com.fanglin.decoration.dao.DecorationActivityDao;
 import com.fanglin.decoration.dao.DecorationActivityItemDao;
 import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.dao.DecorationInfoDao;
+import com.fanglin.decoration.service.DecorationActivityItemService;
 import com.fanglin.decoration.po.DecorationActivityItemPO;
 import com.fanglin.decoration.po.DecorationActivityPO;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.dao.AwardStockDao;
+import com.fanglin.information.po.ActivityItemPO;
 import com.fanglin.information.po.ActivityPO;
 import com.fanglin.information.po.AwardStockPO;
 import com.fanglin.payment.dao.DecorationPaymentDao;
@@ -124,6 +126,9 @@ public class MemberServiceImpl implements MemberService {
 
 	@Autowired
 	private CompanyDao companyDao;
+
+	@Autowired
+	private DecorationActivityItemService decorationActivityItemService;
 
 	@Override
 	public Map<String, List<MemberVO>> queryMember(List<MemberVO> members) throws FLException {
@@ -800,6 +805,9 @@ public class MemberServiceImpl implements MemberService {
 			// 积分商城备注(物品说明)落活动物品备注
 			decorationActivityItemPO.setContent(memberOrderItemVO.getContent());
 
+			// 限量奖品(30/31): 积分商城同步同样受 orderLimit 每单上限/有效期/库存管控, 并原子扣奖品库存
+			applyLimitItem(orderId, memberOrderItemVO, awardStockPO, decorationActivityItemPO);
+
 			decorationActivityItemDao.save(decorationActivityItemPO);
 		}
 
@@ -916,6 +924,9 @@ public class MemberServiceImpl implements MemberService {
 
 		// 积分商城备注(物品说明)落活动物品备注
 		decorationActivityItemPO.setContent(memberOrderItemVO.getContent());
+
+		// 限量奖品(30/31): 积分商城同步同样受 orderLimit 每单上限/有效期/库存管控, 并原子扣奖品库存
+		applyLimitItem(orderId, memberOrderItemVO, awardStockPO, decorationActivityItemPO);
 
 		decorationActivityItemDao.save(decorationActivityItemPO);
 
@@ -1168,6 +1179,47 @@ public class MemberServiceImpl implements MemberService {
 		});
 
 		return allPayments;
+	}
+
+	/**
+	 * 积分商城同步行的限量奖品(30/31)管控: 奖品库(asid)任一配置为限量, 或调用方传 type=30/31, 即按限量处理——
+	 * 校验 orderLimit 每单上限/有效期/库存(与申领审批同口径), 原子扣 awardstock, type 按配置覆盖;
+	 * 30 限量券每条一张(num 沿券行惯例=1), 31 限量物品 num 毫口径(1件=1000)
+	 */
+	private void applyLimitItem(String orderId, MemberOrderItemVO memberOrderItemVO, AwardStockPO awardStockPO, DecorationActivityItemPO decorationActivityItemPO) throws FLException {
+
+		ActivityItemPO limitItemPO = awardStockPO == null ? null : decorationActivityItemService.queryLimitActivityItem(null, awardStockPO.getAsId(), null);
+
+		Short requestType = memberOrderItemVO.getType();
+
+		boolean requestLimit = requestType != null && (requestType == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || requestType == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM);
+
+		if (limitItemPO == null) {
+
+			// 声明限量但奖品库无限量配置: 无法管控数量, 拒绝(不落无上限的 30/31 行)
+			if (requestLimit) {
+				throw new FLException(140128, "限量奖品配置不存在,不可同步");
+			}
+
+			return;
+		}
+
+		long qty = memberOrderItemVO.getNum() == null ? 0 : memberOrderItemVO.getNum();
+
+		boolean coupon = limitItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT;
+
+		if (coupon && qty != 1) {
+			throw new FLException(140126, "限量券每条同步限 1 张");
+		}
+
+		decorationActivityItemService.ensureLimitQuota(orderId, limitItemPO, awardStockPO.getAsId(), qty);
+
+		if (awardStockDao.deductAwardStockNum(awardStockPO.getAsId(), qty * 1000L) <= 0) {
+			throw new FLException(140123, "奖品数量不足");
+		}
+
+		decorationActivityItemPO.setType(limitItemPO.getType());
+		decorationActivityItemPO.setNum(coupon ? 1 : (int) (qty * 1000L));
 	}
 
 	// ==================== 手机号前三后四逐项候选(items) ====================
