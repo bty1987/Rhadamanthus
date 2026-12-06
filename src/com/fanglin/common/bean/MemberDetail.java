@@ -1,4 +1,4 @@
-package com.fanglin.json.bean;
+package com.fanglin.common.bean;
 
 public class MemberDetail implements java.io.Serializable {
 

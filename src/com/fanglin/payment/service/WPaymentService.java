@@ -12,7 +12,7 @@
 package com.fanglin.payment.service;
 
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.json.bean.WPayment;
+import com.fanglin.common.bean.WPayment;
 
 public interface WPaymentService {
 	

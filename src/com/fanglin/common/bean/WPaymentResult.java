@@ -1,6 +1,6 @@
 /**
  * @File Name		: WPaymentResult.java
- * @Package   	: com.fanglin.json.bean
+ * @Package   	: com.fanglin.common.bean
  * @Version		: 1.0
  * @Date			: 2016-6-12
  * @Copyright	: Copyright Creators 2014
@@ -9,7 +9,7 @@
  * @Describing	: 
  */
 
-package com.fanglin.json.bean;
+package com.fanglin.common.bean;
 
 public class WPaymentResult {
 	

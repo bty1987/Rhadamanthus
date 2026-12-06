@@ -27,8 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.MD5Helper;
-import com.fanglin.json.bean.OPayment;
-import com.fanglin.json.bean.OPaymentResult;
+import com.fanglin.common.bean.OPayment;
+import com.fanglin.common.bean.OPaymentResult;
 import com.fanglin.payment.service.OPaymentService;
 import com.fanglin.system.dao.IsvConfigDao;
 import com.fanglin.utils.FormatUtil;

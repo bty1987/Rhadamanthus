@@ -25,7 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.alibaba.fastjson.JSONObject;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.json.bean.WPaymentResult;
+import com.fanglin.common.bean.WPaymentResult;
 import com.fanglin.utils.Api;
 import com.fanglin.utils.HttpHelper;
 import com.fanglin.utils.SystemConfig;

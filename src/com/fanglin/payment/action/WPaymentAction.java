@@ -20,7 +20,7 @@ import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.json.bean.WPayment;
+import com.fanglin.common.bean.WPayment;
 import com.fanglin.payment.service.WPaymentService;
 import com.fanglin.utils.IPUtil;
 
