@@ -2307,7 +2307,7 @@ var com = {
             'debug': false,                              // 关闭调试模式
             'auto': true,                                // 自动上传
             'successTimeout': config.uploadTimeout,      // 超时时间（秒）
-            'formData': $.extend({}, formData),          // 附带的表单数据
+            'formData': $.extend({}, formData, { 'authentication': params.authentication }), // 附带的表单数据(含认证: 上传域与media域跨域, cookie 不可达, 2026-12-06 上传口加固)
             'multi': commonConfig.multi,                 // 是否批量上传
             'buttonClass': commonConfig.buttonClass,     // 按钮样式
             'buttonText': commonConfig.buttonText,       // 按钮文本

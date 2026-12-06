@@ -393,12 +393,13 @@
         var form = new FormData();
         
         form.append("strutsUploads", dataURLtoBlob(base64), "strutsUploads.png");
+        form.append("authentication", params.authentication); // 上传口加固(2026-12-06)
 
         $.ajax({
             type: "POST",
             contentType:false,
             processData:false,
-            url: "../../uploadImg.do",
+            url: "../../upload/img.do",
             data: form,
             cache: false,
             async: false,

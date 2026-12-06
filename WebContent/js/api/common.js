@@ -115,10 +115,10 @@ $.extend(api, {
             url: "downloadFile.do"
         },
         uploadImg: {
-            url: "uploadImg.do"
+            url: "upload/img.do"
         },
         uploadOther: {
-            url: "uploadOther.do"
+            url: "upload/other.do"
         },
         confirmApproval: {
             url: "confirmApproval.do"
