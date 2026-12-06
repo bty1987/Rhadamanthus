@@ -29,6 +29,7 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.common.service.LoginService;
 import com.fanglin.common.service.UsedSecurityCodeService;
 import com.fanglin.core.action.BaseListAction;
+import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.AuthKeyManager;
@@ -375,13 +376,16 @@ public class LoginAction extends BaseListAction {
 	public String changeAuthCode() throws FLException {
 
 		try {
-			if (getAuthentication() == null) {
+			// 凭证取值与拦截器同口径(Header → parameter → Cookie → attribute): 前端切 X-Auth-Token 后 Struts 字段绑定恒空
+			String authentication = AuthResolver.resolveRaw(request);
+
+			if (authentication == null) {
 				throw new FLException(110008, "验证信息错误");
 			}
 
 			companyService.validateCompany(new CompanyVO(getCompany()));
 
-			setAuthentication(loginService.changeAuthCode(getAuthentication(), getCompany()));
+			setAuthentication(loginService.changeAuthCode(authentication, getCompany()));
 		} catch (FLException e) {
 			setErrorCode(e.getCode());
 			setErrorMsg(e.getErrorMessage());
@@ -399,7 +403,10 @@ public class LoginAction extends BaseListAction {
 	public String updateAuthCode() {
 
 		try {
-			if (getAuthentication() == null) {
+			// 凭证取值与拦截器同口径(Header → parameter → Cookie → attribute): 前端切 X-Auth-Token 后 Struts 字段绑定恒空
+			String authentication = AuthResolver.resolveRaw(request);
+
+			if (authentication == null) {
 				throw new FLException(110008, "验证信息错误");
 			}
 
@@ -407,7 +414,7 @@ public class LoginAction extends BaseListAction {
 				throw new FLException(110008, "验证信息错误");
 			}
 
-			setAuthentication(loginService.updateAuthCode(getAuthentication(), user.getPassword()));
+			setAuthentication(loginService.updateAuthCode(authentication, user.getPassword()));
 		} catch (FLException e) {
 			setErrorCode(e.getCode());
 			setErrorMsg(e.getErrorMessage());
