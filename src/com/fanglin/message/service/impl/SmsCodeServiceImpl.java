@@ -106,7 +106,7 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		smsCodeDao.insertSmsCode(new SmsCodePO(SensitiveDataHelper.encrypt(phone), sha256Hex(code), new Timestamp(now + TTL_MILLIS)));
 
 		// 通道失败抛 FLException(110046): 事务回滚, 不留无效码占频控
-		ZhixunSmsHelper.sendSms(smsConfig("sms.apiUrl"), smsConfig("sms.secretName"), smsConfig("sms.secretKey"), smsConfig("sms.signName"), smsConfigOptional("sms.templateId"), smsConfigOptional("sms.content"), phone, code);
+		ZhixunSmsHelper.sendSms(smsConfig("sms.apiUrl"), smsConfig("sms.secretName"), smsConfig("sms.secretKey"), smsConfigOptional("sms.signName"), smsConfigOptional("sms.templateId"), smsConfigOptional("sms.content"), phone, code);
 
 		logger.info("smscode sent: userId={}, phone=***{}", userId, phone.substring(phone.length() - 4));
 	}
@@ -199,7 +199,7 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		return config.getValue().trim();
 	}
 
-	// 可选键(模板id/内容模板二选一, 空返回null不拦截), 由 ZhixunSmsHelper 校验二选一完整
+	// 可选键(签名空=平台绑定首签名; 模板id/内容模板二选一), 空返回null不拦截, 由 ZhixunSmsHelper 校验二选一完整
 	private String smsConfigOptional(String key) {
 
 		SystemConfigPO config = systemConfigDao.querySystemConfig(key);

@@ -207,7 +207,8 @@ public class HttpHelper {
 				Integer errcode = result.getInteger("errcode");
 				Integer errorCode = result.getInteger("errorCode");
 
-				if ((errcode == null || errcode != RESPONSE_ERRCODE_SUCCESS_INT) && (errorCode == null || errorCode != RESPONSE_ERRCODE_SUCCESS_INT)) {
+				// 只在响应带 errcode/errorCode 且均非成功时记失败; 两键都没有的第三方(如智讯云用 code)不判定, 由调用方自行校验, 免每次误记错误日志
+				if ((errcode != null || errorCode != null) && (errcode == null || errcode != RESPONSE_ERRCODE_SUCCESS_INT) && (errorCode == null || errorCode != RESPONSE_ERRCODE_SUCCESS_INT)) {
 					logger.error(String.format(RESPONSE_PRINT_FAIL_STR, url, resultStr));
 				}
 

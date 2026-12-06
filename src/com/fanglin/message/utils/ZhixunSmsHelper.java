@@ -16,12 +16,17 @@
 
 package com.fanglin.message.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.alibaba.fastjson.JSONObject;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.MD5Helper;
 import com.fanglin.utils.HttpHelper;
 
 public class ZhixunSmsHelper {
+
+	private static final Logger logger = LoggerFactory.getLogger(ZhixunSmsHelper.class);
 
 	private ZhixunSmsHelper() {
 	}
@@ -44,7 +49,7 @@ public class ZhixunSmsHelper {
 
 		if (templateId == null || templateId.trim().isEmpty()) {
 			if (contentTemplate == null || !contentTemplate.contains("{code}")) {
-				System.out.println("ZhixunSmsHelper: sms sysconfig invalid, sms.templateId/sms.content 二选一必填(content 须含 {code})");
+				logger.error("zhixun sms sysconfig invalid: sms.templateId/sms.content 二选一必填(content 须含 {code})");
 				throw new FLException(110010, "请求处理失败");
 			}
 		}
@@ -75,8 +80,13 @@ public class ZhixunSmsHelper {
 			throw new FLException(110046, "短信发送失败, 请稍后重试");
 		}
 
-		if (response.getIntValue("code") != 0) {
-			throw new FLException(110046, "短信发送失败, 请稍后重试(" + response.getString("msg") + ")");
+		// 无 code 字段(网关错误页/格式变更)按失败处理: getIntValue 缺键返回 0 会被误判成功
+		Integer resultCode = response.getInteger("code");
+
+		if (resultCode == null || resultCode != 0) {
+			// 供应商原始信息(余额/账号状态等)只进日志, 不透传客户端
+			logger.error("zhixun sms send failed: phone=***{}, response={}", phone.length() > 4 ? phone.substring(phone.length() - 4) : "", response.toJSONString());
+			throw new FLException(110046, "短信发送失败, 请稍后重试");
 		}
 	}
 
