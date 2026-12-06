@@ -39,7 +39,9 @@ public class QRCodeAction extends BaseAction {
 	
 	private String QRCode;
 
-	@Action(value = "QRCode", results = { @Result(name = "success", type = "json", params={"ignoreHierarchy","false"}) }, params = {"contentType", "text/html" })
+	// 平台war合并: 原 QRCode.do 与 ERP 免登二维码(LoginInfoAction.QRCode)同名冲突, 改名 wxQRCode.do;
+	// 平台调用方(service-erp 域名根路径)由 nginx rewrite /QRCode.do → /wxQRCode.do 兼容, 见 PLATFORM_WAR_MERGE_GUIDE
+	@Action(value = "wxQRCode", results = { @Result(name = "success", type = "json", params={"ignoreHierarchy","false"}) }, params = {"contentType", "text/html" })
 	public String QRCode() throws FLException{
 		
 		String content = qrcodeService.qrcode(type, unionId);

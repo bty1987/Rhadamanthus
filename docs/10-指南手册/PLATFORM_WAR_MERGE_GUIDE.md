@@ -43,6 +43,13 @@ core/utils 为 **Tomcat 共享 lib**(每台节点 $CATALOG/lib 替换, 非 war �
 - **行为差异**: 平台 action 合并后全部走 ERP 新 AccessInterceptor(12-03 加固版: 双轨凭证解析/审计/吊销校验)。未登记 operation=放行(现状不变); 后续可对平台 action 逐一登记 operation 收口
 - **CCP SDK 替换**: java-sms-sdk-1.0.4 替代 CCP_REST_SDK_v2.7r(API 同构), 容联通道短信需真机回归
 - **queryVode 双模式**: 带 phone 走短信、无 phone 走图形码——两代调用方天然兼容
+- **同名接口改名(2026-12-06)**: 平台与 ERP 在根命名空间同名冲突的两个接口, 平台侧改名, 平台调用方经 nginx 兼容(只配在 service-erp 域名 server 块, ERP 自身域名不配):
+  ```nginx
+  rewrite ^/QRCode\.do$      /wxQRCode.do           last;  # 平台二维码(ERP 的 QRCode.do 为免登二维码)
+  rewrite ^/sendPayment\.do$ /sendPaymentMessage.do last;  # 平台收款消息推送(ERP 的 sendPayment.do 为收款推送)
+  ```
+  调用方后续可直接改用新地址后撤掉 rewrite
+- **saveWXOpenUnion.do**: 未登记 operation 即免登; 已加固为只取 unionId/openId/type/company 四字段新建、openId 已绑定不覆盖, 但仍无法证明调用方持有该 openId, 建议后续改为凭 makeSession 会话写入
 - **behead 后门**: 不随迁, A 下线后该运维动作改走云助手
 - 平台 war 的 `Test.java`/死配置(mongo namespace/taobao jar 等)为历史残留, 已随包拷入不影响运行时
 
@@ -55,3 +62,5 @@ core/utils 为 **Tomcat 共享 lib**(每台节点 $CATALOG/lib 替换, 非 war �
 - [ ] 钉钉回调(DingCallbackAction)
 - [ ] puser 绑定/查询(Office 免登依赖)
 - [ ] PC 登录(queryVode 图形码 + doLogin)
+- [ ] PC 扫码免登 `QRCode.do`(ERP 版) 与平台 `QRCode.do`(经 rewrite 到 wxQRCode.do) 各自返回正确
+- [ ] ERP 收款推送 `sendPayment.do` 与平台 `sendPayment.do`(经 rewrite 到 sendPaymentMessage.do) 各自正确

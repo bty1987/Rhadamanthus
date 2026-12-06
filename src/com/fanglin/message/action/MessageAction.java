@@ -57,7 +57,9 @@ public class MessageAction extends BaseAction {
 	
 	private ServiceSchedule serviceSchedule;
 	
-	@Action(value = "sendPayment", results = { @Result(name = "success", type = "json", params={"ignoreHierarchy","false"}) }, params = {"contentType", "text/html" })
+	// 平台war合并: 原 sendPayment.do 与 ERP 收款推送(PaymentAction.sendPayment)同名冲突, 改名 sendPaymentMessage.do;
+	// 平台调用方由 nginx rewrite /sendPayment.do → /sendPaymentMessage.do(仅 service-erp 域名)兼容
+	@Action(value = "sendPaymentMessage", results = { @Result(name = "success", type = "json", params={"ignoreHierarchy","false"}) }, params = {"contentType", "text/html" })
 	public String sendPayment() throws FLException{
 		
 		messageService.sendPayment(payment);
