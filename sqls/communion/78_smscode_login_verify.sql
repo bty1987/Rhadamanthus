@@ -5,7 +5,7 @@
 --   Office 办公小程序密码登录后短信二验(替代平台 queryVode 密文回执旧链——平台 queryVode 已不再下发短信):
 --   ① communion.smscode 表: 码只存 SHA-256(不可逆), 手机号 AES 加密存储, 单次使用 5min TTL;
 --   ② operation 登记 sendSmsCode/verifySmsCode(through=2 仅验登录, 须 T1- 会话);
---   ③ sysconfig 6 键(company=0): 智讯云短信接口地址/密钥/签名/模板——2026-12-06 开户资料到位已全键填值。
+--   ③ sysconfig 6 键(company=0): 智讯云短信接口地址/密钥/签名/模板——账号/密钥只在生产库 systemconfig 直接填写, 不入仓库(本脚本为空占位)。
 --
 -- ⚠️ 短信通道 = 智讯云 V2.5(2026-12-06 调整, 取代原阿里云 Dysmsapi 方案——省签名/模板审批周期):
 --   文档: https://wodoc.lk2005.com/web/#/15/72 (Send) / #/15/219 (附录-鉴权规则); 正式版接口地址=api.028lk.com;
@@ -52,17 +52,17 @@ INSERT INTO communion.operation (oid, moduleId, name, operation, through, type, 
 SELECT 2319, NULL, '登录短信验证码校验', 'verifySmsCode', 2, 0, 0, 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.operation WHERE operation = 'verifySmsCode');
 
--- ---------- 段3: 智讯云短信 sysconfig(company=0, 2026-12-06 开户资料已到位全键填值) ----------
+-- ---------- 段3: 智讯云短信 sysconfig(company=0; sms.secretName/sms.secretKey 留空占位, 上线后在生产库直接填值, 严禁写入本文件) ----------
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
 SELECT 'sms', 'sms.apiUrl', 'https://api.028lk.com/Sms/Api/Send', 34, '智讯云接口地址', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.apiUrl');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'sms', 'sms.secretName', 'LNSK00028275', 34, '智讯云API密钥账号(SecretName)', 0 FROM DUAL
+SELECT 'sms', 'sms.secretName', '', 34, '智讯云API密钥账号(SecretName)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.secretName');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'sms', 'sms.secretKey', 'FqbbNX5RZs', 34, '智讯云API密钥明文(SecretKey, 应用侧MD5密文鉴权)', 0 FROM DUAL
+SELECT 'sms', 'sms.secretKey', '', 34, '智讯云API密钥明文(SecretKey, 应用侧MD5密文鉴权)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.secretKey');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
