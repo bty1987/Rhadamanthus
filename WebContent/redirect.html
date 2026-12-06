@@ -90,6 +90,8 @@
 
 		    if (urlAuthentication) {
 		        setCookie("authentication", urlAuthentication, config.timeout);
+		        // 补写loginTime(2026-12-06): index.html的loginTime闸门(undefined→跳"/"→welcome-file=login.html→重新登录→T1被登录链覆盖成其他内容)必依赖此Cookie; 与login.js登录成功后三件套对齐
+		        setCookie("loginTime", new Date().getTime(), config.timeout);
 		        authentication = urlAuthentication;
 		    } else {
 		        authentication = getCookie("authentication");
