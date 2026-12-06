@@ -27,8 +27,10 @@
 -- 幂等性: 每条 INSERT ... SELECT ... FROM DUAL + NOT EXISTS(company+did+atttype=1) 守卫, 可重跑。
 --
 -- 回滚方式:
+--   -- 只删本脚本新增行(备份表外的行), 防交叉条件误删既有 cuid=34 规则
 --   DELETE FROM customer.customerdeptrule WHERE company IN (1, 55, 12, 83, 93, 98, 99)
---     AND did IN (3647, 3621, 4088, 4217, 4452, 4457) AND atttype = 1 AND cuid = 34;
+--     AND did IN (3647, 3621, 4088, 4217, 4452, 4457) AND atttype = 1 AND cuid = 34
+--     AND cdrid NOT IN (SELECT cdrid FROM customer.bak_customerdeptrule_20261206_79);
 --
 -- 验证语句:
 --   SELECT cdr.company, c.name, d.name, cdr.name, cdr.type, cdr.atttype
