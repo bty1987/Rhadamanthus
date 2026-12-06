@@ -207,7 +207,7 @@ var com = {
             url = 'result/' + api.url.split('.')[0] + '.json';
         } else {
             url = server + api.url;
-            opts["authentication"] = params.authentication;
+            // 凭证不再进请求参数(2026-12-06 认证收口): 统一改 X-Auth-Token 请求头(见下方 beforeSend), 后端 resolveRaw Header 优先
         }
 
         if (api.type == 'update' && api.tranargs) {
@@ -233,6 +233,12 @@ var com = {
             type: url.indexOf('.json') != -1 ? "get" : "post",
             dataType: "json",
             async: optAsync, // 设为false就是同步请求
+            beforeSend: function(xhr) {
+                // 认证收口(2026-12-06): 凭证统一走 X-Auth-Token 请求头(resolveRaw 第一优先取值), 不再经 URL/POST 参数
+                if (params.authentication) {
+                    xhr.setRequestHeader("X-Auth-Token", params.authentication);
+                }
+            },
             success: function(res) {
 
                 if (res == null) {
