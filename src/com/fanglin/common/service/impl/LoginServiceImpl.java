@@ -212,6 +212,46 @@ public class LoginServiceImpl implements LoginService {
 	@Override
 	public String changeAuthCode(String auth, String company) throws FLException {
 
+		// T1- 分支(2026-12-06 双轨补漏): 今晚上线 T1- 后 PC 切公司传的是 T1- 串, 原 AES 解密路径对 T1- 必炸(110008);
+		// 校验(在职/公司关联)与老串分支同款, 换绑走 authtoken.companyId(令牌串不变)
+		if (auth != null && auth.startsWith("T1-")) {
+
+			try {
+
+				CompanyPO companyT = companyDao.get(FormatUtil.decodeCompany(AESHelper.decrypt(company, AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv())));
+
+				if (companyT == null) {
+					throw new FLException(110011, "无权限登陆");
+				}
+
+				Authentication authenticationT = authTokenService.resolve(auth);
+
+				if (authenticationT == null) {
+					throw new FLException(110005, "登陆超时");
+				}
+
+				UserPO userT = userDao.queryUserByUserId(authenticationT.getUserId());
+
+				if (userT == null || userT.getStatus() != UserPO.STATUS_ONJOB_INT) {
+					throw new FLException(110004, "该用户不能登陆系统");
+				}
+
+				if (userCompanyDao.queryUserCompany(userT.getUid(), companyT.getCid()) == null) {
+					throw new FLException(110011, "无权限登陆");
+				}
+
+				authTokenService.changeCompany(auth, companyT.getCid());
+
+				return auth;
+
+			} catch (FLException e) {
+				throw e;
+			} catch (Exception e) {
+				// 非业务异常按 Action 层 catch 口径包装(切公司解密/解析失败原样 110008)
+				throw new FLException(110008, "验证信息错误");
+			}
+		}
+
 		try {
 			Authentication authentication = parseAuth(auth);
 

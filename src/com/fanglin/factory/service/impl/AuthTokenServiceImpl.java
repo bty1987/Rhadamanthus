@@ -484,4 +484,31 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		return allowed;
 	}
 
+	/**
+	 * T1- 令牌换绑公司(切公司场景): resolve 校验(失效/吊销/过期=110005)后更新 authtoken.companyId, 令牌串不变;
+	 * 清本地缓存使 60s 内请求按新公司重查
+	 */
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void changeCompany(String token, int companyId) throws Exception {
+
+		Authentication authentication = resolve(token);
+
+		if (authentication == null) {
+			throw new FLException(110005, "登陆超时");
+		}
+
+		AuthTokenPO authTokenPO = authTokenDao.queryByTokenHash(Sha256Helper.sha256Hex(token));
+
+		if (authTokenPO == null) {
+			throw new FLException(110005, "登陆超时");
+		}
+
+		authTokenPO.setCompanyId(companyId);
+
+		authTokenDao.update(authTokenPO);
+
+		CACHE.remove(Sha256Helper.sha256Hex(token));
+	}
+
 }

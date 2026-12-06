@@ -91,6 +91,12 @@ public interface AuthTokenService {
 	boolean legacyAuthAllowed(String userId);
 
 	/**
+	 * T1- 令牌换绑公司(切公司场景): 校验令牌有效性后更新 authtoken.companyId, 令牌串不变;
+	 * 失效/吊销令牌抛 110005
+	 */
+	void changeCompany(String token, int companyId) throws Exception;
+
+	/**
 	 * 清理硬顶已过 retentionDays 天的令牌行(E9); 吊销行同样保留到硬顶后再清, 供审计追溯
 	 *
 	 * @return 删除行数
