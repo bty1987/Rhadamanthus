@@ -594,6 +594,21 @@ public class ConstructionScheduleServiceImpl implements ConstructionScheduleServ
 			throw new FLException(120039, "预估工费已确认,不可重复操作");
 		}
 
+		// 操作窗口 = 工程单验收后(验收必落finishTime) ~ 结算前(结算标记已结算即冻结)
+		ConstructionPO constructionPO = constructionDao.queryConstructionByCid(constructionSchedulePO.getCid());
+
+		if (constructionPO == null) {
+			throw new FLException(120020, "工程信息不存在");
+		}
+
+		if (constructionPO.getFinishTime() == null) {
+			throw new FLException(120056, "工程单未验收,不可操作");
+		}
+
+		if (constructionPO.getBalanceStatus() == ConstructionPO.BALANCE_STATUS_BALANCE_INT) {
+			throw new FLException(120057, "工程单已结算,不可操作");
+		}
+
 		constructionSchedulePO.setPlanSalary(constructionScheduleVO.getPlanSalary());
 		constructionSchedulePO.setPlanTime(new Timestamp(System.currentTimeMillis()));
 		constructionSchedulePO.setPlanStatus(ConstructionSchedulePO.PLAN_STATUS_PLAN_INT);
