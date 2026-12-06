@@ -19,7 +19,7 @@ import com.fanglin.system.dao.IsvConfigDao;
 import com.fanglin.system.po.IsvConfigPO;
 import com.fanglin.system.service.ServerService;
 
-@Service("serverService")
+@Service("platformServerService")
 @Transactional(readOnly = true)
 public class ServerServiceImpl implements ServerService {
 

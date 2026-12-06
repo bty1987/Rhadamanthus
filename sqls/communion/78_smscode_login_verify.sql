@@ -13,7 +13,7 @@
 --   模板模式: templateId=96438(已报备验证码模板), SignName=【方林家居】; 出口 IP 无需加白(厂商确认)。
 --
 -- 前置条件:
---   - 后端 jar: message-8.3.032(SmsCodeAction/Service/DAO/PO 全套已模块化挪入 com.fanglin.message, 2026-12-06) —— 先 DDL 后 jar;
+--   - 后端 jar: information-8.3.032(SmsCode 七件套随 message 模块整体并入 com.fanglin.information, 2026-12-06, message 包已终结) —— 先 DDL 后 jar;
 --   - 小程序 phone 页已切换新接口(同批发版)。
 --
 -- 幂等性: 建表 1050/列 1060 重复执行跳过; operation/sysconfig NOT EXISTS 守卫可重跑(FROM DUAL, 沿71号教训)。

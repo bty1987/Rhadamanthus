@@ -1,6 +1,6 @@
 /**
  * @File Name		: MessagTemplateDao.java
- * @Package   	: com.fanglin.message.dao
+ * @Package   	: com.fanglin.wechat.dao
  * @Version		: 1.0
  * @Date			: 2017-7-3
  * @Copyright	: Copyright Creators 2014
