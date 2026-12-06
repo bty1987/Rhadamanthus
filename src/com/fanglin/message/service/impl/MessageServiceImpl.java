@@ -18,10 +18,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fanglin.common.dao.WAccessTokenDao;
-import com.fanglin.common.dao.WXOpenUnionDao;
-import com.fanglin.common.po.WAccessTokenPO;
-import com.fanglin.common.po.WXOpenUnionPO;
+import com.fanglin.wechat.dao.WeChatAccessTokenDao;
+import com.fanglin.wechat.dao.WeChatOpenUnionDao;
+import com.fanglin.wechat.po.WeChatAccessTokenPO;
+import com.fanglin.wechat.po.WeChatOpenUnionPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.message.dao.MessageTemplateDao;
 import com.fanglin.message.po.MessageTemplatePO;
@@ -32,7 +32,7 @@ import com.fanglin.message.vo.ServiceSchedule;
 import com.fanglin.system.dao.IsvConfigDao;
 import com.fanglin.system.po.IsvConfigPO;
 import com.fanglin.utils.HttpHelper;
-import com.fanglin.utils.WXApi;
+import com.fanglin.wechat.utils.WXApi;
 
 @Service("messageService")
 @Transactional(readOnly = true)
@@ -42,10 +42,10 @@ public class MessageServiceImpl implements MessageService {
 	private MessageTemplateDao messageTemplateDao;
 
 	@Autowired
-	private WXOpenUnionDao wxOpenUnionDao;
+	private WeChatOpenUnionDao wxOpenUnionDao;
 
 	@Autowired
-	private WAccessTokenDao wAccessTokenDao;
+	private WeChatAccessTokenDao wAccessTokenDao;
 
 	@Autowired
 	private IsvConfigDao isvConfigDao;
@@ -60,10 +60,10 @@ public class MessageServiceImpl implements MessageService {
 	@SuppressWarnings("serial")
 	public int sendServiceSchedule(final ServiceSchedule serviceSchedule) throws FLException {
 
-		WAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryWAccessTokenForNew(0);
+		WeChatAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryAccessToken(0);
 		IsvConfigPO wapi = isvConfigDao.queryIsvConfig("wapi");
 
-		WXOpenUnionPO wxOpenUnionPO = wxOpenUnionDao.queryWxOpenUnion(serviceSchedule.getUnionId(), MessageTemplatePO.TYPE_PUBLIC_INT, 1);
+		WeChatOpenUnionPO wxOpenUnionPO = wxOpenUnionDao.queryWeChatOpenUnion(serviceSchedule.getUnionId(), MessageTemplatePO.TYPE_PUBLIC_INT, 1);
 		final MessageTemplatePO messageTemplatePO = messageTemplateDao.queryMessageTemplate("ServiceSchedule", MessageTemplatePO.TYPE_PUBLIC_INT);
 
 		IsvConfigPO publicAppid = isvConfigDao.queryIsvConfig("appid", MessageTemplatePO.TYPE_PUBLIC_INT, 0);
@@ -152,14 +152,14 @@ public class MessageServiceImpl implements MessageService {
 	@SuppressWarnings("serial")
 	public int sendPayment(final Payment payment) throws FLException {
 
-		WXOpenUnionPO wxOpenUnionPO = wxOpenUnionDao.queryWxOpenUnion(payment.getUnionId(), WXOpenUnionPO.TYPE_PUBLIC_INT);
+		WeChatOpenUnionPO wxOpenUnionPO = wxOpenUnionDao.queryWeChatOpenUnion(payment.getUnionId(), WeChatOpenUnionPO.TYPE_PUBLIC_INT);
 		final MessageTemplatePO messageTemplatePO = messageTemplateDao.queryMessageTemplate("Payment", MessageTemplatePO.TYPE_PUBLIC_INT, 1);
 
 		if (wxOpenUnionPO == null || messageTemplatePO == null) return 0;
 
 		IsvConfigPO wapi = isvConfigDao.queryIsvConfig("wapi");
 
-		WAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryWAccessTokenForNew(0);
+		WeChatAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryAccessToken(0);
 
 		String _url = messageTemplatePO.getUrl();
 
@@ -217,10 +217,10 @@ public class MessageServiceImpl implements MessageService {
 	@SuppressWarnings("serial")
 	public int sendNotice(final Notice notice) throws FLException {
 
-		WAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryWAccessTokenForNew(0);
+		WeChatAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryAccessToken(0);
 		IsvConfigPO wapi = isvConfigDao.queryIsvConfig("wapi");
 
-		WXOpenUnionPO wxOpenUnionPO = wxOpenUnionDao.queryWxOpenUnion(notice.getUnionId(), MessageTemplatePO.TYPE_PUBLIC_INT);
+		WeChatOpenUnionPO wxOpenUnionPO = wxOpenUnionDao.queryWeChatOpenUnion(notice.getUnionId(), MessageTemplatePO.TYPE_PUBLIC_INT);
 		final MessageTemplatePO messageTemplatePO = messageTemplateDao.queryMessageTemplate("Notice", MessageTemplatePO.TYPE_PUBLIC_INT);
 
 		if (wxOpenUnionPO == null || messageTemplatePO == null) return 0;

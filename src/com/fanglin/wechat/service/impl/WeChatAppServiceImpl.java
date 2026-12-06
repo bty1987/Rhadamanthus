@@ -304,6 +304,10 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 	// 非预期异常在 catch 中显式标记回滚, 避免已签发令牌在报错时被提交
 	@Override
 	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
+	public void saveWxOpenUnion(WeChatOpenUnionPO wxOpenUnion) throws FLException {
+		weChatOpenUnionDao.save(wxOpenUnion);
+	}
+
 	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException {
 
 		String ip = loginIp == null ? "" : loginIp;

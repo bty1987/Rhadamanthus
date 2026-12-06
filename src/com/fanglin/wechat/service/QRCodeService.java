@@ -9,7 +9,7 @@
  * @Describing	: 
  */
 
-package com.fanglin.common.service;
+package com.fanglin.wechat.service;
 
 public interface QRCodeService {
 	

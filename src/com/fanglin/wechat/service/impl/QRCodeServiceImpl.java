@@ -9,7 +9,7 @@
  * @Describing	: 
  */
 
-package com.fanglin.common.service.impl;
+package com.fanglin.wechat.service.impl;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,13 +19,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.alibaba.fastjson.JSONObject;
-import com.fanglin.common.dao.WAccessTokenDao;
-import com.fanglin.common.po.WAccessTokenPO;
-import com.fanglin.common.service.QRCodeService;
+import com.fanglin.wechat.dao.WeChatAccessTokenDao;
+import com.fanglin.wechat.po.WeChatAccessTokenPO;
+import com.fanglin.wechat.service.QRCodeService;
 import com.fanglin.system.dao.IsvConfigDao;
 import com.fanglin.system.po.IsvConfigPO;
 import com.fanglin.utils.HttpHelper;
-import com.fanglin.utils.WXApi;
+import com.fanglin.wechat.utils.WXApi;
 
 @Service("qrcodeService")
 @Transactional(readOnly=true)
@@ -35,7 +35,7 @@ public class QRCodeServiceImpl implements QRCodeService {
 	private IsvConfigDao isvConfigDao;
 	
 	@Autowired
-	private WAccessTokenDao wAccessTokenDao;
+	private WeChatAccessTokenDao wAccessTokenDao;
 
 	@Override
 	public String qrcode(int type, String unionId) {
@@ -49,7 +49,7 @@ public class QRCodeServiceImpl implements QRCodeService {
 		
 		String content = String.format("%sconnect/oauth2/authorize?appid=%s&redirect_uri=%swechat/index.html&response_type=code&state=%s&scope=snsapi_base#wechat_redirect", openapi.getValue(), appid.getValue(), fanglinserver.getValue(), state);
 		
-		WAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryWAccessTokenForNew(0);
+		WeChatAccessTokenPO wAccessTokenPO = wAccessTokenDao.queryAccessToken(0);
 		
 		String url = String.format(WXApi.WXAPI_SHORT_URL_STR, wapi.getValue(), wAccessTokenPO.getAccesstoken());
 		

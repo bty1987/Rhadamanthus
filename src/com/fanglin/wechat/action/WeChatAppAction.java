@@ -90,6 +90,9 @@ public class WeChatAppAction extends BaseListAction {
 	 */
 	private WeChatGroupInfoVO groupInfo;
 
+	// 平台war合并别名端点入参: wxOpenUnion.unionId/openId/company/type(struts 自动绑定)
+	private com.fanglin.wechat.po.WeChatOpenUnionPO wxOpenUnion;
+
 	/**
 	 * 手机号信息
 	 */
@@ -107,6 +110,36 @@ public class WeChatAppAction extends BaseListAction {
 
 		return SUCCESS;
 	}
+
+	// ===== 平台war合并(2026-12-05): 旧端点URL别名(Office/Applet小程序登录链在用), 实现直调ERP同构方法 =====
+
+	/** 旧端点别名: makeSession.do(响应字段名 wUserInfo 与平台版一致) */
+	@Action(value = "makeSession", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String makeSessionAlias() throws FLException {
+
+		userInfo = weChatAppService.makeSession(code, company);
+
+		return SUCCESS;
+	}
+
+	/** 旧端点别名: queryGroupInfoByCode.do(响应字段名 wGroupInfo 与平台版一致) */
+	@Action(value = "queryGroupInfoByCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryGroupInfoByCodeAlias() throws FLException {
+
+		groupInfo = weChatAppService.queryGroupInfo(code, encryptedData, iv);
+
+		return SUCCESS;
+	}
+
+	/** 旧端点别名: saveWXOpenUnion.do(struts 参数 wxOpenUnion.* 自动绑定) */
+	@Action(value = "saveWXOpenUnion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String saveWXOpenUnionAlias() throws FLException {
+
+		weChatAppService.saveWxOpenUnion(wxOpenUnion);
+
+		return SUCCESS;
+	}
+
 
 	/**
 	 * 生成小程序绑定码(2026-12-04 扫码绑定方案):
@@ -307,6 +340,14 @@ public class WeChatAppAction extends BaseListAction {
 
 	public void setUserInfo(WeChatUserInfoVO userInfo) {
 		this.userInfo = userInfo;
+	}
+
+	public com.fanglin.wechat.po.WeChatOpenUnionPO getWxOpenUnion() {
+		return wxOpenUnion;
+	}
+
+	public void setWxOpenUnion(com.fanglin.wechat.po.WeChatOpenUnionPO wxOpenUnion) {
+		this.wxOpenUnion = wxOpenUnion;
 	}
 
 	public WeChatGroupInfoVO getGroupInfo() {

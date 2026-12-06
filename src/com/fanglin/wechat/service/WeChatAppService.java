@@ -96,6 +96,11 @@ public interface WeChatAppService {
 	 * @return T1- 令牌原文
 	 * @throws FLException 业务异常(910140=微信账号未绑定, 引导首页账号密码登录绑定)
 	 */
+	/**
+	 * 保存小程序 openId/unionId 绑定(平台war合并别名端点 saveWXOpenUnion 的实现, 2026-12-05)
+	 */
+	public void saveWxOpenUnion(com.fanglin.wechat.po.WeChatOpenUnionPO wxOpenUnion) throws FLException;
+
 	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException;
 
 	/**

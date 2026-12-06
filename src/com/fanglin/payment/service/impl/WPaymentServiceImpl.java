@@ -29,7 +29,7 @@ import com.fanglin.utils.FormatUtil;
 import com.fanglin.utils.HttpHelper;
 import com.fanglin.utils.SystemConfig;
 import com.fanglin.utils.UUIDUtil;
-import com.fanglin.utils.WXApi;
+import com.fanglin.wechat.utils.WXApi;
 import com.fanglin.utils.XmlUtil;
 
 @Service("wPaymentService")

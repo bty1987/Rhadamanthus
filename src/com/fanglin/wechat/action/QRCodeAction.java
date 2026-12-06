@@ -9,7 +9,7 @@
  * Describing	: 验证码相关action
  */
 
-package com.fanglin.common.action;
+package com.fanglin.wechat.action;
 
 import org.apache.struts2.convention.annotation.Action;
 import org.apache.struts2.convention.annotation.Namespace;
@@ -18,7 +18,7 @@ import org.apache.struts2.convention.annotation.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
-import com.fanglin.common.service.QRCodeService;
+import com.fanglin.wechat.service.QRCodeService;
 import com.fanglin.core.action.BaseAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.utils.QRCodeUtil;

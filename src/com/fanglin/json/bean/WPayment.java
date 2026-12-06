@@ -19,7 +19,7 @@ import com.fanglin.core.security.AESHelper;
 import com.fanglin.utils.Arith;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.SystemConfig;
-import com.fanglin.utils.WXApi;
+import com.fanglin.wechat.utils.WXApi;
 
 public class WPayment implements Serializable{
 	

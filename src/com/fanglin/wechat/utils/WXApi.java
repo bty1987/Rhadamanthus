@@ -9,7 +9,7 @@
  * @Describing	: 
  */
 
-package com.fanglin.utils;
+package com.fanglin.wechat.utils;
 
 public class WXApi {
 
