@@ -16,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.struts2.convention.annotation.Action;
+import org.apache.struts2.convention.annotation.Actions;
 import org.apache.struts2.convention.annotation.Namespace;
 import org.apache.struts2.convention.annotation.ParentPackage;
 import org.apache.struts2.convention.annotation.Result;
@@ -34,6 +35,7 @@ import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.IpRateLimiter;
 import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.utils.IPUtil;
 import com.fanglin.utils.UUIDUtil;
 import com.opensymphony.xwork2.ActionSupport;
@@ -49,6 +51,9 @@ public class UploadAction extends ActionSupport implements ServletRequestAware, 
 
 	@Autowired
 	private OssProperties ossProperties;
+
+	@Autowired
+	private AuthTokenService authTokenService;
 
 	/** 上传口加固(2026-12-06): 老端点 /uploadImg.do /uploadOther.do 无鉴权可任意落文件(0.73老war遗留, 源码缺失, nginx 403 焊死), 新端点 /upload/img.do /upload/other.do 走鉴权+限速+白名单后内环转发老接口落 FastDFS */
 	private static final IpRateLimiter UPLOAD_LIMITER = new IpRateLimiter(10, 60 * 1000L);
@@ -140,7 +145,9 @@ public class UploadAction extends ActionSupport implements ServletRequestAware, 
 	 * 图片上传(接管老 /uploadImg.do): 契约对齐 — 请求 multipart 字段 strutsUploads / strutsUploadsFileName, 响应 errorCode/errorMsg/resUrl/strutsUploadsFileName
 	 * 链路: 鉴权(老加密串, T1- 切流后需注入 AuthTokenService) → IP限速 10次/60s → 扩展名+魔数白名单 → 大小上限 → 内环转发老接口落 FastDFS
 	 */
-	@Action(value = "img", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	// 双注册: /upload/img.do(前端新地址; 根命名空间下 "img" 不会匹配带 /upload 前缀的请求, 须显式声明命名空间) + /img.do(兼容已配 nginx /upload/ → / 改写的部署)
+	@Actions({ @Action(value = "/upload/img", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" }),
+			@Action(value = "img", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" }) })
 	public String img() throws Exception {
 		return uploadViaLegacy(IMAGE_EXTS, true, "uploadImg.do");
 	}
@@ -148,21 +155,33 @@ public class UploadAction extends ActionSupport implements ServletRequestAware, 
 	/**
 	 * 文档上传(接管老 /uploadOther.do): 同 img, 白名单为文档/压缩包类(仅扩展名, 文档魔数杂不做二进制校验)
 	 */
-	@Action(value = "other", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	@Actions({ @Action(value = "/upload/other", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" }),
+			@Action(value = "other", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" }) })
 	public String other() throws Exception {
 		return uploadViaLegacy(DOC_EXTS, false, "uploadOther.do");
 	}
 
 	private String uploadViaLegacy(Set<String> allowedExts, boolean verifyMagic, String legacyAction) throws Exception {
 
-		// 鉴权: Header X-Auth-Token → parameter authentication → Cookie 三形态(AuthResolver 统一解析), 无凭证直接拒
-		Authentication authentication = AuthResolver.resolve(request, null);
+		// 鉴权: Header X-Auth-Token → parameter authentication → Cookie 三形态(AuthResolver 统一解析), 无凭证直接拒;
+		// 登录签发的是 T1- 令牌, 须注入 AuthTokenService 解析(含过期/吊销校验), 传 null 会把全部已登录用户判为无凭证
+		Authentication authentication = AuthResolver.resolve(request, authTokenService);
 
-		if (authentication == null) {
+		if (authentication == null || authentication.getUserId() == null) {
 			throw new FLException(-2, "无操作权限");
 		}
 
-		if (UPLOAD_LIMITER.isLimited(IPUtil.getIpAddr(request))) {
+		// 受限令牌口径同 AccessInterceptor.checkRestricted: 短信待验/须改密令牌不可上传
+		if (authentication.isSmsPending()) {
+			throw new FLException(110045, "请先完成短信验证");
+		}
+
+		if (authentication.isRestricted()) {
+			throw new FLException(110022, "请先修改密码");
+		}
+
+		// hit = 先判后记; 原仅 isLimited 不 record, 计数恒 0 限速从不触发
+		if (UPLOAD_LIMITER.hit(IPUtil.getIpAddr(request))) {
 			throw new FLException(110044, "操作频繁,请稍后重试");
 		}
 
@@ -186,7 +205,8 @@ public class UploadAction extends ActionSupport implements ServletRequestAware, 
 			throw new FLException(110015, "不支持的文件类型");
 		}
 
-		resUrl = forwardLegacy(legacyAction, _file, strutsUploadsFileName);
+		// 转发用规范化文件名: 用户原名含引号/换行可注入内环 multipart 头(并绕过末段后缀白名单), 只保留已校验后缀
+		resUrl = forwardLegacy(legacyAction, _file, "upload." + suffix);
 
 		errorCode = 0;
 		errorMsg = "上传成功";
