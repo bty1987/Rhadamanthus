@@ -68,28 +68,36 @@
 		    }
 		
 		    var authentication;
-		    var args = window.location.search.substr(1);
-		
-		    if (args.indexOf('authentication=') != -1) {
-		        // 2026-12-04 双轨: T1-(base64url 无 padding)原样透传, URL split 截断老串尾部"=="故保留补齐逻辑
-		        var rawAuth = getUrlParams()["authentication"];
-		        authentication = (rawAuth && rawAuth.indexOf('T1-') === 0) ? rawAuth : rawAuth + "==";
-		        
-		        var osstoken = getUrlParams()["osstoken"];
-		
-	        setCookie("authentication", authentication, config.timeout);
-	        setCookie("osstoken", osstoken, config.timeout);
-	        setCookie("loginTime", new Date().getTime(), config.timeout);
 
-	        // target分流: 携带target参数时落无框宿主页standalone.html(仅内容区, 无菜单/顶栏, 功能与主框架同源); 其余保持原有跳主框架行为
-	        var target = getUrlParams()["target"];
+		    // 认证收口(2026-12-06): 各免登链(xlogin/dlogin/wecom)签发点直接写 Cookie 后跳本页(无参), 本页改从 Cookie 承接——URL 永不携带凭证
+		    var getCookie = function(cname) {
+		        var cookies = document.cookie.split(";");
 
-	        if (target) {
-	            window.location.href = "standalone.html?target=" + encodeURIComponent(target) + "&timestamp=" + new Date().getTime();
-	        } else {
-	            window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-	        }
-	    }
+		        for (var i = 0; i < cookies.length; i++) {
+		            var cookie = cookies[i].replace(/^\s+|\s+$/g, "");
+
+		            if (cookie.indexOf(cname + "=") == 0) {
+		                return cookie.substring((cname + "=").length);
+		            }
+		        }
+
+		        return null;
+		    };
+
+		    authentication = getCookie("authentication");
+
+		    if (authentication) {
+		        // target分流: 携带target参数时落无框宿主页standalone.html(仅内容区, 无菜单/顶栏, 功能与主框架同源); 其余保持原有跳主框架行为
+		        var target = getUrlParams()["target"];
+
+		        if (target) {
+		            window.location.href = "standalone.html?target=" + encodeURIComponent(target) + "&timestamp=" + new Date().getTime();
+		        } else {
+		            window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+		        }
+		    } else {
+		        window.location.href = "login.html?timestamp=" + new Date().getTime();
+		    }
 		</script>
 	
 	</head>

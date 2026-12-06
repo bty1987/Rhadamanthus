@@ -794,7 +794,10 @@ jQuery(function($) {
         var doneToken = sessionStorage.getItem(doneKey);
 
         if (doneToken) {
-            window.top.location.replace(config.server + "/redirect.html?authentication=" + doneToken.replace(/[\r\n]/g, ""));
+            // 认证收口(2026-12-06): 签发点直接写 Cookie, redirect.html 无参从 Cookie 承接——URL 永不携带凭证
+            setCookie("authentication", doneToken.replace(/[\r\n]/g, ""), config.timeout);
+            setCookie("loginTime", new Date().getTime(), config.timeout);
+            window.top.location.replace(config.server + "/redirect.html");
             return;
         }
 
@@ -834,7 +837,8 @@ jQuery(function($) {
                         setCookie("loginTime", new Date().getTime(), config.timeout);
                         setCookie("versionCode", config.versionCode, config.timeout);
                         
-                        window.top.location.replace(config.server + "/redirect.html?authentication=" + response.domain.replace(/[\r\n]/g, ""));
+                        // 认证收口(2026-12-06): Cookie 已写(上方), redirect.html 无参从 Cookie 承接——URL 永不携带凭证
+                        window.top.location.replace(config.server + "/redirect.html");
                     }, 3000);
 
                 } else {

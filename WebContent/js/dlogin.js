@@ -96,7 +96,11 @@ jQuery(function (a) {
             dataType: "json",
             async: false,
             success: function (res) {
-                window.location.replace(config.server + "/redirect.html?authentication=" + res.osstoken.replace(/[\r\n]/g,"") + "&osstoken=" + _token);
+                // 认证收口(2026-12-06): 签发点直接写 Cookie, redirect.html 无参从 Cookie 承接——URL 永不携带凭证
+                setCookie("authentication", res.osstoken.replace(/[\r\n]/g, ""), config.timeout);
+                setCookie("osstoken", _token, config.timeout);
+                setCookie("loginTime", new Date().getTime(), config.timeout);
+                window.location.replace(config.server + "/redirect.html");
             }
         });
     }
