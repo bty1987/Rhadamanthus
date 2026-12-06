@@ -20,8 +20,8 @@ import org.springframework.stereotype.Controller;
 
 import com.fanglin.core.action.BaseAction;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.json.bean.Construction;
-import com.fanglin.json.bean.MemberCard;
+import com.fanglin.common.bean.Construction;
+import com.fanglin.common.bean.MemberCard;
 import com.fanglin.message.service.MessageService;
 import com.fanglin.message.service.PhoneCallbackService;
 import com.fanglin.message.vo.DecorationSign;

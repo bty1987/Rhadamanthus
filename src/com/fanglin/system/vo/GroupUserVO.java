@@ -11,7 +11,7 @@
 
 package com.fanglin.system.vo;
 
-import com.fanglin.json.bean.User;
+import com.fanglin.common.bean.User;
 
 public class GroupUserVO implements java.io.Serializable {
 

@@ -30,9 +30,9 @@ import org.apache.commons.io.FileUtils;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.fanglin.json.bean.WArticle;
-import com.fanglin.json.bean.WCustomerService;
-import com.fanglin.json.bean.WMessage;
+import com.fanglin.common.bean.WArticle;
+import com.fanglin.common.bean.WCustomerService;
+import com.fanglin.common.bean.WMessage;
 import com.fanglin.utils.HttpHelper;
 import com.fanglin.utils.SignUtil;
 import com.fanglin.utils.XmlUtil;

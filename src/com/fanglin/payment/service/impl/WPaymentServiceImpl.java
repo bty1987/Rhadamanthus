@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.json.bean.WPayment;
+import com.fanglin.common.bean.WPayment;
 import com.fanglin.payment.dao.PaymentGovernDao;
 import com.fanglin.payment.po.PaymentGovernPO;
 import com.fanglin.payment.service.WPaymentService;

@@ -27,7 +27,7 @@ import org.dom4j.io.SAXReader;
 import org.xml.sax.InputSource;
 
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.json.bean.WPayment;
+import com.fanglin.common.bean.WPayment;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.core.util.QuickWriter;
 import com.thoughtworks.xstream.io.HierarchicalStreamWriter;

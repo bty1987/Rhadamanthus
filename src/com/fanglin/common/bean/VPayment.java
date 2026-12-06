@@ -9,7 +9,7 @@
  * @Describing	: 
  */
 
-package com.fanglin.json.bean;
+package com.fanglin.common.bean;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
