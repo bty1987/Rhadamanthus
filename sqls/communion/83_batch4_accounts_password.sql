@@ -2121,6 +2121,13 @@ SET password = '6686596E2DAEC674940B03F845524244339BC2702A646AEDE826D883E77B7086
     isLogin  = 1
 WHERE loginId = 'hebflsanxiongjiguangkaiguandengj';
 
+-- ---------- 段3: 补授权(xaflmaticizhuan 2026-12-06 用户指正) ----------
+-- 该账号实际存在(uid 46297), 上一批核验误报 MISSING(疑原单行含不可见字符致 IN 不匹配);
+-- 其 pwdalgo=1 密码此前已配(不重新生成), 缺的是 isLogin 登录授权, 单独补:
+UPDATE communion.user
+SET isLogin = 1
+WHERE loginId = 'xaflmaticizhuan' AND pwdalgo = 1 AND isLogin = 0;
+
 -- ---------- 验证 ----------
 SELECT COUNT(*) AS verified FROM communion.user
 WHERE pwdalgo = 1 AND pwdsalt IS NOT NULL AND isLogin = 1
@@ -2333,4 +2340,5 @@ WHERE pwdalgo = 1 AND pwdsalt IS NOT NULL AND isLogin = 1
   'syflsongxiazhongyangkongtiao',
   'xaflmijiazhineng',
   'hebflsanxiongjiguangkaiguandengj'
-);  -- 应=208
+);  -- 应=208(本批); 另见下条: xaflmaticizhuan 补授权单独核验
+SELECT loginId, isLogin FROM communion.user WHERE loginId = 'xaflmaticizhuan';  -- isLogin 应=1
