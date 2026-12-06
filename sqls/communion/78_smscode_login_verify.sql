@@ -77,6 +77,13 @@ INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, co
 SELECT 'sms', 'sms.content', '', 34, '验证码内容模板(含{code}占位; templateId非空时不使用)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.content');
 
+-- ---------- 段4: 登录短信二验策略键(走本表而非sysconfig.properties, 改库即生效无需重启) ----------
+-- 值语义: off=不验(缺省) / mobile=移动UA / all=全部 / office=微信小程序端(UA含MicroMessenger)固定二验
+-- 当前值=office: 仅Office小程序办公登录走手机验证(2026-12-06 用户拍板), PC端登录页未适配二验分流故暂不能配all
+INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
+SELECT 'login', 'loginSmsVerify', 'office', 34, '登录短信二验策略: off/mobile/all/office(小程序端固定二验)', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'loginSmsVerify');
+
 -- ---------- 验证 ----------
 SHOW COLUMNS FROM communion.smscode;
 SELECT oid, operation, through, status FROM communion.operation WHERE oid IN (2318, 2319);

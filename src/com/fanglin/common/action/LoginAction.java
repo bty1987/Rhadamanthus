@@ -41,6 +41,8 @@ import com.fanglin.log.vo.LoginLogVO;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.service.UserService;
 import com.fanglin.personel.vo.UserVO;
+import com.fanglin.system.service.SystemConfigService;
+import com.fanglin.system.vo.SystemConfigVO;
 import com.fanglin.system.service.CompanyService;
 import com.fanglin.system.service.impl.CompanyServiceImpl;
 import com.fanglin.system.vo.CompanyVO;
@@ -117,6 +119,9 @@ public class LoginAction extends BaseListAction {
 
 	@Autowired
 	private UserService userService;
+
+	@Autowired
+	private SystemConfigService systemConfigService;
 
 	@Autowired
 	private CompanyService companyService;
@@ -229,7 +234,10 @@ public class LoginAction extends BaseListAction {
 
 			// 登录短信二验(sysconfig loginSmsVerify): off=不验(缺省) / mobile=移动端登录须验 / all=全部须验;
 			// 须验时签发短信待验令牌, 仅可发码/验码/退出, verifySmsCode 通过换发正常令牌
-			smsVerify = requireSmsVerify(mobile, user, loginId);
+			String ua = request.getHeader("User-Agent");
+			boolean microMessenger = ua != null && ua.contains("MicroMessenger");
+
+			smsVerify = requireSmsVerify(microMessenger, mobile, user, loginId);
 
 			authentication = authTokenService.issue(authenticationUtil, mobile ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT, ip, userAgent, restricted, smsVerify);
 
@@ -430,11 +438,19 @@ public class LoginAction extends BaseListAction {
 	 * 注意 mobile 按 UA 判定, 可被伪造 UA 绕过, 仅作灰度过渡; 防撞库须用 all。
 	 * 未绑定手机的账号无法二验, 放行并告警(须尽快补绑定)
 	 */
-	private boolean requireSmsVerify(boolean mobile, UserVO user, String loginId) {
+	private boolean requireSmsVerify(boolean microMessenger, boolean mobile, UserVO user, String loginId) {
 
-		String policy = SystemConfig.getString("loginSmsVerify", "off");
+		// 策略走 communion.systemconfig 表(键 loginSmsVerify, company=0, 改库即生效无需重启):
+		// off(缺省)=不验 / mobile=移动UA / all=全部 / office=微信/小程序端(MicroMessenger)固定二验
+		SystemConfigVO query = new SystemConfigVO();
 
-		boolean required = "all".equalsIgnoreCase(policy) || "mobile".equalsIgnoreCase(policy) && mobile;
+		query.setKey("loginSmsVerify");
+
+		SystemConfigVO policyConfig = systemConfigService.querySystemConfigByKey(query, 0);
+
+		String policy = policyConfig == null || policyConfig.getValue() == null ? "off" : policyConfig.getValue().trim();
+
+		boolean required = "all".equalsIgnoreCase(policy) || "mobile".equalsIgnoreCase(policy) && mobile || "office".equalsIgnoreCase(policy) && microMessenger;
 
 		if (required && (user.getPhone() == null || user.getPhone().trim().isEmpty())) {
 			logger.warn("login sms verify skipped, no bound phone: loginId={}", loginId);
