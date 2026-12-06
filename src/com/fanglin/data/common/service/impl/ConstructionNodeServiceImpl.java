@@ -212,6 +212,9 @@ public class ConstructionNodeServiceImpl implements ConstructionNodeService {
 		constructionNodePO.setMark(constructionNodeVO.getMark());
 		constructionNodePO.setAccount(constructionNodeVO.getAccount() == null ? ConstructionNodePO.ACCOUNT_INVALID_INT : constructionNodeVO.getAccount());
 
+		constructionNodePO.setSalaryLimit(constructionNodeVO.getSalaryLimit());
+		constructionNodePO.setSalaryFloor(constructionNodeVO.getSalaryFloor() == null ? 0 : constructionNodeVO.getSalaryFloor());
+
 		constructionNodePO.setStartSurvey(null);
 		constructionNodePO.setEndSurvey(null);
 
