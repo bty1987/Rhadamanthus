@@ -1,6 +1,6 @@
 /**
  * @File Name		: SmsCodeAction.java
- * @Package   	: com.fanglin.common.action
+ * @Package   	: com.fanglin.message.action
  * @Version		: 1.0
  * @Date			: 2026-12-05
  * @Copyright	: Copyright Creators 2014
@@ -10,7 +10,7 @@
  *                  Office 办公小程序 phone 页消费; 令牌全程保持登录签发的 T1-, 二验只做"持有人校验"
  */
 
-package com.fanglin.common.action;
+package com.fanglin.message.action;
 
 import org.apache.struts2.convention.annotation.Action;
 import org.apache.struts2.convention.annotation.Namespace;
@@ -19,7 +19,7 @@ import org.apache.struts2.convention.annotation.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
-import com.fanglin.common.service.SmsCodeService;
+import com.fanglin.message.service.SmsCodeService;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;

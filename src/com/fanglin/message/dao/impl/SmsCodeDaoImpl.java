@@ -1,6 +1,6 @@
 /**
  * @File Name		: SmsCodeDaoImpl.java
- * @Package   	: com.fanglin.common.dao.impl
+ * @Package   	: com.fanglin.message.dao.impl
  * @Version		: 1.0
  * @Date			: 2026-12-05
  * @Copyright	: Copyright Creators 2014
@@ -10,7 +10,7 @@
  *                  手机号 AES 加密存储, 等值查询走 getAllEncryptedForms 三形态 IN(敏感字段家法)
  */
 
-package com.fanglin.common.dao.impl;
+package com.fanglin.message.dao.impl;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -20,8 +20,8 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
-import com.fanglin.common.dao.SmsCodeDao;
-import com.fanglin.common.po.SmsCodePO;
+import com.fanglin.message.dao.SmsCodeDao;
+import com.fanglin.message.po.SmsCodePO;
 import com.fanglin.core.dao.impl.DaoImpl;
 
 @Repository("smsCodeDao")

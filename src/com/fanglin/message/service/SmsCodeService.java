@@ -1,4 +1,4 @@
-package com.fanglin.common.service;
+package com.fanglin.message.service;
 
 import com.fanglin.core.interceptor.FLException;
 

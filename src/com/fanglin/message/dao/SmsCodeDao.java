@@ -1,9 +1,9 @@
-package com.fanglin.common.dao;
+package com.fanglin.message.dao;
 
 import java.sql.Timestamp;
 import java.util.List;
 
-import com.fanglin.common.po.SmsCodePO;
+import com.fanglin.message.po.SmsCodePO;
 import com.fanglin.core.dao.Dao;
 
 public interface SmsCodeDao extends Dao<SmsCodePO> {

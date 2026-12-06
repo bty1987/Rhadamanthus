@@ -1,6 +1,6 @@
 /**
  * @File Name		: SmsCodeServiceImpl.java
- * @Package   	: com.fanglin.common.service.impl
+ * @Package   	: com.fanglin.message.service.impl
  * @Version		: 1.0
  * @Date			: 2026-12-05
  * @Copyright	: Copyright Creators 2014
@@ -11,7 +11,7 @@
  *                  须验登录签发短信待验令牌, 验过换发正常令牌; 单码错 5 次作废, 同号 60s 频控 + 24h 上限
  */
 
-package com.fanglin.common.service.impl;
+package com.fanglin.message.service.impl;
 
 import java.nio.charset.Charset;
 import java.security.MessageDigest;
@@ -25,9 +25,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fanglin.common.dao.SmsCodeDao;
-import com.fanglin.common.po.SmsCodePO;
-import com.fanglin.common.service.SmsCodeService;
+import com.fanglin.message.dao.SmsCodeDao;
+import com.fanglin.message.po.SmsCodePO;
+import com.fanglin.message.service.SmsCodeService;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.IpRateLimiter;
 import com.fanglin.core.security.SensitiveDataHelper;
@@ -37,8 +37,8 @@ import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
-import com.fanglin.utils.AliyunSmsHelper;
 import com.fanglin.utils.SystemConfig;
+import com.fanglin.message.utils.ZhixunSmsHelper;
 
 @Service("smsCodeService")
 public class SmsCodeServiceImpl implements SmsCodeService {
@@ -106,7 +106,7 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		smsCodeDao.insertSmsCode(new SmsCodePO(SensitiveDataHelper.encrypt(phone), sha256Hex(code), new Timestamp(now + TTL_MILLIS)));
 
 		// 通道失败抛 FLException(110046): 事务回滚, 不留无效码占频控
-		AliyunSmsHelper.sendSms(smsConfig("sms.accessKeyId"), smsConfig("sms.accessKeySecret"), smsConfig("sms.signName"), smsConfig("sms.templateCode"), phone, code);
+		ZhixunSmsHelper.sendSms(smsConfig("sms.apiUrl"), smsConfig("sms.secretName"), smsConfig("sms.secretKey"), smsConfig("sms.signName"), smsConfigOptional("sms.templateId"), smsConfigOptional("sms.content"), phone, code);
 
 		logger.info("smscode sent: userId={}, phone=***{}", userId, phone.substring(phone.length() - 4));
 	}
@@ -197,6 +197,14 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		}
 
 		return config.getValue().trim();
+	}
+
+	// 可选键(模板id/内容模板二选一, 空返回null不拦截), 由 ZhixunSmsHelper 校验二选一完整
+	private String smsConfigOptional(String key) {
+
+		SystemConfigPO config = systemConfigDao.querySystemConfig(key);
+
+		return (config == null || config.getValue() == null) ? null : config.getValue().trim();
 	}
 
 }

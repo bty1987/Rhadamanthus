@@ -1,21 +1,19 @@
 -- =====================================================================
--- 78号: 登录短信二验——smscode 表 + operation 登记 + 阿里云短信 sysconfig 占位
+-- 78号: 登录短信二验——smscode 表 + operation 登记 + 智讯云短信 sysconfig 占位
 -- =====================================================================
 -- 用途:
 --   Office 办公小程序密码登录后短信二验(替代平台 queryVode 密文回执旧链——平台 queryVode 已不再下发短信):
 --   ① communion.smscode 表: 码只存 SHA-256(不可逆), 手机号 AES 加密存储, 单次使用 5min TTL;
 --   ② operation 登记 sendSmsCode/verifySmsCode(through=2 仅验登录, 须 T1- 会话);
---   ③ sysconfig 占位 4 键(company=0): 阿里云短信凭据/签名/模板——值待签名模板审批后在生产 sysconfig 填写。
+--   ③ sysconfig 6 键(company=0): 智讯云短信接口地址/密钥/签名/模板——2026-12-06 开户资料到位已全键填值。
 --
--- ⚠️ 阿里云短信开通前置(账号 1545849196553175, 实测 2026-12-05 签名/模板均为空):
---   ① 控制台开通短信服务(国内短信);
---   ② 申请签名(如"方林装饰", 需企业资质, 审核 1~2 工作日);
---   ③ 申请验证码模板(含 ${code} 变量, 如"您正在登录方林办公,验证码${code},5分钟内有效");
---   ④ RAM 用户建独立子账号 AK(仅授 AliyunDysmsFullAccess), 或沿用现有 RAM 用户授权;
---   ⑤ 审批通过后生产 sysconfig 填: sms.accessKeyId / sms.accessKeySecret / sms.signName / sms.templateCode。
+-- ⚠️ 短信通道 = 智讯云 V2.5(2026-12-06 调整, 取代原阿里云 Dysmsapi 方案——省签名/模板审批周期):
+--   文档: https://wodoc.lk2005.com/web/#/15/72 (Send) / #/15/219 (附录-鉴权规则); 正式版接口地址=api.028lk.com;
+--   鉴权 = MD5 密文(应用侧实现, SecretKey 明文仅存 sysconfig 不出网);
+--   模板模式: templateId=96438(已报备验证码模板), SignName=【方林家居】; 出口 IP 无需加白(厂商确认)。
 --
 -- 前置条件:
---   - 后端 jar: common-8.3.032(SmsCodeAction/Service/DAO) —— 先 DDL 后 jar;
+--   - 后端 jar: message-8.3.032(SmsCodeAction/Service/DAO/PO 全套已模块化挪入 com.fanglin.message, 2026-12-06) —— 先 DDL 后 jar;
 --   - 小程序 phone 页已切换新接口(同批发版)。
 --
 -- 幂等性: 建表 1050/列 1060 重复执行跳过; operation/sysconfig NOT EXISTS 守卫可重跑(FROM DUAL, 沿71号教训)。
@@ -54,22 +52,30 @@ INSERT INTO communion.operation (oid, moduleId, name, operation, through, type, 
 SELECT 2319, NULL, '登录短信验证码校验', 'verifySmsCode', 2, 0, 0, 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.operation WHERE operation = 'verifySmsCode');
 
--- ---------- 段3: 阿里云短信 sysconfig 占位(company=0, 值待审批后填) ----------
+-- ---------- 段3: 智讯云短信 sysconfig(company=0, 2026-12-06 开户资料已到位全键填值) ----------
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'sms', 'sms.accessKeyId', '', 34, '阿里云短信AccessKey(独立RAM子账号, 仅授Dysms)', 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.accessKeyId');
+SELECT 'sms', 'sms.apiUrl', 'https://api.028lk.com/Sms/Api/Send', 34, '智讯云接口地址', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.apiUrl');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'sms', 'sms.accessKeySecret', '', 34, '阿里云短信AccessSecret', 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.accessKeySecret');
+SELECT 'sms', 'sms.secretName', 'LNSK00028275', 34, '智讯云API密钥账号(SecretName)', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.secretName');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'sms', 'sms.signName', '', 34, '短信签名(如: 方林装饰, 待审批)', 0 FROM DUAL
+SELECT 'sms', 'sms.secretKey', 'FqbbNX5RZs', 34, '智讯云API密钥明文(SecretKey, 应用侧MD5密文鉴权)', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.secretKey');
+
+INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
+SELECT 'sms', 'sms.signName', '【方林家居】', 34, '短信签名(含【】, 空=自动绑定首签名)', 0 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.signName');
 
 INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
-SELECT 'sms', 'sms.templateCode', '', 34, '验证码模板Code(含${code}变量, 待审批)', 0 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.templateCode');
+SELECT 'sms', 'sms.templateId', '50589', 34, '验证码模板ID(50589=您的验证码是{s6},请勿转发。行业短信, 2026-05-22 审核通过)', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.templateId');
+
+INSERT INTO communion.systemconfig (`group`, `key`, `value`, cuid, `comment`, company)
+SELECT 'sms', 'sms.content', '', 34, '验证码内容模板(含{code}占位; templateId非空时不使用)', 0 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM communion.systemconfig WHERE `key` = 'sms.content');
 
 -- ---------- 验证 ----------
 SHOW COLUMNS FROM communion.smscode;

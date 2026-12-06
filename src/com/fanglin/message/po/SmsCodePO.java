@@ -1,4 +1,4 @@
-package com.fanglin.common.po;
+package com.fanglin.message.po;
 
 import static javax.persistence.GenerationType.IDENTITY;
 
