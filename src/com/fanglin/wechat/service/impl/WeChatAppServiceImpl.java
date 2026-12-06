@@ -305,7 +305,18 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 	@Override
 	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
 	public void saveWxOpenUnion(WeChatOpenUnionPO wxOpenUnion) throws FLException {
-		weChatOpenUnionDao.save(wxOpenUnion);
+
+		if (wxOpenUnion == null || wxOpenUnion.getOpenId() == null || "".equals(wxOpenUnion.getOpenId()) || wxOpenUnion.getUnionId() == null || "".equals(wxOpenUnion.getUnionId())) {
+			throw new FLException(110040, "请求参数格式不正确");
+		}
+
+		// 已绑定的 openId 不覆盖不重复插入(防伪造请求改写既有绑定, 也防同 openId 多行致按 openId 查询歧义)
+		if (weChatOpenUnionDao.queryWeChatOpenUnion(wxOpenUnion.getOpenId()) != null) {
+			return;
+		}
+
+		// 只取四个业务字段新建, 忽略客户端传入的主键 wouId 等(防参数绑定改写任意行)
+		weChatOpenUnionDao.save(new WeChatOpenUnionPO(wxOpenUnion.getUnionId(), wxOpenUnion.getOpenId(), wxOpenUnion.getType(), wxOpenUnion.getCompany()));
 	}
 
 	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException {
