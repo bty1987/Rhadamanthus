@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fanglin.core.interceptor.AuthResolver;
-import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.log.context.ActionLogContext;
 import com.fanglin.log.po.ActionLogPO;
@@ -38,8 +37,6 @@ import com.fanglin.log.utils.ParamSanitizer;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.system.po.OperationPO;
-import com.fanglin.utils.Constant;
-import com.fanglin.utils.CookieUtil;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.SystemConfig;
 import com.fanglin.utils.UUIDUtil;
@@ -147,12 +144,10 @@ public class ActionLogRecorder {
 
 	/**
 	 * 从 request 解析 authentication（兜底，与 BaseAction.authentication() 一致）。
-	 *
+	 * 
 	 * <p>
-	 * 查找顺序：parameter → cookie → attribute。AES 解密可能抛异常（密文非法/未传），
-	 * recorder 作为日志组件必须吞掉异常不影响主流程，故本方法内部 try-catch 是必要的，
-	 * 与业务 Action 层"禁止本地 try-catch"规范不冲突。
-	 *
+	 * 查找顺序：parameter → cookie → attribute。AES 解密可能抛异常（密文非法/未传）， recorder 作为日志组件必须吞掉异常不影响主流程，故本方法内部 try-catch 是必要的， 与业务 Action 层"禁止本地 try-catch"规范不冲突。
+	 * 
 	 * @return 解析出的 Authentication；匿名/回调类请求或解密失败时返回 null
 	 */
 	private Authentication resolveAuthentication(HttpServletRequest request) {

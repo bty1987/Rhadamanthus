@@ -127,6 +127,7 @@ public class BaseAction extends ActionSupport implements ServletRequestAware, Se
 		return authentication;
 	}
 
+	@SuppressWarnings("unused")
 	private String getAuthentication() throws FLException {
 
 		String authentication;

@@ -44,7 +44,6 @@ import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.decoration.service.DecorationActivityCostService;
 import com.fanglin.decoration.service.DecorationActivityItemService;
 import com.fanglin.decoration.vo.ActivityCostVO;
-import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.dao.ActivityItemDao;
 import com.fanglin.information.dao.AwardStockDao;
 import com.fanglin.information.dao.MessageQueuingDao;
@@ -81,9 +80,6 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 	@Autowired
 	private DecorationDao decorationDao;
-
-	@Autowired
-	private ActivityDao activityDao;
 
 	@Autowired
 	private AwardStockDao awardStockDao;

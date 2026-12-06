@@ -9,10 +9,6 @@
 
 package com.fanglin.personel.service.impl;
 
-import com.fanglin.elecsign.enums.ElecsignProvider;
-import com.fanglin.elecsign.enums.ElecsignScene;
-import com.fanglin.elecsign.router.ElecsignRouter;
-import com.fanglin.elecsign.service.ElecsignService;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,10 +38,14 @@ import com.fanglin.communion.vo.DutyVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.PasswordHasher;
-import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.security.SecurityCodeHelper;
 import com.fanglin.core.security.SecurityCodeHelper.SecurityCodeLevel;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Filter;
+import com.fanglin.elecsign.enums.ElecsignProvider;
+import com.fanglin.elecsign.enums.ElecsignScene;
+import com.fanglin.elecsign.router.ElecsignRouter;
+import com.fanglin.elecsign.service.ElecsignService;
 import com.fanglin.personel.dao.DutmentDao;
 import com.fanglin.personel.dao.UserCompanyDao;
 import com.fanglin.personel.dao.UserContractDao;
@@ -81,7 +81,6 @@ import com.fanglin.system.vo.RoleVO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.FormatUtil;
-import com.fanglin.utils.LogUtils;
 import com.fanglin.utils.Paging;
 import com.fanglin.utils.PinYin4Util;
 import com.fanglin.utils.SystemConfig;

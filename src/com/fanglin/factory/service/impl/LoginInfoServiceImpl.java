@@ -18,22 +18,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.common.vo.LoginInfoVO;
+import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.dao.AuthRevokeDao;
 import com.fanglin.factory.dao.LoginInfoDao;
+import com.fanglin.factory.po.AuthTokenPO;
 import com.fanglin.factory.po.LoginInfoPO;
+import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.factory.service.LoginInfoService;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.utils.BeanUtil;
-import com.fanglin.utils.SystemConfig;
 import com.fanglin.utils.UUIDUtil;
-import com.fanglin.core.security.AuthKeyManager;
-import com.fanglin.core.interceptor.AuthResolver;
-import com.fanglin.factory.dao.AuthRevokeDao;
-import com.fanglin.factory.po.AuthTokenPO;
-import com.fanglin.factory.service.AuthTokenService;
 
 @Service("loginInfoService")
 @Transactional(readOnly = true)

@@ -38,16 +38,13 @@ import com.fanglin.construction.po.ConstructionCostPO;
 import com.fanglin.construction.po.ConstructionInfoPO;
 import com.fanglin.construction.po.ConstructionPO;
 import com.fanglin.construction.po.ConstructionSchedulePO;
-import com.fanglin.quotation.dao.NormChangeRecordDao;
-import com.fanglin.quotation.po.NormChangeRecordPO;
-import com.fanglin.construction.service.ConstructionService;
 import com.fanglin.construction.service.ConstructionScheduleService;
+import com.fanglin.construction.service.ConstructionService;
 import com.fanglin.construction.vo.AcceptanceVO;
 import com.fanglin.construction.vo.ConstructerVO;
 import com.fanglin.construction.vo.ConstructionScheduleVO;
 import com.fanglin.construction.vo.ConstructionVO;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.security.MD5Helper;
 import com.fanglin.core.security.PasswordHasher;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.customer.service.DecorationService;
@@ -71,6 +68,8 @@ import com.fanglin.personel.po.UserInfoPO;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.vo.UserInfoVO;
 import com.fanglin.personel.vo.UserVO;
+import com.fanglin.quotation.dao.NormChangeRecordDao;
+import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.salary.dao.WorkerSalaryDao;
 import com.fanglin.seiya.service.A20251208Service;
 import com.fanglin.system.dao.CompanyDao;
@@ -845,11 +844,7 @@ public class A20251208ServiceImpl implements A20251208Service {
 
 			// 变更记录: 节点工费浮动(平台同步旁路, 与 ConstructionScheduleServiceImpl 同口径)
 			if (constructionSchedulePO.getSalaryLimit() != constructionScheduleVO.getSalaryLimit()) {
-				normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_SCHEDULE_NORM_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, "seiya-platforPm")
-						.orderId(constructionSchedulePO.getOrderId()).refId(constructionSchedulePO.getCsid()).refNo(constructionSchedulePO.getName())
-						.before(String.format("工费浮动: %d", constructionSchedulePO.getSalaryLimit()))
-						.after(String.format("工费浮动: %d", constructionScheduleVO.getSalaryLimit()))
-						.comment("平台同步(NERP)"));
+				normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_SCHEDULE_NORM_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, "seiya-platforPm").orderId(constructionSchedulePO.getOrderId()).refId(constructionSchedulePO.getCsid()).refNo(constructionSchedulePO.getName()).before(String.format("工费浮动: %d", constructionSchedulePO.getSalaryLimit())).after(String.format("工费浮动: %d", constructionScheduleVO.getSalaryLimit())).comment("平台同步(NERP)"));
 			}
 
 			constructionSchedulePO.setSalaryLimit(constructionScheduleVO.getSalaryLimit());

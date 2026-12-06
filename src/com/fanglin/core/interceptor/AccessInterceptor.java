@@ -57,18 +57,10 @@ public class AccessInterceptor extends AbstractInterceptor {
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
 	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 */
-	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList(
-			"changePassword",
-			"logout",
-			"queryUserForSelfByUserId",
-			"queryModuleForLogin",
-			"queryCompanyByCid"));
+	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList("changePassword", "logout", "queryUserForSelfByUserId", "queryModuleForLogin", "queryCompanyByCid"));
 
 	/** 登录短信二验未完成(短信待验令牌)可用的白名单 — 发码/验码/退出 */
-	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList(
-			"sendSmsCode",
-			"verifySmsCode",
-			"logout"));
+	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList("sendSmsCode", "verifySmsCode", "logout"));
 
 	/** 只验登录档 AES(userId) 裸串凭证的观察日志: 同 uid+action 每小时至多一条 */
 	private static final Map<String, Long> BARE_CREDENTIAL_AUDIT = new ConcurrentHashMap<String, Long>();
@@ -110,8 +102,6 @@ public class AccessInterceptor extends AbstractInterceptor {
 		ActionContext ctx = invocation.getInvocationContext();
 		HttpServletRequest request = (HttpServletRequest) ctx.get(StrutsStatics.HTTP_REQUEST);
 		HttpServletResponse response = (HttpServletResponse) ctx.get(StrutsStatics.HTTP_RESPONSE);
-
-		String $authentication = request.getParameter("authentication");
 
 		String userId = "base";
 		String actionName = invocation.getProxy().getActionName();
@@ -387,16 +377,14 @@ public class AccessInterceptor extends AbstractInterceptor {
 	}
 
 	/**
-	 * P2a(2026-12-03) 统一解析: T1- 走 authtoken 表(可吊销), 其余走 authKey 老串 — 双轨唯一入口(AuthResolver)
-	 * 解析成功写入 FL_AUTH attribute, 供 BaseAction/Recorder 等免二次解密
+	 * P2a(2026-12-03) 统一解析: T1- 走 authtoken 表(可吊销), 其余走 authKey 老串 — 双轨唯一入口(AuthResolver) 解析成功写入 FL_AUTH attribute, 供 BaseAction/Recorder 等免二次解密
 	 */
 	private Authentication resolveAuthentication(HttpServletRequest request) throws Exception {
 		return AuthResolver.resolve(request, authTokenService);
 	}
 
 	/**
-	 * P1c(2026-12-03) 老格式吊销比对: 老串签发时间(updateTime) 早于 改密/禁用吊销时间点 即拒
-	 * T1- 令牌在 authtoken 表侧已含 revokeFlag, 无需重复比对; 查询带 60s 缓存, 高频请求零额外压力
+	 * P1c(2026-12-03) 老格式吊销比对: 老串签发时间(updateTime) 早于 改密/禁用吊销时间点 即拒 T1- 令牌在 authtoken 表侧已含 revokeFlag, 无需重复比对; 查询带 60s 缓存, 高频请求零额外压力
 	 */
 	private void checkRevoke(HttpServletRequest request, Authentication authentication) throws FLException {
 
@@ -430,8 +418,7 @@ public class AccessInterceptor extends AbstractInterceptor {
 	 * P2a(2026-12-03) write 守卫判定: authWriteGuard 开启 + 免检(PASS) + write=1(缺省视同写, 宁严勿松)
 	 */
 	/**
-	 * 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)仅放行 RESTRICTED_ALLOW 白名单, 其余 110022; 改密成功全踢重登后解除;
-	 * 短信待验令牌仅放行 SMS_PENDING_ALLOW, 其余 110045; verifySmsCode 通过换发不带待验位的新令牌
+	 * 密码加固§3.4: 受限令牌(弱/默认/临时密码账号)仅放行 RESTRICTED_ALLOW 白名单, 其余 110022; 改密成功全踢重登后解除; 短信待验令牌仅放行 SMS_PENDING_ALLOW, 其余 110045; verifySmsCode 通过换发不带待验位的新令牌
 	 */
 	/**
 	 * 大数据量查询降权: 带 paging.noPage=1 或 paging.rows>100 的请求按用户限速(10 分钟 30 次, 110048), 每次记审计日志

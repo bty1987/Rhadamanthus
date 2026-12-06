@@ -18,10 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fanglin.wechat.dao.WeChatAccessTokenDao;
-import com.fanglin.wechat.dao.WeChatOpenUnionDao;
-import com.fanglin.wechat.po.WeChatAccessTokenPO;
-import com.fanglin.wechat.po.WeChatOpenUnionPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.message.dao.MessageTemplateDao;
 import com.fanglin.message.po.MessageTemplatePO;
@@ -32,6 +28,10 @@ import com.fanglin.message.vo.ServiceSchedule;
 import com.fanglin.system.dao.IsvConfigDao;
 import com.fanglin.system.po.IsvConfigPO;
 import com.fanglin.utils.HttpHelper;
+import com.fanglin.wechat.dao.WeChatAccessTokenDao;
+import com.fanglin.wechat.dao.WeChatOpenUnionDao;
+import com.fanglin.wechat.po.WeChatAccessTokenPO;
+import com.fanglin.wechat.po.WeChatOpenUnionPO;
 import com.fanglin.wechat.utils.WXApi;
 
 @Service("messageService")
@@ -49,12 +49,6 @@ public class MessageServiceImpl implements MessageService {
 
 	@Autowired
 	private IsvConfigDao isvConfigDao;
-
-	public static void main(String[] args) {
-
-		String url = "https://api.weixin.qq.com//cgi-bin/message/template/send?access_token=99_j30wkrjYiieqw65y8wjQndC936Wdx9yHZFcftJN6jqnDbOgCT9gN5_DchfxTaUYCIfYueB72XgCXgIvTMpDYReHPSRA6c36bTn-8Ky1nkva6cbVRCwjLUNTdjWwGJKbAGAJMN";
-
-	}
 
 	@Override
 	@SuppressWarnings("serial")

@@ -18,17 +18,15 @@ package com.fanglin.factory.service.impl;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.apache.commons.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import org.apache.commons.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -363,8 +361,7 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		ServiceAppPO serviceAppPO = serviceAppDao.queryServiceApp(appId.trim());
 
 		// 不存在/停用/secret 不符统一 110041, 不区分细节防探测; secretHash 常量时间比较
-		if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT || serviceAppPO.getSecretHash() == null
-				|| !MessageDigest.isEqual(Sha256Helper.sha256Hex(appSecret).getBytes("UTF-8"), serviceAppPO.getSecretHash().trim().toLowerCase().getBytes("UTF-8"))) {
+		if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT || serviceAppPO.getSecretHash() == null || !MessageDigest.isEqual(Sha256Helper.sha256Hex(appSecret).getBytes("UTF-8"), serviceAppPO.getSecretHash().trim().toLowerCase().getBytes("UTF-8"))) {
 			throw new FLException(110041, "集成方凭证无效");
 		}
 

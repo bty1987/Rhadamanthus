@@ -23,10 +23,9 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.quotation.vo.ProtationVO;
 import com.fanglin.seiya.service.A20261025Service;
-import com.fanglin.utils.SystemConfig;
-import com.fanglin.core.security.AuthKeyManager;
 
 @ParentPackage("base")
 @Namespace("/")
@@ -229,11 +228,9 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * NERP凭空预签接口
-	 *
-	 * 不依赖 ERP 预签报价流程: 凭空创建一张无明细的锁定预签单(protation, 金额/面积/版本等字段按入参回填),
-	 * 并将装修单推进到预签状态
-	 * 仅允许初始(0)/定金(1)状态装修单操作; 订单已存在默认预签单时拒绝(400044)
-	 *
+	 * 
+	 * 不依赖 ERP 预签报价流程: 凭空创建一张无明细的锁定预签单(protation, 金额/面积/版本等字段按入参回填), 并将装修单推进到预签状态 仅允许初始(0)/定金(1)状态装修单操作; 订单已存在默认预签单时拒绝(400044)
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -304,11 +301,9 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * NERP凭空签约接口
-	 *
-	 * 匹配 signDecorationContract: 订单无默认报价时凭空创建一条无明细报价单并锁单,
-	 * 装修单推进签约状态(3), 归属提成挂账, 签约消息队列与页面签约同路
-	 * 相对原版放宽: 不要求已有款项交付/工程信息
-	 *
+	 * 
+	 * 匹配 signDecorationContract: 订单无默认报价时凭空创建一条无明细报价单并锁单, 装修单推进签约状态(3), 归属提成挂账, 签约消息队列与页面签约同路 相对原版放宽: 不要求已有款项交付/工程信息
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -337,11 +332,9 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * NERP报价单数据同步接口（支持装修单优惠五列同步: couponCut/thingCut/factPrice/orderTotalPrice/quotationPrice 传入即写）
-	 *
-	 * 同步报价单主数据(创建或更新, 不含明细, 不推进装修单状态): 无默认报价单时凭空创建无明细初始报价单,
-	 * 已有默认报价单时按传参部分更新(名称/版本/总价/折扣, null 不动), 锁定报价单拒绝(200033)
-	 * 状态白名单同 syncSignContractForNerp: 初始(0)/定金(1)/预签(2)/重签(4)
-	 *
+	 * 
+	 * 同步报价单主数据(创建或更新, 不含明细, 不推进装修单状态): 无默认报价单时凭空创建无明细初始报价单, 已有默认报价单时按传参部分更新(名称/版本/总价/折扣, null 不动), 锁定报价单拒绝(200033) 状态白名单同 syncSignContractForNerp: 初始(0)/定金(1)/预签(2)/重签(4)
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -370,11 +363,9 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * NERP凭空款项计划接口
-	 *
-	 * 匹配 makeDecorationPayment: 按款项比例方案(psid)将提交额(money)拆分为若干未收装修款项,
-	 * 支撑后续在 ERP 走正常收款动作
-	 * 相对原版放宽: 跳过活动物品核销与优惠抵扣
-	 *
+	 * 
+	 * 匹配 makeDecorationPayment: 按款项比例方案(psid)将提交额(money)拆分为若干未收装修款项, 支撑后续在 ERP 走正常收款动作 相对原版放宽: 跳过活动物品核销与优惠抵扣
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -403,11 +394,9 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * NERP销售款项同步接口
-	 *
-	 * 兼容 sales.sales / payment.salespayment: 补全单据语义——销售单判断补充(comment 嵌 NERP 销售单号, 不存在凭空创建),
-	 * 落待收/待退款项 salespayment(status=INIT), 收款/退款动作在 ERP 走正常流程;
-	 * type=2 定金 / 3 补款 → 待收款项; type=4 退款 → 待退款项 + 凭空生成 salesRefunds 并关联
-	 *
+	 * 
+	 * 兼容 sales.sales / payment.salespayment: 补全单据语义——销售单判断补充(comment 嵌 NERP 销售单号, 不存在凭空创建), 落待收/待退款项 salespayment(status=INIT), 收款/退款动作在 ERP 走正常流程; type=2 定金 / 3 补款 → 待收款项; type=4 退款 → 待退款项 + 凭空生成 salesRefunds 并关联
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -436,11 +425,9 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * NERP增减款同步接口
-	 *
-	 * 兼容 quotation.addreduce / payment.decorationpayment: 增减单判断补充(content 嵌 NERP 单号前缀, 不存在凭空创建),
-	 * 经 submitAddReduce 提交链落 decorationpayment 增项款/减项款(dpId 回写), payment 数据由增减单提交动作产生;
-	 * type 取值 0 增项 / 1 减项(2 漏项不开放), 同 NERP 单号改单(类型/金额不一致)拒绝
-	 *
+	 * 
+	 * 兼容 quotation.addreduce / payment.decorationpayment: 增减单判断补充(content 嵌 NERP 单号前缀, 不存在凭空创建), 经 submitAddReduce 提交链落 decorationpayment 增项款/减项款(dpId 回写), payment 数据由增减单提交动作产生; type 取值 0 增项 / 1 减项(2 漏项不开放), 同 NERP 单号改单(类型/金额不一致)拒绝
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -469,9 +456,8 @@ public class A20261025Action extends BaseListAction {
 
 	/**
 	 * 取同步操作账号
-	 *
-	 * queryUserId() 优先（认证串为完整登录态格式时可解出 userId）；
-	 * 为 null 时按 AccessInterceptor through=2 语义将 authentication 解密明文视为 userId（认证串为纯账号加密串的场景）
+	 * 
+	 * queryUserId() 优先（认证串为完整登录态格式时可解出 userId）； 为 null 时按 AccessInterceptor through=2 语义将 authentication 解密明文视为 userId（认证串为纯账号加密串的场景）
 	 */
 	private String querySyncUserId() throws FLException {
 

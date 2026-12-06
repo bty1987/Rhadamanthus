@@ -23,9 +23,8 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
-import com.fanglin.seiya.service.A20260904Service;
-import com.fanglin.utils.SystemConfig;
 import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.seiya.service.A20260904Service;
 
 @ParentPackage("base")
 @Namespace("/")
@@ -96,9 +95,9 @@ public class A20260904Action extends BaseListAction {
 
 	/**
 	 * 同步辅材档案接口
-	 *
+	 * 
 	 * 以货号(no)为业务键：商品不存在则创建商品（含默认颜色/规格）+ 辅材档案，存在则更新
-	 *
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -127,9 +126,9 @@ public class A20260904Action extends BaseListAction {
 
 	/**
 	 * 同步仓库档案接口
-	 *
+	 * 
 	 * 以仓库编号(code)为业务键：不存在则创建，存在则更新名称/状态
-	 *
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -155,10 +154,9 @@ public class A20260904Action extends BaseListAction {
 
 	/**
 	 * 同步出入库接口（含 manifest 单据信息）
-	 *
-	 * type=in 入库：库存行不存在自动创建并累加；type=out 出库：库存行不存在或不足直接拒绝
-	 * 每次调用生成一张 manifest 单据（in=CG 进货 / out=XG 出货）+ 明细，单事务失败整体回滚
-	 *
+	 * 
+	 * type=in 入库：库存行不存在自动创建并累加；type=out 出库：库存行不存在或不足直接拒绝 每次调用生成一张 manifest 单据（in=CG 进货 / out=XG 出货）+ 明细，单事务失败整体回滚
+	 * 
 	 * @return SUCCESS
 	 * @throws FLException 业务异常
 	 */
@@ -199,9 +197,8 @@ public class A20260904Action extends BaseListAction {
 
 	/**
 	 * 取库存同步操作账号
-	 *
-	 * queryUserId() 优先（认证串为完整登录态格式时可解出 userId）；
-	 * 为 null 时按 AccessInterceptor through=2 语义将 authentication 解密明文视为 userId（认证串为纯账号加密串的场景）
+	 * 
+	 * queryUserId() 优先（认证串为完整登录态格式时可解出 userId）； 为 null 时按 AccessInterceptor through=2 语义将 authentication 解密明文视为 userId（认证串为纯账号加密串的场景）
 	 */
 	private String querySyncUserId() throws FLException {
 

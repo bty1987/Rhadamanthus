@@ -15,7 +15,6 @@
 package com.fanglin.factory.service.impl;
 
 import java.security.SecureRandom;
-import java.util.Date;
 
 import org.apache.commons.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,10 +22,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.Sha256Helper;
 import com.fanglin.factory.dao.BindTokenDao;
 import com.fanglin.factory.po.BindTokenPO;
 import com.fanglin.factory.service.BindTokenService;
-import com.fanglin.core.security.Sha256Helper;
 
 @Service("bindTokenService")
 @Transactional(readOnly = true)

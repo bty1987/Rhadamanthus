@@ -30,7 +30,6 @@ import com.fanglin.communion.po.DepartmentPO;
 import com.fanglin.communion.po.DepartmentTypePO;
 import com.fanglin.communion.po.DutyPO;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.security.MD5Helper;
 import com.fanglin.core.security.PasswordHasher;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.personel.dao.DutmentDao;
@@ -419,7 +418,7 @@ public class A20260324ServiceImpl implements A20260324Service {
 
 	/**
 	 * 解析父部门：did优先、no兼容，解析失败降级为null不阻断同步
-	 *
+	 * 
 	 * @param parentCode 父部门编码（ERP部门did或部门编号no）
 	 * @return 父部门PO；未传或解析失败返回null（语义：新增挂公司顶级、更新保持原父级）
 	 */
@@ -451,7 +450,7 @@ public class A20260324ServiceImpl implements A20260324Service {
 
 	/**
 	 * 自动生成部门编号 规则：查询当前公司下最大的部门编号，递增生成
-	 *
+	 * 
 	 * @param companyId 公司ID
 	 * @return 部门编号
 	 * @throws FLException
@@ -811,9 +810,7 @@ public class A20260324ServiceImpl implements A20260324Service {
 				if (phone != null && !phone.trim().isEmpty()) {
 					existUsers = userDao.queryUserByPhoneAIdent(phone, null);
 				}
-				List<String> identityForms = (identity != null && !identity.trim().isEmpty())
-					? SensitiveDataHelper.getAllEncryptedForms(identity)
-					: null;
+				List<String> identityForms = (identity != null && !identity.trim().isEmpty()) ? SensitiveDataHelper.getAllEncryptedForms(identity) : null;
 				for (UserPO existUser : existUsers) {
 					if (existUser.getUid() == userPO.getUid()) {
 						continue;
@@ -869,9 +866,7 @@ public class A20260324ServiceImpl implements A20260324Service {
 							userInfoPO.setHometownAddress(hometownAddress);
 						}
 						userInfoDao.update(userInfoPO);
-						logger.info("更新档案地址成功: userId={}, address={}, hometownAddress={}", userPO.getUserId(),
-								address != null && !address.trim().isEmpty() ? "已更新" : "保持",
-								hometownAddress != null && !hometownAddress.trim().isEmpty() ? "已更新" : "保持");
+						logger.info("更新档案地址成功: userId={}, address={}, hometownAddress={}", userPO.getUserId(), address != null && !address.trim().isEmpty() ? "已更新" : "保持", hometownAddress != null && !hometownAddress.trim().isEmpty() ? "已更新" : "保持");
 					}
 				}
 			}

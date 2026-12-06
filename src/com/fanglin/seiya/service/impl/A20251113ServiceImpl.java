@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.alibaba.fastjson.JSONObject;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.factory.po.AuthTokenPO;
 import com.fanglin.factory.service.AuthTokenService;
@@ -51,9 +52,7 @@ import com.fanglin.seiya.vo.SsoToken;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.DateUtil;
-import com.fanglin.utils.SystemConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fanglin.core.security.AuthKeyManager;
 
 @Service("A20251113Service")
 @Transactional(readOnly = true)

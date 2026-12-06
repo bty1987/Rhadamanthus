@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
+import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.dingding.service.DingTalkMessageService;
 import com.fanglin.market.dao.EcustomerDao;
@@ -20,8 +21,6 @@ import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.Paging;
-import com.fanglin.utils.SystemConfig;
-import com.fanglin.core.security.AuthKeyManager;
 
 @Service("ecustomerService")
 @Transactional(readOnly = true)
