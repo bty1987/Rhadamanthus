@@ -1030,9 +1030,6 @@ public class CustomerChanceServiceImpl implements CustomerChanceService {
 		// 设置客户机会状态为审批通过（STATUS_APPROVE_INT = 2）
 		customerChancePO.setStatus(CustomerChancePO.STATUS_APPROVE_INT);
 
-		customerChancePO.setStatus(CustomerChancePO.STATUS_CONFIRM_INT);
-		customerChancePO.setConfirmTime(DateUtil.getDateToTimestamp(new Date()));
-
 		customerChanceDao.update(customerChancePO);
 
 		// 发送消息通知
