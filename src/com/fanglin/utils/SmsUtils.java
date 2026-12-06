@@ -60,6 +60,7 @@ public class SmsUtils {
 		return "000000".equals(result.get("statusCode")) ? 0 : 1;
 	}
 
+	@SuppressWarnings("deprecation")
 	public static int sendAode(IsvConfigDao isvConfigDao, String temp, String phone, String args) {
 
 		int result = 0;
