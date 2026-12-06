@@ -270,11 +270,12 @@ var NormtionSplit = (function () {
         return merged;
     }
 
-    // 左侧来源行: 报价项(滤计价行subtype 0/1) + 拓展项 + 增减项, key=定额type-来源行id
+    // 左侧来源行: 报价项 + 拓展项 + 增减项(只取计价行 subtype 0工程/1主材, 口径同 selectionPart), key=定额type-来源行id
     function loadSources() {
 
         var sources = [];
-        var skip = function (v) { return v.subtype == 0 || v.subtype == 1; };
+        // 跳过非计价行: 原写成 subtype==0||1 即跳过, 恰好把全部计价行滤掉, 左侧无项目、定额全落"未对应报价项"
+        var skip = function (v) { return v.subtype != 0 && v.subtype != 1; };
 
         $.each(split.areas, function (i, area) {
             $.each(area.quotationFunctionAreaItems || [], function (j, v) {
