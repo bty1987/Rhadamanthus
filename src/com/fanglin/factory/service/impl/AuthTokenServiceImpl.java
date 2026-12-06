@@ -68,6 +68,10 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	/** last_active 续期节流: ≥60s 才写库 */
 	private static final long RENEW_THROTTLE_MILLIS = 60 * 1000L;
 
+
+	/** 老串白名单缓存 TTL: 60s */
+	private static final long LEGACY_POLICY_TTL_MILLIS = 60 * 1000L;
+
 	/** 本地缓存 TTL 60s(吊销生效延迟上限) */
 	private static final long CACHE_TTL_MILLIS = 60 * 1000L;
 
@@ -82,6 +86,10 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 	@Autowired
 	private ServiceAppDao serviceAppDao;
+
+
+	/** 老串白名单缓存: uid -> [allowed(1/0), expireAt]; 60s TTL, 与 T1- 本地缓存同款节流 */
+	private final java.util.concurrent.ConcurrentHashMap<String, long[]> legacyPolicyCache = new java.util.concurrent.ConcurrentHashMap<String, long[]>();
 
 	/** 集成方服务令牌有效期护栏: 最短 5min, 最长 12h, 未配置默认 2h */
 	private static final int SERVICE_TTL_MIN_SECONDS = 5 * 60;
@@ -436,6 +444,34 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		}
 
 		return value.length() > maxLen ? value.substring(0, maxLen) : value;
+	}
+
+	/**
+	 * 老串白名单判定(2026-12-06 泄露止损): 仅 user.type=2(TYPE_MERCHANT_INT 机器/集成服务账号)可持自包含老串,
+	 * 自然人账号的老串一律拒 —— 自包含串无吊销能力, 账号停用亦拦不住, 按账号类型在解析期拒绝。60s 本地缓存。
+	 */
+	@Override
+	public boolean legacyAuthAllowed(String userId) {
+
+		if (userId == null || userId.trim().isEmpty()) {
+			return false;
+		}
+
+		long now = System.currentTimeMillis();
+
+		long[] cached = legacyPolicyCache.get(userId);
+
+		if (cached != null && now < cached[1]) {
+			return cached[0] == 1L;
+		}
+
+		UserPO userPO = userDao.queryUserByUserId(userId);
+
+		boolean allowed = userPO != null && userPO.getType() == UserPO.TYPE_MERCHANT_INT;
+
+		legacyPolicyCache.put(userId, new long[] { allowed ? 1L : 0L, now + LEGACY_POLICY_TTL_MILLIS });
+
+		return allowed;
 	}
 
 }

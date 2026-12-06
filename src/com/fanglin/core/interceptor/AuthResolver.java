@@ -134,7 +134,17 @@ public class AuthResolver {
 		}
 
 		try {
-			return new Authentication(decryptString);
+			Authentication authentication = new Authentication(decryptString);
+
+			// 应急止损(2026-12-06): 泄露时代老串一网打尽——签名时间早于 cutoff(T1- 上线前)的自包含串一律拒收,
+			// 该代串无吊销能力且已被外部持续利用(拖库 2.9GB), 阈值可经 -Dfanglin.auth.legacyCutoff 调整(epoch 秒)
+			long cutoff = Long.getLong("fanglin.auth.legacyCutoff", LEGACY_CUTOVER_EPOCH);
+
+			if (authentication.getUpdateTime() < cutoff) { // getUpdateTime 原始long: 无时间戳的异常串=0 亦落拒收区间
+				return null;
+			}
+
+			return authentication;
 		} catch (Throwable t) {
 			return null;
 		}
@@ -159,6 +169,9 @@ public class AuthResolver {
 			return null;
 		}
 	}
+
+	/** 泄露时代老串拒收阈值: 2026-12-05 00:00 CST(epoch 秒)——T1- 上线(12-05 密码加固批)前签发的自包含串默认全拒 */
+	private static final long LEGACY_CUTOVER_EPOCH = 1796400000L;
 
 	private static boolean isEmpty(String str) {
 		return str == null || str.trim().isEmpty();

@@ -84,6 +84,13 @@ public interface AuthTokenService {
 	String[] issueService(String appId, String appSecret, String ip) throws Exception;
 
 	/**
+	 * 老串白名单判定(2026-12-06 泄露止损): 仅 user.type=2(TYPE_MERCHANT_INT 机器/集成服务账号)可持自包含老串,
+	 * 自然人账号(type=0 等)的老串一律拒 —— 自包含串无吊销能力, 账号停用亦拦不住, 按账号类型在解析期拒绝。
+	 * 60s 本地缓存(T1- 同款节流), uid 点查。
+	 */
+	boolean legacyAuthAllowed(String userId);
+
+	/**
 	 * 清理硬顶已过 retentionDays 天的令牌行(E9); 吊销行同样保留到硬顶后再清, 供审计追溯
 	 *
 	 * @return 删除行数

@@ -399,6 +399,12 @@ public class AccessInterceptor extends AbstractInterceptor {
 			return;
 		}
 
+		// 老串白名单(2026-12-06 泄露止损): 仅 user.type=2(TYPE_MERCHANT 机器/集成服务账号)可持自包含老串,
+		// 自然人账号老串一律拒(FL-11930 泄露串拖库实锤) —— 110005 按登陆超时口径, 不向攻击者暴露判定细节
+		if (!authTokenService.legacyAuthAllowed(authentication.getUserId())) {
+			throw new FLException(110005, "登陆超时");
+		}
+
 		try {
 
 			Long revokeTime = authRevokeDao.queryRevokeTime(authentication.getUserId());
