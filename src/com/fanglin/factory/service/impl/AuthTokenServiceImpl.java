@@ -72,6 +72,16 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	/** 老串白名单缓存 TTL: 60s */
 	private static final long LEGACY_POLICY_TTL_MILLIS = 60 * 1000L;
 
+
+	/**
+	 * 老串白名单 loginId 集合(2026-12-06 用户点名): fanglincommon/memberserver/finaceserver/flconstruction/flnerp;
+	 * 不按 user.type=2 判定(该类型另含 wechat/alipay/test/test1, 用户拍板不放行)。flnerp 当前 communion.user 无此账号,
+	 * 留名单位置供其接入; 集成方新增账号需在此登记。
+	 */
+	private static final java.util.Set<String> LEGACY_ALLOWED_LOGIN_IDS = java.util.Collections.unmodifiableSet(
+			new java.util.HashSet<String>(java.util.Arrays.asList(
+					"fanglincommon", "memberserver", "finaceserver", "flconstruction", "flnerp")));
+
 	/** 本地缓存 TTL 60s(吊销生效延迟上限) */
 	private static final long CACHE_TTL_MILLIS = 60 * 1000L;
 
@@ -467,7 +477,7 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 		UserPO userPO = userDao.queryUserByUserId(userId);
 
-		boolean allowed = userPO != null && userPO.getType() == UserPO.TYPE_MERCHANT_INT;
+		boolean allowed = userPO != null && LEGACY_ALLOWED_LOGIN_IDS.contains(userPO.getLoginId());
 
 		legacyPolicyCache.put(userId, new long[] { allowed ? 1L : 0L, now + LEGACY_POLICY_TTL_MILLIS });
 
