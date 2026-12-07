@@ -198,7 +198,16 @@ public class AccessInterceptor extends AbstractInterceptor {
 					// 开关关闭期间按 uid+action 记观察日志, 用于盘点仍在使用裸串的集成方
 					auditBareCredential(plainUserId, actionName, request);
 
-					if (SystemConfig.getBoolean("authBareCredentialReject", false)) {
+					// 裸串收口二段(2026-12-08): authBareType2Only=true 后裸串仅限集成接口(operation.type=2, 12号SQL
+					// seiya/NERP 同步接口的登记标记)使用, type≠2(含 null)的 through=2 业务接口一律拒 —
+					// 堵"持 encryptKey 自签裸串打业务查询接口"(sysconfig 整表泄露已定性); 表驱动判定, 不硬编码接口名;
+					// 默认 false=仅审计不动现网, 与 authBareCredentialReject 并列生效(任一命中即拒)
+					boolean bareReject = SystemConfig.getBoolean("authBareCredentialReject", false);
+					boolean bareType2Only = SystemConfig.getBoolean("authBareType2Only", false)
+							&& (operationVO.getType() == null || operationVO.getType() != 2);
+
+					if (bareReject || bareType2Only) {
+						logger.warn("bare credential rejected action={} type={} reject={}", actionName, operationVO.getType(), bareReject ? "all" : "type2Only");
 						throw new FLException(110005, "登陆超时");
 					}
 
