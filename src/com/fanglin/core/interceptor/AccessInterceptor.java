@@ -309,6 +309,13 @@ public class AccessInterceptor extends AbstractInterceptor {
 					// 集成方服务令牌: 接口白名单 + 来源IP白名单
 					checkServiceScope(authentication, actionName, request);
 
+					// 集成方完全放开(serviceapp.userScope='ALL', 2026-12-07 用户拍板): 服务票无角色概念,
+					// 跳过 through=0 的 roleoperation 强校验——票权限=uid 本人全部能力, 不做接口级授权验证;
+					// 可配置开关: userScope 改回 COMPANY 即恢复全部验证(≤60s 缓存窗生效); 急停仍走 status=1
+					if (authentication.isServiceAll()) {
+						return invocation.invoke();
+					}
+
 					if (operationService.checkOperation(authentication.getUserId(), actionName, authentication.getRollcall())) {
 
 						// through=0 强权限纯验证不补种(2026-11-24守卫恢复, 前版随拉取丢失): 补种按用户全部角色写入roleoperation,

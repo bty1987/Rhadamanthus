@@ -58,6 +58,10 @@ public class Authentication {
 	// T1- 令牌短信待验标记(authtoken.restricted 位2, 仅 resolve 链路回填): 登录短信二验未完成, 仅放行发码/验码/退出
 	private boolean smsPending;
 
+	// 集成方完全放开标记(serviceapp.userScope='ALL', 仅 resolve 链路回填): AccessInterceptor 跳过
+	// through=0 的 roleoperation 强校验与 operations 白名单——票权限=uid 本人全部能力, 改回 COMPANY 即恢复验证
+	private boolean serviceAll;
+
 	// 集成方服务令牌(authtoken.appId 非空, 仅 resolve 链路回填): 接口白名单 + 来源IP白名单, AccessInterceptor 校验
 	private String serviceAppId;
 
@@ -84,6 +88,14 @@ public class Authentication {
 
 	public void setSmsPending(boolean smsPending) {
 		this.smsPending = smsPending;
+	}
+
+	public boolean isServiceAll() {
+		return serviceAll;
+	}
+
+	public void setServiceAll(boolean serviceAll) {
+		this.serviceAll = serviceAll;
 	}
 
 	public String getServiceAppId() {
