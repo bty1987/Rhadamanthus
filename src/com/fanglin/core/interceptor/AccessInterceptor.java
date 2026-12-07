@@ -31,8 +31,10 @@ import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.OperationPO;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.system.service.OperationService;
+import com.fanglin.system.service.SystemConfigService;
 import com.fanglin.system.service.impl.CompanyServiceImpl;
 import com.fanglin.system.vo.OperationVO;
+import com.fanglin.system.vo.SystemConfigVO;
 import com.fanglin.utils.Constant;
 import com.fanglin.utils.CookieUtil;
 import com.fanglin.utils.IPUtil;
@@ -74,6 +76,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 	@Autowired
 	private OperationService operationService;
+
+	@Autowired
+	private SystemConfigService systemConfigService;
 
 	@Autowired
 	private UserService userService;
@@ -201,9 +206,11 @@ public class AccessInterceptor extends AbstractInterceptor {
 					// 裸串收口二段(2026-12-08): authBareType2Only=true 后裸串仅限集成接口(operation.type=2, 12号SQL
 					// seiya/NERP 同步接口的登记标记)使用, type≠2(含 null)的 through=2 业务接口一律拒 —
 					// 堵"持 encryptKey 自签裸串打业务查询接口"(sysconfig 整表泄露已定性); 表驱动判定, 不硬编码接口名;
-					// 默认 false=仅审计不动现网, 与 authBareCredentialReject 并列生效(任一命中即拒)
-					boolean bareReject = SystemConfig.getBoolean("authBareCredentialReject", false);
-					boolean bareType2Only = SystemConfig.getBoolean("authBareType2Only", false)
+					// 与 authBareCredentialReject 并列生效(任一命中即拒)
+					// 开关取值改走 communion.systemconfig 表(loginSmsVerify 同款): 改库即生效免重启, sysconfig.properties
+					// 文件不再作为开关源; 表键缺省时回退读文件键(部署过渡期双源兼容, 插键后以表为准)
+					boolean bareReject = SystemConfig.getBoolean("authBareCredentialReject", false) || isSysConfigOn("authBareCredentialReject");
+					boolean bareType2Only = (SystemConfig.getBoolean("authBareType2Only", false) || isSysConfigOn("authBareType2Only"))
 							&& (operationVO.getType() == null || operationVO.getType() != 2);
 
 					if (bareReject || bareType2Only) {
@@ -494,6 +501,24 @@ public class AccessInterceptor extends AbstractInterceptor {
 				logger.warn("service token ip denied appId={} action={} ip={}", authentication.getServiceAppId(), actionName, ip);
 				throw new FLException(110042, "来源IP不在集成方白名单内");
 			}
+		}
+	}
+
+	/**
+	 * 读 communion.systemconfig 布尔开关(改库即生效免重启, loginSmsVerify 同款): key 缺行/值非 true 返回 false;
+	 * 必须走 systemConfigService 代理事务(拦截器直调 Dao 会炸 No Hibernate Session, 78号SQL前车之鉴);
+	 * 表查询失败降级为 false(关闭态), 不阻断请求
+	 */
+	private boolean isSysConfigOn(String key) {
+
+		try {
+			SystemConfigVO query = new SystemConfigVO();
+			query.setKey(key);
+			SystemConfigVO config = systemConfigService.querySystemConfigByKey(query, 0);
+			return config != null && "true".equalsIgnoreCase(config.getValue() == null ? "" : config.getValue());
+		} catch (Exception e) {
+			logger.warn("read systemconfig flag failed key={}", key, e);
+			return false;
 		}
 	}
 
