@@ -16,8 +16,8 @@
 --   - 目标用户须在职+有角色 → 110004; 凭证/IP/限速与 issueServiceToken 同口径
 --
 -- 🔴 执行顺序: 本 DDL 必须先于新 factory jar 部署(ServiceAppPO 已映射 userScope 列, 老库无列则
---   queryServiceApp 查询直接报 Unknown column)! 部署序 = 93号DDL → factory 8.3.032 57,763B jar → 冒烟。
---   与 84 号无顺序耦合(本文件 INSERT 的 operation 行后插, 天然 through=1 不受 84 降档影响)。
+--   queryServiceApp 查询直接报 Unknown column)! 部署序 = 93号DDL → factory 8.3.032 jar → 冒烟。
+--   与 84 号无顺序耦合: 84 号白名单已含 issueUserToken(2026-12-07 追加), 任何顺序执行均保持 through=1。
 --
 -- 前置条件: 76 号已执行(serviceapp 表存在)
 -- 幂等性:   ALTER 重复执行报 1060(列已存在)可跳过; INSERT NOT EXISTS 幂等

@@ -275,12 +275,15 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		authentication.setRestricted((authTokenPO.getRestricted() & RESTRICTED_PASSWORD) != 0);
 		authentication.setSmsPending((authTokenPO.getRestricted() & RESTRICTED_SMS) != 0);
 
-		// 集成方服务令牌: 回填接口/IP白名单; 集成方已停用或配置被删 → 令牌即刻失效(本地缓存 ≤60s)
+		// 集成方令牌: 回填接口/IP白名单; 集成方已停用或配置被删 → 令牌即刻失效(本地缓存 ≤60s)
+		// 两种票型共用本分支: issueServiceToken(固定身份, uid=serviceapp.uid)与 issueUserToken(代用户出票,
+		// uid=目标用户) —— 不校验 uid 与 serviceapp.uid 等值(代用户票天然不等), 身份以 authtoken.uid 为准;
+		// 准入与范围闸分段把守: 签发期(serviceapp 启用/secret/userScope/拒签名单) + 调用期(checkServiceScope)
 		if (authTokenPO.getAppId() != null && !authTokenPO.getAppId().isEmpty()) {
 
 			ServiceAppPO serviceAppPO = serviceAppDao.queryServiceApp(authTokenPO.getAppId());
 
-			if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT || !authTokenPO.getUid().equals(serviceAppPO.getUid())) {
+			if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT) {
 				return null;
 			}
 

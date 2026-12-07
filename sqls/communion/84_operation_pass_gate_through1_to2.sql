@@ -18,6 +18,7 @@
 --   验证码族:    verifyCode, queryVode, wmCode, phoneAuthCode, sendSmsCode, verifySmsCode,
 --                sendSmsCodeForLogin(免密短信登录发码, 2026-12-07 追加, 与 90 号配套)
 --   免登换票(自带code/secret自认证): exchangeAuthCode, requestAuthCode, issueServiceToken,
+--                issueUserToken(集成方代用户出票, 2026-12-07 追加, 与 93 号配套),
 --                loginByWeChatCode, loginBySmsCode(免密短信登录, 2026-12-07 追加, 与 90 号配套),
 --                makeSession, makeWeChatAppSession
 --   第三方回调:  callback, callbackSwiftpass, callbackPostar, dingcallback, dingTalkCallback,
@@ -46,7 +47,7 @@ WHERE through = 1
   AND operation NOT IN (
     'doLogin', 'logout', 'ping', 'current',
     'verifyCode', 'queryVode', 'wmCode', 'phoneAuthCode', 'sendSmsCode', 'verifySmsCode', 'sendSmsCodeForLogin',
-    'exchangeAuthCode', 'requestAuthCode', 'issueServiceToken', 'loginByWeChatCode', 'loginBySmsCode', 'makeSession', 'makeWeChatAppSession',
+    'exchangeAuthCode', 'requestAuthCode', 'issueServiceToken', 'issueUserToken', 'loginByWeChatCode', 'loginBySmsCode', 'makeSession', 'makeWeChatAppSession',
     'callback', 'callbackSwiftpass', 'callbackPostar', 'dingcallback', 'dingTalkCallback', 'esignAuthCallback', 'phoneCallback', 'divisionCallback',
     'queryServer', 'checkMacontrol', 'checkLicense',
     'syncVillageData',
