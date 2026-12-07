@@ -210,6 +210,10 @@ public class LoginServiceImpl implements LoginService {
 	}
 
 	@Override
+	// 类级 readOnly=true 的方法级覆盖: T1- 分支落库换绑 authtoken.companyId(AuthTokenService.changeCompany REQUIRED
+	// 传播会加入本方法事务, 只读事务 FlushMode=MANUAL 下 update 静默不落库=切公司成功却没换公司的根因);
+	// 老串分支纯内存重签不受影响, 与 issueTokenForUser 同款惯例
+	@Transactional(rollbackFor = Exception.class)
 	public String changeAuthCode(String auth, String company) throws FLException {
 
 		// T1- 分支(2026-12-06 双轨补漏): 今晚上线 T1- 后 PC 切公司传的是 T1- 串, 原 AES 解密路径对 T1- 必炸(110008);
