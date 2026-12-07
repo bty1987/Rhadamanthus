@@ -419,6 +419,12 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 
 		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), userPO.getUserId(), userPO.getCompany(), AuthTokenPO.CLIENT_SERVICE_INT, ip == null ? "" : userAgentFp(ip, 45), userAgentFp("service:" + serviceAppPO.getAppId(), 64), now, now, now + ttl * 1000L);
 
+		// userScope=ALL(2026-12-07 用户拍板): 该应用完全放开——固定票同样免 operations/ip 白名单
+		// (位4 标记与代用户票同语义, resolve 侧既有逻辑), 可配置开关: 改回 COMPANY 即恢复白名单约束
+		if (ServiceAppPO.SCOPE_ALL_STR.equalsIgnoreCase(serviceAppPO.getUserScope() == null ? "" : serviceAppPO.getUserScope().trim())) {
+			authTokenPO.setRestricted((short) RESTRICTED_SERVICE_USER);
+		}
+
 		authTokenPO.setAppId(serviceAppPO.getAppId());
 
 		authTokenDao.save(authTokenPO);
