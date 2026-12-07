@@ -442,12 +442,8 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 			throw new FLException(110042, "来源IP不在集成方白名单内");
 		}
 
-		// 绑定的集成方专用账号(出票公司基准): 不可用即凭证无效
-		UserPO boundPO = serviceAppPO.getUid() == null ? null : userDao.queryUserByUserId(serviceAppPO.getUid());
-
-		if (boundPO == null || boundPO.getStatus() != UserPO.STATUS_ONJOB_INT || boundPO.getRole() == null) {
-			throw new FLException(110041, "集成方凭证无效");
-		}
+		// 出票范围: userScope 缺省 COMPANY=仅绑定账号同公司(需绑定账号可用作公司基准); ALL=不限公司(不依赖绑定账号)
+		String scope = serviceAppPO.getUserScope() == null ? ServiceAppPO.SCOPE_COMPANY_STR : serviceAppPO.getUserScope().trim();
 
 		// 出票目标用户: 在职+有角色
 		UserPO userPO = userDao.queryUserByUserId(userId.trim());
@@ -456,18 +452,27 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 			throw new FLException(110004, "该用户不能登陆系统");
 		}
 
-		// 出票范围: userScope 缺省 COMPANY=仅绑定账号同公司; ALL=不限公司
-		String scope = serviceAppPO.getUserScope() == null ? ServiceAppPO.SCOPE_COMPANY_STR : serviceAppPO.getUserScope().trim();
-
-		if (!ServiceAppPO.SCOPE_ALL_STR.equalsIgnoreCase(scope) && userPO.getCompany() != boundPO.getCompany()) {
-			logger.warn("service user token denied by scope appId={} userId={} scope={}", appId, userId, scope);
-			throw new FLException(110049, "出票用户不在集成方授权范围内");
-		}
-
 		// 特权保护: 拒签名单/root/超级角色恒拒(出票权在应用凭证侧, 比个人换票严一档, 不走 authcodeDenyPrivileged 开关)
 		if (isDenyUser(userPO)) {
 			logger.warn("service user token denied privileged appId={} userId={}", appId, userId);
 			throw new FLException(110008, "验证信息错误");
+		}
+
+		// COMPANY 模式: 需绑定账号在职可用作公司基准(未建专用账号 → 110041, 引导配 ALL 或建号);
+		// ALL 模式: 绑定账号不参与(其语义属 issueServiceToken 固定身份票), 任意在职 userId 可出票
+		if (!ServiceAppPO.SCOPE_ALL_STR.equalsIgnoreCase(scope)) {
+
+			UserPO boundPO = serviceAppPO.getUid() == null ? null : userDao.queryUserByUserId(serviceAppPO.getUid());
+
+			if (boundPO == null || boundPO.getStatus() != UserPO.STATUS_ONJOB_INT || boundPO.getRole() == null) {
+				logger.warn("service user token denied bound account unavailable appId={} uid={}", appId, serviceAppPO.getUid());
+				throw new FLException(110041, "集成方凭证无效");
+			}
+
+			if (userPO.getCompany() != boundPO.getCompany()) {
+				logger.warn("service user token denied by scope appId={} userId={} scope={}", appId, userId, scope);
+				throw new FLException(110049, "出票用户不在集成方授权范围内");
+			}
 		}
 
 		int ttl = serviceAppPO.getTokenTtl() <= 0 ? SERVICE_TTL_DEFAULT_SECONDS : Math.max(SERVICE_TTL_MIN_SECONDS, Math.min(SERVICE_TTL_MAX_SECONDS, serviceAppPO.getTokenTtl()));
