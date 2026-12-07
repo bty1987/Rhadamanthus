@@ -37,6 +37,9 @@ public class AssassinServiceImpl implements AssassinService {
 	@Autowired
 	private AuthTokenService authTokenService;
 
+	// 类级 readOnly=true 的方法级覆盖: 代理转发落 assassinDao.save 审计行(99), 只读事务下被静默吞;
+	// issueProxy/revoke 本身 REQUIRES_NEW 不受外层影响, 此注解只为审计写生效
+	@Transactional(rollbackFor = Exception.class)
 	public int proxy(String server, String api, String params, String content, UserPO userPO) throws FLException {
 
 		server = systemConfigDao.querySystemConfig(server).getValue();

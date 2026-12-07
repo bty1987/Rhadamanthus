@@ -319,6 +319,9 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		weChatOpenUnionDao.save(new WeChatOpenUnionPO(wxOpenUnion.getUnionId(), wxOpenUnion.getOpenId(), wxOpenUnion.getType(), wxOpenUnion.getCompany()));
 	}
 
+	// 类级 readOnly=true 的方法级覆盖: 本方法含 issue 令牌签发/免登审计落库/自调用 makeSession 的 session 落库,
+	// 只读事务下这些写全被静默吞(FlushMode=MANUAL), 与 LoginServiceImpl.changeAuthCode 同款雷
+	@Transactional(rollbackFor = Exception.class)
 	public String loginByCode(String code, String company, String loginIp, String userAgent) throws FLException {
 
 		String ip = loginIp == null ? "" : loginIp;
@@ -706,6 +709,8 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 	}
 
 	@Override
+	// 类级 readOnly=true 的方法级覆盖: session 清理删除为写操作
+	@Transactional(rollbackFor = Exception.class)
 	public int deleteSession() {
 		// 删除过期的 session（超过 24 小时的）
 		long expireTime = new Date().getTime() - (24 * 60 * 60 * 1000);
