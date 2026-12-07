@@ -244,9 +244,9 @@ public class LoginServiceImpl implements LoginService {
 					throw new FLException(110011, "无权限登陆");
 				}
 
-				authTokenService.changeCompany(auth, companyT.getCid());
-
-				return auth;
+				// 换发新串(companyId=目标公司+吊销原令牌): 双实例 60s 本地缓存下改库只对处理请求的实例立即生效,
+				// 换发新串对所有实例必然缓存 miss; 前端切公司成功回调本就用返回串替换本地凭证, 令牌串变更无感
+				return authTokenService.changeCompany(auth, companyT.getCid());
 
 			} catch (FLException e) {
 				throw e;

@@ -91,10 +91,14 @@ public interface AuthTokenService {
 	boolean legacyAuthAllowed(String userId);
 
 	/**
-	 * T1- 令牌换绑公司(切公司场景): 校验令牌有效性后更新 authtoken.companyId, 令牌串不变;
+	 * T1- 令牌切公司(换发模式): 校验令牌有效后签发新令牌(companyId=目标公司)并吊销原令牌, 返回新串;
 	 * 失效/吊销令牌抛 110005
+	 *
+	 * 为什么换发而不改库换绑(2026-12-07): resolve 的 60s 缓存是每实例本地 Map, 改 companyId 只清处理请求
+	 * 的那一台实例, 多实例轮询下另一台最长 60s 仍按旧公司命中缓存对象; 换发新串对所有实例必然缓存 miss,
+	 * 切完立即生效; 前端切公司成功回调本就用返回串替换本地凭证, 令牌串变更无感; 旧串即时吊销更安全。
 	 */
-	void changeCompany(String token, int companyId) throws Exception;
+	String changeCompany(String token, int companyId) throws Exception;
 
 	/**
 	 * 清理硬顶已过 retentionDays 天的令牌行(E9); 吊销行同样保留到硬顶后再清, 供审计追溯

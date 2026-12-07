@@ -485,30 +485,47 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	}
 
 	/**
-	 * T1- 令牌换绑公司(切公司场景): resolve 校验(失效/吊销/过期=110005)后更新 authtoken.companyId, 令牌串不变;
-	 * 清本地缓存使 60s 内请求按新公司重查
+	 * T1- 令牌切公司(换发模式): resolve 校验(失效/吊销/过期=110005)后签发新令牌(companyId=目标公司)
+	 * 并吊销原令牌, 返回新串;
+	 *
+	 * 为什么换发而不改库换绑(2026-12-07): resolve 的 60s 缓存是每实例本地 Map, 改 companyId 只清处理请求
+	 * 的那一台实例, 多实例轮询下另一台最长 60s 仍按旧公司命中缓存对象=切完查询依旧按旧公司过滤;
+	 * 换发新串对所有实例必然缓存 miss, 切完立即生效; 前端切公司成功回调本就用返回串替换本地凭证,
+	 * 令牌串变更无感; 旧串即时吊销更安全。
+	 *
+	 * 硬顶/来源指纹/受限与短信位沿用原令牌(切公司不得延长会话寿命或脱出受限状态), 同 exchangeSmsVerified 模式。
 	 */
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void changeCompany(String token, int companyId) throws Exception {
+	public String changeCompany(String token, int companyId) throws Exception {
 
-		Authentication authentication = resolve(token);
-
-		if (authentication == null) {
+		if (resolve(token) == null) {
 			throw new FLException(110005, "登陆超时");
 		}
 
-		AuthTokenPO authTokenPO = authTokenDao.queryByTokenHash(Sha256Helper.sha256Hex(token));
+		String tokenHash = Sha256Helper.sha256Hex(token);
 
-		if (authTokenPO == null) {
+		AuthTokenPO oldPO = authTokenDao.queryByTokenHash(tokenHash);
+
+		if (oldPO == null) {
 			throw new FLException(110005, "登陆超时");
 		}
 
-		authTokenPO.setCompanyId(companyId);
+		String newToken = newToken();
 
-		authTokenDao.update(authTokenPO);
+		long now = System.currentTimeMillis();
 
-		CACHE.remove(Sha256Helper.sha256Hex(token));
+		AuthTokenPO newPO = new AuthTokenPO(Sha256Helper.sha256Hex(newToken), oldPO.getUid(), companyId, oldPO.getClientType(), oldPO.getLoginIp(), oldPO.getUaFp(), now, now, oldPO.getExpireTime());
+
+		newPO.setRestricted(oldPO.getRestricted());
+
+		authTokenDao.save(newPO);
+
+		authTokenDao.revokeByTokenHash(tokenHash, "changeCompany");
+
+		CACHE.remove(tokenHash);
+
+		return newToken;
 	}
 
 }
