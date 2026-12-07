@@ -29,6 +29,12 @@ public class ServiceAppPO implements java.io.Serializable {
 
 	public static final short STATUS_DISABLE_INT = 1;
 
+	/** issueUserToken 出票范围: 仅绑定账号同公司的在职用户(缺省) */
+	public static final String SCOPE_COMPANY_STR = "COMPANY";
+
+	/** issueUserToken 出票范围: 不限公司(全量在职用户, 需显式配置) */
+	public static final String SCOPE_ALL_STR = "ALL";
+
 	private String appId;
 
 	private String name;
@@ -47,6 +53,9 @@ public class ServiceAppPO implements java.io.Serializable {
 
 	/** 令牌有效期(秒), 硬顶不续期 */
 	private int tokenTtl;
+
+	/** issueUserToken 出票范围: COMPANY=仅绑定账号同公司(缺省) / ALL=不限 */
+	private String userScope;
 
 	private short status;
 
@@ -120,6 +129,15 @@ public class ServiceAppPO implements java.io.Serializable {
 
 	public void setTokenTtl(int tokenTtl) {
 		this.tokenTtl = tokenTtl;
+	}
+
+	@Column(name = "userScope", length = 16)
+	public String getUserScope() {
+		return userScope;
+	}
+
+	public void setUserScope(String userScope) {
+		this.userScope = userScope;
 	}
 
 	@Column(name = "status")

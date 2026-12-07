@@ -43,6 +43,8 @@ import com.fanglin.factory.po.ServiceAppPO;
 import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
+import com.fanglin.system.po.RolePO;
+import com.fanglin.utils.SystemConfig;
 
 @Service("authTokenService")
 @Transactional(readOnly = true)
@@ -413,6 +415,103 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		authTokenDao.save(authTokenPO);
 
 		return new String[] { token, String.valueOf(ttl) };
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String[] issueUser(String appId, String appSecret, String userId, String ip) throws Exception {
+
+		// 凭证校验与 issueService 同口径(不区分细节防探测): appId/appSecret/userId 任一缺参统一 110041
+		if (appId == null || appId.trim().isEmpty() || appSecret == null || appSecret.isEmpty() || userId == null || userId.trim().isEmpty()) {
+			throw new FLException(110041, "集成方凭证无效");
+		}
+
+		ServiceAppPO serviceAppPO = serviceAppDao.queryServiceApp(appId.trim());
+
+		if (serviceAppPO == null || serviceAppPO.getStatus() != ServiceAppPO.STATUS_ENABLE_INT || serviceAppPO.getSecretHash() == null || !MessageDigest.isEqual(Sha256Helper.sha256Hex(appSecret).getBytes("UTF-8"), serviceAppPO.getSecretHash().trim().toLowerCase().getBytes("UTF-8"))) {
+			throw new FLException(110041, "集成方凭证无效");
+		}
+
+		Set<String> ips = splitToSet(serviceAppPO.getIpWhitelist());
+
+		if (!ips.isEmpty() && (ip == null || !ips.contains(ip))) {
+			logger.warn("service user token denied by ip whitelist appId={} userId={} ip={}", appId, userId, ip);
+			throw new FLException(110042, "来源IP不在集成方白名单内");
+		}
+
+		// 绑定的集成方专用账号(出票公司基准): 不可用即凭证无效
+		UserPO boundPO = serviceAppPO.getUid() == null ? null : userDao.queryUserByUserId(serviceAppPO.getUid());
+
+		if (boundPO == null || boundPO.getStatus() != UserPO.STATUS_ONJOB_INT || boundPO.getRole() == null) {
+			throw new FLException(110041, "集成方凭证无效");
+		}
+
+		// 出票目标用户: 在职+有角色
+		UserPO userPO = userDao.queryUserByUserId(userId.trim());
+
+		if (userPO == null || userPO.getStatus() != UserPO.STATUS_ONJOB_INT || userPO.getRole() == null) {
+			throw new FLException(110004, "该用户不能登陆系统");
+		}
+
+		// 出票范围: userScope 缺省 COMPANY=仅绑定账号同公司; ALL=不限公司
+		String scope = serviceAppPO.getUserScope() == null ? ServiceAppPO.SCOPE_COMPANY_STR : serviceAppPO.getUserScope().trim();
+
+		if (!ServiceAppPO.SCOPE_ALL_STR.equalsIgnoreCase(scope) && userPO.getCompany() != boundPO.getCompany()) {
+			logger.warn("service user token denied by scope appId={} userId={} scope={}", appId, userId, scope);
+			throw new FLException(110049, "出票用户不在集成方授权范围内");
+		}
+
+		// 特权保护: 拒签名单/root/超级角色恒拒(出票权在应用凭证侧, 比个人换票严一档, 不走 authcodeDenyPrivileged 开关)
+		if (isDenyUser(userPO)) {
+			logger.warn("service user token denied privileged appId={} userId={}", appId, userId);
+			throw new FLException(110008, "验证信息错误");
+		}
+
+		int ttl = serviceAppPO.getTokenTtl() <= 0 ? SERVICE_TTL_DEFAULT_SECONDS : Math.max(SERVICE_TTL_MIN_SECONDS, Math.min(SERVICE_TTL_MAX_SECONDS, serviceAppPO.getTokenTtl()));
+
+		byte[] random = new byte[32];
+		SECURE_RANDOM.nextBytes(random);
+
+		String token = AuthResolver.TOKEN_PREFIX + Base64.encodeBase64URLSafeString(random);
+
+		long now = System.currentTimeMillis();
+
+		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), userPO.getUserId(), userPO.getCompany(), AuthTokenPO.CLIENT_SERVICE_INT, ip == null ? "" : userAgentFp(ip, 45), userAgentFp("service:" + serviceAppPO.getAppId(), 64), now, now, now + ttl * 1000L);
+
+		authTokenPO.setAppId(serviceAppPO.getAppId());
+
+		authTokenDao.save(authTokenPO);
+
+		// 审计: 结构化 warn, 可 grep "service user token issued" 追溯"哪个 appId 替哪个 userId 出的票"
+		logger.warn("service user token issued appId={} userId={} company={} ip={}", serviceAppPO.getAppId(), userPO.getUserId(), userPO.getCompany(), ip);
+
+		return new String[] { token, String.valueOf(ttl) };
+	}
+
+	/**
+	 * 出票特权保护: authcodeDenyUsers 名单恒生效 + root/超级角色恒拒。
+	 * 与 LoginServiceImpl.isAuthCodeDenied 的差异: 不受 authcodeDenyPrivileged 开关控制(缺省关),
+	 * 应用凭证批量出票场景特权账号一律封死, 不留"开关未开=可冒充 root"的敞口。
+	 */
+	private boolean isDenyUser(UserPO userPO) {
+
+		String denyUsers = SystemConfig.getString("authcodeDenyUsers", "");
+
+		if (denyUsers != null && denyUsers.trim().length() > 0) {
+
+			for (String denyUser : denyUsers.split(",")) {
+
+				if (denyUser.trim().equals(userPO.getUserId())) {
+					return true;
+				}
+			}
+		}
+
+		if (UserPO.SUPER_USERID_STR.equals(userPO.getUserId())) {
+			return true;
+		}
+
+		return userPO.getRole() != null && RolePO.SUPER_NO_STR.equals(userPO.getRole().getNo());
 	}
 
 	/**

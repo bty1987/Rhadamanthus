@@ -84,6 +84,17 @@ public interface AuthTokenService {
 	String[] issueService(String appId, String appSecret, String ip) throws Exception;
 
 	/**
+	 * 集成方代用户出票(免登语义, 替代逐人发码的 requestAuthCode): appId + appSecret + userId →
+	 * 签发该 userId 本人身份的短时 T1- 令牌。安全闸: serviceapp.userScope 范围(缺省 COMPANY=仅绑定账号同公司)
+	 * + authcodeDenyUsers 拒签名单/root/超级角色恒拒 + operations 白名单与 ipWhitelist 照常在拦截器生效。
+	 *
+	 * @return [0]=令牌 [1]=有效期秒数
+	 * @throws FLException 110041 凭证无效/停用, 110042 来源IP不允许, 110004 用户不可用,
+	 *                     110049 用户不在集成方授权范围, 110008 命中拒签名单/特权账号
+	 */
+	String[] issueUser(String appId, String appSecret, String userId, String ip) throws Exception;
+
+	/**
 	 * 老串白名单判定(2026-12-06 泄露止损): 仅 user.type=2(TYPE_MERCHANT_INT 机器/集成服务账号)可持自包含老串,
 	 * 自然人账号(type=0 等)的老串一律拒 —— 自包含串无吊销能力, 账号停用亦拦不住, 按账号类型在解析期拒绝。
 	 * 60s 本地缓存(T1- 同款节流), uid 点查。
