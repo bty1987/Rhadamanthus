@@ -146,6 +146,18 @@ public class UserDaoImpl extends DaoImpl<UserPO> implements UserDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
+	public List<UserPO> queryUserByPhone(String phone) {
+
+		// 空值不参与匹配(照queryUserByPhoneAIdent空值守卫, 空串IN会命中全部空档用户)
+		if (StringUtils.isBlank(phone)) {
+			return new ArrayList<UserPO>();
+		}
+
+		return session().createCriteria(UserPO.class).add(Restrictions.in("phone", SensitiveDataHelper.getAllEncryptedForms(phone))).add(Restrictions.eq("type", UserPO.TYPE_USER_INT)).list();
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
 	public List<UserPO> queryUserByUserName(String userName) {
 		return session().createCriteria(UserPO.class).add(Restrictions.like("currentName", userName, MatchMode.START)).add(Restrictions.eq("type", UserPO.TYPE_USER_INT)).list();
 	}

@@ -34,6 +34,11 @@ public interface UserDao extends Dao<UserPO> {
 
 	public List<UserPO> queryUserByPhoneAIdent(String phone, String ident);
 
+	/**
+	 * 按手机号查用户(免密短信登录): phone 密文三形态 IN(user.phone 加密存储), 仅自然人账号
+	 */
+	public List<UserPO> queryUserByPhone(String phone);
+
 	public List<UserPO> queryUserByUserName(String userName);
 
 	public List<UserPO> queryUserByUserIds(List<String> userIds);

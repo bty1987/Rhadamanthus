@@ -19,6 +19,7 @@ import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +31,19 @@ import com.fanglin.information.po.SmsCodePO;
 import com.fanglin.information.service.SmsCodeService;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.IpRateLimiter;
+import com.fanglin.core.security.PasswordHasher;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.security.Sha256Helper;
+import com.fanglin.core.vo.Authentication;
+import com.fanglin.factory.po.AuthTokenPO;
 import com.fanglin.factory.service.AuthTokenService;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
+import com.fanglin.system.service.CompanyService;
+import com.fanglin.system.service.impl.CompanyServiceImpl;
+import com.fanglin.system.vo.CompanyVO;
 import com.fanglin.utils.SystemConfig;
 import com.fanglin.information.utils.ZhixunSmsHelper;
 
@@ -66,6 +73,9 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 	/** 验码失败限速: 同 IP / 同用户 10 分钟内失败 ≥10 次拒绝(叠加单码 5 次作废) */
 	private static final IpRateLimiter VERIFY_FAIL_LIMITER = new IpRateLimiter(10, 10 * 60 * 1000L);
 
+	/** 免密登录发码限速: 同 IP 10 分钟内发码 ≥5 次拒绝(单号 60s 频控/日限拦不住换号轰炸, IP 维度兜底) */
+	private static final IpRateLimiter LOGIN_SEND_LIMITER = new IpRateLimiter(5, 10 * 60 * 1000L);
+
 	@Autowired
 	private SmsCodeDao smsCodeDao;
 
@@ -74,6 +84,9 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
+
+	@Autowired
+	private CompanyService companyService;
 
 	@Autowired
 	private AuthTokenService authTokenService;
@@ -152,6 +165,121 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		}
 
 		return newToken;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void sendSmsCodeForLogin(String phone, String ip) throws FLException {
+
+		// 同 IP 发码限速: 无论成败每次请求都计数, 超限直接拒(先于查库, 不给探测耗时)
+		if (LOGIN_SEND_LIMITER.isLimited("ip:" + ip)) {
+			throw new FLException(110044, "验证码发送过于频繁, 请稍后再试");
+		}
+		LOGIN_SEND_LIMITER.record("ip:" + ip);
+
+		UserPO userPO = queryLoginUserByPhone(phone);
+
+		List<String> phoneForms = SensitiveDataHelper.getAllEncryptedForms(phone);
+
+		long now = System.currentTimeMillis();
+
+		// 60s 频控 + 日上限(与二验 sendSmsCode 同款, 码表共用)
+		Timestamp lastTime = smsCodeDao.querySmsCodeLastTime(phoneForms);
+
+		if (lastTime != null && now - lastTime.getTime() < SEND_INTERVAL_MILLIS) {
+			throw new FLException(110044, "验证码发送过于频繁, 请稍后再试");
+		}
+
+		if (smsCodeDao.countSmsCodeSince(phoneForms, new Timestamp(now - DAY_MILLIS)) >= SystemConfig.getInt("sms.dailyLimit", DEFAULT_DAILY_LIMIT)) {
+			throw new FLException(110044, "今日验证码发送次数已达上限, 请明天再试");
+		}
+
+		String code = String.format("%06d", SECURE_RANDOM.nextInt(1000000));
+
+		smsCodeDao.insertSmsCode(new SmsCodePO(SensitiveDataHelper.encrypt(phone), sha256Hex(code), new Timestamp(now + TTL_MILLIS)));
+
+		// 通道失败抛 FLException(110046): 事务回滚, 不留无效码占频控
+		ZhixunSmsHelper.sendSms(smsConfig("sms.apiUrl"), smsConfig("sms.secretName"), smsConfig("sms.secretKey"), smsConfigOptional("sms.signName"), smsConfigOptional("sms.templateId"), smsConfigOptional("sms.content"), phone, code);
+
+		logger.info("smscode for login sent: uid={}, phone=***{}", userPO.getUserId(), phone.substring(phone.length() - 4));
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public String loginBySmsCode(String phone, String code, String ip, String userAgent) throws Exception {
+
+		String ipKey = "ip:" + ip;
+		String phoneKey = "p:" + (phone == null ? "" : phone);
+
+		if (VERIFY_FAIL_LIMITER.isLimited(ipKey) || VERIFY_FAIL_LIMITER.isLimited(phoneKey)) {
+			throw new FLException(110003, "错误次数过多,请稍后重试");
+		}
+
+		UserPO userPO = queryLoginUserByPhone(phone);
+
+		SmsCodePO smsCodePO = smsCodeDao.querySmsCodeForVerify(SensitiveDataHelper.getAllEncryptedForms(phone), new Timestamp(System.currentTimeMillis()));
+
+		if (smsCodePO == null) {
+			recordVerifyFail(ipKey, phoneKey);
+			throw new FLException(330010, "验证码错误");
+		}
+
+		if (code == null || !MessageDigest.isEqual(smsCodePO.getCodeHash().getBytes(UTF8), sha256Hex(code).getBytes(UTF8))) {
+			smsCodeDao.failSmsCode(smsCodePO.getScid(), MAX_VERIFY_FAIL);
+			recordVerifyFail(ipKey, phoneKey);
+			throw new FLException(330010, "验证码错误");
+		}
+
+		// 条件更新消费: 并发同码只有一个成功
+		if (smsCodeDao.consumeSmsCode(smsCodePO.getScid()) != 1) {
+			throw new FLException(330010, "验证码错误");
+		}
+
+		VERIFY_FAIL_LIMITER.clear(phoneKey);
+
+		// 默认密码当场标记(照 validateUser 登录链同款): 默认密码账号走免密登录同样强制改密, 不给正常令牌
+		SystemConfigPO defaultPassword = systemConfigDao.querySystemConfig("password", userPO.getCompany());
+
+		if (userPO.getPwdreset() != 1 && PasswordHasher.verify(userPO.getPwdalgo(), userPO.getPwdsalt(), userPO.getPassword(), defaultPassword == null ? "helloworld" : defaultPassword.getValue())) {
+			userPO.setPwdreset(1);
+			userDao.update(userPO);
+		}
+
+		// restricted 与密码登录语义一致: pwdreset=1 仅限改密
+		boolean restricted = userPO.getPwdreset() == 1;
+
+		companyService.validateCompany(new CompanyVO(CompanyServiceImpl.encode(userPO.getCompany())));
+
+		Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), System.currentTimeMillis(), false, userPO.getCompany(), userPO.getFreedom());
+
+		int clientType = userAgent != null && userAgent.contains("Mobile") ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT;
+
+		return authTokenService.issue(authentication, clientType, ip, userAgent, restricted, false);
+	}
+
+	/**
+	 * 免密登录用户定位: 手机号须唯一命中在职且允许登录的用户(密文三形态 IN);
+	 * 无命中/多命中/离职/禁登录统一 110004, 不区分具体原因防手机号枚举
+	 */
+	private UserPO queryLoginUserByPhone(String phone) throws FLException {
+
+		if (phone == null || phone.length() != 11 || !StringUtils.isNumeric(phone)) {
+			throw new FLException(110004, "该用户不能登陆系统");
+		}
+
+		List<UserPO> userPOs = userDao.queryUserByPhone(phone);
+
+		if (userPOs == null || userPOs.size() != 1) {
+			throw new FLException(110004, "该用户不能登陆系统");
+		}
+
+		UserPO userPO = userPOs.get(0);
+
+		if (userPO.getStatus() != UserPO.STATUS_ONJOB_INT || (userPO.getIsLogin() & UserPO.ISLOGIN_FIP_INT) != UserPO.ISLOGIN_FIP_INT) {
+			throw new FLException(110004, "该用户不能登陆系统");
+		}
+
+		return userPO;
 	}
 
 	private static void recordVerifyFail(String ipKey, String userKey) {

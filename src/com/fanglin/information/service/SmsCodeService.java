@@ -21,4 +21,21 @@ public interface SmsCodeService {
 	 */
 	public String verifySmsCode(String userId, String phone, String code, String token, String ip) throws Exception;
 
+	/**
+	 * 免密短信登录发码(2026-12-07): 按手机号直接发登录验证码, 无需先密码登录;
+	 * 手机号须唯一绑定在职且允许登录的系统用户(统一 110004 防手机号枚举), 叠加同 IP 发码限速+60s 频控+24h 上限
+	 */
+	public void sendSmsCodeForLogin(String phone, String ip) throws FLException;
+
+	/**
+	 * 免密短信登录: 校验登录验证码, 通过后按手机号定位用户直接签发 T1- 令牌(无需密码);
+	 * 默认密码/pwdreset=1 账号签发受限令牌(仅限改密), 与密码登录 restricted 语义一致;
+	 * 失败限速同 verifySmsCode(同 IP / 同手机号 10 分钟内失败 ≥10 次拒绝 110003)
+	 *
+	 * @param ip 请求来源 IP(失败限速+令牌签发记录)
+	 * @param userAgent 请求 UA(判定客户端类型 H5/PC 滑动档)
+	 * @return 签发的 T1- 令牌原文
+	 */
+	public String loginBySmsCode(String phone, String code, String ip, String userAgent) throws Exception;
+
 }

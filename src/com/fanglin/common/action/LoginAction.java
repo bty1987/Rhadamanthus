@@ -28,6 +28,7 @@ import org.springframework.stereotype.Controller;
 
 import com.fanglin.common.service.LoginService;
 import com.fanglin.common.service.UsedSecurityCodeService;
+import com.fanglin.information.service.SmsCodeService;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
@@ -138,6 +139,9 @@ public class LoginAction extends BaseListAction {
 
 	@Autowired
 	private UsedSecurityCodeService usedSecurityCodeService;
+
+	@Autowired
+	private SmsCodeService smsCodeService;
 
 	private String authentication;
 
@@ -282,6 +286,100 @@ public class LoginAction extends BaseListAction {
 			}
 
 			LogUtils.logging(logger, e, "doLogin", "common", ip);
+		}
+
+		return SUCCESS;
+	}
+
+	/**
+	 * 免密短信登录发码(2026-12-07): 手机号+图形验证码 → 向绑定手机发登录验证码, 无需先密码登录;
+	 * 图形验证码校验与 doLogin 同款(verifyKey 域解密+一次性消费防重放), 防脚本轰炸短信通道;
+	 * 频控/日限/IP限速/用户定位在 SmsCodeService
+	 */
+	@Action(value = "sendSmsCodeForLogin", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String sendSmsCodeForLogin() throws Exception {
+
+		String phone = request.getParameter("phone");
+		String inputCode = request.getParameter("verifyCode");
+		String securityCode = request.getParameter("securityCode");
+
+		String verifyCode = AESHelper.decrypt(securityCode, AuthKeyManager.getVerifyKey(), AuthKeyManager.getVerifyIv());
+
+		if (verifyCode == null) {
+			throw new FLException(110001, "验证码错误");
+		}
+
+		String securityCodeHash = Sha256Helper.sha256Hex(securityCode);
+
+		if (usedSecurityCodeService.isConsumed(securityCodeHash)) {
+			throw new FLException(110001, "验证码错误");
+		}
+
+		usedSecurityCodeService.record(securityCodeHash);
+
+		if (!verifyCode.equals(inputCode)) {
+			throw new FLException(110001, "验证码错误");
+		}
+
+		smsCodeService.sendSmsCodeForLogin(phone, IPUtil.getIpAddr(request));
+
+		return SUCCESS;
+	}
+
+	/**
+	 * 免密短信登录: 手机号+短信验证码 → 直接签发 T1- 令牌(无需密码);
+	 * 照 doLogin 风格本地 catch(LoginAction 在登录类豁免清单): 失败记登录日志+IP 限速, 成功写 Cookie+成功日志
+	 */
+	@Action(value = "loginBySmsCode", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String loginBySmsCode() {
+
+		String phone = request.getParameter("phone");
+		String code = request.getParameter("code");
+		String ip = IPUtil.getIpAddr(request);
+
+		LoginLogVO loginLogVO = new LoginLogVO(phone, ip, DateUtil.getDateToTimestamp(new Date()));
+		loginLogVO.setOperateType(com.fanglin.log.po.LoginLogPO.OPERATETYPE_AUTHCODE);
+
+		try {
+
+			if (isAuthRateLimited(ip)) {
+				throw new FLException(110003, "密码输入错误次数过多,拒绝登陆");
+			}
+
+			String userAgent = request.getHeader("User-Agent");
+
+			authentication = smsCodeService.loginBySmsCode(phone, code, ip, userAgent);
+
+			// Cookie 与 doLogin 同款(并行期 httpOnly=false); 小程序不依赖 Cookie, 采用响应令牌
+			boolean mobile = userAgent != null && userAgent.contains("Mobile");
+			CookieUtil.addCookie(response, Constant.COOKIE_AUTHENTICATION, authentication, mobile ? 30 * 24 * 60 * 60 : 12 * 60 * 60, false);
+
+			clearAuthFail(ip);
+			loginLogService.recordLogin(loginLogVO, true, null, null);
+		} catch (FLException e) {
+			setErrorCode(e.getCode());
+			setErrorMsg(e.getErrorMessage());
+
+			// 验码错/限速计入 IP 失败限速(110004 用户定位拒绝不计, 可能是未绑定正常员工)
+			if (e.getCode() == 110003 || e.getCode() == 330010) {
+				recordAuthFail(ip);
+			}
+
+			try {
+				loginLogService.recordLogin(loginLogVO, false, e.getCode(), e.getErrorMessage());
+			} catch (Throwable ignore) {
+			}
+		} catch (Exception e) {
+			setErrorCode(110000);
+			setErrorMsg("系统繁忙,请稍后重试");
+
+			try {
+				loginLogVO.setResultState(com.fanglin.log.po.LoginLogPO.RESULTSTATE_ERROR);
+				loginLogService.recordLogin(loginLogVO, false, 110000, "系统繁忙,请稍后重试");
+			} catch (Throwable ignore) {
+			}
+
+			LogUtils.logging(logger, e, "loginBySmsCode", "common", ip);
 		}
 
 		return SUCCESS;
