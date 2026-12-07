@@ -337,7 +337,11 @@ public class LoginAction extends BaseListAction {
 		String code = request.getParameter("code");
 		String ip = IPUtil.getIpAddr(request);
 
-		LoginLogVO loginLogVO = new LoginLogVO(phone, ip, DateUtil.getDateToTimestamp(new Date()));
+		// loginlog 是明文审计表: 手机号按前三后四掩码落库(对齐客户电话脱敏口径), 库中不落全号;
+		// 非 11 位输入原样记录(与 doLogin loginId 原样行为一致, 垃圾串无脱敏意义)
+		String maskedPhone = phone != null && phone.length() == 11 ? phone.substring(0, 3) + "****" + phone.substring(7) : phone;
+
+		LoginLogVO loginLogVO = new LoginLogVO(maskedPhone, ip, DateUtil.getDateToTimestamp(new Date()));
 		loginLogVO.setOperateType(com.fanglin.log.po.LoginLogPO.OPERATETYPE_AUTHCODE);
 
 		try {

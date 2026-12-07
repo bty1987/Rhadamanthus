@@ -62,8 +62,8 @@ WHERE through = 1
 -- 4a. 剩余 through=1 应全部在白名单内(期望 0 行):
 -- SELECT oid, operation FROM communion.operation WHERE through = 1
 --   AND operation NOT IN ('doLogin','logout','ping','current','verifyCode','queryVode','wmCode',
---     'phoneAuthCode','sendSmsCode','verifySmsCode','exchangeAuthCode','requestAuthCode',
---     'issueServiceToken','loginByWeChatCode','makeSession','makeWeChatAppSession','callback',
+--     'phoneAuthCode','sendSmsCode','verifySmsCode','sendSmsCodeForLogin','exchangeAuthCode','requestAuthCode',
+--     'issueServiceToken','loginByWeChatCode','loginBySmsCode','makeSession','makeWeChatAppSession','callback',
 --     'callbackSwiftpass','callbackPostar','dingcallback','dingTalkCallback','esignAuthCallback',
 --     'phoneCallback','divisionCallback','queryServer','checkMacontrol','checkLicense',
 --     'syncVillageData','syncAoods','syncStorehouse','syncStorehouseStock','syncSupplier','syncInstorer');

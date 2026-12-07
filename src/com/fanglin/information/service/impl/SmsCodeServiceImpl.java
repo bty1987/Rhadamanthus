@@ -204,8 +204,10 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		logger.info("smscode for login sent: uid={}, phone=***{}", userPO.getUserId(), phone.substring(phone.length() - 4));
 	}
 
+	// 校验失败须保留 failCount 自增(照 verifySmsCode: noRollbackFor 比 rollbackFor 更具体, 优先生效)——
+	// 否则验码失败抛 FLException 时 failSmsCode 的计数一并回滚, 单码 5 次作废永不触发
 	@Override
-	@Transactional(rollbackFor = Exception.class)
+	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
 	public String loginBySmsCode(String phone, String code, String ip, String userAgent) throws Exception {
 
 		String ipKey = "ip:" + ip;
