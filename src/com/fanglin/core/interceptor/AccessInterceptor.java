@@ -59,23 +59,6 @@ public class AccessInterceptor extends AbstractInterceptor {
 	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 */
 	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList("changePassword", "logout", "queryUserForSelfByUserId", "queryModuleForLogin", "queryCompanyByCid"));
 
-	/**
-	 * PASS 档无凭证白名单(2026-12-07 收口): 免检通道只对"自带凭证机制或登录前置"的接口开放无凭证访问 —
-	 * 登录/上下文(doLogin/logout/ping/current)、验证码族(verifyCode/queryVode/wmCode/phoneAuthCode/sendSmsCode/verifySmsCode)、
-	 * 免登换票族(自带 code/secret 自认证: exchangeAuthCode/requestAuthCode/issueServiceToken/loginByWeChatCode/makeSession/makeWeChatAppSession)、
-	 * 第三方回调族(callback/callbackSwiftpass/callbackPostar/dingcallback/dingTalkCallback/esignAuthCallback/phoneCallback/divisionCallback)、
-	 * 客户端检查(queryServer/checkMacontrol/checkLicense)、NERP 外部同步(syncVillageData, Action 内自有认证);
-	 * 其余 PASS 接口(operation 表 through=1 的历史漏网, 如纯查询类)无凭证一律拒 — 兜底"空auth拖库"病灶,
-	 * operation 表侧收口由 SQL 批次另行治理(参照 28 号关闸批次), 代码白名单先行兜底
-	 */
-	private static final Set<String> PASS_NO_AUTH_WHITELIST = new HashSet<String>(Arrays.asList(
-			"doLogin", "logout", "ping", "current",
-			"verifyCode", "queryVode", "wmCode", "phoneAuthCode", "sendSmsCode", "verifySmsCode",
-			"exchangeAuthCode", "requestAuthCode", "issueServiceToken", "loginByWeChatCode", "makeSession", "makeWeChatAppSession",
-			"callback", "callbackSwiftpass", "callbackPostar", "dingcallback", "dingTalkCallback", "esignAuthCallback", "phoneCallback", "divisionCallback",
-			"queryServer", "checkMacontrol", "checkLicense",
-			"syncVillageData"));
-
 	/** 登录短信二验未完成(短信待验令牌)可用的白名单 — 发码/验码/退出 */
 	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList("sendSmsCode", "verifySmsCode", "logout"));
 
@@ -163,21 +146,13 @@ public class AccessInterceptor extends AbstractInterceptor {
 			if (operationVO.getThrough() != null && operationVO.getThrough() == OperationPO.THROUGH_PASS_INT) {
 
 				// 先尽力解析凭证再执行业务: 业务侧 queryUserId() 依赖 FL_AUTH, T1- 令牌无法在 BaseAction 兜底解密;
-				// PASS 通道解析异常吞掉(与改造前一致)
+				// PASS 通道不因凭证问题拦截(解析异常吞掉, 与改造前一致)
 				Authentication authentication = null;
 
 				try {
 					authentication = resolveAuthentication(request);
 				} catch (Exception e) {
 					logger.warn("pass-through auth resolve failed action={}", actionName, e);
-				}
-
-				// PASS 档收口(2026-12-07): 无凭证仅放白名单(登录/验证码/免登换票/回调/客户端检查/NERP同步, 见常量注释);
-				// 其余 PASS 接口(operation 表 through=1 历史漏网的查询类)无凭证一律拒 — 原"不因凭证问题拦截"即
-				// 12-04 空auth拖库(pageCustomer/pageApprovalCustomerOrigin等)与 12-06 香港地址无令牌取数通道
-				if (authentication == null && !PASS_NO_AUTH_WHITELIST.contains(actionName)) {
-					logger.warn("pass-through no-auth blocked action={} ip={}", actionName, ip);
-					throw new FLException(110005, "登陆超时");
 				}
 
 				// 密码加固§3.4: PASS 档只拦受限令牌调用显式写接口(operation.write=1); 读接口与登录族(write=0)照常放行,
