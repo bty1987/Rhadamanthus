@@ -118,6 +118,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 	/** authtoken.restricted 位: 登录短信二验未完成 */
 	private static final int RESTRICTED_SMS = 2;
 
+	/** authtoken.restricted 位: 集成方代用户出票(issueUserToken)——resolve 时不挂 operations/ip 白名单, 票权限=目标用户本人完整权限 */
+	private static final int RESTRICTED_SERVICE_USER = 4;
+
 	// 本地缓存: tokenHash -> CachedAuth(认证上下文 + 缓存时刻)
 	private static final Map<String, CachedAuth> CACHE = new ConcurrentHashMap<String, CachedAuth>();
 
@@ -275,10 +278,11 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		authentication.setRestricted((authTokenPO.getRestricted() & RESTRICTED_PASSWORD) != 0);
 		authentication.setSmsPending((authTokenPO.getRestricted() & RESTRICTED_SMS) != 0);
 
-		// 集成方令牌: 回填接口/IP白名单; 集成方已停用或配置被删 → 令牌即刻失效(本地缓存 ≤60s)
+		// 集成方令牌: 回填接口/IP白名单; 集成方已停用或配置被删 → 令牌即刻失效(本地缓存 ≤60s, 急停手段保留)
 		// 两种票型共用本分支: issueServiceToken(固定身份, uid=serviceapp.uid)与 issueUserToken(代用户出票,
 		// uid=目标用户) —— 不校验 uid 与 serviceapp.uid 等值(代用户票天然不等), 身份以 authtoken.uid 为准;
-		// 准入与范围闸分段把守: 签发期(serviceapp 启用/secret/userScope/拒签名单) + 调用期(checkServiceScope)
+		// 代用户票(restricted 位4)不回填 operations/ip 白名单 —— 票权限=目标用户本人完整权限, 等同本人登录态;
+		// 固定身份票(issueServiceToken)照常回填, 调用面仍受 operations 白名单约束
 		if (authTokenPO.getAppId() != null && !authTokenPO.getAppId().isEmpty()) {
 
 			ServiceAppPO serviceAppPO = serviceAppDao.queryServiceApp(authTokenPO.getAppId());
@@ -287,9 +291,11 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 				return null;
 			}
 
-			authentication.setServiceAppId(serviceAppPO.getAppId());
-			authentication.setServiceOperations(splitToSet(serviceAppPO.getOperations()));
-			authentication.setServiceIps(splitToSet(serviceAppPO.getIpWhitelist()));
+			if ((authTokenPO.getRestricted() & RESTRICTED_SERVICE_USER) == 0) {
+				authentication.setServiceAppId(serviceAppPO.getAppId());
+				authentication.setServiceOperations(splitToSet(serviceAppPO.getOperations()));
+				authentication.setServiceIps(splitToSet(serviceAppPO.getIpWhitelist()));
+			}
 		}
 
 		CACHE.put(tokenHash, new CachedAuth(authentication, now));
@@ -485,6 +491,9 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 		long now = System.currentTimeMillis();
 
 		AuthTokenPO authTokenPO = new AuthTokenPO(Sha256Helper.sha256Hex(token), userPO.getUserId(), userPO.getCompany(), AuthTokenPO.CLIENT_SERVICE_INT, ip == null ? "" : userAgentFp(ip, 45), userAgentFp("service:" + serviceAppPO.getAppId(), 64), now, now, now + ttl * 1000L);
+
+		// 位4=代用户出票标记: resolve 回填时不挂 operations/ip 白名单(票权限=目标用户本人完整权限, 等同本人登录态)
+		authTokenPO.setRestricted((short) RESTRICTED_SERVICE_USER);
 
 		authTokenPO.setAppId(serviceAppPO.getAppId());
 
