@@ -394,7 +394,7 @@ jQuery(function($) {
                     setCookie("authentication", authentication, config.timeout);
                     setCookie("loginTime", new Date().getTime(), config.timeout);
                     setCookie("versionCode", config.versionCode, config.timeout);
-                    document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    checkRestrictedThenRedirect(authentication);
                 } else {
                     // 其他错误（账号或密码错误）
                     showError(data.errorMsg);
@@ -403,6 +403,35 @@ jQuery(function($) {
             },
             error: function() {
                 showError("网络错误，请重试");
+            }
+        });
+    }
+
+    /**
+     * 受限令牌探测(密码加固§3.4, 2026-12-08): 账密登录成功后用新令牌调 queryUserForSelfByUserId
+     * (受限白名单内, 受限令牌可调), 服务端对默认/弱/临时密码账号回传 user.password="resetPassword"
+     * → 直跳独立改密页, 全程不进主框架(受限账号主框架菜单不渲染/业务接口全拦, 体验残缺);
+     * 凭证双通道(header+参数)兼容新旧拦截器; 探测失败兜底照常进 index(有 110022 全局引导弹窗兜底)
+     */
+    function checkRestrictedThenRedirect(authentication) {
+
+        $.ajax({
+            url: config.communion + "queryUserForSelfByUserId.do",
+            type: "post",
+            dataType: "json",
+            data: { "authentication": authentication },
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader("X-Auth-Token", authentication);
+            },
+            success: function (res) {
+                if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
+                    document.location.href = "/password-change.html?timestamp=" + new Date().getTime();
+                } else {
+                    document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                }
+            },
+            error: function () {
+                document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
             }
         });
     }

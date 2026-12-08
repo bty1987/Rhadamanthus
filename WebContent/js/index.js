@@ -845,10 +845,10 @@ $(function() {
 
         if (params.userInfo.user.password == "resetPassword") {
 
-            // 密码加固§3.4: 默认/弱密码账号服务端强制改密(受限令牌仅放行改密等白名单接口), 引导到改密页
-            com.showAlert(com.warning, "当前账号使用默认密码或弱密码 , 请修改密码后重新登陆.");
-
-            com.loadPage(api.index.changePasswordIndex.url + "?timestamp=" + new Date().getTime(), $("<a/>").attr({ "mid": "passwordChange", "text": "修改密码" }));
+            // 密码加固§3.4: 默认/弱密码账号服务端强制改密(受限令牌仅放行改密等白名单接口)。
+            // 2026-12-08 改跳独立改密页: 受限账号主框架菜单不渲染/业务接口全拦, tab 内改密依赖 communion
+            // war 凭证链易失败; login.js 已有同款探测, 此处为兜底(探测失败仍进 index 的场景)
+            window.top.location.href = "/password-change.html?timestamp=" + new Date().getTime();
 
             return false;
         }

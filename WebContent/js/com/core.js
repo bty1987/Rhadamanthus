@@ -334,14 +334,9 @@ var com = {
 
                             layer.close(index);
 
-                            // 复用主框架顶栏"修改密码"入口(index.js 绑定: loadPage 打开改密 tab)
-                            var $entry = $("a.changePassword:first");
-
-                            if ($entry.length) {
-                                $entry.trigger("click");
-                            } else {
-                                com.loadPage(api.index.changePasswordIndex.url + "?timestamp=" + new Date().getTime(), $("<a/>").attr({ "mid": "passwordChange", "text": "修改密码" }));
-                            }
+                            // 跳独立改密页(2026-12-08): 受限账号下主框架半残(菜单不渲染/业务接口全拦),
+                            // tab 内改密依赖 communion war 凭证链易失败; 独立页自包含+凭证双通道, 改密成功自动回登录页
+                            window.top.location.href = "/password-change.html?timestamp=" + new Date().getTime();
                         }, function(index) {
 
                             layer.close(index);
