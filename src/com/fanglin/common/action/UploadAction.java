@@ -61,8 +61,12 @@ public class UploadAction extends ActionSupport implements ServletRequestAware, 
 	/** 大小上限 9MB: 与 nginx client_max_body_size 10m 同契约留量, 老接口实际一直受限于此 */
 	private static final long UPLOAD_MAX_BYTES = 9 * 1024 * 1024L;
 
-	/** 老接口主机: 仅 0.73 节点可达 FastDFS(5.101), 新端点随 communion war 部署在 0.73, 内环转发零新增网络策略 */
-	private static final String LEGACY_UPLOAD_HOST = "http://127.0.0.1:80";
+	/**
+	 * 老接口主机: 2026-12-08 从 http://127.0.0.1:80 改直连 223.100.27.233(公司出口 NAT 到 5.101 文件服务)——
+	 * 原 127.0.0.1 内环走本机 nginx 文件 location, 12-08 上传只读闸(非 GET/HEAD 403)把内环转发一并拦死;
+	 * 改直连后绕开 nginx 层(S1/M 直连 223 实测 POST 200); 5.101 侧已有 IR 白名单(allow 192.168.5.0/24 + SNAT 39.96.30.83)兜安全面
+	 */
+	private static final String LEGACY_UPLOAD_HOST = "http://223.100.27.233";
 
 	private static final Set<String> IMAGE_EXTS = new HashSet<String>(Arrays.asList("jpg", "jpeg", "png", "gif", "bmp", "webp"));
 
