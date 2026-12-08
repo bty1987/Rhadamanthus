@@ -58,11 +58,11 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
-	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 */
-	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList("changePassword", "logout", "queryUserForSelfByUserId", "queryModuleForLogin", "queryCompanyByCid"));
+	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 + 登录族二维码(2026-12-08: PC webview 残留受限令牌时登录页 QRCode.do 被 110022 拦 → 钉钉/微信二维码不显示) */
+	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList("changePassword", "logout", "queryUserForSelfByUserId", "queryModuleForLogin", "queryCompanyByCid", "QRCode", "queryLoginInfoByLoginFlag"));
 
-	/** 登录短信二验未完成(短信待验令牌)可用的白名单 — 发码/验码/退出 */
-	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList("sendSmsCode", "verifySmsCode", "logout"));
+	/** 登录短信二验未完成(短信待验令牌)可用的白名单 — 发码/验码/退出 + 登录族二维码(同上残留场景) */
+	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList("sendSmsCode", "verifySmsCode", "logout", "QRCode", "queryLoginInfoByLoginFlag"));
 
 	/** 只验登录档 AES(userId) 裸串凭证的观察日志: 同 uid+action 每小时至多一条 */
 	private static final Map<String, Long> BARE_CREDENTIAL_AUDIT = new ConcurrentHashMap<String, Long>();

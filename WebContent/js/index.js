@@ -495,6 +495,10 @@ $(function() {
         }
 
         if (parent.window.isPC) {
+            // PC 退出必须清残留凭证 Cookie(2026-12-08 实锤): webview 残留受限令牌 → 登录页 QRCode.do
+            // 等接口被拦截器 110022 拦截 → 钉钉/微信二维码不显示; web 路径走 com.deleteCookie, PC 此前遗漏
+            com.deleteCookie("authentication");
+            com.deleteCookie("loginTime");
             nwRestart();
         } else {
             com.deleteCookie("authentication");
