@@ -43,7 +43,7 @@ jQuery(function($) {
         return v.name;
     }, lineprops, linebtns).render();
 
-    var url = 'upload/img.do';
+    var url = 'uploadImg.do';
 
     com.focusPage("#add").click(function() {
 
@@ -82,7 +82,6 @@ jQuery(function($) {
 
         var formData = new FormData();
         formData.append(fileargs, file);
-        formData.append('authentication', params.authentication); // 上传口加固: media域跨域cookie不可达, 显式携带认证(2026-12-06)
 
         $.ajax({
             url: url,
