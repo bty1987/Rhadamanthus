@@ -521,8 +521,9 @@ jQuery(function (a) {
             },
             success: function (res) {
                 if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
-                    // 相对路径(项目惯例): PC 客户端上下文下绝对路径 "/xxx" 解析到错误位置
-                    document.location.href = "password-change.html?timestamp=" + new Date().getTime();
+                    // server 参数(非凭证, 可进URL): PC 客户端本地包上下文(file://)下, 改密页的裸相对路径
+                    // 请求会解析到本地而非服务器(404), 必须把服务器地址显式传递给独立改密页
+                    document.location.href = "password-change.html?server=" + encodeURIComponent(config.communion || "") + "&timestamp=" + new Date().getTime();
                 } else {
                     proceed();
                 }
