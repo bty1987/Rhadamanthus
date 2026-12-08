@@ -129,24 +129,35 @@ jQuery(function (a) {
 
     var initQRCode = function () {
         $.ajax(config.communion + QRCode + "?timestamp=" + new Date().getTime() + "&prefix=" + config.prefix).done(function (data) {
+            if (!data.QRCode) {
+                // 业务错误(如残留受限令牌被 110022 拦): 提示+保留 img 可刷新恢复, 原 remove 自毁式写法导致刷新也无法恢复
+                $('#qrcode img').addClass("hide");
+                $('.login_qrcode_refresh').html('<span>' + (data.errorMsg || "获取二维码失败") + '<br>请点击刷新</span>').removeClass('hide');
+                return;
+            }
             $('#qrcode img').prop('src', data.QRCode).removeClass("hide");
         }).fail(function () {
-            // alert("获取二维码失败!");
-            $('#qrcode img').remove();
+            $('#qrcode img').addClass("hide");
+            $('.login_qrcode_refresh').html('<span>获取二维码失败<br>请点击刷新</span>').removeClass('hide');
         }).done(function (data) {
-            var _flag = data.loginInfo.loginFlag;
+            var _flag = data.loginInfo && data.loginInfo.loginFlag;
 
             !config.demo && _flag && checkQRLogin(_flag);
         });
     };
     var initWXCode = function () {
         $.ajax(config.communion + QRCode + "?timestamp=" + new Date().getTime() + "&prefix=" + config.prefix + "&type=1").done(function (data) {
+            if (!data.QRCode) {
+                $('#wxcode img').addClass("hide");
+                $('.login_wxcode_refresh').html('<span>' + (data.errorMsg || "获取二维码失败") + '<br>请点击刷新</span>').removeClass('hide');
+                return;
+            }
             $('#wxcode img').prop('src', data.QRCode).removeClass("hide");
         }).fail(function () {
-            // alert("获取二维码失败!");
-            $('#wxcode img').remove();
+            $('#wxcode img').addClass("hide");
+            $('.login_wxcode_refresh').html('<span>获取二维码失败<br>请点击刷新</span>').removeClass('hide');
         }).done(function (data) {
-            var _flag = data.loginInfo.loginFlag;
+            var _flag = data.loginInfo && data.loginInfo.loginFlag;
 
             !config.demo && _flag && checkWXLogin(_flag);
         });
@@ -162,13 +173,16 @@ jQuery(function (a) {
                     checkQRLogin(flag)
                 }, 4000)
             } else if (0 == statusCode) {
-                setCookie("authentication", data.loginInfo.authentication.replace(/[\r\n]/g,""), config.timeout);
+                var _auth = data.loginInfo.authentication.replace(/[\r\n]/g,"");
+                setCookie("authentication", _auth, config.timeout);
                 setCookie("loginTime", new Date().getTime(), config.timeout);
-                if (!parent.window.isPC) {
-                    window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                } else {
-                    openChildWindow();
-                }
+                checkRestrictedThenRedirect(_auth, function () {
+                    if (!parent.window.isPC) {
+                        window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    } else {
+                        openChildWindow();
+                    }
+                });
             } else {
                 $('.login_qrcode_refresh').html(data.loginInfo.message).removeClass('hide')
             }
@@ -184,13 +198,16 @@ jQuery(function (a) {
                     checkWXLogin(flag)
                 }, 4000)
             } else if (0 == statusCode) {
-                setCookie("authentication", data.loginInfo.authentication.replace(/[\r\n]/g,""), config.timeout);
+                var _auth = data.loginInfo.authentication.replace(/[\r\n]/g,"");
+                setCookie("authentication", _auth, config.timeout);
                 setCookie("loginTime", new Date().getTime(), config.timeout);
-                if (!parent.window.isPC) {
-                    window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                } else {
-                    openChildWindow();
-                }
+                checkRestrictedThenRedirect(_auth, function () {
+                    if (!parent.window.isPC) {
+                        window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    } else {
+                        openChildWindow();
+                    }
+                });
             } else {
                 $('.login_wxcode_refresh').html(data.loginInfo.message).removeClass('hide')
             }
@@ -311,15 +328,18 @@ jQuery(function (a) {
 
                             if(!subwin.window.authentication) return false;
 
-                            setCookie("authentication", subwin.window.authentication.replace(/[\r\n]/g,""), config.timeout);
+                            var _auth = subwin.window.authentication.replace(/[\r\n]/g,"");
+                            setCookie("authentication", _auth, config.timeout);
                             setCookie("loginTime", new Date().getTime(), config.timeout);
 
-                            if (!parent.window.isPC) {
-                                window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                            } else {
-                                subwin.close();
-                                openChildWindow();
-                            }
+                            checkRestrictedThenRedirect(_auth, function () {
+                                if (!parent.window.isPC) {
+                                    window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                                } else {
+                                    subwin.close();
+                                    openChildWindow();
+                                }
+                            })
                         }, 1000);
 
                     } else {
@@ -428,14 +448,17 @@ jQuery(function (a) {
                     $("#errorMsg").html(data.errorMsg);
                     verifyCode();
                 } else if (data.errorCode == 0) {
-                    setCookie("authentication", data.authentication.replace(/[\r\n]/g, ""), config.timeout);
+                    var _auth = data.authentication.replace(/[\r\n]/g, "");
+                    setCookie("authentication", _auth, config.timeout);
                     setCookie("loginTime", new Date().getTime(), config.timeout);
                     setCookie("versionCode", config.versionCode, config.timeout);
-                    if (!parent.window.isPC) {
-                        document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                    } else {
-                        openChildWindow();
-                    }
+                    checkRestrictedThenRedirect(_auth, function () {
+                        if (!parent.window.isPC) {
+                            document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                        } else {
+                            openChildWindow();
+                        }
+                    });
                 } else {
                     $("#passwordIcon").attr("class", "icon-remove red");
                     $("#passwordIcon").attr("data-content", data.errorMsg);
@@ -478,6 +501,37 @@ jQuery(function (a) {
         $("#userIdIcon").attr("data-content", "请输入登陆ID");
         $("#passwordIcon").attr("data-content", "请输入密码");
     }
+
+    /**
+     * 受限令牌探测(密码加固§3.4, 2026-12-08): 登录成功后用新令牌调 queryUserForSelfByUserId
+     * (受限白名单内), 服务端对默认/弱/临时密码账号回传 user.password="resetPassword"
+     * → 当前窗口跳独立改密页 password-change.html(PC=登录窗口尚未关闭, web=同窗口), 不进主框架;
+     * 非 restricted / 探测失败(网络/服务端版本)兜底走 proceed(原成功路径, PC=openChildWindow)
+     * 凭证双通道(header+参数)兼容新旧拦截器
+     */
+    var checkRestrictedThenRedirect = function (authentication, proceed) {
+
+        $.ajax({
+            url: config.communion + "queryUserForSelfByUserId.do",
+            type: "post",
+            dataType: "json",
+            data: { "authentication": authentication },
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader("X-Auth-Token", authentication);
+            },
+            success: function (res) {
+                if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
+                    // 相对路径(项目惯例): PC 客户端上下文下绝对路径 "/xxx" 解析到错误位置
+                    document.location.href = "password-change.html?timestamp=" + new Date().getTime();
+                } else {
+                    proceed();
+                }
+            },
+            error: function () {
+                proceed();
+            }
+        });
+    };
 
     function openChildWindow() {
         var url = "index-iframe.html?isPC=" + parent.window.isPC + "&isEncryption=" + parent.window.isEncryption;
