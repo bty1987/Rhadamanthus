@@ -848,7 +848,8 @@ $(function() {
             // 密码加固§3.4: 默认/弱密码账号服务端强制改密(受限令牌仅放行改密等白名单接口)。
             // 2026-12-08 改跳独立改密页: 受限账号主框架菜单不渲染/业务接口全拦, tab 内改密依赖 communion
             // war 凭证链易失败; login.js 已有同款探测, 此处为兜底(探测失败仍进 index 的场景)
-            window.top.location.href = "/password-change.html?timestamp=" + new Date().getTime();
+            // 相对路径: PC 客户端(NW.js 本地入口/非根部署)上下文下绝对路径 "/xxx" 解析到错误位置
+            window.top.location.href = "password-change.html?timestamp=" + new Date().getTime();
 
             return false;
         }

@@ -425,7 +425,9 @@ jQuery(function($) {
             },
             success: function (res) {
                 if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
-                    document.location.href = "/password-change.html?timestamp=" + new Date().getTime();
+                    // 相对路径(与 getTemplateIndexUrl/doLogin 同惯例): PC 客户端(NW.js 本地入口/非根部署)上下文下
+                    // 绝对路径 "/xxx" 会解析到错误位置导致跳转失效, 相对路径在任何部署形态都指向应用根同级
+                    document.location.href = "password-change.html?timestamp=" + new Date().getTime();
                 } else {
                     document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
                 }

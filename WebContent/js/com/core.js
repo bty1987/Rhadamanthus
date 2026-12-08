@@ -336,7 +336,8 @@ var com = {
 
                             // 跳独立改密页(2026-12-08): 受限账号下主框架半残(菜单不渲染/业务接口全拦),
                             // tab 内改密依赖 communion war 凭证链易失败; 独立页自包含+凭证双通道, 改密成功自动回登录页
-                            window.top.location.href = "/password-change.html?timestamp=" + new Date().getTime();
+                            // 相对路径: PC 客户端(NW.js 本地入口/非根部署)上下文下绝对路径 "/xxx" 解析到错误位置
+                            window.top.location.href = "password-change.html?timestamp=" + new Date().getTime();
                         }, function(index) {
 
                             layer.close(index);
