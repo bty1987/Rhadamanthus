@@ -308,6 +308,71 @@ var com = {
                     } else {
                         $("#userLock").click();
                     }
+                } else if (res.errorCode == 110022) {
+
+                    // 密码加固§3.4(2026-12-08): 受限令牌(默认/弱/临时密码账号)业务接口一律 110022。
+                    // 此前落通用 else: ①每个并行 init 请求各弹一条"请先修改密码"红 toast 叠满屏;
+                    // ②checkLicense 等 failCallback 把 110022 误报成"设备无使用权限"。
+                    // 现全局只弹一次引导弹窗(白名单已放行改密链, 改密成功服务端全踢令牌, 重登即解除受限), 后续命中静默吞掉
+                    if (!params.pwdGateShown) {
+
+                        params.pwdGateShown = true;
+
+                        if (loader) {
+                            layer.close(loader);
+                        }
+
+                        var gateMsg = (window.i18n) ? i18n.tAuto("当前账号使用默认密码或临时密码, 请先修改密码后再继续操作") : "当前账号使用默认密码或临时密码, 请先修改密码后再继续操作";
+
+                        layer.confirm(gateMsg, {
+                            title: "请先修改密码",
+                            btn: ["立即修改", "退出登录"],
+                            closeBtn: 0,
+                            resize: false,
+                            shade: 0.4
+                        }, function(index) {
+
+                            layer.close(index);
+
+                            // 复用主框架顶栏"修改密码"入口(index.js 绑定: loadPage 打开改密 tab)
+                            var $entry = $("a.changePassword:first");
+
+                            if ($entry.length) {
+                                $entry.trigger("click");
+                            } else {
+                                com.loadPage(api.index.changePasswordIndex.url + "?timestamp=" + new Date().getTime(), $("<a/>").attr({ "mid": "passwordChange", "text": "修改密码" }));
+                            }
+                        }, function(index) {
+
+                            layer.close(index);
+
+                            // 复用主框架"退出"入口(index.js 绑定: 服务端 logout 吊销令牌 + 清 Cookie + 回登录页)
+                            var $logout = $("#logout");
+
+                            if ($logout.length) {
+                                $logout.trigger("click");
+                            } else {
+                                window.location.href = '/';
+                            }
+                        });
+                    }
+
+                    return res;
+                } else if (res.errorCode == 110045) {
+
+                    // 短信待验令牌: 同样全局去重, 只提示一次, 避免并行请求叠 toast(验码通过换发新令牌后自然解除)
+                    if (!params.smsGateShown) {
+
+                        params.smsGateShown = true;
+
+                        if (loader) {
+                            layer.close(loader);
+                        }
+
+                        com.showAlert(com.warning, (window.i18n) ? i18n.tAuto("请先完成短信验证") : "请先完成短信验证");
+                    }
+
+                    return res;
                 } else {
                     if (failCallback) {
                         failCallback(res);
