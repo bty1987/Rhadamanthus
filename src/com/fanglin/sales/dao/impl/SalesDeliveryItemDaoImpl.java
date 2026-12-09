@@ -1,6 +1,7 @@
 package com.fanglin.sales.dao.impl;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.hibernate.criterion.Restrictions;
@@ -36,9 +37,29 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 	@Override
 	public List<SalesDeliveryItemPO> pageSalesDeliveryItem(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
+		// 供应商可见 sid 闭包(2026-12-09 慢日志实锤: 原跨表 OR 三路 JOIN 使 count/取数每次全表扫
+		// salesdeliveryitem ≈690万行, 5~8秒/次, 单日 2600+ 次进慢日志; MySQL 对跨表 OR 无法逐路走索引,
+		// 改为三段索引轻查询求并后主查询单腿 sid IN):
+		//   腿1 配送项品牌归属: salesdeliveryitem.bid -> brand.ocuid = uid
+		//   腿2 销售单品牌归属: sales.bid -> brand.ocuid = uid
+		//   腿3 销售单直挂厂商: sales.ocuid = uid(supplier 关联列, SalesPO:271, 非 iuid)
+		// 各腿走 114号DDL 索引(idx_sdi_bid/idx_sales_bid/idx_brand_ocuid/idx_sales_ocuid), 毫秒级
+		@SuppressWarnings("unchecked")
+		List<Integer> sids = session().createSQLQuery(
+				"SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" +
+				" UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" +
+				" UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid")
+				.setParameter("uid", uid).list();
+
+		if (sids == null || sids.isEmpty()) {
+			paging.setTotalRecords(0);
+			return new ArrayList<SalesDeliveryItemPO>();
+		}
+
 		PagingQuery<SalesDeliveryItemPO> query = pagingQuery(paging, SalesDeliveryItemPO.class);
 
-		query.alias("sales", "sales").alias("sales.supplier", "supplier").alias("sales.brand", "brand").alias("brand", "itemBrand").add(Restrictions.or(Restrictions.or(query.getCriterion("supplier.uid", uid, "eq"), query.getCriterion("brand.supplier.uid", uid, "eq")), query.getCriterion("itemBrand.supplier.uid", uid, "eq")));
+		// 闭包求并后主查询单腿: sid IN 走 idx_sdi_sid; filters 的 sales.* 字段翻译仍依赖 sales alias
+		query.alias("sales", "sales").add(query.getCriterion("sid", sids, "in"));
 
 		queryFilterExcute(query, filters);
 
