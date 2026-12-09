@@ -334,9 +334,33 @@ jQuery(function($) {
                     setCookie("loginTime", new Date().getTime(), config.timeout);
                     setCookie("versionCode", config.versionCode, config.timeout);
                     showLoginSuccess();
-                    setTimeout(function() {
-                        window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                    }, 1000);
+
+                    // 受限探测(密码加固§3.4, 2026-12-09): 默认/弱密码账号登录签发受限令牌,
+                    // restricted 直跳独立改密页(不进首页); 非 restricted/探测失败 1 秒后进 index(原路径)
+                    $.ajax({
+                        url: config.communion + "queryUserForSelfByUserId.do?timestamp=" + new Date().getTime(),
+                        type: "post",
+                        dataType: "json",
+                        data: { "authentication": authentication },
+                        beforeSend: function (xhr) {
+                            xhr.setRequestHeader("X-Auth-Token", authentication);
+                        },
+                        success: function (res) {
+                            if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
+                                // 相对路径(项目惯例): PC 本地包上下文下绝对路径 "/xxx" 解析到错误位置
+                                window.location.href = "password-change.html?timestamp=" + new Date().getTime();
+                            } else {
+                                setTimeout(function() {
+                                    window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                                }, 1000);
+                            }
+                        },
+                        error: function () {
+                            setTimeout(function() {
+                                window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                            }, 1000);
+                        }
+                    });
                 } else {
                     // 其他错误（账号或密码错误）
                     var errorMsg = data.errorMsg || data.msg || "登录失败，请检查用户名和密码";

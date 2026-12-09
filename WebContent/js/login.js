@@ -247,7 +247,8 @@ jQuery(function($) {
                     var authentication = data.loginInfo.authentication.replace(/[\r\n]/g, "");
                     setCookie("authentication", authentication, config.timeout);
                     setCookie("loginTime", new Date().getTime(), config.timeout);
-                    window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    // 受限探测(2026-12-09): 默认/弱密码账号扫码登录同样签发受限令牌, 先探测再决定去向
+                    checkRestrictedThenRedirect(authentication);
                 } else {
                     // 登录失败
                     var message = (data.loginInfo && data.loginInfo.message) || '登录失败';
@@ -324,7 +325,8 @@ jQuery(function($) {
                     var authentication = data.loginInfo.authentication.replace(/[\r\n]/g, "");
                     setCookie("authentication", authentication, config.timeout);
                     setCookie("loginTime", new Date().getTime(), config.timeout);
-                    window.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    // 受限探测(2026-12-09): 默认/弱密码账号扫码登录同样签发受限令牌, 先探测再决定去向
+                    checkRestrictedThenRedirect(authentication);
                 } else {
                     // 登录失败
                     var message = (data.loginInfo && data.loginInfo.message) || '登录失败';
