@@ -44,16 +44,24 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 		//   腿2 销售单品牌归属: sales.bid -> brand.ocuid = uid
 		//   腿3 销售单直挂厂商: sales.ocuid = uid(supplier 关联列, SalesPO:271, 非 iuid)
 		// 各腿走 114号DDL 索引(idx_sdi_bid/idx_sales_bid/idx_brand_ocuid/idx_sales_ocuid), 毫秒级
+		// 闭包结果统一归一 Long: sid 列 JDBC 返回类型随真实列型漂移(INT→Integer/BIGINT→Long), 而 in 目标属性
+		// sales.sid 是 long(Hibernate LongType), 3.6 in 绑定元素按属性类型硬转 ((Long) value), 传 Integer 直接
+		// CCE(12-09 15:59 生产实锤 pageSalesDeliveryItemForSupplier); 声明成 List<Integer> 泛型只是擦除谎言
 		@SuppressWarnings("unchecked")
-		List<Integer> sids = session().createSQLQuery(
+		List<Number> sidNums = session().createSQLQuery(
 				"SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" +
 				" UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" +
 				" UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid")
 				.setParameter("uid", uid).list();
 
-		if (sids == null || sids.isEmpty()) {
+		if (sidNums == null || sidNums.isEmpty()) {
 			paging.setTotalRecords(0);
 			return new ArrayList<SalesDeliveryItemPO>();
+		}
+
+		List<Long> sids = new ArrayList<Long>(sidNums.size());
+		for (Number sidNum : sidNums) {
+			sids.add(sidNum.longValue());
 		}
 
 		PagingQuery<SalesDeliveryItemPO> query = pagingQuery(paging, SalesDeliveryItemPO.class);

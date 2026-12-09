@@ -82,16 +82,23 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		// 同 pageSalesDeliveryItemForSupplier 慢因(跨表 OR 三路 JOIN 全表扫, 慢日志实锤 5~8秒/次):
 		// 改三腿 sid 闭包 + 主查询单腿 sid IN(闭包 SQL 详注见 SalesDeliveryItemDaoImpl 同名改造)
+		// 闭包结果统一归一 Long(避雷详注见 SalesDeliveryItemDaoImpl 同款改造): sid 列 JDBC 返回类型随真实列型
+		// 漂移, in 目标属性 sales.sid 是 long(LongType), 3.6 绑定硬转 ((Long) value), 传 Integer 直接 CCE
 		@SuppressWarnings("unchecked")
-		List<Integer> sids = session().createSQLQuery(
+		List<Number> sidNums = session().createSQLQuery(
 				"SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" +
 				" UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" +
 				" UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid")
 				.setParameter("uid", uid).list();
 
-		if (sids == null || sids.isEmpty()) {
+		if (sidNums == null || sidNums.isEmpty()) {
 			paging.setTotalRecords(0);
 			return new ArrayList<SalesBalancePO>();
+		}
+
+		List<Long> sids = new ArrayList<Long>(sidNums.size());
+		for (Number sidNum : sidNums) {
+			sids.add(sidNum.longValue());
 		}
 
 		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);

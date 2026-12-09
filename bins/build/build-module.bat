@@ -74,11 +74,11 @@ set JAVAC_EXE=!JDK8_HOME!\bin\javac.exe
 set JAR_EXE=!JDK8_HOME!\bin\jar.exe
 echo       JDK 1.8: !JDK8_HOME!
 
-REM ---- step3: build CLASSPATH (full, for compile) ----
+REM ---- step3: classpath strategy ----
 echo [3/6] build CLASSPATH ...
-set CP=%CLASSES_DIR%;%CONF_DIR%
-for %%j in ("%LIB_DIR%\*.jar") do set CP=!CP!;%%j
-for %%j in ("%PRIV_LIB_DIR%\*.jar") do set CP=!CP!;%%j
+REM 🔴禁止逐 jar 拼接 -cp: set 累积行展开后随 lib 数量线性膨胀, 超 cmd 8191 字符即"输入行太长"
+REM (lib 从 ~102 涨到 117 后炸, 12-09 实锤 342B 空 jar 事故); 统一走 javac 通配符 lib\*
+echo       wildcard -cp: conf + %LIB_DIR%\* + %PRIV_LIB_DIR%\*
 
 REM ensure full classes exist (compile all, so cross-module deps resolve)
 REM if target\classes missing or empty, compile everything first
@@ -97,10 +97,10 @@ set ALL_SOURCES=%PROJECT_DIR%\target\all-sources.txt
 dir /s /b "%SRC_DIR%\*.java" > "%ALL_SOURCES%"
 REM full compile: classpath must NOT contain target\classes itself
 REM (stale .class in target\classes can shadow fresh source and cause spurious errors)
-set CP_FULL=%CONF_DIR%
-for %%j in ("%LIB_DIR%\*.jar") do set CP_FULL=!CP_FULL!;%%j
-for %%j in ("%PRIV_LIB_DIR%\*.jar") do set CP_FULL=!CP_FULL!;%%j
-"!JAVAC_EXE!" -encoding UTF-8 -nowarn -Xlint:none -d "%CLASSES_DIR%" -cp "%CP_FULL%" @"%ALL_SOURCES%" 2>"%PROJECT_DIR%\target\compile-errors.log"
+REM -cp 用通配符 lib\*: 逐 jar 拼接在 lib 超 ~110 个后命令行超 cmd 8191 字符上限("输入行太长"),
+REM 通配符由 javac(JDK6+) 内部展开, -cp 缩回短行; 源文件列表走 @argfile(argfile 仅源路径,
+REM 必须不带引号——argfile 引号串内反斜杠被转义解析, \t→tab, 2018年验证命令行同款路径无碍)
+"!JAVAC_EXE!" -encoding UTF-8 -nowarn -Xlint:none -d "%CLASSES_DIR%" -cp "%CONF_DIR%;%LIB_DIR%\*;%PRIV_LIB_DIR%\*" @"%ALL_SOURCES%" 2>"%PROJECT_DIR%\target\compile-errors.log"
 if errorlevel 1 (
     echo [X] full compile failed, see target\compile-errors.log
     type "%PROJECT_DIR%\target\compile-errors.log"
@@ -115,7 +115,6 @@ copy /y "%CONF_DIR%\*.txt" "%CLASSES_DIR%\" >nul 2>&1
 REM ---- step4: collect module sources ----
 echo [4/6] collect module sources ...
 set MOD_SOURCES=%PROJECT_DIR%\target\!MODULE!-sources.txt
-if exist "%MOD_SOURCES%" del "%MOD_SOURCES%"
 dir /s /b "%SRC_DIR%\com\fanglin\!MODULE!\*.java" > "%MOD_SOURCES%"
 
 set MOD_COUNT=0
@@ -133,10 +132,8 @@ if exist "%MOD_CLASSES%" rd /s /q "%MOD_CLASSES%"
 mkdir "%MOD_CLASSES%"
 
 REM compile module sources; classpath includes full classes for cross-module deps
-"!JAVAC_EXE!" -encoding UTF-8 -nowarn -Xlint:none ^
-    -d "%MOD_CLASSES%" ^
-    -cp "%CLASSES_DIR%;%CP%" ^
-    @"%MOD_SOURCES%" 2>"%PROJECT_DIR%\target\!MODULE!-compile-errors.log"
+REM -cp 通配符走命令行(短), 源列表走 @argfile(不带引号, 同 full_compile)
+"!JAVAC_EXE!" -encoding UTF-8 -nowarn -Xlint:none -d "%MOD_CLASSES%" -cp "%CLASSES_DIR%;%CONF_DIR%;%LIB_DIR%\*;%PRIV_LIB_DIR%\*" @"%MOD_SOURCES%" 2>"%PROJECT_DIR%\target\!MODULE!-compile-errors.log"
 if errorlevel 1 (
     echo [X] module compile failed, see target\!MODULE!-compile-errors.log
     type "%PROJECT_DIR%\target\!MODULE!-compile-errors.log"
