@@ -96,7 +96,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);
 
-		query.alias("sales", "sales").add(query.getCriterion("sid", sids, "in"));
+		query.alias("sales", "sales").add(query.getCriterion("sales.sid", sids, "in"));
 
 		queryFilterExcute(query, filters);
 

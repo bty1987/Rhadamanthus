@@ -58,8 +58,8 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 
 		PagingQuery<SalesDeliveryItemPO> query = pagingQuery(paging, SalesDeliveryItemPO.class);
 
-		// 闭包求并后主查询单腿: sid IN 走 idx_sdi_sid; filters 的 sales.* 字段翻译仍依赖 sales alias
-		query.alias("sales", "sales").add(query.getCriterion("sid", sids, "in"));
+		// 闭包求并后主查询单腿: sales.sid(ManyToOne主键路径, Hibernate用FK列不额外JOIN)走 idx_sdi_sid; filters 的 sales.* 字段翻译仍依赖 sales alias
+		query.alias("sales", "sales").add(query.getCriterion("sales.sid", sids, "in"));
 
 		queryFilterExcute(query, filters);
 
