@@ -270,16 +270,14 @@ var NormtionSplit = (function () {
         return merged;
     }
 
-    // 左侧来源行: 报价项 + 拓展项 + 增减项(只取计价行 subtype 0工程/1主材, 口径同 selectionPart), key=定额type-来源行id
+    // 左侧来源行: 报价项 + 拓展项 + 增减项(全部显示, 不按 subtype 过滤计价行);
+    // 与右侧定额明细的对应关系 = 明细.type(0报价/1拓展/2增减) + 明细.quoteld(来源行id: qfaiId/eiid/ariId) + 明细.areald(功能区qfaId)
     function loadSources() {
 
         var sources = [];
-        // 跳过非计价行: 原写成 subtype==0||1 即跳过, 恰好把全部计价行滤掉, 左侧无项目、定额全落"未对应报价项"
-        var skip = function (v) { return v.subtype != 0 && v.subtype != 1; };
 
         $.each(split.areas, function (i, area) {
             $.each(area.quotationFunctionAreaItems || [], function (j, v) {
-                if (skip(v)) return true;
                 sources.push({ key: "0-" + v.qfaiId, areaId: area.qfaId, src: "quotation", name: v.itemName, unit: v.measurementUnit, num: v.num, workType: v.workType });
             });
         });
@@ -292,7 +290,6 @@ var NormtionSplit = (function () {
 
                 com.post(api.quotation.queryExtensionItemByEid, { 'extensionItem.eid': ext.eid }, function (res2) {
                     $.each(res2.extensionItems || [], function (j, v) {
-                        if (skip(v)) return true;
                         sources.push({ key: "1-" + v.eiid, areaId: v.quotationFunctionAreaId, src: src, name: v.itemName, unit: v.measurementUnit, num: v.num, workType: v.workType });
                     });
                 }, null, false);
@@ -307,7 +304,6 @@ var NormtionSplit = (function () {
 
                 com.post(api.quotation.queryAddReduceItemByAddReduceId, { 'addReduce.arId': ar.arId }, function (res2) {
                     $.each(res2.addReduceItems || [], function (j, v) {
-                        if (skip(v)) return true;
                         sources.push({ key: "2-" + v.ariId, areaId: v.quotationFunctionAreaId, src: src, name: v.itemName, unit: v.measurementUnit, num: v.num, workType: v.workType });
                     });
                 }, null, false);
