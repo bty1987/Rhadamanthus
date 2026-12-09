@@ -1353,6 +1353,7 @@
 | 110047 | 数据量过大, 请缩小查询范围后再试(不分页查询 paging.noPage=1 结果超 sysconfig paging.noPageMax, 缺省5000条) |
 | 110048 | 大批量查询过于频繁, 请稍后再试(noPage=1 或 rows>100 的请求同一用户10分钟内超30次) |
 | 110049 | 出票用户不在集成方授权范围内(issueUserToken: serviceapp.userScope 范围校验, 缺省 COMPANY=仅绑定账号同公司) |
+| 110050 | 请使用修改密码功能或重新登录(changePasswordForRestricted 仅限受限令牌调用, 正常令牌无免旧密改密资格) |
 | 120040 | 不存在该量尺信息 |
 | 130178 | 客户信息不存在 |
 | 130179 | 合同不存在 |

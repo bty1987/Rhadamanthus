@@ -34,6 +34,7 @@ import com.fanglin.core.interceptor.AuthResolver;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.AuthKeyManager;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.security.Sha256Helper;
 import com.fanglin.core.vo.Authentication;
 import com.fanglin.factory.po.AuthTokenPO;
@@ -384,6 +385,61 @@ public class LoginAction extends BaseListAction {
 			}
 
 			LogUtils.logging(logger, e, "loginBySmsCode", "common", ip);
+		}
+
+		return SUCCESS;
+	}
+
+	/**
+	 * 受限会话免旧密改密(2026-12-09): 免密短信登录的默认/弱密码账号拿受限令牌后, 小程序端无旧密码可输,
+	 * 走本通道改密——四道安全闸: ①仅受限令牌(正常令牌一律拒, 防扩权); ②短信验码二次确认手机持有权
+	 * (码发往会话用户绑定手机, 服务端解出, 不信任前端传参); ③新密码强度校验(服务端); ④改密成功全踢令牌重登解除;
+	 * 照 loginBySmsCode 家法本地 catch(LoginAction 登录类豁免清单)
+	 */
+	@Action(value = "changePasswordForRestricted", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String changePasswordForRestricted() {
+
+		String newPassword = request.getParameter("newPassword");
+		String code = request.getParameter("code");
+		String ip = IPUtil.getIpAddr(request);
+
+		try {
+
+			// 闸1: 仅受限令牌——该通道语义就是"没通过密码验证的会话专用", 正常令牌没有免旧密改密的资格
+			Authentication authenticationUtil = authentication();
+
+			if (!authenticationUtil.isRestricted()) {
+				throw new FLException(110050, "请使用修改密码功能或重新登录");
+			}
+
+			String userId = authenticationUtil.getUserId();
+
+			// 闸2: 短信验码——手机号服务端从会话用户绑定手机解出(库列密文), 不信任前端传参
+			UserVO userVO = userService.queryUserByUserId(new UserVO(userId));
+
+			if (userVO == null || userVO.getPhone() == null) {
+				throw new FLException(110021, "电话不匹配");
+			}
+
+			String bindPhone = SensitiveDataHelper.decrypt(userVO.getPhone());
+
+			if (bindPhone == null || bindPhone.isEmpty()) {
+				throw new FLException(110021, "电话不匹配");
+			}
+
+			smsCodeService.verifySmsCodeForAction(userId, bindPhone, code, ip);
+
+			// 闸3+4: 强度校验+落库+pwdreset 解除+全踢(Service 内复核 pwdreset=1 双保险)
+			userService.updateUserForPasswordRestricted(userId, newPassword);
+
+		} catch (FLException e) {
+			setErrorCode(e.getCode());
+			setErrorMsg(e.getErrorMessage());
+		} catch (Exception e) {
+			setErrorCode(110000);
+			setErrorMsg("系统繁忙,请稍后重试");
+
+			LogUtils.logging(logger, e, "changePasswordForRestricted", "common", ip);
 		}
 
 		return SUCCESS;

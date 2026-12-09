@@ -38,4 +38,13 @@ public interface SmsCodeService {
 	 */
 	public String loginBySmsCode(String phone, String code, String ip, String userAgent) throws Exception;
 
+	/**
+	 * 受限会话改密验码(2026-12-09): 校验短信验证码仅消费不换发令牌——
+	 * 供 changePasswordForRestricted(受限令牌免旧密改密)在改密前二次确认手机持有权;
+	 * 归属校验(手机号==当前用户绑定手机)+失败限速与 verifySmsCode 同款
+	 *
+	 * @param userId 当前受限会话用户(服务端从令牌解析, 不信任前端传参)
+	 */
+	public void verifySmsCodeForAction(String userId, String phone, String code, String ip) throws FLException;
+
 }

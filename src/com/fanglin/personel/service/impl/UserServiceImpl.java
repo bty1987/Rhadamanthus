@@ -1019,6 +1019,44 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
+	public void updateUserForPasswordRestricted(String userId, String newPassword) throws FLException {
+
+		UserPO userPO = userDao.queryUserByUserId(userId);
+
+		if (userPO == null) {
+			throw new FLException(220005, "员工不存在");
+		}
+
+		// 受限闸兜底复核(Action 已拦 pwdreset!=1, 双保险): 本方法跳过旧密码校验, 仅限强制改密中的账号
+		if (userPO.getPwdreset() != 1) {
+			throw new FLException(110022, "请先修改密码");
+		}
+
+		// 方案§3.5/3.6 同款: 新密码必须明文提交 + 服务端强度校验不可绕过
+		if (newPassword == null || newPassword.trim().isEmpty()) {
+			throw new FLException(190041, "请提供新密码");
+		}
+
+		if (!PasswordHasher.checkStrength(newPassword, userPO.getLoginId(), userId, userPO.getPhone())) {
+			throw new FLException(190040, "新密码强度不足");
+		}
+
+		String salt = PasswordHasher.newSalt();
+
+		userPO.setPwdsalt(salt);
+		userPO.setPassword(PasswordHasher.hash(PasswordHasher.normalize(newPassword), salt));
+		userPO.setPwdalgo(PasswordHasher.ALGO_PBKDF2_INT);
+		userPO.setPwdreset(0);
+		userPO.setPwdexpire(null);
+
+		userDao.update(userPO);
+
+		// 改密即全踢(照 checkUserForPassword): 受限令牌连同其它端会话全部作废, 重登解除受限
+		authRevokeService.revokeUser(userId, "password_change");
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public String resetPassword(UserVO userVO, Integer company) throws FLException {
 
 		UserPO userPO = userDao.queryUserByUserId(userVO.getUserId());

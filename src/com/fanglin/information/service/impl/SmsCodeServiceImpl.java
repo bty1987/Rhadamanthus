@@ -337,4 +337,40 @@ public class SmsCodeServiceImpl implements SmsCodeService {
 		return (config == null || config.getValue() == null) ? null : config.getValue().trim();
 	}
 
+	// 校验失败须保留 failCount 自增(照 verifySmsCode 同款 noRollbackFor 语义)
+	@Override
+	@Transactional(rollbackFor = Exception.class, noRollbackFor = FLException.class)
+	public void verifySmsCodeForAction(String userId, String phone, String code, String ip) throws FLException {
+
+		String ipKey = "ip:" + ip;
+		String userKey = "u:" + userId;
+
+		if (VERIFY_FAIL_LIMITER.isLimited(ipKey) || VERIFY_FAIL_LIMITER.isLimited(userKey)) {
+			throw new FLException(110003, "错误次数过多,请稍后重试");
+		}
+
+		// 归属校验(手机号==当前用户绑定手机, phone 由服务端从会话用户绑定手机解出, 不信任前端传参)
+		checkUserAndPhone(userId, phone);
+
+		SmsCodePO smsCodePO = smsCodeDao.querySmsCodeForVerify(SensitiveDataHelper.getAllEncryptedForms(phone), new Timestamp(System.currentTimeMillis()));
+
+		if (smsCodePO == null) {
+			recordVerifyFail(ipKey, userKey);
+			throw new FLException(330010, "验证码错误");
+		}
+
+		if (code == null || !MessageDigest.isEqual(smsCodePO.getCodeHash().getBytes(UTF8), sha256Hex(code).getBytes(UTF8))) {
+			smsCodeDao.failSmsCode(smsCodePO.getScid(), MAX_VERIFY_FAIL);
+			recordVerifyFail(ipKey, userKey);
+			throw new FLException(330010, "验证码错误");
+		}
+
+		// 条件更新消费: 并发同码只有一个成功
+		if (smsCodeDao.consumeSmsCode(smsCodePO.getScid()) != 1) {
+			throw new FLException(330010, "验证码错误");
+		}
+
+		VERIFY_FAIL_LIMITER.clear(userKey);
+	}
+
 }

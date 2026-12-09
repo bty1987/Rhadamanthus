@@ -55,6 +55,13 @@ public interface UserService {
 	 */
 	public void checkUserForPassword(String userId, String password, String newPassword) throws FLException;
 
+	/**
+	 * 受限会话免旧密改密(2026-12-09): 仅供 changePasswordForRestricted 调用——
+	 * 受限令牌(默认/弱/临时密码账号)+短信验码通过的会话跳过旧密码校验直接设置新密码;
+	 * 强度校验/PBKDF2 落库/pwdreset 解除/改密全踢与 checkUserForPassword 落库段同款
+	 */
+	public void updateUserForPasswordRestricted(String userId, String newPassword) throws FLException;
+
 	public void addUser(UserInfoVO userInfoVO, List<UserContractVO> userContractVOs, List<UserEducationVO> userEducationVOs, List<UserOperationVO> userOperationVOs, int company, String userId) throws FLException;
 
 	public void updateUser(UserInfoVO userInfoVO, int company, String userId) throws FLException;
