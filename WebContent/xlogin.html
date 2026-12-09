@@ -292,7 +292,10 @@
     <script src="js/com/config.js"></script>
     <script src="js/com/server.js"></script>
     <script src="js/com/api.js"></script>
-    <script src="js/login.js"></script>
+    <!-- 2026-12-09: 移除 login.js 引用——login.js 与 xlogin.js 双双向 #loginBtn 绑 click,
+         一次登录双发 doLogin(同一验证码第二个必 110001), 两 success 回调竞态跳转
+         (login.js 旧版直跳 index 覆盖 xlogin.js 的受限探测跳转)=受限探测失效根因;
+         xlogin.js 自给自足(getTemplateIndexUrl/showError/setCookie 全自定义零依赖), 单 handler 后探测直判生效 -->
     <script src="js/xlogin.js"></script>
 </body>
 </html>

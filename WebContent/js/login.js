@@ -396,12 +396,9 @@ jQuery(function($) {
                     setCookie("authentication", authentication, config.timeout);
                     setCookie("loginTime", new Date().getTime(), config.timeout);
                     setCookie("versionCode", config.versionCode, config.timeout);
-                    // 受限直判(2026-12-09): doLogin 响应回传 restricted 位, 登录成功即知, 零二次请求
-                    if (data.restricted) {
-                        document.location.href = "password-change.html?timestamp=" + new Date().getTime();
-                    } else {
-                        document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
-                    }
+                    // 受限探测(2026-12-09): 二次探测版(queryUserForSelfByUserId 判断 password==resetPassword,
+                    // 与 index.js createMenu 兜底同接口同判断——createMenu 能成功它必能成功, 不依赖任何新 jar)
+                    checkRestrictedThenRedirect(authentication);
                 } else {
                     // 其他错误（账号或密码错误）
                     showError(data.errorMsg);
@@ -419,6 +416,37 @@ jQuery(function($) {
      */
     function showError(message) {
         $("#errorMsg").html(message);
+    }
+
+    /**
+     * 受限令牌探测(密码加固§3.4, 2026-12-09): 账密登录成功后用新令牌调 queryUserForSelfByUserId
+     * (受限白名单内), 服务端对默认/弱/临时密码账号回传 user.password="resetPassword"
+     * → 登录页直接跳独立改密页, 全程不进首页; 非 restricted / 探测失败兜底照常进 index
+     * (有 110022 全局引导弹窗兜底)。判断与 index.js createMenu 兜底完全同款——
+     * createMenu 能成功它必能成功; 不依赖任何新 jar(现有已部署接口即可)。
+     * 凭证双通道(header+参数)兼容新旧拦截器; url 相对路径(项目惯例)
+     */
+    function checkRestrictedThenRedirect(authentication) {
+
+        $.ajax({
+            url: config.communion + "queryUserForSelfByUserId.do?timestamp=" + new Date().getTime(),
+            type: "post",
+            dataType: "json",
+            data: { "authentication": authentication },
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader("X-Auth-Token", authentication);
+            },
+            success: function (res) {
+                if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
+                    document.location.href = "password-change.html?timestamp=" + new Date().getTime();
+                } else {
+                    document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                }
+            },
+            error: function () {
+                document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+            }
+        });
     }
 
     /**
