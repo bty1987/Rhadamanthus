@@ -149,6 +149,9 @@ public class LoginAction extends BaseListAction {
 	/** doLogin 响应: true=本次登录须短信二验(令牌为短信待验令牌, 须 sendSmsCode/verifySmsCode 换发正常令牌) */
 	private boolean smsVerify;
 
+	/** doLogin 响应(2026-12-09): true=受限令牌(默认/弱/临时密码账号, 仅放行改密白名单)——前端零二次请求直判跳改密页 */
+	private boolean restricted;
+
 	private UserVO user;
 
 	private String current;
@@ -246,6 +249,9 @@ public class LoginAction extends BaseListAction {
 			smsVerify = requireSmsVerify(microMessenger, mobile, user, loginId);
 
 			authentication = authTokenService.issue(authenticationUtil, mobile ? AuthTokenPO.CLIENT_H5_INT : AuthTokenPO.CLIENT_PC_INT, ip, userAgent, restricted, smsVerify);
+
+			// restricted 位随响应回传(2026-12-09): 前端登录成功即直判, 免二次探测请求(时序/字段差异不再可能跑偏)
+			this.restricted = restricted;
 
 			// 并行期 httpOnly=false: 前端(login.js 写 Cookie / index.html 读 window.authentication / nw.js 初始化)依赖 JS 可读写同名 Cookie,
 			// HttpOnly 会使 JS 写入被浏览器拒绝、读取为空; 令牌本身已随 JSON 返回给 JS, HttpOnly 增益有限。P4 前端 Header 化后再开启
@@ -596,6 +602,10 @@ public class LoginAction extends BaseListAction {
 
 	public boolean isSmsVerify() {
 		return smsVerify;
+	}
+
+	public boolean isRestricted() {
+		return restricted;
 	}
 
 	/**
