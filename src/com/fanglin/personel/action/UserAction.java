@@ -24,8 +24,6 @@ import com.fanglin.common.vo.KeyValueVO;
 import com.fanglin.communion.vo.DepartmentTypeVO;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.vo.Authentication;
-import com.fanglin.utils.IPUtil;
 import com.fanglin.personel.service.UserService;
 import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.personel.vo.UserContractVO;
@@ -45,10 +43,6 @@ public class UserAction extends BaseListAction {
 
 	@Autowired
 	private UserService userService;
-
-	/** 受限会话免旧密改密的短信验码(2026-12-09): verifySmsCodeForAction 验码消费不换发令牌 */
-	@Autowired
-	private com.fanglin.information.service.SmsCodeService smsCodeService;
 
 	private UserVO user;
 
@@ -283,55 +277,6 @@ public class UserAction extends BaseListAction {
 
 		if (SystemConfig.getString("communion") == null) {
 			throw new FLException(-1, "无操作权限");
-		}
-
-		// 受限会话免旧密通道(2026-12-09): 免密/扫码登录的默认/弱密码账号无旧密码可输, 验码后免旧密改密。
-		// 功能承载在本接口(changePassword)的原因: 它在拦截器受限白名单初版五项内, 生产运行的
-		// AccessInterceptor 类必然放行——不依赖 core 白名单新项(sendSmsCode/changePasswordForRestricted)
-		// 的部署到位, 与 core 版本彻底解耦。三形态按参数分流:
-		//   ①sendCode=1+phone → 发登录验证码(复用 sendSmsCodeForLogin service: IP 限速+唯一绑定防枚举内建)
-		//   ②code+phone+newPassword → 短信验码+免旧密改密(身份=当前令牌 resolveAuth, 手机号归属服务端校验)
-		//   ③否则 → 原有旧密码改密(queryUserId+旧密 MD5 校验)
-
-		String sendCode = request.getParameter("sendCode");
-
-		if ("1".equals(sendCode)) {
-
-			String sendPhone = request.getParameter("phone");
-
-			if (sendPhone == null || !sendPhone.trim().matches("\\d{11}")) {
-				throw new FLException(110021, "电话不匹配");
-			}
-
-			smsCodeService.sendSmsCodeForLogin(sendPhone.trim(), IPUtil.getIpAddr(request));
-
-			return SUCCESS;
-		}
-
-		String code = request.getParameter("code");
-
-		if (code != null && !code.trim().isEmpty()) {
-
-			String phone = request.getParameter("phone");
-			String newPassword = request.getParameter("newPassword");
-
-			if (phone == null || phone.trim().isEmpty() || newPassword == null || newPassword.trim().isEmpty()) {
-				throw new FLException(190041, "请提供新密码");
-			}
-
-			Authentication auth = authentication();
-
-			if (!auth.isRestricted()) {
-				throw new FLException(110050, "请使用修改密码功能或重新登录");
-			}
-
-			String userId = auth.getUserId();
-
-			smsCodeService.verifySmsCodeForAction(userId, phone.trim(), code.trim(), IPUtil.getIpAddr(request));
-
-			userService.updateUserForPasswordRestricted(userId, newPassword);
-
-			return SUCCESS;
 		}
 
 		userService.checkUserForPassword(queryUserId(), password, newPassword);
