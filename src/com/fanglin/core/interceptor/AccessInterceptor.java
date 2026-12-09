@@ -58,8 +58,8 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 	protected Logger logger = LoggerFactory.getLogger(getClass());
 
-	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 + 登录族二维码(2026-12-08: PC webview 残留受限令牌时登录页 QRCode.do 被 110022 拦 → 钉钉/微信二维码不显示) + 受限会话免旧密改密(2026-12-09: 小程序免密登录默认密码账号无旧密可输, 验码后免旧密改密) */
-	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList("changePassword", "logout", "queryUserForSelfByUserId", "queryModuleForLogin", "queryCompanyByCid", "QRCode", "queryLoginInfoByLoginFlag", "changePasswordForRestricted"));
+	/** 密码加固§3.4: 受限令牌(pwdreset=1 账号)可用的白名单 — 改密/退出/取当前用户信息/菜单加载/公司信息 + 登录族二维码(2026-12-08: PC webview 残留受限令牌时登录页 QRCode.do 被 110022 拦 → 钉钉/微信二维码不显示) + 受限会话免旧密改密族(2026-12-09: 小程序免密登录默认密码账号无旧密可输, sendSmsCode 发码验码后免旧密改密) */
+	private static final Set<String> RESTRICTED_ALLOW = new HashSet<String>(Arrays.asList("changePassword", "logout", "queryUserForSelfByUserId", "queryModuleForLogin", "queryCompanyByCid", "QRCode", "queryLoginInfoByLoginFlag", "changePasswordForRestricted", "sendSmsCode"));
 
 	/** 登录短信二验未完成(短信待验令牌)可用的白名单 — 发码/验码/退出 + 登录族二维码(同上残留场景) */
 	private static final Set<String> SMS_PENDING_ALLOW = new HashSet<String>(Arrays.asList("sendSmsCode", "verifySmsCode", "logout", "QRCode", "queryLoginInfoByLoginFlag"));
