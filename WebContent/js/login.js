@@ -394,7 +394,7 @@ jQuery(function($) {
                     setCookie("authentication", authentication, config.timeout);
                     setCookie("loginTime", new Date().getTime(), config.timeout);
                     setCookie("versionCode", config.versionCode, config.timeout);
-                    document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                    checkRestrictedThenRedirect(authentication);
                 } else {
                     // 其他错误（账号或密码错误）
                     showError(data.errorMsg);
@@ -412,6 +412,37 @@ jQuery(function($) {
      */
     function showError(message) {
         $("#errorMsg").html(message);
+    }
+
+    /**
+     * 受限令牌探测(密码加固§3.4, 2026-12-09 重新引入): 账密登录成功后用新令牌调 queryUserForSelfByUserId
+     * (受限白名单内), 服务端对默认/弱/临时密码账号回传 user.password="resetPassword"
+     * → 登录页直接跳独立改密页, 全程不进首页(此前先进 index 再由 createMenu 兜底跳, 首页闪现体验差);
+     * 非 restricted / 探测失败(网络等)兜底照常进 index(有 110022 全局引导弹窗兜底)。
+     * 二维码历史疑虑已证伪(真根因=webview 残留受限令牌 Cookie 被拦+拦截器登录族缺口, 均已修)。
+     * 凭证双通道(header+参数)兼容新旧拦截器; url 相对路径(项目惯例, PC 本地包上下文下绝对路径失效)
+     */
+    function checkRestrictedThenRedirect(authentication) {
+
+        $.ajax({
+            url: config.communion + "queryUserForSelfByUserId.do?timestamp=" + new Date().getTime(),
+            type: "post",
+            dataType: "json",
+            data: { "authentication": authentication },
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader("X-Auth-Token", authentication);
+            },
+            success: function (res) {
+                if (res && res.errorCode == 0 && res.userInfo && res.userInfo.user && res.userInfo.user.password == "resetPassword") {
+                    document.location.href = "password-change.html?timestamp=" + new Date().getTime();
+                } else {
+                    document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+                }
+            },
+            error: function () {
+                document.location.href = getTemplateIndexUrl() + "?timestamp=" + new Date().getTime();
+            }
+        });
     }
 
     /**
