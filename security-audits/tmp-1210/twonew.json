@@ -1,0 +1,316 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "852",
+			"uri": "/library",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/62.0.3202.75 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "337",
+			"uri": "/queryConstant.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "238",
+			"uri": "/library",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "198",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "114",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/62.0.3202.75 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "90",
+			"uri": "/assets/altogether/js/jquery-2.0.3.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "80",
+			"uri": "/pageSalesDeliveryItemForSupplier.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "76",
+			"uri": "/js/i18n/menu-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "74",
+			"uri": "/queryUserPrefers.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "73",
+			"uri": "/js/i18n/message-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "71",
+			"uri": "/js/i18n/page/common-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "67",
+			"uri": "/js/i18n/field2-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "66",
+			"uri": "/js/i18n/field-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "61",
+			"uri": "/assets/altogether/css/font-awesome.min.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "56",
+			"uri": "/checkModule.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "49",
+			"uri": "/js/com/api.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "46",
+			"uri": "//securityCode.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "46",
+			"uri": "/js/com/server.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "44",
+			"uri": "/js/com/config.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "44",
+			"uri": "/pageSalesBalanceForSupplier.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "43",
+			"uri": "/doLogin.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "41",
+			"uri": "/assets/ace/js/bootstrap.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "40",
+			"uri": "/assets/ace/css/bootstrap.min.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "40",
+			"uri": "/assets/ace/css/ace.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "39",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"user_agent": "Mozilla/5.0 (PC; OpenHarmony 6.1; Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36  ArkWeb/6.1.0.134 HuaweiBrowser/6.11.2.300"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "38",
+			"uri": "/css/main.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "36",
+			"uri": "/querySalesFunctionRightByName.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "35",
+			"uri": "/js/com/i18n.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "33",
+			"uri": "/css/arco.css?v=20261202.9",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "32",
+			"uri": "/images/icon.png",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "31",
+			"uri": "/assets/ace/css/font-awesome-fa.min.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "31",
+			"uri": "/pageNoticeForSeenByType.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "31",
+			"uri": "/js/index.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "31",
+			"uri": "/assets/altogether/js/crypto.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"uri": "/js/com/utils.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"uri": "/assets/altogether/js/echarts.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"uri": "/assets/altogether/js/jquery.qrcode.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"uri": "/assets/ace/js/jquery.raty.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"uri": "/assets/altogether/js/fuelux/fuelux.spinner.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"uri": "/js/com/validator.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT user_agent, uri, count(1) as cnt FROM log WHERE split_part(x_forwarded_for, ',', 1) IN ('117.176.133.35','219.142.238.175') GROUP BY user_agent, uri ORDER BY cnt DESC LIMIT 40",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long"
+		],
+		"count": 40,
+		"cpuCores": 6,
+		"cpuSec": 1.597,
+		"elapsedMillisecond": 328,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"user_agent",
+			"uri",
+			"cnt"
+		],
+		"powerSql": false,
+		"processedBytes": 407078174,
+		"processedRows": 12621751,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

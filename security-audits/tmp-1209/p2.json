@@ -1,0 +1,838 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "22991",
+			"last_seen": "12-08 20:36",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "14956",
+			"last_seen": "12-08 23:51",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "222.90.59.174"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "14419",
+			"last_seen": "12-08 21:35",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "13026",
+			"last_seen": "12-08 22:07",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "11066",
+			"last_seen": "12-08 21:15",
+			"uri": "/queryConstant.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "9870",
+			"last_seen": "12-08 20:00",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "175.168.138.203"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "8663",
+			"last_seen": "12-08 20:58",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "27.18.244.107"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "7643",
+			"last_seen": "12-09 00:03",
+			"uri": "/issueUserToken.do",
+			"xff": "59.110.153.85"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "6789",
+			"last_seen": "12-08 21:47",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "43.224.73.64"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "5904",
+			"last_seen": "12-08 20:44",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "124.235.152.94"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "5256",
+			"last_seen": "12-08 20:53",
+			"uri": "/queryQuotationRtem.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "4654",
+			"last_seen": "12-08 21:30",
+			"uri": "/pageDecorationPictureByOrderId.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "4198",
+			"last_seen": "12-08 21:54",
+			"uri": "/queryConstant.do",
+			"xff": "43.224.73.64"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "4074",
+			"last_seen": "12-08 19:29",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "36.44.165.44"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "3968",
+			"last_seen": "12-08 22:07",
+			"uri": "/queryConstant.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "3822",
+			"last_seen": "12-08 22:50",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "27.19.27.211"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "3361",
+			"last_seen": "12-08 22:16",
+			"uri": "/queryPaymentType.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "3293",
+			"last_seen": "12-08 20:13",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.233.230.48"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "3071",
+			"last_seen": "12-08 21:55",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.140.22.114"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "3068",
+			"last_seen": "12-08 21:15",
+			"uri": "/queryUserPrefers.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2901",
+			"last_seen": "12-08 22:16",
+			"uri": "/queryDecorationAtttype.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2874",
+			"last_seen": "12-08 18:10",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "113.233.230.48"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2748",
+			"last_seen": "12-08 20:36",
+			"uri": "/pageQuotationItemForPrice.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2652",
+			"last_seen": "12-08 22:13",
+			"uri": "/checkModule.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2635",
+			"last_seen": "12-08 22:16",
+			"uri": "/queryConstructionNode.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2517",
+			"last_seen": "12-08 22:16",
+			"uri": "/queryDecorationBusitype.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2466",
+			"last_seen": "12-08 23:51",
+			"uri": "/queryQuotationRtem.do",
+			"xff": "222.90.59.174"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2370",
+			"last_seen": "12-08 22:16",
+			"uri": "/queryDecorationForCommonByOrderId.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2367",
+			"last_seen": "12-08 21:28",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "125.211.176.13"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2310",
+			"last_seen": "12-08 21:15",
+			"uri": "/pageNoticeForSeenByType.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2274",
+			"last_seen": "12-08 22:13",
+			"uri": "/queryDecorationFunctionRightByName.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2261",
+			"last_seen": "12-08 22:12",
+			"uri": "/queryVillageForNameByPinyin.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2253",
+			"last_seen": "12-08 20:35",
+			"uri": "/queryVillageForNameByPinyin.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2192",
+			"last_seen": "12-08 20:05",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "124.93.93.191"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2190",
+			"last_seen": "12-08 23:09",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "222.90.59.174"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2141",
+			"last_seen": "12-08 17:38",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "111.167.232.255"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2120",
+			"last_seen": "12-08 17:42",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "61.157.76.220"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2086",
+			"last_seen": "12-08 17:29",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "113.248.96.114"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2083",
+			"last_seen": "12-08 20:36",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.233.149.132"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2078",
+			"last_seen": "12-08 20:53",
+			"uri": "/queryWorkType.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "2031",
+			"last_seen": "12-08 20:38",
+			"uri": "/queryConstant.do",
+			"xff": "27.18.244.107"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1988",
+			"last_seen": "12-09 00:47",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "27.18.249.99"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1981",
+			"last_seen": "12-08 20:00",
+			"uri": "/queryConstant.do",
+			"xff": "175.168.138.203"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1927",
+			"last_seen": "12-08 20:37",
+			"uri": "/pageDecorationForDesignerManager.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1908",
+			"last_seen": "12-08 19:27",
+			"uri": "/updateQuotationFunctionAreaItem.do",
+			"xff": "27.18.244.107"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1831",
+			"last_seen": "12-09 01:00",
+			"uri": "/platform/updatePointAccountForOperatePoint.do",
+			"xff": "59.110.153.85"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1813",
+			"last_seen": "12-08 21:01",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "221.200.119.132"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1800",
+			"last_seen": "12-08 22:16",
+			"uri": "/querySystemConfigByKey.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1781",
+			"last_seen": "12-08 22:13",
+			"uri": "/queryCompany.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1727",
+			"last_seen": "12-08 22:47",
+			"uri": "/queryConstant.do",
+			"xff": "222.90.59.174"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1699",
+			"last_seen": "12-08 23:51",
+			"uri": "/pageQuotationItemForPrice.do",
+			"xff": "222.90.59.174"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1693",
+			"last_seen": "12-08 20:12",
+			"uri": "/queryVillageForNameByPinyin.do",
+			"xff": "113.140.22.94"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1686",
+			"last_seen": "12-08 17:46",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "36.63.20.118"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1671",
+			"last_seen": "12-08 20:44",
+			"uri": "/queryConstant.do",
+			"xff": "124.235.152.94"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1632",
+			"last_seen": "12-08 19:51",
+			"uri": "/pageDecorationPictureByOrderId.do",
+			"xff": "27.18.244.107"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1629",
+			"last_seen": "12-08 21:58",
+			"uri": "/queryConstant.do",
+			"xff": "113.140.22.114"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1616",
+			"last_seen": "12-08 22:12",
+			"uri": "/queryPaymentType.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1590",
+			"last_seen": "12-08 22:50",
+			"uri": "/queryConstant.do",
+			"xff": "27.19.27.211"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1554",
+			"last_seen": "12-08 20:34",
+			"uri": "/deleteQuotationFunctionAreaItem.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1535",
+			"last_seen": "12-08 20:22",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "111.167.232.255"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1443",
+			"last_seen": "12-08 20:48",
+			"uri": "/queryConstant.do",
+			"xff": "113.140.22.94"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1439",
+			"last_seen": "12-08 20:02",
+			"uri": "/queryVillageForNameByPinyin.do",
+			"xff": "27.19.27.211"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1386",
+			"last_seen": "12-08 20:49",
+			"uri": "/queryQuotationByOrderId.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1375",
+			"last_seen": "12-08 20:18",
+			"uri": "/pageDecorationPictureByOrderId.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1373",
+			"last_seen": "12-08 20:36",
+			"uri": "/pageSelectionItem.do",
+			"xff": "175.172.19.198"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1333",
+			"last_seen": "12-08 20:55",
+			"uri": "/queryConstant.do",
+			"xff": "222.90.59.148"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1315",
+			"last_seen": "12-08 21:34",
+			"uri": "//queryVode.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1308",
+			"last_seen": "12-08 18:03",
+			"uri": "/pageSalesDeliveryItem.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1297",
+			"last_seen": "12-08 20:02",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "111.167.229.91"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1295",
+			"last_seen": "12-08 20:33",
+			"uri": "/queryVillageForNameByPinyin.do",
+			"xff": "222.90.59.148"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1294",
+			"last_seen": "12-08 20:08",
+			"uri": "/querySupplierByPinyin.do",
+			"xff": "117.154.95.132"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1290",
+			"last_seen": "12-08 20:36",
+			"uri": "/queryQuotationBigCategory.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1287",
+			"last_seen": "12-08 15:40",
+			"uri": "/queryConstant.do",
+			"xff": "175.160.251.253"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1248",
+			"last_seen": "12-08 20:37",
+			"uri": "/queryApproverByType.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1220",
+			"last_seen": "12-08 20:39",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.248.218.218"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1212",
+			"last_seen": "12-08 20:14",
+			"uri": "/querySupplierByPinyin.do",
+			"xff": "1.80.113.203"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1196",
+			"last_seen": "12-08 09:11",
+			"uri": "/queryUserByPinyin.do",
+			"xff": "175.160.251.253"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1194",
+			"last_seen": "12-08 21:15",
+			"uri": "/countApprovalForSend.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1193",
+			"last_seen": "12-08 09:30",
+			"uri": "/querySupplierByPinyin.do",
+			"xff": "221.232.219.35"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1180",
+			"last_seen": "12-08 19:51",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.249.236.250"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1177",
+			"last_seen": "12-08 19:46",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.248.163.206"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1176",
+			"last_seen": "12-08 21:15",
+			"uri": "/queryCompanyByCid.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1174",
+			"last_seen": "12-08 21:15",
+			"uri": "/countApprovalForReceive.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1170",
+			"last_seen": "12-08 21:33",
+			"uri": "/queryQuotationForDefaultByOrderId.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1168",
+			"last_seen": "12-08 22:12",
+			"uri": "/queryDecorationAtttype.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1163",
+			"last_seen": "12-08 21:15",
+			"uri": "/queryEvent.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1161",
+			"last_seen": "12-08 20:09",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "113.140.22.94"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1156",
+			"last_seen": "12-08 21:15",
+			"uri": "/queryModuleForLink.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1154",
+			"last_seen": "12-08 21:15",
+			"uri": "/queryChartForLogin.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1146",
+			"last_seen": "12-08 20:36",
+			"uri": "/queryQuotationSmallCategory.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1144",
+			"last_seen": "12-08 18:24",
+			"uri": "/pageSalesDeliveryItemForSupplier.do",
+			"xff": "175.168.138.203"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1142",
+			"last_seen": "12-08 21:15",
+			"uri": "/countMessage.do",
+			"xff": "223.100.27.233"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1132",
+			"last_seen": "12-08 18:36",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "182.150.44.10"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1130",
+			"last_seen": "12-08 21:26",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "42.57.166.232"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1127",
+			"last_seen": "12-08 22:12",
+			"uri": "/queryDecorationBusitype.do",
+			"xff": "36.33.216.178"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1126",
+			"last_seen": "12-08 18:36",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "61.157.76.220"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1093",
+			"last_seen": "12-08 23:51",
+			"uri": "/pageDecorationPictureByOrderId.do",
+			"xff": "222.90.59.174"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1088",
+			"last_seen": "12-08 18:22",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "36.44.167.243"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1087",
+			"last_seen": "12-08 15:35",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"xff": "175.160.251.253"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "1079",
+			"last_seen": "12-08 20:39",
+			"uri": "/queryPaymentType.do",
+			"xff": "27.18.244.107"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT split_part(x_forwarded_for, ',', 1) AS xff, uri, count(1) AS cnt, date_format(max(__time__), '%m-%d %H:%i') AS last_seen FROM log WHERE method = 'POST' AND uri LIKE '%.do' AND coalesce(request_body, '') NOT LIKE '%authentication=%' AND split_part(x_forwarded_for, ',', 1) <> '' AND split_part(x_forwarded_for, ',', 1) NOT LIKE '172.16.%' GROUP BY xff, uri HAVING cnt >= 5 ORDER BY cnt DESC LIMIT 100",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long",
+			"varchar"
+		],
+		"count": 100,
+		"cpuCores": 6,
+		"cpuSec": 1.779,
+		"elapsedMillisecond": 495,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"xff",
+			"uri",
+			"cnt",
+			"last_seen"
+		],
+		"powerSql": false,
+		"processedBytes": 996587601,
+		"processedRows": 4323853,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

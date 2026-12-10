@@ -1,0 +1,35 @@
+{
+	"data": [],
+	"meta": {
+		"aggQuery": " SELECT uri, split_part(x_forwarded_for, ',', 1) as ip, count(1) as cnt FROM log WHERE uri LIKE '%phpmyadmin%' OR uri LIKE '%geoserver%' OR uri LIKE '%phpinfo%' OR uri LIKE '%wp-login%' OR uri LIKE '%\\.env%' GROUP BY uri, ip ORDER BY cnt DESC LIMIT 20",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long"
+		],
+		"count": 0,
+		"cpuCores": 6,
+		"cpuSec": 2.272,
+		"elapsedMillisecond": 335,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"uri",
+			"ip",
+			"cnt"
+		],
+		"powerSql": false,
+		"processedBytes": 424578908,
+		"processedRows": 12621751,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

@@ -1,0 +1,166 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "30454",
+			"ips": "285",
+			"mb": "98.53",
+			"uri": "/pageSales.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "22904",
+			"ips": "29",
+			"mb": "62.08",
+			"uri": "/pageWorkerSalary.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "14697",
+			"ips": "161",
+			"mb": "57.44",
+			"uri": "/pageSalesDeliveryItemForInstorer.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "13643",
+			"ips": "50",
+			"mb": "56.52",
+			"uri": "/pageSelectionItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "13779",
+			"ips": "320",
+			"mb": "52.04",
+			"uri": "/pageDecorationForDesigner.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "24820",
+			"ips": "185",
+			"mb": "50.04",
+			"uri": "/pageDecorationForCommon.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "10422",
+			"ips": "242",
+			"mb": "41.65",
+			"uri": "/pageSelectionItemForSupplier.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "70784",
+			"ips": "247",
+			"mb": "35.33",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "9488",
+			"ips": "98",
+			"mb": "34.92",
+			"uri": "/pageSalesDeliveryItemForSupplier.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "8415",
+			"ips": "42",
+			"mb": "32.57",
+			"uri": "/pageSalesForDompany.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "10023",
+			"ips": "189",
+			"mb": "32.09",
+			"uri": "/pageDecoration.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "8866",
+			"ips": "41",
+			"mb": "27.5",
+			"uri": "/pageSalesForAdvance.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "15466",
+			"ips": "95",
+			"mb": "24.27",
+			"uri": "/pageQuotationItemForPrice.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "8077",
+			"ips": "42",
+			"mb": "23.48",
+			"uri": "/pageSalesDeliveryItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "12737",
+			"ips": "72",
+			"mb": "23.31",
+			"uri": "/pageDecorationForDesignerManager.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "35063",
+			"ips": "719",
+			"mb": "23.12",
+			"uri": "/pageNoticeForSeenByType.do"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT uri, count(1) AS cnt, round(sum(body_bytes)/1048576.0, 2) AS mb, approx_distinct(split_part(x_forwarded_for, ',', 1)) AS ips FROM log WHERE uri LIKE '%page%.do' OR (uri LIKE '%.do' AND (uri LIKE '%export%' OR uri LIKE '%download%' OR uri LIKE '%out%')) GROUP BY uri HAVING mb > 20 ORDER BY mb DESC LIMIT 30",
+		"columnTypes": [
+			"varchar",
+			"long",
+			"double",
+			"long"
+		],
+		"count": 16,
+		"cpuCores": 6,
+		"cpuSec": 3.867,
+		"elapsedMillisecond": 470,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"uri",
+			"cnt",
+			"mb",
+			"ips"
+		],
+		"powerSql": false,
+		"processedBytes": 447049891,
+		"processedRows": 12027318,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}
