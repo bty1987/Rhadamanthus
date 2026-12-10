@@ -1,0 +1,54 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "15",
+			"max_rows": "1000",
+			"uri": "/pageGoods.do",
+			"xff": "36.63.20.118"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796662897",
+			"cnt": "808",
+			"max_rows": "1000",
+			"uri": "/pageGoods.do",
+			"xff": "43.224.73.64"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT split_part(x_forwarded_for, ',', 1) AS xff, uri, count(1) AS cnt, max(cast(regexp_extract(coalesce(request_body,''), 'rows=([0-9]+)', 1) AS bigint)) AS max_rows FROM log WHERE regexp_extract(coalesce(request_body,''), 'rows=([0-9]+)', 1) <> '' GROUP BY xff, uri HAVING max(cast(regexp_extract(coalesce(request_body,''), 'rows=([0-9]+)', 1) AS bigint)) > 500 ORDER BY max_rows DESC LIMIT 50",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long",
+			"long"
+		],
+		"count": 2,
+		"cpuCores": 5,
+		"cpuSec": 2.973,
+		"elapsedMillisecond": 1191,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"xff",
+			"uri",
+			"cnt",
+			"max_rows"
+		],
+		"powerSql": false,
+		"processedBytes": 741385175,
+		"processedRows": 12027318,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

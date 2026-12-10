@@ -1,0 +1,76 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5",
+			"ip": "43.224.73.64",
+			"mb": "0.03",
+			"rows_n": "1000",
+			"uri": "/pageGoods.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3",
+			"ip": "219.142.238.175",
+			"mb": "0.0",
+			"rows_n": "1000",
+			"uri": "/pageGoods.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3",
+			"ip": "36.63.20.118",
+			"mb": "0.02",
+			"rows_n": "1000",
+			"uri": "/pageGoods.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1",
+			"ip": "119.118.30.184",
+			"mb": "0.02",
+			"rows_n": "1000",
+			"uri": "/pageGoods.do"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT split_part(x_forwarded_for, ',', 1) as ip, uri, regexp_extract(request_body, 'rows=([0-9]+)', 1) as rows_n, count(1) as cnt, round(sum(body_bytes)/1048576.0,2) as mb FROM log WHERE regexp_extract(request_body, 'rows=([0-9]+)', 1) <> '' GROUP BY ip, uri, rows_n HAVING CAST(rows_n AS bigint) >= 500 ORDER BY CAST(rows_n AS bigint) DESC, cnt DESC LIMIT 60",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"varchar",
+			"long",
+			"double"
+		],
+		"count": 4,
+		"cpuCores": 6,
+		"cpuSec": 1.698,
+		"elapsedMillisecond": 303,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"ip",
+			"uri",
+			"rows_n",
+			"cnt",
+			"mb"
+		],
+		"powerSql": false,
+		"processedBytes": 653724221,
+		"processedRows": 12621751,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

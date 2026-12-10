@@ -1,0 +1,278 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "688",
+			"ips": "73",
+			"mb": "0.46",
+			"uri": "/requestLoginChallenge.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "28",
+			"ips": "1",
+			"mb": "0.01",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=e6d52a2eb448411280e4d7c8b04aba79&loginInfo.authentication=null&loginInfo.userId=FL-28228&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "14",
+			"ips": "1",
+			"mb": "0.01",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D81016cfc897742669654797878094642&loginInfo.authentication=T1-KxBP7oRVC3dKMqZRX4bMPWEhFRZWLpDMdwbV0saZoLw&loginInfo.userId=FL-31057&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "12",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D3e2dde5685e84118aa08a43406c5834d&loginInfo.authentication=T1-MgOlaDjZclgT8ZrTSWJzAHs6VRjolAfvU9B0uawls8U&loginInfo.userId=FL-08363&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "12",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D62fe3712b87a4a68bcd3bddbf08cd9de&loginInfo.authentication=T1-p7HOoFhWVx3E8FQCYG9i13fn-XOmk7TavDS_8LwCl0s&loginInfo.userId=FL-38767&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "10",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-00207&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "10",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-27109&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-22411&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-12844&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=8e1e4bab2056406db895fce8ea439e29&loginInfo.authentication=null&loginInfo.userId=FL-36987&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=a6b5bf9b231c4a44b0594dcc6d59ed02&loginInfo.authentication=null&loginInfo.userId=FL-21099&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D7d15b0f166cb46238b80ed1b53020350&loginInfo.authentication=T1-sSy2Y6rxP4tUBweGq_9NH2Rt_IqljuisUieTPZT-_Sk&loginInfo.userId=FL-55610&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253Df9d9694e52e448c9806221858cc4a227&loginInfo.authentication=T1-7xG82Ixok7NAF5rnwrE_kkv2e1vcTwf6J1UFyD0Sgiw&loginInfo.userId=FL-08363&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-46273&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=138e0ece51a5449c805d8ba1b8d5295a&loginInfo.authentication=null&loginInfo.userId=FL-31936&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8",
+			"ips": "2",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-36987&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "7",
+			"ips": "2",
+			"mb": "2.89",
+			"uri": "/downloadFile.do?downloadFilePath=group8/M00/09/43/wKgFd2oqmqqASclSAA2Zh23Li3I345.dwg&fileName=1796789610807.dwg"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "7",
+			"ips": "3",
+			"mb": "8.08",
+			"uri": "/downloadFile.do?downloadFilePath=group8/M00/33/AD/wKgFd2sXYpiATu8iAEstlvqwYlg078.dwg&fileName=1796809647777.dwg"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D14e6c3d888914ec7b11bbe45936d5123&loginInfo.authentication=T1-cR7ktJ8c63NnO-06NsfTBtJg7fbncTIhOO-_D3hpEzA&loginInfo.userId=FL-47997&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%25253A%25252F%25252Fwww.fanglin.vip%25252Fwx%25252Flogin%25253FloginFlag%25253Dcdccae1b6e024324bca3fcaa551984d4&loginInfo.authentication=T1-Yp0MmqXeWvYxdb50RUXJoROTYcr5oNoUvbckcvhPUm8&loginInfo.userId=FL-03679&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=a7123877f867427d85dd7735b1b5de7f&loginInfo.authentication=null&loginInfo.userId=FL-27630&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "2",
+			"mb": "8.07",
+			"uri": "/downloadFile.do?downloadFilePath=group7/M00/2A/E7/wKgFdWkl6cqAdMOjAD-YoAbXVTU185.dwg&fileName=1796808983887.dwg"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253Dcdccae1b6e024324bca3fcaa551984d4&loginInfo.authentication=T1-lHuqywV1lW0NnNVx--bveyJCF8pHscp-r0RAoXsQ0OI&loginInfo.userId=FL-03679&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-27630&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D21e736b9fdbb4aa2bbb253fd35bc43ec&loginInfo.authentication=T1-6jPjOcokYOtE3mHWIKmCOZMvznvn7XfWQg9tXO6kTxc&loginInfo.userId=FL-47997&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "2",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-32793&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D7a1a87f8955c4c988297c17427fb1f08&loginInfo.authentication=T1-ZhFs9mD8iiCNN_CLPsQ_Np8FLsvUHk3BNa55CWf-2iU&loginInfo.userId=FL-47997&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=&loginInfo.authentication=null&loginInfo.userId=FL-21099&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=d8d6c549a3a04682a734283158b3525e&loginInfo.authentication=null&loginInfo.userId=FL-34419&loginInfo.x=0&loginInfo.y=0"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"ips": "1",
+			"mb": "0.0",
+			"uri": "/communion/updateLoginInfoForAuthentication.do?loginInfo.loginFlag=http%253A%252F%252Fwww.fanglin.vip%252Fwx%252Flogin%253FloginFlag%253D2bbd6221bda241bfbba52dc3a52d47ed&loginInfo.authentication=T1-Jtyr41ysJyek9exMIn-wxXFTA5A6kvomFk6MLliObkg&loginInfo.userId=FL-03679&loginInfo.x=0&loginInfo.y=0"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT uri, count(1) as cnt, approx_distinct(split_part(x_forwarded_for, ',', 1)) as ips, round(sum(body_bytes)/1048576.0,2) as mb FROM log WHERE uri LIKE '%getOssStsToken%' OR uri LIKE '%requestLoginChallenge%' OR uri LIKE '%updateLoginInfoForAuthentication%' OR uri LIKE '%downloadFile%' OR uri LIKE '%.git%' OR uri LIKE '%actuator%' OR uri LIKE '%swagger%' OR uri LIKE '%api-docs%' OR uri LIKE '%nacos%' OR uri LIKE '%druid%' OR uri LIKE '%heapdump%' GROUP BY uri ORDER BY cnt DESC LIMIT 30",
+		"columnTypes": [
+			"varchar",
+			"long",
+			"long",
+			"double"
+		],
+		"count": 30,
+		"cpuCores": 6,
+		"cpuSec": 6.121,
+		"elapsedMillisecond": 920,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"uri",
+			"cnt",
+			"ips",
+			"mb"
+		],
+		"powerSql": false,
+		"processedBytes": 421391237,
+		"processedRows": 12621751,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

@@ -1,0 +1,36 @@
+-- 116号: sendSmsCode/verifySmsCode(oid 2318/2319) through 2→1 — 受限令牌发码被误拦修复
+--
+-- 用途:
+--   小程序免密登录(默认密码/pwdreset=1 账号)签发受限令牌后, 改密第一步 sendSmsCode.do 被 110022"请先修改密码"拦截,
+--   改密链走不通(发码是改密前置动作, 先有码才能免旧密改密)。
+--   根因: 两接口 operation 登记 through=2(COMMON 档, AccessInterceptor:233 无条件 checkRestricted);
+--   RESTRICTED_ALLOW 白名单虽含 sendSmsCode/verifySmsCode, 但生产实测仍 110022(2026-12-09 19:xx 用户实测),
+--   代码静态排查(拦截器三分支/SmsCodeAction/SmsCodeServiceImpl/pwdreset 全消费点)无法复现该结果。
+--   处置: 照 84号先例降档 — 发码/验码属弱认证族(方法体内有归属校验 checkUserAndPhone + 60s频控 110044 +
+--   日上限 + IP/用户失败限次 110003), 降 through=1(PASS) 后受限令牌放行(write=0 恒不拦, AccessInterceptor:165),
+--   无令牌时 queryUserId()=null → checkUserAndPhone 业务拒绝, 安全闭环不变。
+--
+-- 执行前置条件:
+--   1. SELECT 核对现值(须 through=2):
+--      SELECT oid, operation, through, write, status FROM communion.operation WHERE oid IN (2318, 2319);
+--   2. 无需停机, 改库即生效(拦截器每次请求实时读 operation); 与 jar 版本无关。
+--
+-- 回滚方式:
+--   UPDATE communion.operation SET through=2 WHERE oid IN (2318, 2319);
+--   (回滚后受限令牌发码恢复受拦, 受影响场景: 小程序免密登录账号改密前置发码)
+--
+-- 验证语句:
+--   1. SELECT oid, operation, through, write, status FROM communion.operation WHERE oid IN (2318, 2319);
+--      预期两行 through=1
+--   2. 业务验证: 小程序免密登录 → 调 sendSmsCode.do(带受限令牌) → 预期返回成功/验证码下发(手机收码),
+--      不再返回 110022; 无令牌裸调 → 预期业务拒绝(非 110022)
+--
+-- 备注:
+--   - verifySmsCode(2319) 同批降档: 验码与发码同族, 免受限令牌在两个白名单(RESTRICTED_ALLOW/SMS_PENDING_ALLOW)
+--     均已登记但生产行为与代码不符, 一并降档避免二次踩坑; 验码通过走 exchangeSmsVerified 换发新令牌, 与档位无关。
+--   - 幂等: 重复执行无副作用(SET 常量值)。
+--   - 若后续推进 operation 表 restrictedAllow 列方案(表驱动白名单, 12-09 待拍板), 本条可与其合并。
+
+-- ─────────────────────────── 变更段 ───────────────────────────
+
+UPDATE communion.operation SET through = 1 WHERE oid IN (2318, 2319) AND through = 2;

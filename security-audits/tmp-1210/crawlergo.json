@@ -1,0 +1,342 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "135",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:38:00.000",
+			"mb": "0.04",
+			"uri": "//queryLoginInfoByLoginFlag.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "92",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:38:00.000",
+			"mb": "0.01",
+			"uri": "//queryVode.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "52",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "6.56",
+			"uri": "/assets/altogether/js/jquery-2.0.3.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "50",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.11",
+			"uri": "/js/com/config.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "47",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.92",
+			"uri": "/assets/altogether/css/font-awesome.min.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "47",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.05",
+			"uri": "/js/com/server.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "46",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.16",
+			"uri": "/assets/altogether/js/crypto.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "45",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.3",
+			"uri": "/js/login.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "44",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:38:00.000",
+			"mb": "0.03",
+			"uri": "//securityCode.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "43",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.04",
+			"uri": "/js/com/api.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "43",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.11",
+			"uri": "/css/login.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "40",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:48.000",
+			"mb": "0.01",
+			"uri": "/doLogin.do",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "39",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:33.000",
+			"mb": "0.14",
+			"uri": "/js/i18n/field-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "39",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:33.000",
+			"mb": "0.08",
+			"uri": "/js/i18n/message-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "37",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:33.000",
+			"mb": "0.09",
+			"uri": "/js/i18n/page/common-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "37",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:33.000",
+			"mb": "0.12",
+			"uri": "/js/i18n/field2-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "36",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:33.000",
+			"mb": "0.4",
+			"uri": "/js/i18n/menu-cn.json",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "1.07",
+			"uri": "/assets/ace/js/bootstrap.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "30",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:59.000",
+			"mb": "0.01",
+			"uri": "/socialAuthCode.do?domain=https%3A%2F%2Fplatform-erp.fanglin.vip%2Fxlogin.html",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "26",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.18",
+			"uri": "/css/xlogin.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "25",
+			"fs": "2026-12-09 10:35:05.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.34",
+			"uri": "/js/xlogin.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "18",
+			"fs": "2026-12-09 10:36:17.000",
+			"ls": "2026-12-09 10:37:32.000",
+			"mb": "0.08",
+			"uri": "/js/com/i18n.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "17",
+			"fs": "2026-12-09 10:36:17.000",
+			"ls": "2026-12-09 10:37:32.000",
+			"mb": "0.59",
+			"uri": "/css/arco.css?v=20261202.9",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "16",
+			"fs": "2026-12-09 10:35:24.000",
+			"ls": "2026-12-09 10:37:05.000",
+			"mb": "0.01",
+			"uri": "/images/showcase.png",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "12",
+			"fs": "2026-12-09 10:35:20.000",
+			"ls": "2026-12-09 10:37:01.000",
+			"mb": "0.11",
+			"uri": "/?userId=&password=&nowCode=",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "9",
+			"fs": "2026-12-09 10:36:18.000",
+			"ls": "2026-12-09 10:37:32.000",
+			"mb": "0.05",
+			"uri": "/login.html?userId=crawlergo%40gmail.com&password=Crawlergo6.&nowCode=2018-01-01",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "7",
+			"fs": "2026-12-09 10:35:25.000",
+			"ls": "2026-12-09 10:37:15.000",
+			"mb": "0.05",
+			"uri": "/assets/ace/js/ace.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "7",
+			"fs": "2026-12-09 10:35:25.000",
+			"ls": "2026-12-09 10:37:05.000",
+			"mb": "0.08",
+			"uri": "/assets/altogether/js/pace.min.js",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"fs": "2026-12-09 10:36:59.000",
+			"ls": "2026-12-09 10:37:15.000",
+			"mb": "0.91",
+			"uri": "/assets/ace/css/ace.css",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6",
+			"fs": "2026-12-09 10:36:26.000",
+			"ls": "2026-12-09 10:37:56.000",
+			"mb": "0.05",
+			"uri": "/xlogin.html?userId=&password=&nowCode=",
+			"user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.0 Safari/537.36"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT uri, user_agent, count(1) as cnt, round(sum(body_bytes)/1048576.0,2) as mb, from_unixtime(min(__time__)) as fs, from_unixtime(max(__time__)) as ls FROM log WHERE x_forwarded_for LIKE '8.133.212.119%' OR x_forwarded_for LIKE '%, 8.133.212.119%' GROUP BY uri, user_agent ORDER BY cnt DESC LIMIT 30",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long",
+			"double",
+			"timestamp",
+			"timestamp"
+		],
+		"count": 30,
+		"cpuCores": 6,
+		"cpuSec": 0.718,
+		"elapsedMillisecond": 243,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"uri",
+			"user_agent",
+			"cnt",
+			"mb",
+			"fs",
+			"ls"
+		],
+		"powerSql": false,
+		"processedBytes": 406941859,
+		"processedRows": 12621751,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

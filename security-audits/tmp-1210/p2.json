@@ -1,0 +1,838 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "23387",
+			"ip": "223.100.27.233",
+			"mb": "20.95",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "16508",
+			"ip": "223.100.27.233",
+			"mb": "66.12",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "13916",
+			"ip": "223.100.27.233",
+			"mb": "4.06",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "11143",
+			"ip": "27.18.244.107",
+			"mb": "9.62",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "10779",
+			"ip": "36.33.216.178",
+			"mb": "3.15",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "10474",
+			"ip": "222.90.59.174",
+			"mb": "9.27",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8671",
+			"ip": "223.100.27.233",
+			"mb": "4.19",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8620",
+			"ip": "175.168.140.15",
+			"mb": "2.52",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8313",
+			"ip": "27.18.244.107",
+			"mb": "2.43",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "7401",
+			"ip": "36.33.216.178",
+			"mb": "27.94",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "7293",
+			"ip": "59.110.153.85",
+			"mb": "1.06",
+			"uri": "/issueUserToken.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6957",
+			"ip": "113.233.230.48",
+			"mb": "5.94",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6873",
+			"ip": "223.100.27.233",
+			"mb": "4.66",
+			"uri": "/queryPaymentType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6478",
+			"ip": "43.224.73.64",
+			"mb": "25.32",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6319",
+			"ip": "113.140.22.114",
+			"mb": "5.55",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6088",
+			"ip": "43.224.73.64",
+			"mb": "1.77",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5890",
+			"ip": "27.18.244.107",
+			"mb": "22.75",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5644",
+			"ip": "223.100.27.233",
+			"mb": "5.26",
+			"uri": "/queryQuotationRtem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5540",
+			"ip": "223.100.27.233",
+			"mb": "3.57",
+			"uri": "/queryDecorationAtttype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5278",
+			"ip": "223.100.27.233",
+			"mb": "3.09",
+			"uri": "/queryVillageForNameByPinyin.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5102",
+			"ip": "223.100.27.233",
+			"mb": "3.72",
+			"uri": "/checkModule.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5083",
+			"ip": "113.233.230.48",
+			"mb": "1.48",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5074",
+			"ip": "223.100.27.233",
+			"mb": "4.78",
+			"uri": "/queryDecorationBusitype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4802",
+			"ip": "175.168.140.15",
+			"mb": "17.84",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4760",
+			"ip": "223.100.27.233",
+			"mb": "4.77",
+			"uri": "/queryConstructionNode.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4721",
+			"ip": "61.157.76.220",
+			"mb": "4.09",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4589",
+			"ip": "223.100.27.233",
+			"mb": "8.91",
+			"uri": "/queryDecorationForCommonByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4549",
+			"ip": "36.33.216.178",
+			"mb": "2.29",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4511",
+			"ip": "175.172.19.198",
+			"mb": "18.23",
+			"uri": "/pageSelectionItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4503",
+			"ip": "113.140.22.114",
+			"mb": "17.48",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4385",
+			"ip": "119.118.30.184",
+			"mb": "1.28",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4305",
+			"ip": "113.140.22.114",
+			"mb": "2.06",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4298",
+			"ip": "223.100.27.233",
+			"mb": "1.02",
+			"uri": "/queryUserPrefers.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4109",
+			"ip": "27.19.27.211",
+			"mb": "1.2",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4085",
+			"ip": "27.18.244.107",
+			"mb": "1.85",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4012",
+			"ip": "223.100.27.233",
+			"mb": "10.28",
+			"uri": "/queryDecorationFunctionRightByName.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3979",
+			"ip": "223.100.27.233",
+			"mb": "3.04",
+			"uri": "/pageNoticeForSeenByType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3971",
+			"ip": "113.140.22.114",
+			"mb": "1.16",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3840",
+			"ip": "175.168.140.15",
+			"mb": "1.72",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3824",
+			"ip": "124.235.152.94",
+			"mb": "1.76",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3661",
+			"ip": "222.90.59.174",
+			"mb": "1.78",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3630",
+			"ip": "124.235.152.94",
+			"mb": "1.06",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3569",
+			"ip": "36.33.216.178",
+			"mb": "2.43",
+			"uri": "/queryPaymentType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3497",
+			"ip": "36.33.216.178",
+			"mb": "2.24",
+			"uri": "/queryVillageForNameByPinyin.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3488",
+			"ip": "111.167.229.91",
+			"mb": "3.08",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3477",
+			"ip": "27.18.244.107",
+			"mb": "2.09",
+			"uri": "/queryPaymentType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3461",
+			"ip": "221.200.119.132",
+			"mb": "2.72",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3364",
+			"ip": "223.100.27.233",
+			"mb": "14.27",
+			"uri": "/pageDecorationForCommon.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3352",
+			"ip": "223.100.27.233",
+			"mb": "3.37",
+			"uri": "/queryCompany.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3188",
+			"ip": "27.18.244.107",
+			"mb": "2.34",
+			"uri": "/queryVillageForNameByPinyin.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3110",
+			"ip": "27.19.27.211",
+			"mb": "11.54",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3014",
+			"ip": "223.100.27.233",
+			"mb": "1.07",
+			"uri": "/querySystemConfigByKey.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3000",
+			"ip": "222.90.59.174",
+			"mb": "11.75",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2956",
+			"ip": "223.100.27.233",
+			"mb": "14.28",
+			"uri": "/queryReceiptType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2938",
+			"ip": "223.100.27.233",
+			"mb": "4.61",
+			"uri": "/pageQuotationItemForPrice.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2898",
+			"ip": "175.168.140.15",
+			"mb": "2.01",
+			"uri": "/queryPaymentType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2851",
+			"ip": "113.140.22.114",
+			"mb": "1.91",
+			"uri": "/queryPaymentType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2833",
+			"ip": "221.200.119.132",
+			"mb": "1.54",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2755",
+			"ip": "113.233.230.48",
+			"mb": "10.29",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2737",
+			"ip": "175.168.140.15",
+			"mb": "1.6",
+			"uri": "/queryVillageForNameByPinyin.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2723",
+			"ip": "119.118.30.184",
+			"mb": "10.17",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2700",
+			"ip": "27.18.244.107",
+			"mb": "1.81",
+			"uri": "/queryDecorationAtttype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2698",
+			"ip": "36.33.216.178",
+			"mb": "1.71",
+			"uri": "/queryDecorationAtttype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2643",
+			"ip": "124.235.152.94",
+			"mb": "10.55",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2638",
+			"ip": "175.172.19.198",
+			"mb": "1.77",
+			"uri": "/updateSelectionItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2599",
+			"ip": "223.100.27.233",
+			"mb": "1.82",
+			"uri": "/queryQuotationForDefaultByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2583",
+			"ip": "36.33.216.178",
+			"mb": "2.49",
+			"uri": "/queryDecorationBusitype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2573",
+			"ip": "111.167.232.255",
+			"mb": "2.28",
+			"uri": "/updateQuotationFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2539",
+			"ip": "27.18.244.107",
+			"mb": "2.55",
+			"uri": "/queryDecorationBusitype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2524",
+			"ip": "222.90.58.73",
+			"mb": "9.43",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2520",
+			"ip": "221.200.119.132",
+			"mb": "10.62",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2475",
+			"ip": "223.100.27.233",
+			"mb": "4.33",
+			"uri": "/pageDecorationForDesignerManager.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2467",
+			"ip": "223.100.27.233",
+			"mb": "2.31",
+			"uri": "/queryUserByPinyin.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2431",
+			"ip": "222.90.59.174",
+			"mb": "2.18",
+			"uri": "/queryQuotationRtem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2416",
+			"ip": "39.152.17.27",
+			"mb": "13.55",
+			"uri": "/pageWorkerSalary.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2414",
+			"ip": "223.100.27.233",
+			"mb": "1.53",
+			"uri": "/queryCompanyByCid.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2394",
+			"ip": "125.71.213.95",
+			"mb": "1.95",
+			"uri": "/updateQuotetionFunctionAreaItem.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2392",
+			"ip": "113.140.22.94",
+			"mb": "8.91",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2370",
+			"ip": "222.90.59.174",
+			"mb": "0.69",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2326",
+			"ip": "223.100.27.233",
+			"mb": "1.11",
+			"uri": "/queryWorkType.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2314",
+			"ip": "222.90.58.73",
+			"mb": "1.22",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2293",
+			"ip": "119.118.30.184",
+			"mb": "7.88",
+			"uri": "/pageSalesForAdvance.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2277",
+			"ip": "36.33.216.178",
+			"mb": "1.69",
+			"uri": "/checkModule.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2270",
+			"ip": "36.33.216.178",
+			"mb": "4.57",
+			"uri": "/queryDecorationForCommonByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2269",
+			"ip": "113.140.22.114",
+			"mb": "1.49",
+			"uri": "/queryDecorationAtttype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2267",
+			"ip": "221.200.119.132",
+			"mb": "4.52",
+			"uri": "/queryDecorationForCommonByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2262",
+			"ip": "223.100.27.233",
+			"mb": "0.53",
+			"uri": "/communion/queryUserPrefers.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2251",
+			"ip": "113.140.22.114",
+			"mb": "1.38",
+			"uri": "/queryVillageForNameByPinyin.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2239",
+			"ip": "43.224.73.64",
+			"mb": "1.09",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2219",
+			"ip": "122.159.227.175",
+			"mb": "0.65",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2202",
+			"ip": "27.18.244.107",
+			"mb": "4.36",
+			"uri": "/queryDecorationForCommonByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2194",
+			"ip": "111.167.229.91",
+			"mb": "8.52",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2110",
+			"ip": "175.168.140.15",
+			"mb": "1.3",
+			"uri": "/queryDecorationAtttype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2096",
+			"ip": "113.140.22.114",
+			"mb": "1.57",
+			"uri": "/queryDecorationBusitype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2096",
+			"ip": "43.224.73.64",
+			"mb": "1.54",
+			"uri": "/checkModule.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2092",
+			"ip": "27.18.249.99",
+			"mb": "0.61",
+			"uri": "//queryLoginInfoByLoginFlag.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2068",
+			"ip": "175.168.140.15",
+			"mb": "2.02",
+			"uri": "/queryDecorationBusitype.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2045",
+			"ip": "175.172.19.198",
+			"mb": "9.23",
+			"uri": "/queryConstant.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2038",
+			"ip": "222.90.57.2",
+			"mb": "0.94",
+			"uri": "/pageDecorationPictureByOrderId.do"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2028",
+			"ip": "27.18.244.107",
+			"mb": "1.51",
+			"uri": "/checkModule.do"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT split_part(x_forwarded_for, ',', 1) as ip, uri, count(1) as cnt, round(sum(body_bytes)/1048576.0,2) as mb FROM log WHERE method='POST' AND uri LIKE '%.do' AND request_body NOT LIKE '%authentication=%' GROUP BY ip, uri HAVING count(1) >= 5 ORDER BY cnt DESC LIMIT 100",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long",
+			"double"
+		],
+		"count": 100,
+		"cpuCores": 5,
+		"cpuSec": 1.636,
+		"elapsedMillisecond": 1061,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"ip",
+			"uri",
+			"cnt",
+			"mb"
+		],
+		"powerSql": false,
+		"processedBytes": 850332221,
+		"processedRows": 4505297,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

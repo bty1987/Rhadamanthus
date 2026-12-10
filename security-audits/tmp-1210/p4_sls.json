@@ -1,0 +1,316 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "123",
+			"ip": "36.33.216.178",
+			"uid": "ahflweierhansen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "95",
+			"ip": "175.147.95.98",
+			"uid": "asalzhenglinchugui"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "84",
+			"ip": "175.168.140.15",
+			"uid": "yjdifannilamen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "82",
+			"ip": "119.118.30.184",
+			"uid": "syflxinwanshishicai"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "79",
+			"ip": "36.44.176.180",
+			"uid": "wyfloufulaimenchuang"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "73",
+			"ip": "112.39.100.20",
+			"uid": "eloupudiaoding"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "68",
+			"ip": "124.92.44.148",
+			"uid": "eljiumuweiyu"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "64",
+			"ip": "124.235.152.94",
+			"uid": "ccalzhenglinzhengjiadingzhi01"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "63",
+			"ip": "223.104.208.98",
+			"uid": "18909236962"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "59",
+			"ip": "175.168.140.15",
+			"uid": "yjjiumuweiyu"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "56",
+			"ip": "113.132.94.57",
+			"uid": "xafloupaichugui"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "54",
+			"ip": "58.213.49.167",
+			"uid": "njflhongbaoshiruanzhuang"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "52",
+			"ip": "36.33.27.167",
+			"uid": "ahflximenzikaiguan"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "51",
+			"ip": "39.152.17.27",
+			"uid": "linyuqi"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "50",
+			"ip": "113.57.52.234",
+			"uid": "hkflzhanzhitianhuamumen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "50",
+			"ip": "223.104.208.98",
+			"uid": "xafldongzhikongtiao"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "48",
+			"ip": "36.63.20.118",
+			"uid": "aqflzhibang"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "47",
+			"ip": "114.222.66.197",
+			"uid": "njflmengtianmumen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "47",
+			"ip": "223.100.27.233",
+			"uid": "syhuaxi"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "46",
+			"ip": "223.100.27.233",
+			"uid": "lnflshengxiangdiban"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "46",
+			"ip": "113.201.75.86",
+			"uid": "wyflanxianghejinmen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "46",
+			"ip": "36.44.166.82",
+			"uid": "wyflfashilondiaoding"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "44",
+			"ip": "175.168.140.15",
+			"uid": "yjmengnalishacizhuan"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "44",
+			"ip": "113.225.186.188",
+			"uid": "eljianpaiweiyu"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "42",
+			"ip": "113.9.105.115",
+			"uid": "hebflmengtianmuzuo"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "42",
+			"ip": "113.248.225.33",
+			"uid": "15823961442"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "41",
+			"ip": "111.18.4.113",
+			"uid": "18991829541"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "41",
+			"ip": "43.224.73.64",
+			"uid": "bjfljinyitao"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "40",
+			"ip": "36.44.176.180",
+			"uid": "18092313279"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "38",
+			"ip": "175.168.140.15",
+			"uid": "syelaopudiaodeng"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "35",
+			"ip": "36.44.176.180",
+			"uid": "wyfljiumuweiyu"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "35",
+			"ip": "122.159.13.20",
+			"uid": "hebalzhenglinmumen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "34",
+			"ip": "117.154.94.89",
+			"uid": "whflnuobeier"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "34",
+			"ip": "219.145.37.91",
+			"uid": "xaflanxianghejinmen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "34",
+			"ip": "175.168.140.15",
+			"uid": "yjdingfengjiameidiaoding"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "33",
+			"ip": "113.233.230.48",
+			"uid": "ELyundingmenchuang"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "33",
+			"ip": "119.118.30.184",
+			"uid": "flzyxilinmenruanti"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "33",
+			"ip": "113.9.105.240",
+			"uid": "hebalzhenglinmumen"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "33",
+			"ip": "175.168.140.15",
+			"uid": "yjzhenglin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "32",
+			"ip": "8.133.212.119",
+			"uid": "crawlergo%40gmail.com"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT split_part(x_forwarded_for, ',', 1) as ip, regexp_extract(request_body, 'userId=([^&]*)', 1) as uid, count(1) as cnt FROM log WHERE uri='/doLogin.do' GROUP BY ip, uid ORDER BY cnt DESC LIMIT 40",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long"
+		],
+		"count": 40,
+		"cpuCores": 5,
+		"cpuSec": 0.078,
+		"elapsedMillisecond": 102,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"ip",
+			"uid",
+			"cnt"
+		],
+		"powerSql": false,
+		"processedBytes": 1289748,
+		"processedRows": 6340,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

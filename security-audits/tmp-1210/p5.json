@@ -1,0 +1,518 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "13916",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "223.100.27.233",
+			"mb": "4.06"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "10779",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "36.33.216.178",
+			"mb": "3.15"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8620",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "175.168.140.15",
+			"mb": "2.52"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "8313",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "27.18.244.107",
+			"mb": "2.43"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "6088",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "43.224.73.64",
+			"mb": "1.77"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "5083",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.233.230.48",
+			"mb": "1.48"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4385",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "119.118.30.184",
+			"mb": "1.28"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "4109",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "27.19.27.211",
+			"mb": "1.2"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3971",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.140.22.114",
+			"mb": "1.16"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "3630",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "124.235.152.94",
+			"mb": "1.06"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2370",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "222.90.59.174",
+			"mb": "0.69"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2219",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "122.159.227.175",
+			"mb": "0.65"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "2092",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "27.18.249.99",
+			"mb": "0.61"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1834",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "61.157.76.220",
+			"mb": "0.54"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1832",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.140.22.94",
+			"mb": "0.53"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1806",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "36.63.20.118",
+			"mb": "0.53"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1801",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "124.93.93.191",
+			"mb": "0.53"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1701",
+			"ep": "changeAuthCode.do",
+			"ip": "223.100.27.233",
+			"mb": "0.37"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1694",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "182.150.44.10",
+			"mb": "0.5"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1682",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "221.200.119.132",
+			"mb": "0.49"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1586",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "60.16.230.57",
+			"mb": "0.46"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1428",
+			"ep": "queryVode.do",
+			"ip": "223.100.27.233",
+			"mb": "0.21"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1374",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "125.71.213.95",
+			"mb": "0.4"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1372",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "36.33.27.167",
+			"mb": "0.4"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1331",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.248.111.212",
+			"mb": "0.39"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1221",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "222.90.57.2",
+			"mb": "0.36"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1204",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "180.109.164.24",
+			"mb": "0.35"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1194",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "42.57.166.232",
+			"mb": "0.35"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1170",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "36.44.166.82",
+			"mb": "0.34"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1143",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "222.90.58.73",
+			"mb": "0.33"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1124",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.251.75.216",
+			"mb": "0.33"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1118",
+			"ep": "queryVode.do",
+			"ip": "36.33.216.178",
+			"mb": "0.16"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "1023",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.248.105.120",
+			"mb": "0.3"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "956",
+			"ep": "changeAuthCode.do",
+			"ip": "175.160.240.66",
+			"mb": "0.21"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "938",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "125.70.226.110",
+			"mb": "0.27"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "861",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "114.221.194.220",
+			"mb": "0.25"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "853",
+			"ep": "queryVode.do",
+			"ip": "175.168.140.15",
+			"mb": "0.12"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "792",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "122.159.13.20",
+			"mb": "0.23"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "790",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "111.167.210.85",
+			"mb": "0.23"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "755",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "111.167.232.255",
+			"mb": "0.22"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "740",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "111.167.229.91",
+			"mb": "0.22"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "740",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "39.152.17.27",
+			"mb": "0.22"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "731",
+			"ep": "queryVode.do",
+			"ip": "43.224.73.64",
+			"mb": "0.11"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "717",
+			"ep": "null",
+			"ip": "223.100.27.233",
+			"mb": "261.84"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "707",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "42.84.158.76",
+			"mb": "0.21"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "686",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "222.168.53.46",
+			"mb": "0.2"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "682",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "223.101.17.155",
+			"mb": "0.2"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "671",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "114.221.197.224",
+			"mb": "0.2"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "667",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.226.36.133",
+			"mb": "0.2"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "661",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "175.172.19.198",
+			"mb": "0.19"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "660",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "61.137.217.99",
+			"mb": "0.19"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "646",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "122.191.195.174",
+			"mb": "0.19"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "624",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "36.44.167.243",
+			"mb": "0.18"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "608",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.128.25.73",
+			"mb": "0.18"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "608",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "36.44.181.87",
+			"mb": "0.18"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "592",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "111.167.233.204",
+			"mb": "0.17"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "590",
+			"ep": "queryVode.do",
+			"ip": "27.18.244.107",
+			"mb": "0.09"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "535",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "111.167.232.206",
+			"mb": "0.16"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "525",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.9.105.115",
+			"mb": "0.15"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796749270",
+			"cnt": "521",
+			"ep": "queryLoginInfoByLoginFlag.do",
+			"ip": "113.251.81.136",
+			"mb": "0.15"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT regexp_extract(uri, '/([a-zA-Z]+\\.do|[a-zA-Z]+)$', 1) as ep, split_part(x_forwarded_for, ',', 1) as ip, count(1) as cnt, round(sum(body_bytes)/1048576.0,2) as mb FROM log WHERE (uri LIKE '%downloadFile%' OR uri LIKE '%getOssStsToken%' OR uri LIKE '%queryVode%' OR uri LIKE '%requestLoginChallenge%' OR uri LIKE '%AuthCode%' OR uri LIKE '%updateLoginInfoForAuthentication%' OR uri LIKE '%queryLoginInfoByLoginFlag%') GROUP BY ep, ip ORDER BY cnt DESC LIMIT 60",
+		"columnTypes": [
+			"varchar",
+			"varchar",
+			"long",
+			"double"
+		],
+		"count": 60,
+		"cpuCores": 6,
+		"cpuSec": 4.056,
+		"elapsedMillisecond": 762,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"ep",
+			"ip",
+			"cnt",
+			"mb"
+		],
+		"powerSql": false,
+		"processedBytes": 432621486,
+		"processedRows": 12621751,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}
