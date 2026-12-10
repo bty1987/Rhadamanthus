@@ -1,0 +1,1438 @@
+{
+	"data": [
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "21135",
+			"ep": "showImg"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "11214",
+			"ep": "queryVillageForNameByPinyin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "9532",
+			"ep": "queryConstant"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "8779",
+			"ep": "queryMemberByPhone"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7910",
+			"ep": "queryAoodsByAtid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7706",
+			"ep": "makeSession"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7692",
+			"ep": "queryPuser"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7477",
+			"ep": "requestDDConfig"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6810",
+			"ep": "queryDDUserInfo"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6596",
+			"ep": "queryConstructionScheduleByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6582",
+			"ep": "queryQuotationForDefaultByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6295",
+			"ep": "queryDecorationForCommonByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5821",
+			"ep": "queryUserByPinyin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5710",
+			"ep": "queryCusDecoration"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5634",
+			"ep": "saveWXOpenUnion"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5200",
+			"ep": "makeNormtion"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5191",
+			"ep": "queryExtensionByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5156",
+			"ep": "queryCusDecorationByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5057",
+			"ep": "queryConstructionInfoByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4609",
+			"ep": "queryAccessoriesTypeByWtid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4590",
+			"ep": "pageConstructionForSupervision"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4109",
+			"ep": "queryAccessoriesByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "3498",
+			"ep": "queryUserInfoByUserId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "3276",
+			"ep": "queryCusPaymentConfig"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2664",
+			"ep": "communion"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2562",
+			"ep": "pageCustomerNotice"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2464",
+			"ep": "checkAccessoriesItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2010",
+			"ep": "updateLoginInfoForAuthentication"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1980",
+			"ep": "queryCusSalesPayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1972",
+			"ep": "queryCusDecorationUser"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1947",
+			"ep": "loginByWeChatCode"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1873",
+			"ep": "queryCusDecorationPayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1849",
+			"ep": "queryModuleForLogin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1842",
+			"ep": "queryEcase"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1826",
+			"ep": "queryDroup"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1747",
+			"ep": "addAccessories"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1684",
+			"ep": "queryDecorationBusitype"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1625",
+			"ep": "queryAddReduceByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1448",
+			"ep": "queryCusDecorationPaymentForContract"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1446",
+			"ep": "queryCusAdvance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1441",
+			"ep": "queryCusServicePayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1307",
+			"ep": "queryProcess"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1153",
+			"ep": "querySelectionItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1093",
+			"ep": "queryInventoryDrawing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1091",
+			"ep": "queryOccessoriesItemByOid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "958",
+			"ep": "pageCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "920",
+			"ep": "queryOccessoriesCost"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "916",
+			"ep": "queryOccessoriesByOid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "897",
+			"ep": "queryUserForSelfByUserId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "888",
+			"ep": "queryCompanyByCid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "888",
+			"ep": "addPuser"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "887",
+			"ep": "queryConstructerByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "887",
+			"ep": "queryConstructionDrawingByCid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "830",
+			"ep": "queryPaytran"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "789",
+			"ep": "queryCustomerUserRule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "778",
+			"ep": "updatePointAccountForOperatePoint"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "765",
+			"ep": "queryDecorationByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "727",
+			"ep": "queryDecorationBelong"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "688",
+			"ep": "queryBrandByBid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "688",
+			"ep": "queryProcessItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "686",
+			"ep": "queryProcessByPid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "662",
+			"ep": "queryCusDecorationPicture"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "659",
+			"ep": "queryDecorationContract"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "614",
+			"ep": "queryCusDecorationHolonomy"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "597",
+			"ep": "uploadImg"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "583",
+			"ep": "queryOccessoriesByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "557",
+			"ep": "queryQuotationFunctionAreaByQuotationId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "544",
+			"ep": "queryCusConstructionDrawing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "535",
+			"ep": "querySelectionItemByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "514",
+			"ep": "addInventoryDrawing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "498",
+			"ep": "queryPhoneInfo"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "492",
+			"ep": "queryWorkerSalary"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "478",
+			"ep": "pageCustomerSource"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "462",
+			"ep": "submitApprovalForDing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "460",
+			"ep": "queryWorkType"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "432",
+			"ep": "queryAccessoriesItemByAid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "418",
+			"ep": "queryVillageByVid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "414",
+			"ep": "queryVillageRule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "406",
+			"ep": "queryManifestByAid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "403",
+			"ep": "queryManifestItemByMid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "388",
+			"ep": "querySalesPaymentByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "379",
+			"ep": "queryCusPaymentPlatform"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "377",
+			"ep": "queryDecorationPaymentByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "376",
+			"ep": "queryPaymentByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "375",
+			"ep": "queryDecorationPaymentByDpid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "369",
+			"ep": "amountOccessoriesItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "368",
+			"ep": "configCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "366",
+			"ep": "querySalesItemBySid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "366",
+			"ep": "queryCusTalking"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "364",
+			"ep": "querySalesBySid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "344",
+			"ep": "existHouse"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "340",
+			"ep": "queryAdvancePaymentByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "332",
+			"ep": "readCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "323",
+			"ep": "queryConstructionNode"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "311",
+			"ep": "queryCusConstructionSchedule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "309",
+			"ep": "queryCusConstruction"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "308",
+			"ep": "finishSelectionItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "308",
+			"ep": "queryCusConstructer"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "307",
+			"ep": "queryDepartment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "278",
+			"ep": "querySystemConfigByKey"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "269",
+			"ep": "queryVode"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "264",
+			"ep": "querySalesActivityItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "259",
+			"ep": "verifyCode"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "241",
+			"ep": "queryDecorationActivityByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "235",
+			"ep": "queryCustomerSource"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "235",
+			"ep": "addConstructionDrawings"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "234",
+			"ep": "queryCustomerUserRuleByPinyin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "231",
+			"ep": "beginConstructionSchedule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "228",
+			"ep": "querySalaryDrawing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "221",
+			"ep": "addSelectionItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "215",
+			"ep": "existCustomer"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "209",
+			"ep": "wxpay"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "203",
+			"ep": "queryCustomerDeptRuleByDid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "200",
+			"ep": "approveCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "195",
+			"ep": "queryCustomerChanceByCcid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "190",
+			"ep": "affirmSales"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "179",
+			"ep": "queryOccessoriesCharge"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "173",
+			"ep": "queryApproverByType"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "170",
+			"ep": "deliveOccessories"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "170",
+			"ep": "addWorkerSalary"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "166",
+			"ep": "queryAcceptance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "165",
+			"ep": "pageCustomerOrigin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "162",
+			"ep": "queryAoods"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "160",
+			"ep": "pageConstruction"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "157",
+			"ep": "querySelectionByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "148",
+			"ep": "queryDecorationActivityItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "148",
+			"ep": "amountSalesActivityForActivity"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "148",
+			"ep": "addOccessories"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "145",
+			"ep": "queryConstructionNodeByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "143",
+			"ep": "querySalesRefundsByRid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "142",
+			"ep": "queryCustomerForPhone"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "139",
+			"ep": "querySalesRefundsItemByRid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "135",
+			"ep": "queryPaymentByPid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "135",
+			"ep": "querySoodsItemBySid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "129",
+			"ep": "queryDataDrawing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "129",
+			"ep": "querySurveyTemplateByStid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "127",
+			"ep": "finishConstructionSchedule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "107",
+			"ep": "addCustomerSource"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "106",
+			"ep": "checkSales"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "106",
+			"ep": "queryCustomerDeptRuleByDbid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "104",
+			"ep": "queryCustomerCompanyRule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "99",
+			"ep": "querySalesPaymentBySpid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "97",
+			"ep": "querySelectionByQid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "96",
+			"ep": "pageDecorationForGeneral"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "96",
+			"ep": "queryDecorationPaymentForNotInitByDrId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "95",
+			"ep": "queryDecoraionReceiptByDrId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "95",
+			"ep": "confirmDecorationInfo"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "94",
+			"ep": "affirmSalesRefunds"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "90",
+			"ep": "receiveOccessories"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "89",
+			"ep": "querySalesPaymentForNotInitBySrid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "83",
+			"ep": "issueCustomerSource"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "80",
+			"ep": "queryDAccessTokenForNew"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "75",
+			"ep": "amountNormoodItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "70",
+			"ep": "requestAuthCode"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "70",
+			"ep": "queryExtensionItemByEid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "70",
+			"ep": "addCustomerProfile"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "65",
+			"ep": "confirmCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "62",
+			"ep": "changeCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "62",
+			"ep": "queryDecorationAtttype"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "60",
+			"ep": "cancelAccessories"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "58",
+			"ep": "sendSmsCodeForLogin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "56",
+			"ep": "collateSelectionItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "56",
+			"ep": "checkCustomerProtectRule"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "49",
+			"ep": "queryPaymentByPaymentId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "47",
+			"ep": "queryDepartmentByDid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "45",
+			"ep": "signateCustomer"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "44",
+			"ep": "addConstructer"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "43",
+			"ep": "submitApprovalForCustomerSource"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "42",
+			"ep": "queryUserByUserId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "38",
+			"ep": "bindingCusDecoration"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "37",
+			"ep": "queryAdvancePaymentByCustomerId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "34",
+			"ep": "addSalaryDrawing"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "31",
+			"ep": "queryAddReduceItemByAddReduceId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "31",
+			"ep": "deleteWorkerSalary"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "30",
+			"ep": "queryDecorationPictureByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "30",
+			"ep": "queryAoodsChargeByAid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "27",
+			"ep": "queryQuotationRtem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "27",
+			"ep": "issueCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "26",
+			"ep": "refundSelectionItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "25",
+			"ep": "doLogin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "23",
+			"ep": "sendSelection"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "23",
+			"ep": "redirectDecorationContract"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "20",
+			"ep": "alipay"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "19",
+			"ep": "updateCustomerUserRuleForStatus"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "19",
+			"ep": "pageDecorationForDesigner"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "19",
+			"ep": "queryCustomerChance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "17",
+			"ep": "loginBySmsCode"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "15",
+			"ep": "updateAccessoriesForAssign"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "13",
+			"ep": "makeMemberOrder"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "13",
+			"ep": "pageApprovalForReceive"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "12",
+			"ep": "deleteSelectionItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "11",
+			"ep": "pageProxyPayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "11",
+			"ep": "addPayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "10",
+			"ep": "queryNormriceItemByType"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "10",
+			"ep": "queryNormadd"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "10",
+			"ep": "queryCategory"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "9",
+			"ep": "pageApprovalForSend"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "9",
+			"ep": "deleteOccessories"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "8",
+			"ep": "queryConstructionNodeByCnid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "8",
+			"ep": "pageSalesByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7",
+			"ep": "queryCustomerProfileByCpid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7",
+			"ep": "addFeedback"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "7",
+			"ep": "makeCustomerProfile"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6",
+			"ep": "addCustomerOrigin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6",
+			"ep": "bindCustomerOrigin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "6",
+			"ep": "queryCustomerProfileByCsid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "5",
+			"ep": "affirmSalesActivityItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4",
+			"ep": "affirmSelection"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4",
+			"ep": "approveCustomerOrigin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4",
+			"ep": "sendDecorationPayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "4",
+			"ep": "confirmCustomerOrigin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "3",
+			"ep": "submitApprovalForCustomerOriginTDecoration"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "3",
+			"ep": "queryQuotationPicture"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "3",
+			"ep": "affirmDecorationActivityItem"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "3",
+			"ep": "deletePuser"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2",
+			"ep": "approveApproval"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2",
+			"ep": "pageDecorationForCustomer"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2",
+			"ep": "updateCustomerSource"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2",
+			"ep": "pageMaterialByOrderId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2",
+			"ep": "queryApprovalByAId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "2",
+			"ep": "affirmAddReduce"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "pageVpayment"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "querySurveyBySid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "addOccessoriesCost"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "null"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "queryHouseByNoAHnum"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "queryAccessoriesByAid"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "queryQeasureFunctionAreaByQmfaId"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "deleteConstructer"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "pageVticketForBelonger"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "cancelCustomerOrigin"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "pageCustomerOriginForAdvance"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "queryCustomerRecord"
+		},
+		{
+			"__source__": "",
+			"__time__": "1796835670",
+			"c": "1",
+			"ep": "checkDecoration"
+		}
+	],
+	"meta": {
+		"aggQuery": " SELECT regexp_extract(request_uri, '/([a-zA-Z]+)\\.do', 1) AS ep, count(1) AS c FROM log WHERE request_uri LIKE '%.do%' GROUP BY ep ORDER BY c DESC LIMIT 500",
+		"columnTypes": [
+			"varchar",
+			"long"
+		],
+		"count": 234,
+		"cpuCores": 3,
+		"cpuSec": 0.364,
+		"elapsedMillisecond": 104,
+		"hasSQL": true,
+		"isAccurate": true,
+		"keys": [
+			"ep",
+			"c"
+		],
+		"powerSql": false,
+		"processedBytes": 39143342,
+		"processedRows": 513000,
+		"progress": "Complete",
+		"telementryType": "logging",
+		"telemetryType": "logging",
+		"terms": [
+			{
+				"key": "",
+				"term": "*"
+			}
+		],
+		"whereQuery": "* "
+	}
+}

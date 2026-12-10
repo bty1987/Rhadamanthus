@@ -1,0 +1,12 @@
+import pymysql
+c = pymysql.connect(host='rr-2zeu742hyrc68mn5o.mysql.rds.aliyuncs.com', port=3306, user='fanglin1918', password='Fanglin1918!', connect_timeout=20, read_timeout=120, autocommit=True, charset='utf8mb4')
+cur = c.cursor()
+cur.execute("SELECT COUNT(*) FROM communion.operation WHERE through=0")
+print('THROUGH0_NOW:', cur.fetchone())
+cur.execute("SELECT COUNT(*) FROM communion.operation WHERE through=2")
+print('THROUGH2_NOW:', cur.fetchone())
+cur.execute("SELECT COUNT(*) FROM communion.operation WHERE through=0 AND name LIKE 'page%'")
+print('T0_PAGE:', cur.fetchone())
+cur.execute("SELECT COUNT(*) FROM communion.operation WHERE through=0 AND name LIKE 'query%'")
+print('T0_QUERY:', cur.fetchone())
+c.close()

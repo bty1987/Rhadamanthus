@@ -27,6 +27,15 @@
 --   NERP 同步:   syncVillageData
 --   集成接口防御性兜底(through=2 本不命中, 防误改): syncAoods, syncStorehouse, syncStorehouseStock,
 --                syncSupplier, syncInstorer
+--   登录前/无凭证调用面(2026-12-10 实勘补充, AuthResolver 取值=Header(X-Auth-Token)→parameter(authentication)
+--   →Cookie→attribute, 以下接口的调用方在该顺序下取不到凭证, 降 through=2 必断链):
+--                queryLoginInfoByLoginFlag(PC 全员心跳, ~1.4万次/天空 auth 调用, 长期正解=前端带凭证后降2),
+--                updateLoginInfoForAuthentication(免登换票: redirect.html 把 T1 票放 loginInfo.authentication
+--                参数名, getParameter("authentication") 取不到 → 降2拦死免登入口),
+--                socialAuthCode, QRCode(扫码登录链, 登录前调用),
+--                queryDDUserInfo, requestDDConfig(钉钉 JSAPI 免登链, Ding 仓调用, 无 ERP 凭证),
+--                syncUser, syncDepartment, syncDuty(NERP 同步三兄弟, 与 syncVillageData 同族, 原白名单漏列),
+--                redirectDecorationContract, signateCustomer(合同/签约微信短信外链, 无会话)
 --
 -- 前置条件: 无(纯 UPDATE, 即时生效无需重启; AccessInterceptor 每请求实时读 operation)
 -- 幂等性:   天然幂等(重复执行第二遍 0 行)
@@ -51,7 +60,10 @@ WHERE through = 1
     'callback', 'callbackSwiftpass', 'callbackPostar', 'dingcallback', 'dingTalkCallback', 'esignAuthCallback', 'phoneCallback', 'divisionCallback',
     'queryServer', 'checkMacontrol', 'checkLicense',
     'syncVillageData',
-    'syncAoods', 'syncStorehouse', 'syncStorehouseStock', 'syncSupplier', 'syncInstorer'
+    'syncAoods', 'syncStorehouse', 'syncStorehouseStock', 'syncSupplier', 'syncInstorer',
+    'queryLoginInfoByLoginFlag', 'updateLoginInfoForAuthentication', 'socialAuthCode', 'QRCode',
+    'queryDDUserInfo', 'requestDDConfig', 'syncUser', 'syncDepartment', 'syncDuty',
+    'redirectDecorationContract', 'signateCustomer'
   );
 
 -- ---------- 段3: 回滚(仅需要时执行; 按备份行精确恢复 through=1) ----------
@@ -64,10 +76,13 @@ WHERE through = 1
 -- SELECT oid, operation FROM communion.operation WHERE through = 1
 --   AND operation NOT IN ('doLogin','logout','ping','current','verifyCode','queryVode','wmCode',
 --     'phoneAuthCode','sendSmsCode','verifySmsCode','sendSmsCodeForLogin','exchangeAuthCode','requestAuthCode',
---     'issueServiceToken','loginByWeChatCode','loginBySmsCode','makeSession','makeWeChatAppSession','callback',
---     'callbackSwiftpass','callbackPostar','dingcallback','dingTalkCallback','esignAuthCallback',
+--     'issueServiceToken','issueUserToken','loginByWeChatCode','loginBySmsCode','makeSession','makeWeChatAppSession',
+--     'callback','callbackSwiftpass','callbackPostar','dingcallback','dingTalkCallback','esignAuthCallback',
 --     'phoneCallback','divisionCallback','queryServer','checkMacontrol','checkLicense',
---     'syncVillageData','syncAoods','syncStorehouse','syncStorehouseStock','syncSupplier','syncInstorer');
+--     'syncVillageData','syncAoods','syncStorehouse','syncStorehouseStock','syncSupplier','syncInstorer',
+--     'queryLoginInfoByLoginFlag','updateLoginInfoForAuthentication','socialAuthCode','QRCode',
+--     'queryDDUserInfo','requestDDConfig','syncUser','syncDepartment','syncDuty',
+--     'redirectDecorationContract','signateCustomer');
 -- 4b. 本批降档行数(期望 = 段1 备份行数 - 白名单命中数):
 -- SELECT COUNT(*) FROM communion.operation WHERE through = 2
 --   AND oid IN (SELECT oid FROM bak_operation_through_20261207_84);
