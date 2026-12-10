@@ -688,8 +688,8 @@ public class NormtionServiceImpl implements NormtionService {
 
 		for (AddReducePO addReducePO : addReducePOs) {
 
-			// 与单独触发口径一致: 仅已付款/已确认, 或无需收款(下拨/特批/不退)的增减单生成定额; 未付款草稿不生成
-			if (!isAddReduceNormable(addReducePO)) continue;
+			// 材料按提交准入(已提交即生成); 工费/工时深度由 makeNormtion(arId) 内部按付款/开工费口径自查
+			if (!isAddReduceNormableMaterial(addReducePO)) continue;
 
 			makeNormtion(normtionVO, new AddReduceVO(addReducePO.getArId()), null, userId);
 		}
@@ -749,14 +749,30 @@ public class NormtionServiceImpl implements NormtionService {
 		return normtionPO;
 	}
 
-	// 增减单是否参与定额生成: 已付款/已确认, 或无需收款的付款方式(下拨/特批/不退)
+	// 增减单是否参与定额生成: 已付款/已确认, 或无需收款的付款方式(下拨/特批/不退), 或已开工费(isSalary=1, 未付款先开工费的工费也放开生成)
 	private static boolean isAddReduceNormable(AddReducePO addReducePO) {
+
+		if (addReducePO.getIsSalary() == AddReducePO.ISSALARY_MARKED_INT) {
+			return true;
+		}
 
 		if (addReducePO.getStatus() == AddReducePO.STATUS_PAYED_INT || addReducePO.getStatus() == AddReducePO.STATUS_CONFIRMED_INT) {
 			return true;
 		}
 
 		return addReducePO.getPaytype() != AddReducePO.PAYTYPE_PAY_INT;
+	}
+
+	// 增减单材料定额准入: 已提交(含已付款/已确认)即生成; 未提交草稿不生成 —— 提交生成材料不生成工费, 付款(或开工费)后再补生成工费
+	private static boolean isAddReduceNormableMaterial(AddReducePO addReducePO) {
+
+		return addReducePO.getStatus() >= AddReducePO.STATUS_SUBMIT_INT;
+	}
+
+	// 增减单工费/工时定额准入: 付款口径(已付款/已确认/无需收款) 或 已开工费
+	private static boolean isAddReduceNormableSalary(AddReducePO addReducePO) {
+
+		return addReducePO.getIsSalary() == AddReducePO.ISSALARY_MARKED_INT || isAddReduceNormable(addReducePO);
 	}
 
 	@Override
@@ -1169,15 +1185,40 @@ public class NormtionServiceImpl implements NormtionService {
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
-		// 拆单锁: 已拆单时, 已生成过定额的增减单跳过(保留手改数量), 新增减单照常生成新行
-		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT) > 0) {
-			logger.info("makeNormtion skip: normtion split locked, qid={}, arId={}", normtionPO.getQid(), addReduceVO.getArId());
-			return 0;
+		AddReducePO addReducePO = addReduceDao.get(addReduceVO.getArId());
+
+		if (addReducePO == null) {
+			throw new FLException(200060, "增减单不存在");
 		}
 
-		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
-		normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT);
-		normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
+		// 分段生成: 提交即生成材料; 付款(或开工费 isSalary=1)后补生成工费/工时
+		boolean salaryStage = isAddReduceNormableSalary(addReducePO);
+
+		// 拆单锁: 已拆单时跳过材料重算(保护手改数量); 但付款/开工费到达且工费尚未生成的, 单独补生成工费/工时段(不动材料)
+		boolean salaryBackfill = false;
+
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT) > 0) {
+
+			if (salaryStage && normriceItemDao.countNormriceItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT) == 0) {
+				salaryBackfill = true;
+				logger.info("makeNormtion salary stage backfill: qid={}, arId={}", normtionPO.getQid(), addReduceVO.getArId());
+			} else {
+				logger.info("makeNormtion skip: normtion split locked, qid={}, arId={}", normtionPO.getQid(), addReduceVO.getArId());
+				return 0;
+			}
+		}
+
+		if (!salaryBackfill) {
+			normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
+		}
+
+		// 工费/工时未到付款(或开工费)阶段: 不 disable 不生成, 保留既有行(驳回开工费回退场景不误删已生成数据)
+		if (salaryStage) {
+			normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT);
+			normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
+		}
+
+		if (!salaryBackfill) {
 
 		normoodItemDao.flush();
 
@@ -1239,6 +1280,10 @@ public class NormtionServiceImpl implements NormtionService {
 
 			normoodItemDao.save(normoodItemPO);
 		}
+		}
+
+		// 工费段: 付款(或开工费)准入通过才生成; 未到阶段保持现状(不 disable 不生成)
+		if (salaryStage) {
 
 		List<?> addReduceItemMOs = quotationNormriceDao.queryAddReduceItem(addReduceVO.getArId(), schedule);
 
@@ -1302,6 +1347,10 @@ public class NormtionServiceImpl implements NormtionService {
 
 			normriceItemDao.save(normriceItemPO);
 		}
+		}
+
+		// 工时段: 与工费同口径(付款/开工费后生成)
+		if (salaryStage) {
 
 		List<?> addReduceItemTimeMOs = quotationNormtimeDao.queryAddReduceItem(addReduceVO.getArId(), schedule);
 
@@ -1364,6 +1413,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normtimeItemPO.setNum(itemPO.getInitnum());
 
 			normtimeItemDao.save(normtimeItemPO);
+		}
 		}
 
 		// 🔴 时序守卫: 清理 delete 前必须先 flush —— 复活行的 update(内存status=0)延迟到此刻才发SQL,

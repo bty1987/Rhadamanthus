@@ -43,7 +43,7 @@ public interface AddReduceService {
 
 	public int updateAddReduceForAccount(AddReduceVO addReduceVO) throws FLException;
 
-	public int openAddReduceForSalary(AddReduceVO addReduceVO) throws FLException;
+	public int openAddReduceForSalary(AddReduceVO addReduceVO, String userId) throws FLException;
 
 	public int rejectAddReduceForSalary(AddReduceVO addReduceVO) throws FLException;
 

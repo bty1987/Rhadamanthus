@@ -164,4 +164,16 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 		return 0;
 	}
 
+	@Override
+	public int countNormriceItemBySource(int index, long qid, long sid, short type) {
+
+		String where = " where qid = :qid and sid = :sid and type = :type and status = :status";
+
+		String sql = "select count(*) from quotation." + NormriceItemPO.tableName(index) + where;
+
+		Number num = (Number) session().createSQLQuery(sql).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("status", NormriceItemPO.STATUS_INIT_INT).uniqueResult();
+
+		return num == null ? 0 : num.intValue();
+	}
+
 }

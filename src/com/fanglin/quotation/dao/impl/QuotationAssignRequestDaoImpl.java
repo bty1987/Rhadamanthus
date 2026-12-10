@@ -50,6 +50,9 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 
 		PagingQuery<QuotationAssignRequestPO> query = pagingQuery(paging, QuotationAssignRequestPO.class);
 
+		// 嵌套属性路径必须先建 alias(Hibernate 3.6 Criteria 无 alias 嵌套路径即 could not resolve property, 12-10 实锤)
+		query.alias("company", "company").alias("user", "user");
+
 		// 按公司筛选（company=0或null表示不过滤）
 		if (company != null && company > 0) {
 			query.add(query.getCriterion("company.cid", company, "eq"));
@@ -68,6 +71,9 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 	public List<QuotationAssignRequestPO> pageQuotationAssignRequestByUserId(Paging paging, List<Filter> filters, String userId) {
 
 		PagingQuery<QuotationAssignRequestPO> query = pagingQuery(paging, QuotationAssignRequestPO.class);
+
+		// 嵌套属性路径必须先建 alias(同上); queryFilterExcute 动态过滤(user.uid/user.currentName/company.cid)同依赖
+		query.alias("user", "user").alias("company", "company");
 
 		// 直接按userId过滤（user关联对象的userId字段）
 		query.add(query.getCriterion("user.userId", userId, "eq")).add(query.getCriterion("status", QuotationAssignRequestPO.STATUS_ASSIGNED_INT, "ne"));
@@ -100,7 +106,7 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 	@Override
 	public List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue(int company, Integer department, Short decorationType) {
 
-		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).add(Restrictions.eq("company.cid", company)).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
+		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).createAlias("company", "company").add(Restrictions.eq("company.cid", company)).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
 
 		// 如果指定了部门，则匹配该部门或部门为NULL的请求
 		if (department != null) {
@@ -122,7 +128,7 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 	@Override
 	public List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue(List<Integer> companies) {
 
-		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).add(Restrictions.in("company.cid", companies)).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
+		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).createAlias("company", "company").add(Restrictions.in("company.cid", companies)).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
 
 		criteria.addOrder(Order.desc("qarid")).setMaxResults(QUEUE_MAX_RESULTS_INT);
 

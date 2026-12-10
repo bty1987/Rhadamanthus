@@ -22,6 +22,9 @@ public interface NormriceItemDao extends Dao<NormriceItemPO> {
 
 	public int countNormoodItem(int index, long qid, long cnid);
 
+	/** 工费补生成判别: 本增减单(sid, type=ADDcut)在指定报价下的活跃(status=INIT)工费明细行数 */
+	public int countNormriceItemBySource(int index, long qid, long sid, short type);
+
 	public int amountNormriceItem(int index, long qid, long cnid);
 
 	public int amountNormriceItemForSalary(int index, long qid, long cnid);

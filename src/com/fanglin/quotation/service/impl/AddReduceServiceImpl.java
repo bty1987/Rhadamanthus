@@ -431,7 +431,7 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int openAddReduceForSalary(AddReduceVO addReduceVO) throws FLException {
+	public int openAddReduceForSalary(AddReduceVO addReduceVO, String userId) throws FLException {
 
 		AddReducePO addReducePO = addReduceDao.get(addReduceVO.getArId());
 
@@ -442,6 +442,14 @@ public class AddReduceServiceImpl implements AddReduceService {
 		addReducePO.setIsSalary(AddReducePO.ISSALARY_MARKED_INT);
 
 		addReduceDao.update(addReducePO);
+
+		// 开工费即补生成工费/工时定额(未付款先开工费的场景: 工费准入经 isSalary=1 放开), 否则工人工资添加
+		// 增加项工费(twotype=ADDITME)时额度基准(nodeSalary=normriceItem 汇总)不含增项份额, 必撞 280014
+		QuotationPO openQuotationPO = quotationDao.queryQuotationForDefaultByOrderId(addReducePO.getOrderId());
+
+		if (openQuotationPO != null) {
+			normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), openQuotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), addReducePO.getSchedule(), userId);
+		}
 
 		return 0;
 	}
@@ -540,12 +548,19 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 		decorationPaymentDao.save(decorationPaymentPO);
 
+		// 提交即生成材料定额(工费/工时等付款或开工费后再生成, 深度由 makeNormtion(arId) 内部准入自查); 无默认报价不触发
+		QuotationPO submitQuotationPO = quotationDao.queryQuotationForDefaultByOrderId(decorationPO.getOrderId());
+
 		for (AddReducePO addReducePO : addReducePOs) {
 
 			addReducePO.setStatus(AddReducePO.STATUS_SUBMIT_INT);
 			addReducePO.setDpId(decorationPaymentPO.getDpid());
 
 			addReduceDao.update(addReducePO);
+
+			if (submitQuotationPO != null) {
+				normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), submitQuotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), addReducePO.getSchedule(), userId);
+			}
 		}
 
 		return 0;

@@ -135,7 +135,7 @@ public class AddReduceAction extends BaseListAction {
 	@Action(value = "openAddReduceForSalary", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String openAddReduceForSalary() throws FLException {
 
-		addReduceService.openAddReduceForSalary(addReduce);
+		addReduceService.openAddReduceForSalary(addReduce, queryUserId());
 
 		return SUCCESS;
 	}
