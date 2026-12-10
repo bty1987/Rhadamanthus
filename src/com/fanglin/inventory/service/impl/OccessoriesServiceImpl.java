@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.common.po.CountingPO;
 import com.fanglin.common.service.CountingService;
+import com.fanglin.construction.dao.ConstructionDao;
+import com.fanglin.construction.po.ConstructionPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.data.material.dao.GoodsDao;
@@ -58,6 +60,9 @@ public class OccessoriesServiceImpl implements OccessoriesService {
 
 	@Autowired
 	private DecorationDao decorationDao;
+
+	@Autowired
+	private ConstructionDao constructionDao;
 
 	@Autowired
 	private CountingService countingService;
@@ -186,8 +191,14 @@ public class OccessoriesServiceImpl implements OccessoriesService {
 			throw new FLException(140013, "装修单不存在");
 		}
 
-		if (decorationPO.getProjectStatus() == DecorationPO.PROJECTSTATUS_FINISH_INT) {
-			throw new FLException(260089, "工程已验收,辅料已锁定");
+		ConstructionPO constructionPO = constructionDao.queryConstructionByOrderId(decorationPO.getOrderId());
+
+		if (constructionPO == null) {
+			throw new FLException(120020, "工程信息不存在");
+		}
+
+		if (constructionPO.getAccessory() != ConstructionPO.ACCESSORY_OPEN_SHORT) {
+			throw new FLException(120028, "工程辅料已锁定");
 		}
 
 		int company = decorationPO.getCompany();
