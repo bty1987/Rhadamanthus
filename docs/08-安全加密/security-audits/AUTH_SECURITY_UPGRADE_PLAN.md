@@ -1,6 +1,6 @@
 # ERP authentication 安全机制升级方案
 
-> 依据:2026-12-03 四轮生产安全排查报告(security-audits/2026-12-03.md)
+> 依据:2026-12-03 四轮生产安全排查报告(docs/08-安全加密/security-audits/2026-12-03.md)
 > 状态:待拍板。技术栈 Spring 4.3 / Struts2 / MySQL 5.6;**生产 JDK 版本待确认**(项目文档记为 1.7,本方案曾写 1.8)——按 1.7 兼容编写:禁用 `java.util.Base64`/lambda/`java.time`,base64url 编码用 commons-codec `Base64.encodeBase64URLSafeString`,SHA-256/HMAC 用 `MessageDigest`/`javax.crypto.Mac`(1.7 均可用)。
 >
 > 修订(2026-12-03 代码对照评审):①会话密钥与数据密钥拆分,P4 只轮换会话密钥(§3.5) ②服务签名档位 through=3 与现有 DINGTALK 冲突,改 through=5(§3.3) ③校验入口更正为 AccessInterceptor,新增认证上下文收口前置步骤(§3.1.1) ④写操作判定改 operation 表显式标记(§3.4) ⑤last_active 节流、Cookie 通道策略(§3.1/§3.2) ⑥统一轮换时机表述为 P4(§3.7.1/§5)。
