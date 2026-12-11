@@ -249,6 +249,12 @@ class MessageQueueProcessor:
             if "status" in args_dict:
                 params["status"] = args_dict.get("status")
 
+            # 其余 args 字段原样透传(如款项事件的 operation/dpid/spid/sid/paymentType/referMoney/userId/ccid),
+            # 以上已映射/改名的字段不覆盖; event 已作为 eventType 发出, 不重复
+            for key, value in args_dict.items():
+                if key != "event" and key not in params:
+                    params[key] = value
+
             logger.info(f"发布ERP事件: url={self.pm_url}, operation={operation}, params={params}")
 
             # 生成带签名的请求头
