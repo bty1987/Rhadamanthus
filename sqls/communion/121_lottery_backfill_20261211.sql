@@ -8,7 +8,11 @@
 --       issueDecorationActivityItemByOrderId 完全一致(幂等对齐)。
 --
 -- 券行复刻引擎字段: type=20/state=0/atttype=0/num=1/money=0/isPrefor=1/isStock=1/isPayment=1
---                   no=LT+daiId补齐/creater=cuid 34(白添宇)/content=活动名+规则段+净额读数
+--                   no=LT+daiId补齐/creater=cuid 34(白添宇)/content=活动名+规则段+净额读数+外销说明
+--       外销说明: 与引擎尾部摘要同款 "(含外销款X元)", 并列出计入的外销单号, 形如
+--                 "…；活动期内主材预存净额63588元(含外销款40000元：外销单2611210010)"
+--                 X/单号 在段2插入时按引擎 amountOalesPaymentForLottery 同口径实时求得:
+--                 sales.oales 归属本装修单, 且在活动窗口(information.activity.startTime~endTime)内有已付/已确认(1,2)收款记录
 -- 轨迹: decorationactivityrecord 每券一行 comment='抽奖券自动发放'
 -- 幂等: 映射表+守卫(当前有效券数<应得才插), 重跑只补缺口
 -- 回滚: 段0b bak表(bak_dai_20261211_lottery) + 删除 daiId>@maxDai 的新增券行与轨迹
@@ -76,11 +80,35 @@ INSERT INTO decoration.tmp_lottery_ent_20261211 (orderId, aid, ent, content) VAL
 ('2611180109', 3577, 3, '双人海外玩翻天：预存主材款每满30000元赠1张；活动期内主材预存净额100000元'),
 ('2611290536', 3578, 4, '双人海外玩翻天：签约赠1张;预存主材款每满30000元赠1张；活动期内主材预存净额99000元');
 
+-- ---------- 段1b: 外销说明预览(只读, 执行段2前核对; 跨库JOIN若报字符集/排序规则冲突会在此暴露, 不会写入) ----------
+SELECT t.orderId, t.ent, SUM(o.total) DIV 1000 AS oalesYuan, GROUP_CONCAT(o.no ORDER BY o.oid SEPARATOR '/') AS oalesNos
+FROM decoration.tmp_lottery_ent_20261211 t
+JOIN information.activity a ON a.aid = t.aid
+LEFT JOIN sales.oales o ON o.orderId = t.orderId
+     AND EXISTS (SELECT 1 FROM payment.oalespayment op, payment.oalesreceipt r
+                 WHERE op.oid = o.oid AND op.status IN (1, 2) AND op.orid = r.orid
+                   AND r.collectTime >= a.startTime AND r.collectTime <= a.endTime)
+GROUP BY t.orderId, t.ent
+ORDER BY t.orderId;
+
 -- ---------- 段2: 补发券行(守卫=有效券数<应得) ----------
 INSERT INTO decoration.decorationactivityitem
   (aId, asid, orderId, activityName, activityItemName, type, state, atttype, num, money, expendPrice, discountPrice, isPrefor, isStock, isPayment, cuid, content, createTime)
-SELECT e.aid, 12672, e.orderId, '双人海外玩翻天', '双人海外玩翻天抽奖券', 20, 0, 0, 1, 0, 0, 0, 1, 1, 1, 34, e.content, NOW()
+SELECT e.aid, 12672, e.orderId, '双人海外玩翻天', '双人海外玩翻天抽奖券', 20, 0, 0, 1, 0, 0, 0, 1, 1, 1, 34,
+       CONCAT(e.content, IFNULL(CONCAT('(含外销款', ox.oalesTotal DIV 1000, '元：外销单', ox.oalesNos, ')'), '')),
+       NOW()
 FROM decoration.tmp_lottery_ent_20261211 e
+LEFT JOIN (
+    -- 外销说明: 与引擎 amountOalesPaymentForLottery 同口径(窗口内已付/已确认收款判定参与, 计 oales.total 应收)
+    SELECT t.orderId, t.aid, SUM(o.total) AS oalesTotal, GROUP_CONCAT(o.no ORDER BY o.oid SEPARATOR '/') AS oalesNos
+    FROM decoration.tmp_lottery_ent_20261211 t
+    JOIN information.activity a ON a.aid = t.aid
+    JOIN sales.oales o ON o.orderId = t.orderId
+    WHERE EXISTS (SELECT 1 FROM payment.oalespayment op, payment.oalesreceipt r
+                  WHERE op.oid = o.oid AND op.status IN (1, 2) AND op.orid = r.orid
+                    AND r.collectTime >= a.startTime AND r.collectTime <= a.endTime)
+    GROUP BY t.orderId, t.aid
+) ox ON ox.orderId = e.orderId AND ox.aid = e.aid
 WHERE (SELECT COUNT(*) FROM decoration.decorationactivityitem dai
        WHERE dai.orderId = e.orderId AND dai.type = 20 AND dai.asid = 12672 AND dai.state NOT IN (1,3)) < e.ent;
 
