@@ -1,10 +1,14 @@
 $(function() {
 
+    /**
+     * 定额材料对照: 报价定额(报价/扩展/增减/定制项) vs 库房辅料领取
+     * 数据源与金额口径沿用原页面: 定额总额 = price × normnum; 领取总额 = normnum × num; 节点材料费 = stuff × num;
+     * 改造点: 先按商品(nid)/施工节点(cnid)聚合成模型, 再统一渲染 —— 定额与领取同一行对照, 无定额的领取不再丢失
+     */
     var normood = {
         orderId: params.quotation.orderId,
 
         normoods: com.focusPage('#normoods'),
-        printBtn: com.focusPage('#printBtn'),
         accessories: com.focusPage('#accessories'),
 
         btns: {
@@ -26,200 +30,153 @@ $(function() {
 
     normood.btns.printNormoodBtn.click(printNormood);
 
-    var paint = {
+    // ---------- 工具 ----------
 
-        createHead: function(contain) {
+    function num(v) {
+        var f = parseFloat(v);
+        return isNaN(f) ? 0 : f;
+    }
 
-            var $quoteItemLi = $('<li></li>').addClass('fl-quo-item').css({
-                'border': 'none',
-                'border-bottom': '1px solid #dce8f1'
-            });
+    // 金额: 固定两位小数 + 千分位, 右对齐时小数点对齐
+    function money(v) {
 
-            var propertyArr = [["商品", "cell col-md-1"], ["定额数量", "cell col-md-1"], ["定额单位", "cell col-md-1"], ["库房单位", "cell col-md-1"], ["领取数量", "cell col-md-1"], ["总额", "cell col-md-1"]];
+        var parts = (Math.round(num(v) * 100) / 100).toFixed(2).split('.');
 
-            $.each(propertyArr, function(i, v) {
+        return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + parts[1];
+    }
 
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css({
-                    'border': 'none',
-                });
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[0]);
-                $cell.append($cellWrap).appendTo($quoteItemLi);
-            });
+    function percent(part, whole) {
+        return whole > 0 ? Math.round(part / whole * 100) : null;
+    }
 
-            var propertyArr = [["名称", "cell col-md-1"], ["定额数量", "cell col-md-1"], ["定额单位", "cell col-md-1"], ["库房数量", "cell col-md-1"], ["库房单位", "cell col-md-1"], ["定额总额", "cell col-md-1"]];
+    function qty(v) {
+        // 数量去掉浮点尾差(接口千分换算后可能出现 0.30000000000000004)
+        return parseFloat(num(v).toFixed(3));
+    }
 
-            $.each(propertyArr, function(i, v) {
+    // ---------- 聚合模型 ----------
 
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css({
-                    'border': 'none',
-                });
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[0]);
-                $cell.append($cellWrap).appendTo($quoteItemLi);
-            });
+    var goodsMap = {}; // nid -> 商品对照行
+    var goodsOrder = []; // 出现顺序: 定额行在前, 无定额的领取行在后
 
-            $quoteItemLi.appendTo(contain);
-        },
+    var nodeMap = {}; // cnid -> 节点对照行
+    var nodeOrder = [];
 
-        createItem: function(v, d, contain) {
+    var quotaTotal = 0.0;
+    var takenTotal = 0.0;
 
-            var id = v ? v.nid : (d ? d.noods.nid : 0);
+    function goodsRow(nid) {
 
-            var onum = v ? v.num : 0;
-            var onnum = v ? v.normnum : 0;
-            var osnum = v ? v.storenum : 0;
-            var ototal = v ? utils.changeThrDecimal(utils.accMul(parseFloat(onnum), parseFloat(v.num))) : 0;
+        if (!goodsMap[nid]) {
+            goodsMap[nid] = {
+                nid: nid,
+                name: '',
+                hasQuota: false,
+                hasTaken: false,
+                normnum: 0, normunit: '', storenum: 0, storeunit: '', quotaTotal: 0, arnnum: 0, arsnum: 0,
+                takenNum: 0, takenUnit: '', takenTotal: 0
+            };
+            goodsOrder.push(nid);
+        }
 
-            var tnnum = d ? d.normnum : 0;
-            var tsnum = d ? d.storenum : 0;
-            var tntotal = d ? utils.changeThrDecimal(utils.accMul(parseFloat(d.price), parseFloat(d.normnum))) : 0;
+        return goodsMap[nid];
+    }
 
-            var $quoteItemLi = $('<li></li>').addClass('fl-quo-item').css({
-                'border': 'none',
-                'border-bottom': '1px solid #dce8f1'
-            }).attr({
-                "id": ("nid") + id,
-                "data-onum": onum,
-                "data-ototal": ototal,
-                "data-tnnum": tnnum,
-                "data-tsnum": tsnum,
-                "data-tntotal": tntotal,
-                "data-arnnum": 0,
-                "data-arsnum": 0,
-            });
+    function nodeRow(cnid) {
 
-            var propertyArr = [[v ? v.goods.name : '', 'grey col-md-1', "oname"], [v ? v.normnum : '', 'blue col-md-1', ''], [v ? v.normunit : '', 'blue col-md-1', "tnunit"], [v ? v.storeunit : '', 'blue col-md-1', "tsunit"], [v ? v.num : '', 'blue col-md-1', 'onum'], [v ? ototal : '', 'blue col-md-1', "ototal"]];
+        if (!nodeMap[cnid]) {
+            nodeMap[cnid] = { cnid: cnid, name: '', taken: 0, quota: 0, hasTaken: false, hasQuota: false };
+            nodeOrder.push(cnid);
+        }
 
-            $.each(propertyArr, function(i, v) {
+        return nodeMap[cnid];
+    }
 
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css({
-                    'border': 'none',
-                });
-                var $cellWrap = $('<div></div>').addClass('cell-wrap ' + v[2] ? v[2] : '').html(v[0]);
-                $cell.append($cellWrap).appendTo($quoteItemLi);
-            });
+    // 定额(右): 报价/扩展/增减/定制项, 按商品累加; 增减单另记变化量
+    function handleRight(data, isAddReduce) {
 
-            var propertyArr = [[d ? d.noods.name : '', 'green col-md-1', "tname"], [d ? d.normnum : '', 'blue col-md-1', 'tnnum'], [d ? d.normunit : '', 'blue col-md-1', "tnunit"], [d ? d.storenum : '', 'blue col-md-1', 'tsnum'], [d ? d.storeunit : '', 'blue col-md-1', "tsunit"], [d ? tntotal : '', 'blue col-md-1', "tntotal"]];
+        $.each(data || [], function(i, v) {
 
-            $.each(propertyArr, function(i, v) {
+            if (!v.noods) {
+                return true;
+            }
 
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css({
-                    'border': 'none',
-                });
-                var $cellWrap = $('<div></div>').addClass('cell-wrap ' + v[2] ? v[2] : '').html(v[0]);
-                $cell.append($cellWrap).appendTo($quoteItemLi);
-            });
+            var row = goodsRow(v.noods.nid);
+            var total = utils.accMul(num(v.price), num(v.normnum));
 
-            if (d)
-                contain.append($quoteItemLi.css("border-top", "1px solid #6fb3e0"));
+            row.hasQuota = true;
+            row.name = row.name || v.noods.name;
+            row.normunit = row.normunit || v.normunit || '';
+            row.storeunit = row.storeunit || v.storeunit || '';
+            row.normnum = utils.accAdd(row.normnum, num(v.normnum));
+            row.storenum = utils.accAdd(row.storenum, num(v.storenum));
+            row.quotaTotal = utils.accAdd(row.quotaTotal, total);
 
-            if (v)
-                contain.after($quoteItemLi);
-        },
+            if (isAddReduce) {
+                row.arnnum = utils.accAdd(row.arnnum, num(v.normnum));
+                row.arsnum = utils.accAdd(row.arsnum, num(v.storenum));
+            }
 
-        createFooter: function(leftTotal, rightTotal, contain) {
+            quotaTotal = utils.accAdd(quotaTotal, total);
+        });
+    }
 
-            var $itemLi = $('<li></li>');
+    // 领取(左): 有效辅料单(status 0/1/2/6/7)的明细, 按商品累加
+    function handleLeft(data) {
 
-            var litemh4 = $("<h4></h4>").addClass("col-md-5").appendTo($itemLi);
-            var litemtotal = $("<strong></strong>").addClass("pull-right").css("color", "rgb(226, 115, 125)").text("总额: " + utils.changeThrDecimal(leftTotal)).appendTo(litemh4);
+        $.each(data || [], function(i, v) {
 
-            var ritemh4 = $("<h4></h4>").addClass("col-md-7").appendTo($itemLi);
-            var ritemtotal = $("<strong></strong>").addClass("pull-right").css("color", "rgb(226, 115, 125)").text("总额: " + utils.changeThrDecimal(rightTotal)).appendTo(ritemh4);
+            if (normood.aids.indexOf(v.aid) == -1) {
+                return true;
+            }
 
-            contain.append($itemLi);
-        },
+            var row = goodsRow(v.nid);
+            var total = utils.accMul(num(v.normnum), num(v.num));
 
-        createLow: function(contain) {
+            row.hasTaken = true;
+            row.name = row.name || (v.goods ? v.goods.name : '');
+            row.takenUnit = row.takenUnit || v.storeunit || '';
+            row.takenNum = utils.accAdd(row.takenNum, num(v.num));
+            row.takenTotal = utils.accAdd(row.takenTotal, total);
 
-            var $li = $('<li></li>').addClass('fl-quo-item').css({
-                'border': 'none',
-                'border-bottom': '1px solid #dce8f1',
-                'border-top': '1px solid #dce8f1'
-            });
+            takenTotal = utils.accAdd(takenTotal, total);
+        });
+    }
 
-            var propertyArr = [["名称", "cell col-md-3"], ["辅料总额", "cell col-md-3"]];
+    // 节点辅料总额(已领)
+    function lowLeft(v) {
 
-            $.each(propertyArr, function(i, v) {
+        var row = nodeRow(v.cnid);
 
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css('border', 'none');
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[0]);
-                $cell.append($cellWrap).appendTo($li);
-            });
+        row.hasTaken = true;
+        row.taken = utils.accAdd(row.taken, v.total == null ? 0 : num(v.total));
+    }
 
-            var propertyArr = [["名称", "cell col-md-3"], ["材料费总额", "cell col-md-3"]];
+    // 节点定额材料费
+    function lowRight(data) {
 
-            $.each(propertyArr, function(i, v) {
+        $.each(data || [], function(i, v) {
 
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css('border', 'none');
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[0]);
-                $cell.append($cellWrap).appendTo($li);
-            });
+            if (!v.constructionNode) {
+                return true;
+            }
 
-            $li.appendTo(contain);
-        },
+            var row = nodeRow(v.constructionNode.cnid);
 
-        createBelowItem: function(v, a, contain) {
+            row.hasQuota = true;
+            row.name = row.name || v.constructionNode.name;
+            row.quota = utils.accAdd(row.quota, utils.accMul(num(v.stuff), num(v.num)));
+        });
+    }
 
-            var cnid = v ? v.cnid : (a ? a.constructionNode.cnid : 0);
-
-            var stotal = a ? utils.changeThrDecimal(utils.accMul(a.stuff, a.num)) : 0;
-
-            var $li = $('<li></li>').addClass('fl-quo-item').css({
-                'border': 'none',
-                'border-bottom': '1px solid #dce8f1'
-            }).attr({
-                "id": "cnid" + cnid,
-                "data-total": v ? (v.total == null ? 0 : v.total) : 0,
-                "data-stotal": stotal,
-                "data-cnid": v ? v.cnid : 0
-            });
-
-            var propertyArr = [['', 'blue col-md-3', "aname"], [v ? (v.total == null ? 0 : v.total) : '', 'blue col-md-3', "total"]];
-
-            $.each(propertyArr, function(i, v) {
-
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css('border', 'none');
-                var $cellWrap = $('<div></div>').addClass('cell-wrap ' + v[2] ? v[2] : '').html(v[0]);
-                $cell.append($cellWrap).appendTo($li);
-            });
-
-            var propertyArr = [[a ? a.constructionNode.name : '', 'blue col-md-3', "name"], [a ? stotal : '', 'blue col-md-3', "stotal"]];
-
-            $.each(propertyArr, function(i, v) {
-
-                var $cell = $('<div></div>').addClass('cell ' + v[1]).css('border', 'none');
-                var $cellWrap = $('<div></div>').addClass('cell-wrap ' + v[2] ? v[2] : '').html(v[0]);
-                $cell.append($cellWrap).appendTo($li);
-            });
-
-            contain.append($li);
-        },
-    };
-
-    var $ulData = $('<ul></ul>').addClass('flex-table');
-
-    var $div = $('<div></div>').addClass('col-md-12');
-    var $lowDiv = $('<div></div>').addClass('col-md-12');
-
-    paint.createHead($div);
-    paint.createLow($lowDiv);
-
-    $ulData.append($div).appendTo(normood.normoods);
-    $ulData.append($lowDiv).appendTo(normood.accessories);
+    // ---------- 取数(同步, 口径同原页面) ----------
 
     var quotation = null;
-    var options = {};
-    var index = 0;
 
-    var leftTotal = 0.0;
-    var rightTotal = 0.0;
-
-    options = {
+    com.post(api.quotation.queryQuotationForDefaultByOrderId, {
         "quotation.orderId": normood.orderId,
         "quotation.type": 1
-    };
-
-    com.post(api.quotation.queryQuotationForDefaultByOrderId, options, function(res) {
+    }, function(res) {
 
         quotation = res.quotation;
     }, null, false);
@@ -230,28 +187,28 @@ $(function() {
             "quotation.qid": quotation.qid
         }, function(res) {
 
-            rightTotal = utils.accAdd(rightTotal, handleRight(res.normoods));
+            handleRight(res.normoods);
         }, null, false);
 
         com.post(api.quotation.amountExtensionNormood, {
             "extension.orderId": quotation.orderId
         }, function(res) {
 
-            rightTotal = utils.accAdd(rightTotal, handleRight(res.normoods));
+            handleRight(res.normoods);
         }, null, false);
 
         com.post(api.quotation.amountAddReduceNormood, {
             "addReduce.orderId": quotation.orderId
         }, function(res) {
 
-            rightTotal = utils.accAdd(rightTotal, handleRight(res.normoods, true));
+            handleRight(res.normoods, true);
         }, null, false);
 
         com.post(api.quotation.queryQuotationNormoodItem, {
             "quotationNormoodItem.qid": quotation.qid
         }, function(res) {
 
-            rightTotal = utils.accAdd(rightTotal, handleRight(res.quotationNormoodItems));
+            handleRight(res.quotationNormoodItems);
         }, null, false);
 
         com.post(api.quotation.amountQuotationNormrice, {
@@ -280,7 +237,7 @@ $(function() {
         "accessories.orderId": normood.orderId
     }, function(res) {
 
-        $.each(res.accessoriess, function(i, v) {
+        $.each(res.accessoriess || [], function(i, v) {
 
             if ([0, 1, 2, 6, 7].indexOf(v.status) == -1)
                 return true;
@@ -291,178 +248,235 @@ $(function() {
         });
     }, null, false);
 
-    if (!$.isEmptyObject(options)) {
-        com.post(api.inventory.queryAccessoriesItemByOrderId, {
-            "accessories.orderId": normood.orderId
-        }, function(res) {
+    com.post(api.inventory.queryAccessoriesItemByOrderId, {
+        "accessories.orderId": normood.orderId
+    }, function(res) {
 
-            leftTotal = utils.accAdd(leftTotal, handleLeft(res.accessoriesItems));
-        }, null, false);
-    }
-
-    com.post(api.data.queryConstructionNode, {}, function(res) {
-
-        $.each(res.constructionNodes, function(i, v) {
-
-            var cli = com.focusPage("#cnid" + v.cnid);
-
-            var cnid = cli.attr("data-cnid");
-
-            if (v.cnid == cnid) {
-                cli.find(".aname").text(v.name);
-            }
-        });
-
+        handleLeft(res.accessoriesItems);
     }, null, false);
 
-    paint.createFooter(leftTotal, rightTotal, $div);
+    // 节点名(辅料单只有 cnid, 名称取施工节点字典)
+    com.post(api.data.queryConstructionNode, {}, function(res) {
 
-    function handleLeft(data) {
+        $.each(res.constructionNodes || [], function(i, v) {
 
-        var total = 0.0;
-
-        $.each(data, function(i, v) {
-
-            if (normood.aids.indexOf(v.aid) == -1)
-                return true;
-
-            var nid = v.nid;
-            var itemli = com.focusPage("#nid" + nid);
-
-            if (itemli && itemli.length != 0) {
-
-                // itemli.find(".oname").text(v.goods.name);
-                // itemli.find(".ounit").text(v.goods.measurementUnit);
-
-                var num = utils.accAdd(parseFloat(itemli.attr("data-onum")), parseFloat(v.num));
-                var ototal = utils.accAdd(parseFloat(itemli.attr("data-ototal")), utils.accMul(parseFloat(v.normnum), parseFloat(v.num)));
-
-                itemli.attr("data-onum", num);
-                itemli.attr("data-ototal", ototal);
-
-                itemli.find(".onum").text(num);
-                itemli.find(".ototal").text(ototal);
-            } else {
-
+            if (nodeMap[v.cnid] && !nodeMap[v.cnid].name) {
+                nodeMap[v.cnid].name = v.name;
             }
-
-            paint.createItem(v, null, itemli);
-
-            total = utils.accAdd(total, utils.accMul(parseFloat(v.normnum), parseFloat(v.num)));
         });
+    }, null, false);
 
-        return total;
+    // ---------- 渲染 ----------
+
+    function cell(text, cls) {
+        return $('<td></td>').addClass(cls || '').text(text == null ? '' : text);
     }
 
-    function handleRight(data, isAddReduce) {
-
-        var total = 0.0;
-
-        $.each(data, function(i, v) {
-
-            var nid = v.noods.nid;
-            var itemli = com.focusPage("#nid" + nid);
-
-            if (itemli && itemli.length != 0) {
-
-                var normnum = utils.accAdd(parseFloat(itemli.attr("data-tnnum")), parseFloat(v.normnum));
-                var storenum = utils.accAdd(parseFloat(itemli.attr("data-tsnum")), parseFloat(v.storenum));
-
-                var tntotal = utils.accAdd(parseFloat(itemli.attr("data-tntotal")), utils.accMul(parseFloat(v.price), parseFloat(v.normnum)));
-
-                itemli.attr("data-tnnum", normnum);
-                itemli.attr("data-tsnum", storenum);
-                itemli.attr("data-tntotal", tntotal);
-
-                if (isAddReduce) {
-                    var arnnum = utils.accAdd(parseFloat(itemli.attr("data-arnnum")), parseFloat(v.normnum));
-                    var arsnum = utils.accAdd(parseFloat(itemli.attr("data-arsnum")), parseFloat(v.storenum));
-                    itemli.attr("data-arnnum", arnnum);
-                    itemli.attr("data-arsnum", arsnum);
-                }
-
-                var tnnumDisplay = normnum;
-                var arnnumVal = parseFloat(itemli.attr("data-arnnum"));
-                if (arnnumVal != 0) {
-                    tnnumDisplay = normnum + "(" + (arnnumVal > 0 ? "+" : "") + arnnumVal + ")";
-                }
-                itemli.find(".tnnum").text(tnnumDisplay);
-
-                var tsnumDisplay = storenum;
-                var arsnumVal = parseFloat(itemli.attr("data-arsnum"));
-                if (arsnumVal != 0) {
-                    tsnumDisplay = storenum + "(" + (arsnumVal > 0 ? "+" : "") + arsnumVal + ")";
-                }
-                itemli.find(".tsnum").text(tsnumDisplay);
-                itemli.find(".tntotal").text(tntotal);
-
-            } else {
-                paint.createItem(null, v, $div);
-
-                if (isAddReduce) {
-                    var newItemli = com.focusPage("#nid" + nid);
-                    if (newItemli && newItemli.length != 0) {
-                        newItemli.attr("data-arnnum", parseFloat(v.normnum));
-                        newItemli.attr("data-arsnum", parseFloat(v.storenum));
-                        var tnnumDisplay2 = parseFloat(v.normnum);
-                        tnnumDisplay2 = tnnumDisplay2 + "(" + (tnnumDisplay2 > 0 ? "+" : "") + tnnumDisplay2 + ")";
-                        newItemli.find(".tnnum").text(tnnumDisplay2);
-                        var tsnumDisplay2 = parseFloat(v.storenum);
-                        tsnumDisplay2 = tsnumDisplay2 + "(" + (tsnumDisplay2 > 0 ? "+" : "") + tsnumDisplay2 + ")";
-                        newItemli.find(".tsnum").text(tsnumDisplay2);
-                    }
-                }
-            }
-
-            total = utils.accAdd(total, utils.accMul(parseFloat(v.price), parseFloat(v.normnum)));
-        });
-
-        return total;
+    function emptyCell(cls) {
+        return $('<td></td>').addClass(cls || '').append($('<span class="nt-empty">—</span>'));
     }
 
-    function lowLeft(v) {
+    // 数量 + 单位 + 增减变化量, 如 150.5 公斤 (+25)
+    function qtyCell(value, unit, delta, cls) {
 
-        var cli = com.focusPage("#cnid" + v.cnid);
+        var $td = $('<td></td>').addClass('nt-num ' + (cls || '')).text(qty(value));
 
-        if (cli && cli.length != 0) {
-
-            var total = utils.changeThrDecimal(utils.accAdd(parseFloat(cli.attr("data-total")), v.total == null ? 0 : v.total));
-
-            cli.attr("data-total", total);
-
-            cli.find(".total").text(total);
-
-            cli.attr("data-cnid", v.cnid);
-
-        } else {
-            paint.createBelowItem(v, null, $lowDiv);
+        if (unit) {
+            $td.append($('<span class="nt-unit"></span>').text(unit));
         }
 
+        if (delta) {
+            $td.append($('<span class="nt-delta"></span>').text('(' + (delta > 0 ? '+' : '') + qty(delta) + ')'));
+        }
+
+        return $td;
     }
 
-    function lowRight(data) {
+    // 领用进度条: pct 为 null 时显示占位
+    function barCell(pct, key, cls) {
 
-        $.each(data, function(i, v) {
+        var $td = $('<td></td>').addClass('nt-center ' + (cls || ''));
 
-            var cli = com.focusPage("#cnid" + v.constructionNode.cnid);
+        if (pct == null) {
+            return $td.append($('<span class="nt-empty">—</span>'));
+        }
 
-            if (cli && cli.length != 0) {
+        var level = pct > 100 ? 'over' : (pct == 100 ? 'done' : '');
 
-                var stotal = utils.changeThrDecimal(utils.accAdd(parseFloat(cli.attr("data-stotal")), utils.accMul(v.stuff, v.num)));
+        $td.append($('<span class="nt-bar"></span>').addClass(key || level).append($('<i></i>').css('width', Math.min(pct, 100) + '%')));
+        $td.append($('<span class="nt-pct"></span>').addClass(level).text(pct + '%'));
 
-                cli.attr("data-stotal", stotal);
+        return $td;
+    }
 
-                cli.find(".stotal").text(stotal);
+    // 对照状态: over 超领 / nonorm 无定额 / untaken 未领 / done 已领完 / ok 正常
+    function goodsStatus(row) {
 
-            } else {
-                paint.createBelowItem(null, v, $lowDiv);
-            }
+        if (!row.hasQuota) {
+            return { key: 'nonorm', text: '无定额', remain: null, pct: null };
+        }
+
+        var sameUnit = !(row.takenUnit && row.storeunit && row.takenUnit != row.storeunit);
+
+        if (!row.hasTaken) {
+            return { key: 'untaken', text: '未领', remain: qty(row.storenum), pct: 0 };
+        }
+
+        // 单位不一致不做数量相减, 只按金额判断是否超出
+        if (!sameUnit) {
+            return row.takenTotal > row.quotaTotal ? { key: 'over', text: '超领', remain: null, pct: null } : { key: 'ok', text: '正常', remain: null, pct: null };
+        }
+
+        var remain = qty(utils.accSub(row.storenum, row.takenNum));
+        var pct = percent(row.takenNum, row.storenum);
+
+        if (remain < 0) {
+            return { key: 'over', text: '超领', remain: remain, pct: pct };
+        }
+
+        return remain == 0 ? { key: 'done', text: '已领完', remain: remain, pct: pct } : { key: 'ok', text: '正常', remain: remain, pct: pct };
+    }
+
+    function renderGoods() {
+
+        var $tbody = normood.normoods.empty();
+        var counts = { all: 0, over: 0, nonorm: 0, untaken: 0 };
+
+        // 定额行在前, 无定额的领取行在后
+        var ordered = [];
+
+        $.each(goodsOrder, function(i, nid) {
+            if (goodsMap[nid].hasQuota) ordered.push(goodsMap[nid]);
         });
+
+        $.each(goodsOrder, function(i, nid) {
+            if (!goodsMap[nid].hasQuota) ordered.push(goodsMap[nid]);
+        });
+
+        $.each(ordered, function(i, row) {
+
+            var status = goodsStatus(row);
+
+            counts.all++;
+
+            if (counts[status.key] != null) {
+                counts[status.key]++;
+            }
+
+            var $tr = $('<tr></tr>').attr({ "id": "nid" + row.nid, "data-status": status.key }).addClass('row-' + status.key);
+
+            $tr.append(cell(i + 1, 'nt-idx'));
+            $tr.append(cell(row.name, 'nt-name'));
+
+            if (row.hasQuota) {
+                $tr.append(qtyCell(row.normnum, row.normunit, row.arnnum, 'nt-sep'));
+                $tr.append(qtyCell(row.storenum, row.storeunit, row.arsnum));
+                $tr.append(cell(money(row.quotaTotal), 'nt-num'));
+            } else {
+                $tr.append(emptyCell('nt-num nt-sep')).append(emptyCell('nt-num')).append(emptyCell('nt-num'));
+            }
+
+            if (row.hasTaken) {
+                $tr.append(qtyCell(row.takenNum, row.takenUnit, 0, 'nt-sep'));
+                $tr.append(cell(money(row.takenTotal), 'nt-num'));
+            } else {
+                $tr.append(emptyCell('nt-num nt-sep')).append(emptyCell('nt-num'));
+            }
+
+            $tr.append(barCell(status.pct, null, 'nt-sep'));
+
+            if (status.remain == null) {
+                $tr.append(emptyCell('nt-num'));
+            } else {
+                $tr.append(qtyCell(status.remain, row.storeunit, 0, status.remain < 0 ? 'nt-neg' : ''));
+            }
+
+            $tr.append($('<td class="nt-center"></td>').append($('<span class="nt-tag"></span>').addClass(status.key).text(status.text)));
+
+            $tbody.append($tr);
+        });
+
+        if (ordered.length == 0) {
+            $tbody.append($('<tr></tr>').append($('<td colspan="10" class="nt-nodata"></td>').text('暂无定额材料与领取记录')));
+        }
+
+        var balance = utils.accSub(quotaTotal, takenTotal);
+        var takenPct = percent(takenTotal, quotaTotal);
+
+        com.focusPage('#footQuota').text(money(quotaTotal));
+        com.focusPage('#footTaken').text(money(takenTotal));
+        com.focusPage('#footDiff').empty().append('结余 ').append($('<span></span>').addClass(balance < 0 ? 'nt-neg' : 'nt-pos').text(money(balance)));
+
+        com.focusPage('#sumQuota').text(money(quotaTotal));
+        com.focusPage('#noteQuota').text('共 ' + (counts.all - counts.nonorm) + ' 项定额商品');
+        com.focusPage('#sumTaken').text(money(takenTotal));
+        com.focusPage('#noteTaken').text(takenPct == null ? '' : '占定额 ' + takenPct + '%');
+        com.focusPage('#sumBalance').text(money(balance)).removeClass('nt-neg nt-pos').addClass(balance < 0 ? 'nt-neg' : 'nt-pos');
+        com.focusPage('#cntOver').text(counts.over);
+        com.focusPage('#cntNonorm').text(counts.nonorm);
+
+        com.focusPage('#fAll').text(counts.all);
+        com.focusPage('#fOver').text(counts.over);
+        com.focusPage('#fNonorm').text(counts.nonorm);
+        com.focusPage('#fUntaken').text(counts.untaken);
     }
+
+    function renderNodes() {
+
+        var $tbody = normood.accessories.empty();
+        var sumTaken = 0.0;
+        var sumQuota = 0.0;
+
+        $.each(nodeOrder, function(i, cnid) {
+
+            var row = nodeMap[cnid];
+            var diff = utils.accSub(row.quota, row.taken);
+
+            sumTaken = utils.accAdd(sumTaken, row.taken);
+            sumQuota = utils.accAdd(sumQuota, row.quota);
+
+            var $tr = $('<tr></tr>').attr("id", "cnid" + cnid);
+
+            $tr.append(cell(i + 1, 'nt-idx'));
+            $tr.append(cell(row.name || ('节点 ' + cnid), 'nt-name'));
+            $tr.append(row.hasQuota ? cell(money(row.quota), 'nt-num nt-sep') : emptyCell('nt-num nt-sep'));
+            $tr.append(row.hasTaken ? cell(money(row.taken), 'nt-num nt-sep') : emptyCell('nt-num nt-sep'));
+            $tr.append(barCell(row.hasQuota ? percent(row.taken, row.quota) : null, row.hasQuota ? null : 'over', 'nt-sep'));
+            $tr.append(cell(money(diff), 'nt-num').addClass(diff < 0 ? 'nt-neg' : 'nt-pos'));
+
+            $tbody.append($tr);
+        });
+
+        if (nodeOrder.length == 0) {
+            $tbody.append($('<tr></tr>').append($('<td colspan="6" class="nt-nodata"></td>').text('暂无施工节点数据')));
+        }
+
+        var sumDiff = utils.accSub(sumQuota, sumTaken);
+
+        com.focusPage('#footNodeQuota').text(money(sumQuota));
+        com.focusPage('#footNodeTaken').text(money(sumTaken));
+        com.focusPage('#footNodeBar').replaceWith(barCell(percent(sumTaken, sumQuota), null, 'nt-sep').attr('id', 'footNodeBar'));
+        com.focusPage('#footNodeDiff').text(money(sumDiff)).removeClass('nt-neg nt-pos').addClass(sumDiff < 0 ? 'nt-neg' : 'nt-pos');
+    }
+
+    renderGoods();
+    renderNodes();
+
+    // 状态筛选(全部/超领/无定额/未领)
+    com.focusPage('#goodsFilter').on('click', 'button', function() {
+
+        var filter = $(this).attr('data-filter');
+
+        $(this).addClass('active').siblings().removeClass('active');
+
+        normood.normoods.find('tr[data-status]').each(function() {
+            $(this).toggle(filter == 'all' || $(this).attr('data-status') == filter);
+        });
+    });
 
     function printNormood() {
 
-        params.quotation.quotationId = quotation.qid;
+        params.quotation.quotationId = quotation ? quotation.qid : null;
         params.quotation.orderId = normood.orderId;
         params.quotation.subtype = 0;
 

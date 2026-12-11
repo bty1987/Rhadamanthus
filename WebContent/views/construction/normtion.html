@@ -1,33 +1,170 @@
-<div class="row">
-    <div class="col-md-12">
+<style>
+    /* 定额材料对照页(作用域限定 .normtion-page, 不影响主框架其它页) */
+    .normtion-page { color: #393939; }
+    .normtion-page .nt-toolbar { display: flex; align-items: flex-end; justify-content: space-between; margin: 2px 0 14px; }
+    .normtion-page .nt-title { font-size: 17px; color: #2e6589; margin: 0; }
+    .normtion-page .nt-subtitle { color: #999; font-size: 12px; margin-top: 4px; }
 
-        <div class="col-md-6 widget-container-span">
-            <div class="widget-box transparent">
-                <div class="widget-header">
-                    <h5 class="lighter">装修单领取辅料合计</h5>
+    /* 汇总卡片 */
+    .normtion-page .nt-cards { display: flex; flex-wrap: wrap; margin: 0 -6px 16px; }
+    .normtion-page .nt-card { flex: 1 1 160px; margin: 0 6px 8px; background: #fff; border: 1px solid #e4e9ee; border-top: 3px solid #ccc; padding: 10px 14px 9px; }
+    .normtion-page .nt-card-label { color: #8a8a8a; font-size: 12px; }
+    .normtion-page .nt-card-value { font-size: 20px; font-weight: 600; line-height: 1.3; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .normtion-page .nt-card-note { color: #aaa; font-size: 11px; margin-top: 1px; min-height: 15px; }
+    .normtion-page .nt-card.quota { border-top-color: #438eb9; } .normtion-page .nt-card.quota .nt-card-value { color: #2e6589; }
+    .normtion-page .nt-card.taken { border-top-color: #87b87f; } .normtion-page .nt-card.taken .nt-card-value { color: #4e7c46; }
+    .normtion-page .nt-card.balance { border-top-color: #a0a0a0; }
+    .normtion-page .nt-card.over { border-top-color: #d15b47; } .normtion-page .nt-card.over .nt-card-value { color: #d15b47; }
+    .normtion-page .nt-card.nonorm { border-top-color: #f89406; } .normtion-page .nt-card.nonorm .nt-card-value { color: #d78408; }
+
+    /* 区块 */
+    .normtion-page .nt-section { margin-bottom: 22px; }
+    .normtion-page .nt-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .normtion-page .nt-section-head h5 { margin: 0; font-size: 14px; font-weight: 600; color: #333; padding-left: 8px; border-left: 3px solid #438eb9; line-height: 16px; }
+    .normtion-page .nt-filter .btn { margin-left: 4px; border-radius: 2px; }
+    .normtion-page .nt-filter .btn.active { background: #438eb9 !important; border-color: #438eb9 !important; color: #fff !important; }
+    .normtion-page .nt-filter .btn .nt-count { margin-left: 3px; opacity: .75; }
+
+    /* 表格 */
+    .normtion-page .nt-wrap { overflow-x: auto; border: 1px solid #dde3e8; }
+    .normtion-page table.nt-table { margin: 0; background: #fff; border: none; }
+    .normtion-page table.nt-table > thead > tr > th { background: #f6f8fa; background-image: none; color: #555; font-weight: 600; font-size: 12px; text-align: center; vertical-align: middle; border-color: #e3e8ec; padding: 7px 8px; white-space: nowrap; }
+    .normtion-page table.nt-table > thead > tr.nt-group > th { font-size: 13px; letter-spacing: 1px; }
+    .normtion-page table.nt-table > thead > tr > th.g-quota { background: #edf4fa; color: #2e6589; }
+    .normtion-page table.nt-table > thead > tr > th.g-taken { background: #eef6ec; color: #4e7c46; }
+    .normtion-page table.nt-table > thead > tr > th.g-diff { background: #fbf4e8; color: #9a6415; }
+    .normtion-page table.nt-table > tbody > tr > td, .normtion-page table.nt-table > tfoot > tr > td { border-color: #edf0f2; padding: 7px 10px; font-size: 12px; vertical-align: middle; white-space: nowrap; }
+    .normtion-page table.nt-table > tbody > tr:hover > td { background: #f5f9fc; }
+    .normtion-page table.nt-table .nt-idx { color: #aaa; text-align: center; width: 36px; }
+    .normtion-page table.nt-table .nt-name { text-align: left; white-space: normal; min-width: 160px; }
+    .normtion-page table.nt-table .nt-num { text-align: right; font-variant-numeric: tabular-nums; }
+    .normtion-page table.nt-table .nt-center { text-align: center; }
+    .normtion-page table.nt-table .nt-sep { border-left: 2px solid #d6e1ea !important; }
+    .normtion-page table.nt-table .nt-unit { color: #999; margin-left: 3px; }
+    .normtion-page table.nt-table .nt-delta { color: #b07216; font-size: 11px; margin-left: 3px; }
+    .normtion-page table.nt-table .nt-empty { color: #d0d0d0; }
+    .normtion-page table.nt-table tr.row-over > td.nt-name { box-shadow: inset 3px 0 0 #d15b47; }
+    .normtion-page table.nt-table tr.row-nonorm > td.nt-name { box-shadow: inset 3px 0 0 #f89406; }
+    .normtion-page table.nt-table > tfoot > tr > td { background: #f6f8fa; font-weight: 600; border-top: 2px solid #dde3e8; }
+
+    /* 领用进度条 */
+    .normtion-page .nt-bar { display: inline-block; vertical-align: middle; width: 90px; height: 6px; background: #edf0f2; border-radius: 3px; overflow: hidden; margin-right: 6px; }
+    .normtion-page .nt-bar > i { display: block; height: 100%; border-radius: 3px; background: #87b87f; }
+    .normtion-page .nt-bar.done > i { background: #438eb9; }
+    .normtion-page .nt-bar.over > i { background: #d15b47; }
+    .normtion-page .nt-pct { display: inline-block; width: 40px; text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; color: #777; }
+    .normtion-page .nt-pct.over { color: #d15b47; font-weight: 600; }
+
+    .normtion-page .nt-neg { color: #d15b47; font-weight: 600; }
+    .normtion-page .nt-pos { color: #4e7c46; }
+    .normtion-page .nt-tag { display: inline-block; min-width: 46px; padding: 1px 6px; border-radius: 10px; font-size: 11px; line-height: 16px; border: 1px solid; }
+    .normtion-page .nt-tag.over { color: #c4432f; background: #fdf0ee; border-color: #f1c3bb; }
+    .normtion-page .nt-tag.nonorm { color: #c27806; background: #fff6e8; border-color: #f6d59f; }
+    .normtion-page .nt-tag.untaken { color: #888; background: #f5f5f5; border-color: #ddd; }
+    .normtion-page .nt-tag.done { color: #2e6589; background: #edf4fa; border-color: #bcd5e8; }
+    .normtion-page .nt-tag.ok { color: #4e7c46; background: #eef6ec; border-color: #c4dfbe; }
+    .normtion-page .nt-nodata { color: #999; padding: 24px 0 !important; text-align: center; }
+    .normtion-page .nt-legend { color: #aaa; font-size: 12px; margin-top: 6px; }
+</style>
+
+<div class="row normtion-page">
+    <div class="col-xs-12">
+
+        <div class="nt-toolbar">
+            <div>
+                <h4 class="nt-title"><i class="icon-exchange"></i> 定额材料对照</h4>
+                <div class="nt-subtitle">报价定额（含扩展 / 增减 / 定制项）与库房辅料领取，按商品、按施工节点逐行对照</div>
+            </div>
+            <a class="btn btn-info btn-sm" id="printBtn"><i class="icon-print"></i> 打印</a>
+        </div>
+
+        <div class="nt-cards">
+            <div class="nt-card quota"><div class="nt-card-label">定额总额</div><div class="nt-card-value" id="sumQuota">0.00</div><div class="nt-card-note" id="noteQuota"></div></div>
+            <div class="nt-card taken"><div class="nt-card-label">领取总额</div><div class="nt-card-value" id="sumTaken">0.00</div><div class="nt-card-note" id="noteTaken"></div></div>
+            <div class="nt-card balance"><div class="nt-card-label">结余（定额 − 领取）</div><div class="nt-card-value" id="sumBalance">0.00</div><div class="nt-card-note">为负表示领取已超出定额</div></div>
+            <div class="nt-card over"><div class="nt-card-label">超领商品</div><div class="nt-card-value" id="cntOver">0</div><div class="nt-card-note">领取超出定额库房数量</div></div>
+            <div class="nt-card nonorm"><div class="nt-card-label">无定额领取</div><div class="nt-card-value" id="cntNonorm">0</div><div class="nt-card-note">报价中无对应定额</div></div>
+        </div>
+
+        <!-- 商品对照: 同一商品(nid)定额与领取同一行 -->
+        <div class="nt-section">
+            <div class="nt-section-head">
+                <h5>商品对照</h5>
+                <div class="nt-filter btn-group" id="goodsFilter">
+                    <button type="button" class="btn btn-xs btn-white active" data-filter="all">全部<span class="nt-count" id="fAll">0</span></button>
+                    <button type="button" class="btn btn-xs btn-white" data-filter="over">超领<span class="nt-count" id="fOver">0</span></button>
+                    <button type="button" class="btn btn-xs btn-white" data-filter="nonorm">无定额<span class="nt-count" id="fNonorm">0</span></button>
+                    <button type="button" class="btn btn-xs btn-white" data-filter="untaken">未领<span class="nt-count" id="fUntaken">0</span></button>
                 </div>
+            </div>
+            <div class="nt-wrap">
+                <table class="table table-bordered nt-table">
+                    <thead>
+                        <tr class="nt-group">
+                            <th rowspan="2" class="nt-idx">#</th>
+                            <th rowspan="2" class="nt-name">商品</th>
+                            <th colspan="3" class="g-quota nt-sep">定额（上限）</th>
+                            <th colspan="2" class="g-taken nt-sep">已领取</th>
+                            <th colspan="3" class="g-diff nt-sep">对照</th>
+                        </tr>
+                        <tr>
+                            <th class="g-quota nt-sep">定额数量</th>
+                            <th class="g-quota">库房数量</th>
+                            <th class="g-quota">定额总额</th>
+                            <th class="g-taken nt-sep">领取数量</th>
+                            <th class="g-taken">领取总额</th>
+                            <th class="g-diff nt-sep">领用进度</th>
+                            <th class="g-diff">剩余可领</th>
+                            <th class="g-diff">状态</th>
+                        </tr>
+                    </thead>
+                    <tbody id="normoods"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="nt-center">合计</td>
+                            <td colspan="2" class="nt-sep"></td>
+                            <td class="nt-num" id="footQuota">0.00</td>
+                            <td class="nt-sep"></td>
+                            <td class="nt-num" id="footTaken">0.00</td>
+                            <td colspan="3" class="nt-sep nt-num" id="footDiff"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="nt-legend">数量后的 <span class="nt-delta">(+n)</span> 为增减单带来的变化量；领用进度 = 领取数量 ÷ 定额库房数量，仅在两者库房单位一致时计算。</div>
+        </div>
+
+        <!-- 节点对照: 同一施工节点(cnid)辅料与定额材料费同一行 -->
+        <div class="nt-section">
+            <div class="nt-section-head">
+                <h5>施工节点对照</h5>
+            </div>
+            <div class="nt-wrap">
+                <table class="table table-bordered nt-table">
+                    <thead>
+                        <tr>
+                            <th class="nt-idx">#</th>
+                            <th class="nt-name">施工节点</th>
+                            <th class="g-quota nt-sep">材料费总额（定额）</th>
+                            <th class="g-taken nt-sep">辅料总额（已领）</th>
+                            <th class="g-diff nt-sep">领用进度</th>
+                            <th class="g-diff">结余（定额 − 已领）</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accessories"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="nt-center">合计</td>
+                            <td class="nt-num nt-sep" id="footNodeQuota">0.00</td>
+                            <td class="nt-num nt-sep" id="footNodeTaken">0.00</td>
+                            <td class="nt-sep" id="footNodeBar"></td>
+                            <td class="nt-num" id="footNodeDiff">0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
         </div>
 
-        <div class="col-md-6 widget-container-span">
-            <div class="col-md-10 widget-box transparent">
-                <div class="widget-header">
-                    <h5 class="lighter">装修单定额材料上限</h5>
-                </div>
-            </div>
-            <div class="col-md-2 right widget-box transparent">
-                <div class="widget-header">
-                    <a class="btn btn-info btn-sm" style="padding: 5px" id="printBtn">打印</a>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12" id="normoods"></div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-12" id="accessories"></div>
-        </div>
     </div>
 </div>
 
@@ -40,7 +177,7 @@
             </div>
             <div class="modal-body">
                 <form class="form-horizontal">
-                    
+
                     <div class="form-group" id="subtype">
 
                             <label for="no" class="col-sm-3 control-label no-padding-right orange">内容</label>
@@ -59,7 +196,7 @@
                                     <input type="checkbox" class="ace" value="4" name="type">
                                     <span class="lbl" data-i18n="page.construction.label.addReduce">增减</span>
                                 </label>
-                                
+
                                 <label class="inline">
                                     <input type="checkbox" class="ace" value="8" name="type">
                                     <span class="lbl">打包</span>
