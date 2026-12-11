@@ -155,7 +155,10 @@ public class DingTalkCallbackServiceImpl implements DingTalkCallbackService {
 								System.out.println(String.format("钉钉回调未匹配到待办任务(aid=%d, userId=%s),跳过", approvalPO.getAid(), userId));
 							}
 						} else {
-							if ("agree".equals(result)) approvalService.approve(approvalPO);
+							// 已通过/已拒绝的单跳过(网页先审过后钉钉 finish 回推/钉钉重推): 否则 approve 原子守卫抛 240077, 回调失败被钉钉反复重推
+							if (approvalPO.getStatus() == ApprovalPO.APPROVAL_STATUS_APPROVAL_INT || approvalPO.getStatus() == ApprovalPO.APPROVAL_STATUS_REFUSE_INT) {
+								System.out.println(String.format("钉钉回调审批单已处理(aid=%d, status=%d),跳过", approvalPO.getAid(), approvalPO.getStatus()));
+							} else if ("agree".equals(result)) approvalService.approve(approvalPO);
 							else approvalService.refuse(approvalPO);
 						}
 					}

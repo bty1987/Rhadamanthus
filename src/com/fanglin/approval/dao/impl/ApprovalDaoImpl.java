@@ -116,6 +116,14 @@ public class ApprovalDaoImpl extends DaoImpl<ApprovalPO> implements ApprovalDao 
 	}
 
 	@Override
+	public int updateApprovalForApprove(long aid) {
+
+		String sql = "update approval.approval set status = :approved where aid = :aid and status not in (:approved, :refuse, :confirmed)";
+
+		return session().createSQLQuery(sql).setShort("approved", ApprovalPO.APPROVAL_STATUS_APPROVAL_INT).setShort("refuse", ApprovalPO.APPROVAL_STATUS_REFUSE_INT).setShort("confirmed", ApprovalPO.APPROVAL_STATUS_CONFIRMED_INT).setLong("aid", aid).executeUpdate();
+	}
+
+	@Override
 	public int countApprovalForInitByIdent(String ident) {
 
 		String sql = "select count(*) from approval.approval where ident = :ident and status = 0";

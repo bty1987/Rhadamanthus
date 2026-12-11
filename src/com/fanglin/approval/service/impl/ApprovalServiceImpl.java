@@ -241,6 +241,12 @@ public class ApprovalServiceImpl implements ApprovalService {
 			throw new FLException(240009, "审批信息不存在");
 		}
 
+		// 同一审批单只能通过一次(2026-12-11): 原网页 approve(VO,userId)/钉钉回调均不判状态, 已通过的单可再次触发后置业务
+		// (限量物品31同单重复发放根因之一); 条件更新持行锁, 并发通过的败者在胜者提交后得 0 行即拒
+		if (approvalDao.updateApprovalForApprove(approvalPO.getAid()) != 1) {
+			throw new FLException(240077, "审批状态不可操作");
+		}
+
 		approvalPO.setApprovalTime(DateUtil.getDateToTimestamp(new Date()));
 		approvalPO.setStatus(ApprovalPO.APPROVAL_STATUS_APPROVAL_INT);
 

@@ -45,6 +45,24 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 	}
 
 	@Override
+	public void lockDecorationForLimit(String orderId) {
+		session().createSQLQuery("SELECT orderId FROM decoration.decoration WHERE orderId = :orderId FOR UPDATE").setString("orderId", orderId).list();
+	}
+
+	@Override
+	public long countLimitHeld(String orderId, short type, long asid, boolean coupon) {
+
+		// 本事务内已 save 未 flush 的行须先落库, 否则原生 SQL 看不到(积分商城同步单次多行)
+		session().flush();
+
+		String sql = "SELECT COALESCE(SUM(" + (coupon ? "1" : "FLOOR(num / 1000)") + "), 0) FROM decoration.decorationactivityitem WHERE orderId = :orderId AND type = :type AND asid = :asid AND state <> :unvalid LOCK IN SHARE MODE";
+
+		Number held = (Number) session().createSQLQuery(sql).setString("orderId", orderId).setShort("type", type).setLong("asid", asid).setShort("unvalid", DecorationActivityItemPO.STATUS_UNVALID_INT).uniqueResult();
+
+		return held == null ? 0 : held.longValue();
+	}
+
+	@Override
 	@SuppressWarnings("unchecked")
 	public List<DecorationActivityItemPO> queryDecorationActivityItem(String orderId, String no) {
 		return session().createCriteria(DecorationActivityItemPO.class).add(Restrictions.eq(DecorationActivityItemPO.COLUMN_ORDERID_STR, orderId)).add(Restrictions.eq("no", no)).list();

@@ -36,6 +36,12 @@ public interface ApprovalDao extends Dao<ApprovalPO> {
 
 	public int countApprovalForInitByIdent(String ident);
 
+	/**
+	 * 原子置"通过": 仅当前状态可审批(非 1通过/2拒绝/6已确认)才更新, 返回影响行数;
+	 * 行锁串行化并发通过(网页连点/网页+钉钉回调/钉钉重推), 败者等胜者提交后重判得 0
+	 */
+	public int updateApprovalForApprove(long aid);
+
 	public int countApprovalForInitByOrderId(String orderId);
 
 	public int countApprovalForReceive(short status, int ruid, int company);

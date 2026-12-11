@@ -1170,21 +1170,13 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		// ③ 每单上限: 同单同奖品同类型非失效行
 		boolean coupon = limitItem.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT;
 
-		long held = 0;
+		// 并发防超发(2026-12-11): 原按 Hibernate 普通查询统计, 可重复读下并发的审批通过/积分商城同步都读到已领 0 各自插行,
+		// 致同单 type=31 多行超 orderLimit; 改为先锁装修单行把同单限量发放串行化, 再用加锁读统计最新已提交持有量
+		// (锁持有至调用方事务结束, 覆盖其后的扣库存+插行)
+		decorationActivityItemDao.lockDecorationForLimit(orderId);
 
-		List<DecorationActivityItemPO> existedItems = decorationActivityItemDao.queryDecorationActivityItemByOrderId(orderId);
-
-		if (existedItems != null) {
-			for (DecorationActivityItemPO existed : existedItems) {
-
-				if (existed.getType() != limitItem.getType() || existed.getAsid() != asid || existed.getState() == DecorationActivityItemPO.STATUS_UNVALID_INT) {
-					continue;
-				}
-
-				// 30 一行一张(行 num 沿券行惯例=1); 31 num 毫口径(1件=1000)
-				held += coupon ? 1 : existed.getNum() / 1000;
-			}
-		}
+		// 30 一行一张(行 num 沿券行惯例=1); 31 num 毫口径(1件=1000)
+		long held = decorationActivityItemDao.countLimitHeld(orderId, limitItem.getType(), asid, coupon);
 
 		int orderLimit = limitItem.getOrderLimit() < 1 ? 1 : limitItem.getOrderLimit();
 

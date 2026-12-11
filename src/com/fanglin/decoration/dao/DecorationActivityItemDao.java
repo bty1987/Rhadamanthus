@@ -23,6 +23,12 @@ public interface DecorationActivityItemDao extends Dao<DecorationActivityItemPO>
 
 	public List<DecorationActivityItemPO> queryDecorationActivityItemByOrderId(String orderId);
 
+	/** 锁装修单行(SELECT ... FOR UPDATE, 持有至事务结束): 限量奖品发放按单串行化 */
+	public void lockDecorationForLimit(String orderId);
+
+	/** 限量奖品同单同奖品已持有量(加锁读=读最新已提交, 不受可重复读快照影响): 30 按行计张, 31 按 num 毫口径折件; 失效行不计 */
+	public long countLimitHeld(String orderId, short type, long asid, boolean coupon);
+
 	public List<DecorationActivityItemPO> queryDecorationActivityItem(String orderId, String no);
 
 	/**
