@@ -1,6 +1,7 @@
 package com.fanglin.communion.action;
 
 import org.apache.struts2.convention.annotation.Action;
+import org.apache.struts2.convention.annotation.ParentPackage;
 import org.apache.struts2.convention.annotation.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -9,6 +10,7 @@ import com.fanglin.communion.vo.ServiceNodeVO;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 
+@ParentPackage("base")
 public class ServiceNodeAction extends BaseListAction {
 
 	private static final long serialVersionUID = 6998622928689732155L;

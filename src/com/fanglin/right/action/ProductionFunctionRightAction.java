@@ -4,6 +4,7 @@ package com.fanglin.right.action;
 import java.util.List;
 
 import org.apache.struts2.convention.annotation.Action;
+import org.apache.struts2.convention.annotation.ParentPackage;
 import org.apache.struts2.convention.annotation.Result;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -12,6 +13,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.right.service.ProductionFunctionRightService;
 import com.fanglin.right.vo.ProductionFunctionRightVO;
 
+@ParentPackage("base")
 public class ProductionFunctionRightAction extends BaseListAction {
 
 	private static final long serialVersionUID = 6788183414191506157L;

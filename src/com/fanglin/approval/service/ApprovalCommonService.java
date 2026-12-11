@@ -15,7 +15,7 @@ import org.apache.struts2.convention.annotation.ParentPackage;
 
 import com.fanglin.approval.vo.ApprovalVO;
 import com.fanglin.core.interceptor.FLException;
-@ParentPackage("common")
+@ParentPackage("base")
 public interface ApprovalCommonService {
 	
 	public int submitApprovalForDing(String code, String forms, String userId, int company) throws FLException;

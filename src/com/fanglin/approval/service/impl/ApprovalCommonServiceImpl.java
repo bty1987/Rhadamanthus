@@ -24,7 +24,7 @@ import com.fanglin.approval.vo.ApprovalVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.dingding.service.DingTalkApprovalService;
 
-@ParentPackage("common")
+@ParentPackage("base")
 @Service("approvalCommonService")
 public class ApprovalCommonServiceImpl implements ApprovalCommonService {
 
