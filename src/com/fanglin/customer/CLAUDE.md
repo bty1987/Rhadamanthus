@@ -2,7 +2,7 @@
 
 [根目录](../../../CLAUDE.md) > [src](../../) > [com.fanglin](../) > **customer**
 
-> 最后更新：2025-12-01 15:28:48
+> 最后更新：2026-12-11
 
 ---
 
@@ -425,6 +425,37 @@ customerprotectrule (保护规则)
 
 ---
 
+## 🔴 装修单撞单规则 (电话 + 楼盘楼号)
+
+> 2026-12-11 起生效. 入口: `DecorationService.checkOverDecoration` (两个重载), 底层 `DecorationDao.queryDecorationByCustomerAndHid`
+
+**规则**: 电话与楼盘楼号**同时匹配**才算撞单. 同一电话的其他房屋、同一房屋的其他电话都不算撞单.
+
+**为什么不能只看电话**: 库中电话只存前三后四 (`SensitiveDataHelper.encryptPhone`), `existCustomer` 也按前三后四去重, 前三后四相同的不同客户会落到同一个 cid, 只按电话判会误伤.
+
+**匹配口径**:
+- 房屋: `hid` 相同 (`existHouse` 已按 楼盘编号 + 楼号全加密形态 去重)
+- 电话: `cid` 相同, **或**两侧电话前三后四相同 (`SensitiveDataHelper.phoneEquals`). 全号/脱敏两代客户档案并存, 同一电话可能对应多个 cid, 只比 cid 会漏判
+- 有效装修单 (三参重载): 排除废单/终止/决算/完工, 结算状态为初始, 公司范围含量房规则关联公司
+- 二参重载 (不限公司): 排除 初始/定金/废单 状态
+
+**适用调用处**:
+- 客户机会: 直接初审 `approveCustomerChance` (受 `isCheck` 控制, 1=忽略), 转单 `tranCustomerChance`, 变更 `changeCustomerChance`
+- 审批: 客源初审 `ApprovalCustomerSourceServiceImpl`, 客户机会审批, 客户来源审批 (含转装修单)
+- 新建装修单 `createDecoration` / `makeDecoration`; 前端 `decoration2create.js` 房产已有装修单仅提示不拦截, 由后端判
+- seiya 外部接口 `A20260103ServiceImpl` (电话或房屋查不到时视为不撞单)
+- 客户保护规则 `CustomerProtectRuleServiceImpl.checkCustomerProtectRule` / `protect` 匹配口径相同
+
+**不适用 (仍按房屋判断)**:
+- `checkDecoration.do`: 按房屋找装修单, 供推荐人查询、房产绑定使用, 不是撞单判断
+- 已有订单换房 (`decoration4detail.js`、`ApprovalDecorationHouseServiceImpl`): 该房屋有有效单即不可换入
+
+**已知影响**: 同一套房换电话 (夫妻各报、客户换号) 可各建一单; 前三后四相同、同楼盘楼号的不同客户会误判为撞单 (概率极低).
+
+**已知遗留问题 (与撞单规则无关)**: `CustomerProtectRuleServiceImpl.protect()` 无调用方; `checkCustomerProtectRule` 首行判断 `orderId == null` 即返回, 前端 `customerChance.js` 未传 orderId, 后续匹配实际不执行.
+
+---
+
 ## 测试与质量
 
 ### 当前测试状态
@@ -588,6 +619,11 @@ po/
 ---
 
 ## 变更记录 (Changelog)
+
+### 2026-12-11
+- 装修单撞单规则由 "楼盘楼号 或 电话" 调整为 "电话 + 楼盘楼号 同时匹配" (见 [装修单撞单规则](#-装修单撞单规则-电话--楼盘楼号))
+- 电话比对兼容脱敏存储: cid 相同或前三后四相同
+- 客户保护规则匹配口径同步调整; 新建装修单页房产已有装修单改为仅提示
 
 ### 2025-12-01 15:28:48
 - 初始化模块文档

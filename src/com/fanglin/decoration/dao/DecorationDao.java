@@ -56,6 +56,8 @@ public interface DecorationDao extends Dao<DecorationPO> {
 
 	public DecorationPO queryDecorationByHid(long hid, List<Integer> companys);
 
+	public List<DecorationPO> queryDecorationByCustomerAndHid(long cid, long hid, List<Integer> companys);
+
 	public DecorationPO queryDecorationByOrderId(String orderId);
 
 	public DecorationPO queryDecorationByDoid(Long doid);

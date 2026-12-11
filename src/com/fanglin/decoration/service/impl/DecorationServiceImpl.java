@@ -1847,19 +1847,14 @@ public class DecorationServiceImpl implements DecorationService {
 		decorationDao.update(decorationPO);
 	}
 
+	/**
+	 * 装修单撞单校验(不限公司): 电话(客户)+楼盘楼号(房屋)同时匹配才算撞单
+	 * 同一客户其他房屋、同一房屋其他客户均不算撞单
+	 */
 	@Override
 	public void checkOverDecoration(long cid, long hid) throws FLException {
 
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByHid(hid);
-
-		for (DecorationPO decorationPO : decorationPOs) {
-
-			if (!Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_WASTE_INT).contains(decorationPO.getStatus())) {
-				throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
-			}
-		}
-
-		decorationPOs = decorationDao.queryDecorationByCustomerId(cid);
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, null);
 
 		for (DecorationPO decorationPO : decorationPOs) {
 
@@ -1869,6 +1864,10 @@ public class DecorationServiceImpl implements DecorationService {
 		}
 	}
 
+	/**
+	 * 装修单撞单校验: 电话(客户)+楼盘楼号(房屋)同时匹配才算撞单
+	 * 同一客户其他房屋、同一房屋其他客户均不算撞单
+	 */
 	@Override
 	public void checkOverDecoration(long cid, long hid, int company) throws FLException {
 
@@ -1880,16 +1879,10 @@ public class DecorationServiceImpl implements DecorationService {
 			companys.add(measure.getCompany());
 		}
 
-		DecorationPO decorationPO = decorationDao.queryDecorationByHid(hid, companys);
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, companys);
 
-		if (decorationPO != null) {
-			throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
-		}
-
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomer(cid, null, companys);
-
-		if (decorationPOs.size() > 0) {
-			decorationPO = decorationPOs.get(0);
+		if (!decorationPOs.isEmpty()) {
+			DecorationPO decorationPO = decorationPOs.get(0);
 			throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
 		}
 	}

@@ -12,6 +12,7 @@
 package com.fanglin.decoration.dao.impl;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -19,6 +20,7 @@ import org.hibernate.Criteria;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
+import com.fanglin.communion.po.CustomerPO;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.SensitiveDataHelper;
@@ -285,6 +287,58 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 		List<Short> balances = Arrays.asList(DecorationPO.BALANCESTATUS_INIT_INT);
 
 		return (DecorationPO) session().createCriteria(DecorationPO.class).createAlias("house", "house").add(Restrictions.eq("house.hid", hid)).add(Restrictions.and(Restrictions.not(Restrictions.in("status", statuss)), Restrictions.in("balanceStatus", balances))).add(Restrictions.in("company", companys)).setMaxResults(1).uniqueResult();
+	}
+
+	/**
+	 * 撞单查询: 电话+楼盘楼号同时匹配的装修单
+	 *
+	 * 房屋: hid 相同(existHouse 已按 楼盘编号+楼号全加密形态 去重)
+	 * 电话: cid 相同, 或两侧电话前三后四相同 -- 库中电话为脱敏存储且存在全号/脱敏两代客户档案并存,
+	 *       同一电话可能对应多个 cid, 仅比 cid 会漏判
+	 *
+	 * @param companys 非空: 限定公司且只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
+	 *                 为空: 不限公司不限状态, 口径同 queryDecorationByHid(hid), 由调用方自行过滤状态
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<DecorationPO> queryDecorationByCustomerAndHid(long cid, long hid, List<Integer> companys) {
+
+		Criteria criteria = session().createCriteria(DecorationPO.class).createAlias("house", "house").add(Restrictions.eq("house.hid", hid));
+
+		if (companys != null) {
+
+			List<Short> statuss = Arrays.asList(DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_FINAL_INT, DecorationPO.STATUS_COMPLETED_INT);
+			List<Short> balances = Arrays.asList(DecorationPO.BALANCESTATUS_INIT_INT);
+
+			criteria.add(Restrictions.and(Restrictions.not(Restrictions.in("status", statuss)), Restrictions.in("balanceStatus", balances))).add(Restrictions.in("company", companys));
+		}
+
+		List<DecorationPO> decorationPOs = criteria.list();
+
+		List<DecorationPO> results = new ArrayList<DecorationPO>();
+
+		if (decorationPOs.isEmpty()) {
+			return results;
+		}
+
+		CustomerPO customerPO = (CustomerPO) session().get(CustomerPO.class, cid);
+
+		String phone = (customerPO != null) ? SensitiveDataHelper.decrypt(customerPO.getPhone()) : null;
+
+		for (DecorationPO decorationPO : decorationPOs) {
+
+			CustomerPO owner = decorationPO.getCustomer();
+
+			if (owner == null) {
+				continue;
+			}
+
+			if (owner.getCid() == cid || (phone != null && !phone.trim().isEmpty() && SensitiveDataHelper.phoneEquals(phone, owner.getPhone()))) {
+				results.add(decorationPO);
+			}
+		}
+
+		return results;
 	}
 
 	@Override
