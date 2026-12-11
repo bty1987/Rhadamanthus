@@ -1108,7 +1108,11 @@ $(function() {
 
         com.showImg($("#personalPicLock"), window.userLockPhoto, 180, 180, '');
 
-        $("#lockPassword").val('');
+        // 复位输入框/按钮: 上次锁屏输错被置为只读 + "去登录"时, 再次锁屏须恢复可输入
+        $("#lockPassword").val('').removeClass('lock-error-input').removeAttr('readonly');
+        $("#lockSubmit").text("登录");
+        clearLockError();
+        errorLockCount = 0;
 
         $("#outLockingContent").show("slow");
 
@@ -1137,10 +1141,24 @@ $(function() {
             }
         };
 
-        $("#lockSubmit").on("click", function() {
+        // 🔴 先 off 再 on: 此前每次锁屏叠加绑定一次, 锁 N 次后点一次发 N 个解锁请求,
+        // 输错一次 errorLockCount 直接累加到 ≥2 被踢下线
+        $("#lockSubmit").off("click").on("click", function() {
 
             lockSubmit();
         });
+    }
+
+    function clearLockError() {
+
+        $(".block.input-icon.input-icon-right").find('i.red.icon-remove-sign').remove();
+        $(".block.input-icon.input-icon-right").find('span.red.errorText').remove();
+    }
+
+    function showLockError(text) {
+
+        clearLockError();
+        $("#lockPassword").parent().append("<i class='red icon-remove-sign'></i><span class='red errorText'>" + text + "</span>");
     }
 
     function clearLocking() {
@@ -1164,15 +1182,33 @@ $(function() {
 
     // 锁屏登录
     var errorLockCount = 0;
+    var lockSubmitting = false; // 解锁请求在途: 防回车连按/连点重复提交
     function lockSubmit() {
+
+        if (lockSubmitting) return;
+
+        // 输错已达上限(输入框只读/已移除)时不再提交
+        if ($("#lockPassword").length == 0 || $("#lockPassword").attr('readonly')) return;
+
+        lockSubmitting = true;
 
         $.ajax({
             type: "POST",
             dataType: "json",
+            timeout: 15000,
             url: config.communion + api.common.updateAuthCode.url,
             data: {
                 "authentication": params.authentication,
                 "user.password": $("#lockPassword").val()
+            },
+            complete: function() {
+
+                lockSubmitting = false;
+            },
+            error: function() {
+
+                // 网络异常/超时/服务端 5xx: 此前无 error 回调界面无任何反馈; 不计入密码错误次数
+                showLockError("网络异常,请稍后重试");
             },
             success: function(res) {
 
@@ -1223,17 +1259,13 @@ $(function() {
 
                     clearLocking();
 
-                    $(".block.input-icon.input-icon-right").find('i.red.icon-remove-sign').remove();
-                    $(".block.input-icon.input-icon-right").find('span.red.errorText').remove();
+                    clearLockError();
 
                     errorLockCount = 0;
 
                 } else {
 
-                    $(".block.input-icon.input-icon-right").find('i.red.icon-remove-sign').remove();
-                    $(".block.input-icon.input-icon-right").find('span.red.errorText').remove();
-
-                    $("#lockPassword").parent().append("<i class='red icon-remove-sign'></i><span class='red errorText'>密码错误</span>");
+                    showLockError("密码错误");
                     errorLockCount++;
 
                     if (errorLockCount == 2) {
@@ -1245,7 +1277,23 @@ $(function() {
                             
                             var $container = $("<div style='font-family: 幼圆;font-size: 20px;'></div>");
                             var $promptText = $("<i class='red icon-remove-sign' style='margin-right: 10px;position: relative!important;'></i><span class='red' style='margin-right: 6px;'>密码错误，请</span>");
-                            var $lockSubmit = $("<span class='green'>重新登录</span>");
+                            var $lockSubmit = $("<span class='green' style='cursor: pointer;'>重新登录</span>");
+
+                            // 🔴 此前"重新登录"未绑定事件且输入框/按钮已移除, PC 端只能强杀进程;
+                            // 复用顶栏退出: 吊销令牌 + 清残留凭证 Cookie + nwRestart 回登录页
+                            $lockSubmit.on("click", function() {
+
+                                $("#logout").click();
+                            });
+
+                            document.onkeydown = function(e) {
+
+                                var _e = e || event;
+                                if (_e.keyCode == 13) {
+                                    $("#logout").click();
+                                    return false;
+                                }
+                            };
 
                             $("#outLockingContent .login-form-sub .form-group").append($container.append($promptText).append($lockSubmit));
                         } else {
@@ -1278,7 +1326,8 @@ $(function() {
 
                             errorLockCount = 0;
 
-                            $("#lockSubmit").on("click", function(e) {
+                            // off 掉解锁提交, 否则点"去登录"仍会先发一次解锁请求
+                            $("#lockSubmit").off("click").on("click", function(e) {
 
                                 isF5 = true;
                                 window.location.href = "/";
