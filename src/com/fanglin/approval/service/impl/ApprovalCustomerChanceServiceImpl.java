@@ -138,7 +138,7 @@ public class ApprovalCustomerChanceServiceImpl implements ApprovalCustomerChance
 			throw new FLException(330074, "客户资源不可操作");
 		}
 
-		if (customerChancePO.getIsCheck() == CustomerChancePO.ISCHECK_CHECK_INT) decorationService.checkOverDecoration(customerSourcePO.getCustomer().getCid(), customerSourcePO.getHouse().getHid());
+		if (customerChancePO.getIsCheck() == CustomerChancePO.ISCHECK_CHECK_INT) decorationService.checkOverDecorationForSigned(customerSourcePO.getCustomer().getCid(), customerSourcePO.getHouse().getHid(), company);
 		decorationService.checkOverDecoration(customerSourcePO.getCustomer().getCid(), customerSourcePO.getHouse().getHid(), company);
 
 		UserPO receiver = userDao.queryUserByUserId(approvalVO.getReceiver().getUserId());

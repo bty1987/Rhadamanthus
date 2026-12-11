@@ -116,13 +116,13 @@ public class CustomerProtectRuleServiceImpl implements CustomerProtectRuleServic
 			companys.add(measure.getCompany());
 		}
 
-		// 保护匹配口径同撞单: 电话+楼盘楼号同时匹配
+		// 保护匹配口径同撞单: 电话+楼盘楼号+公司同时匹配
 		// cid/hid 任一缺失即无法同时匹配, 视为无装修单
 		DecorationPO decorationPO = null;
 
 		if (customerProtectRuleVO.getCid() != null && customerProtectRuleVO.getHid() != null) {
 
-			List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(customerProtectRuleVO.getCid(), customerProtectRuleVO.getHid(), companys);
+			List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(customerProtectRuleVO.getCid(), customerProtectRuleVO.getHid(), companys, true);
 
 			if (!decorationPOs.isEmpty()) decorationPO = decorationPOs.get(0);
 		}
@@ -307,8 +307,8 @@ public class CustomerProtectRuleServiceImpl implements CustomerProtectRuleServic
 			companys.add(measure.getCompany());
 		}
 
-		// 保护匹配口径同撞单: 电话+楼盘楼号同时匹配
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, companys);
+		// 保护匹配口径同撞单: 电话+楼盘楼号+公司同时匹配
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, companys, true);
 
 		DecorationPO decorationPO = decorationPOs.isEmpty() ? null : decorationPOs.get(0);
 

@@ -425,22 +425,23 @@ customerprotectrule (保护规则)
 
 ---
 
-## 🔴 装修单撞单规则 (电话 + 楼盘楼号)
+## 🔴 装修单撞单规则 (电话 + 楼盘楼号 + 公司)
 
-> 2026-12-11 起生效. 入口: `DecorationService.checkOverDecoration` (两个重载), 底层 `DecorationDao.queryDecorationByCustomerAndHid`
+> 2026-12-11 起生效. 入口: `DecorationService.checkOverDecoration` / `checkOverDecorationForSigned`, 底层 `DecorationDao.queryDecorationByCustomerAndHid`
 
-**规则**: 电话与楼盘楼号**同时匹配**才算撞单. 同一电话的其他房屋、同一房屋的其他电话都不算撞单.
+**规则**: 电话、楼盘楼号、公司**同时匹配**才算撞单. 同一电话的其他房屋、同一房屋的其他电话、公司范围外的装修单都不算撞单.
 
 **为什么不能只看电话**: 库中电话只存前三后四 (`SensitiveDataHelper.encryptPhone`), `existCustomer` 也按前三后四去重, 前三后四相同的不同客户会落到同一个 cid, 只按电话判会误伤.
 
 **匹配口径**:
+- 公司: 本公司 + 同一量房规则分组 (`data.decorationmeasureruleitem`) 内的关联公司, 两个入口统一 (`DecorationServiceImpl.queryOverCompanys`)
 - 房屋: `hid` 相同 (`existHouse` 已按 楼盘编号 + 楼号全加密形态 去重)
 - 电话: `cid` 相同, **或**两侧电话前三后四相同 (`SensitiveDataHelper.phoneEquals`). 全号/脱敏两代客户档案并存, 同一电话可能对应多个 cid, 只比 cid 会漏判
-- 有效装修单 (三参重载): 排除废单/终止/决算/完工, 结算状态为初始, 公司范围含量房规则关联公司
-- 二参重载 (不限公司): 排除 初始/定金/废单 状态
+- `checkOverDecoration`: 有效装修单才算 (排除废单/终止/决算/完工, 结算状态为初始)
+- `checkOverDecorationForSigned`: 排除 初始/定金/废单 状态. 只用于客户机会转自身已有装修单 (`changeCustomerChance`、客户机会审批), 机会自带的初始/定金单不能算撞单, **不要改成 `checkOverDecoration`**
 
 **适用调用处**:
-- 客户机会: 直接初审 `approveCustomerChance` (受 `isCheck` 控制, 1=忽略), 转单 `tranCustomerChance`, 变更 `changeCustomerChance`
+- 客户机会: 直接初审 `approveCustomerChance` (受 `isCheck` 控制, 1=忽略), 转单 `tranCustomerChance`, 变更 `changeCustomerChance` (走 ForSigned)
 - 审批: 客源初审 `ApprovalCustomerSourceServiceImpl`, 客户机会审批, 客户来源审批 (含转装修单)
 - 新建装修单 `createDecoration` / `makeDecoration`; 前端 `decoration2create.js` 房产已有装修单仅提示不拦截, 由后端判
 - seiya 外部接口 `A20260103ServiceImpl` (电话或房屋查不到时视为不撞单)
@@ -621,7 +622,8 @@ po/
 ## 变更记录 (Changelog)
 
 ### 2026-12-11
-- 装修单撞单规则由 "楼盘楼号 或 电话" 调整为 "电话 + 楼盘楼号 同时匹配" (见 [装修单撞单规则](#-装修单撞单规则-电话--楼盘楼号))
+- 装修单撞单规则由 "楼盘楼号 或 电话" 调整为 "电话 + 楼盘楼号 + 公司 同时匹配" (见 [装修单撞单规则](#-装修单撞单规则-电话--楼盘楼号--公司))
+- 原不限公司的二参检查改为 `checkOverDecorationForSigned`, 公司范围与三参统一为 本公司+量房规则关联公司
 - 电话比对兼容脱敏存储: cid 相同或前三后四相同
 - 客户保护规则匹配口径同步调整; 新建装修单页房产已有装修单改为仅提示
 

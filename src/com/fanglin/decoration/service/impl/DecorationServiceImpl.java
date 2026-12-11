@@ -1848,13 +1848,29 @@ public class DecorationServiceImpl implements DecorationService {
 	}
 
 	/**
-	 * 装修单撞单校验(不限公司): 电话(客户)+楼盘楼号(房屋)同时匹配才算撞单
-	 * 同一客户其他房屋、同一房屋其他客户均不算撞单
+	 * 撞单公司范围: 本公司 + 同一量房规则分组(data.decorationmeasureruleitem)内的关联公司
+	 */
+	private List<Integer> queryOverCompanys(int company) {
+
+		List<Integer> companys = new ArrayList<Integer>(Arrays.asList(company));
+
+		List<DecorationMeasureRuleItemPO> measures = decorationMeasureRuleDao.queryDecorationMeasureRule(company);
+
+		for (DecorationMeasureRuleItemPO measure : measures) {
+			companys.add(measure.getCompany());
+		}
+
+		return companys;
+	}
+
+	/**
+	 * 装修单撞单校验(仅预签及以上): 电话+楼盘楼号+公司同时匹配, 且装修单状态不在 初始/定金/废单
+	 * 用于客户机会转自身已有装修单(变更/审批): 机会自带的初始/定金单不能算撞单
 	 */
 	@Override
-	public void checkOverDecoration(long cid, long hid) throws FLException {
+	public void checkOverDecorationForSigned(long cid, long hid, int company) throws FLException {
 
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, null);
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, queryOverCompanys(company), false);
 
 		for (DecorationPO decorationPO : decorationPOs) {
 
@@ -1865,21 +1881,13 @@ public class DecorationServiceImpl implements DecorationService {
 	}
 
 	/**
-	 * 装修单撞单校验: 电话(客户)+楼盘楼号(房屋)同时匹配才算撞单
-	 * 同一客户其他房屋、同一房屋其他客户均不算撞单
+	 * 装修单撞单校验: 电话+楼盘楼号+公司同时匹配的有效装修单即撞单
+	 * 同一电话其他房屋、同一房屋其他电话、范围外公司均不算撞单
 	 */
 	@Override
 	public void checkOverDecoration(long cid, long hid, int company) throws FLException {
 
-		List<Integer> companys = new ArrayList<Integer>(Arrays.asList(company));
-
-		List<DecorationMeasureRuleItemPO> measures = decorationMeasureRuleDao.queryDecorationMeasureRule(company);
-
-		for (DecorationMeasureRuleItemPO measure : measures) {
-			companys.add(measure.getCompany());
-		}
-
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, companys);
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, queryOverCompanys(company), true);
 
 		if (!decorationPOs.isEmpty()) {
 			DecorationPO decorationPO = decorationPOs.get(0);

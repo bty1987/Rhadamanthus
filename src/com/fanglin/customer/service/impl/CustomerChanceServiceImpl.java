@@ -696,7 +696,7 @@ public class CustomerChanceServiceImpl implements CustomerChanceService {
 			houseDao.update(housePO);
 		}
 
-		if (customerChancePO.getIsCheck() == CustomerChancePO.ISCHECK_CHECK_INT) decorationService.checkOverDecoration(customerChancePO.getCustomer().getCid(), customerChancePO.getHouse().getHid());
+		if (customerChancePO.getIsCheck() == CustomerChancePO.ISCHECK_CHECK_INT) decorationService.checkOverDecorationForSigned(customerChancePO.getCustomer().getCid(), customerChancePO.getHouse().getHid(), company);
 
 		// 保存原来的orderId，用于后续比较
 		String originalOrderId = customerChancePO.getOrderId();
