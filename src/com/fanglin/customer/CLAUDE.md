@@ -438,7 +438,8 @@ customerprotectrule (保护规则)
 - 房屋: `hid` 相同 (`existHouse` 已按 楼盘编号 + 楼号全加密形态 去重)
 - 电话: `cid` 相同, **或**两侧电话前三后四相同 (`SensitiveDataHelper.phoneEquals`). 全号/脱敏两代客户档案并存, 同一电话可能对应多个 cid, 只比 cid 会漏判
 - `checkOverDecoration`: 有效装修单才算 (排除废单/终止/决算/完工, 结算状态为初始)
-- `checkOverDecorationForSigned`: 排除 初始/定金/废单 状态. 只用于客户机会转自身已有装修单 (`changeCustomerChance`、客户机会审批), 机会自带的初始/定金单不能算撞单, **不要改成 `checkOverDecoration`**
+- `checkOverDecorationForSigned`: 排除 初始/定金/废单 状态, 不过滤结算状态 (终止/决算/完工的老单也算). 用于客户机会转单 (`changeCustomerChance`、客户机会审批), 受 `isCheck` 控制
+- ⚠️ 客户机会转单最终都走 `tranDecoration`, 其内部无条件再调一次 `checkOverDecoration`, 所以 `isCheck=1` (忽略校验) 对转单**不生效**, 只跳过了 ForSigned 那一次. 机会自带的 orderId 只是预分配单号, `makeDecoration` 发现已存在会另生成新号, 不会自己撞自己
 
 **适用调用处**:
 - 客户机会: 直接初审 `approveCustomerChance` (受 `isCheck` 控制, 1=忽略), 转单 `tranCustomerChance`, 变更 `changeCustomerChance` (走 ForSigned)
