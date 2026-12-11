@@ -220,6 +220,19 @@ $(function() {
                     return btnVisible("quota");
                 }
             },
+            normlabor: {
+                name: "工费工时",
+                clazz: "btn-primary",
+                handle: function(v) {
+                    params.quotation.orderId = v.orderId;
+                    params.quotation.pageType = constructionNodes.pageType;
+                    com.popup4page("#stockRecordPopUp", "/views/construction/normlabor.html", "定额工费工时");
+                },
+                show: function() {
+                    // 未单独配置时, 跟随 定额工费/定额工时 按钮的可见性
+                    return btnVisible("normlabor") || btnVisible("quopt") || btnVisible("normtime");
+                }
+            },
             quopt: {
                 name: "定额工费",
                 clazz: "btn-danger",
