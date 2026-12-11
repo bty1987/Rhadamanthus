@@ -38,6 +38,8 @@ import com.fanglin.communion.vo.DutyVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.PasswordHasher;
+import com.fanglin.core.security.SecurityCodeHelper;
+import com.fanglin.core.security.SecurityCodeHelper.SecurityCodeLevel;
 import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.elecsign.enums.ElecsignProvider;
@@ -234,9 +236,6 @@ public class UserServiceImpl implements UserService {
 		}
 
 		userVO = userPO.ptv(new UserVO(new RoleVO(), new DepartmentVO(), new DutyVO()));
-
-		// 强制改密状态随用户回传(ptv 不含该列): changePasswordForRestricted 闸1 据此放行免登正常令牌的强制改密账号
-		userVO.setPwdreset(userPO.getPwdreset() == 1);
 
 		userVO.setCompanys(companyPO.getName());
 		userVO.setCompanyNo(CompanyServiceImpl.encode(companyPO.getCid()));
@@ -1066,8 +1065,7 @@ public class UserServiceImpl implements UserService {
 			throw new FLException(220005, "员工不存在");
 		}
 
-		// 临时密码满足强度五项(大写/小写/数字/特殊字符), 12位 SecureRandom
-		String newPassword = PasswordHasher.newTempPassword();
+		String newPassword = SecurityCodeHelper.getSecurityCode(8, SecurityCodeLevel.Medium, false).toUpperCase();
 
 		// 方案§3.7: 随机临时密码 PBKDF2 落库 + 强制改密 + 24h 过期; 明文只经返回值交操作管理员(不落库/不进消息/不写日志)
 		String salt = PasswordHasher.newSalt();

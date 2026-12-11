@@ -1,6 +1,5 @@
 package com.fanglin.esign.service.impl;
 
-import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
 
@@ -22,10 +21,9 @@ import com.fanglin.utils.DateUtil;
 
 /**
  * e签宝回调业务实现 —— 逻辑自 ESignAuthCallbackAction 原样迁移(含容错语义), 见接口注释。
- *
+ * 
  * <p>
- * ⚠️ authCallback 的机构分支在事务内做 identity-info 网络调用(e签宝取 orgId), 违背"事务内避免网络调用"
- * 的理想形态——回调低频且放量前零流量, 主问题是"无事务必炸", 网络调用出事务的拆分(编程式事务)留待放量评估。
+ * ⚠️ authCallback 的机构分支在事务内做 identity-info 网络调用(e签宝取 orgId), 违背"事务内避免网络调用" 的理想形态——回调低频且放量前零流量, 主问题是"无事务必炸", 网络调用出事务的拆分(编程式事务)留待放量评估。
  */
 @Service("esignCallbackService")
 public class ESignCallbackServiceImpl implements ESignCallbackService {

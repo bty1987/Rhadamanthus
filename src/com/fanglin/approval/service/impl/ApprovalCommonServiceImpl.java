@@ -11,7 +11,6 @@
 
 package com.fanglin.approval.service.impl;
 
-import org.apache.struts2.convention.annotation.ParentPackage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +23,6 @@ import com.fanglin.approval.vo.ApprovalVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.dingding.service.DingTalkApprovalService;
 
-@ParentPackage("base")
 @Service("approvalCommonService")
 public class ApprovalCommonServiceImpl implements ApprovalCommonService {
 
