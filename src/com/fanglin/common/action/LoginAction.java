@@ -581,7 +581,24 @@ public class LoginAction extends BaseListAction {
 				throw new FLException(110008, "验证信息错误");
 			}
 
-			setAuthentication(loginService.updateAuthCode(authentication, user.getPassword()));
+			// 锁屏解锁失败限速: 按令牌计(非按ip, 避免同一出口ip的办公室互相连坐), 5分钟内密码错误≥5次拒绝;
+			// 此前仅前端计数(刷新即清零), 持有令牌者可无限试密码
+			String unlockKey = "unlock:" + Integer.toHexString(authentication.hashCode()) + ":" + authentication.length();
+
+			if (isAuthRateLimited(unlockKey)) {
+				throw new FLException(110003, "密码输入错误次数过多,拒绝登陆");
+			}
+
+			try {
+				setAuthentication(loginService.updateAuthCode(authentication, user.getPassword()));
+				clearAuthFail(unlockKey);
+			} catch (FLException e) {
+				// 仅密码错误计数; 会话失效(110005)等不计
+				if (e.getCode() == 110011) {
+					recordAuthFail(unlockKey);
+				}
+				throw e;
+			}
 		} catch (FLException e) {
 			setErrorCode(e.getCode());
 			setErrorMsg(e.getErrorMessage());

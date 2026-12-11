@@ -313,6 +313,13 @@ public class LoginServiceImpl implements LoginService {
 				throw new FLException(110011, "无权限登陆");
 			}
 
+			// 🔴 T1- 令牌验密通过原样返回原令牌: 有效性已由 parseAuth→resolve 校验(吊销/硬顶/滑动续期)。
+			// 此前一律换发 AES 老串, 而 2026-12-06 起拦截器拒自然人账号老串(110005) → 解锁后首个请求即再次锁屏, 死循环
+			if (auth.startsWith(AuthResolver.TOKEN_PREFIX)) {
+				return auth;
+			}
+
+			// 老串(仅 user.type=2 机器/集成账号可持)沿用原换发逻辑
 			authentication.setUpdateTime(new Date().getTime());
 
 			return AESHelper.encrypt(authentication.getAuthenticationStr(), AuthKeyManager.getAuthKey(), AuthKeyManager.getAuthIv());

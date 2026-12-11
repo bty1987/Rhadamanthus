@@ -1161,6 +1161,28 @@ $(function() {
         $("#lockPassword").parent().append("<i class='red icon-remove-sign'></i><span class='red errorText'>" + text + "</span>");
     }
 
+    // 锁屏无法解锁时引导重新登录: 输入框只读 + 按钮改"去登录", 点击/回车复用顶栏退出(吊销令牌 + 清 Cookie, PC 端 nwRestart, web 端回登录页)
+    function showLockRelogin(text) {
+
+        showLockError(text);
+
+        $("#lockPassword").addClass('lock-error-input').attr('readonly', 'readonly');
+
+        $("#lockSubmit").text("去登录").off("click").on("click", function() {
+
+            $("#logout").click();
+        });
+
+        document.onkeydown = function(e) {
+
+            var _e = e || event;
+            if (_e.keyCode == 13) {
+                $("#logout").click();
+                return false;
+            }
+        };
+    }
+
     function clearLocking() {
 
         $("#outLockingContent").hide("slow");
@@ -1262,6 +1284,12 @@ $(function() {
                     clearLockError();
 
                     errorLockCount = 0;
+
+                } else if (res.errorCode == 110005 || res.errorCode == 110008 || res.errorCode == 110004 || res.errorCode == 110003) {
+
+                    // 会话失效/被踢(110005)、凭证无效(110008)、账号不可登录(110004)、解锁尝试过多(110003):
+                    // 不是本次密码错误, 此前一律报"密码错误"并计数, 用户误以为记错密码; 直接引导重新登录
+                    showLockRelogin(res.errorCode == 110003 ? "尝试次数过多,请重新登录" : "登录已失效,请重新登录");
 
                 } else {
 
