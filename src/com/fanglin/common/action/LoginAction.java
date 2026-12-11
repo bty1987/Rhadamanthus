@@ -411,17 +411,20 @@ public class LoginAction extends BaseListAction {
 
 		try {
 
-			// 闸1: 仅受限令牌——该通道语义就是"没通过密码验证的会话专用", 正常令牌没有免旧密改密的资格
 			Authentication authenticationUtil = authentication();
-
-			if (!authenticationUtil.isRestricted()) {
-				throw new FLException(110050, "请使用修改密码功能或重新登录");
-			}
 
 			String userId = authenticationUtil.getUserId();
 
-			// 闸2: 短信验码——手机号服务端从会话用户绑定手机解出(库列密文), 不信任前端传参
 			UserVO userVO = userService.queryUserByUserId(new UserVO(userId));
+
+			// 闸1: 仅强制改密中的账号——受限令牌, 或账号 pwdreset=1(2026-12-11: 钉钉/企微免登 issueTokenForUser
+			// 签发的是正常令牌, 但 pwdreset=1 时首页 index.js 同样引导到 password-change.html, 原先只认令牌受限位
+			// 致这类用户走短信改密恒报 110050); 已正常改过密的账号仍无免旧密改密资格(防扩权), 且在发短信验码前拦下
+			if (!authenticationUtil.isRestricted() && !Boolean.TRUE.equals(userVO.getPwdreset())) {
+				throw new FLException(110050, "请使用修改密码功能或重新登录");
+			}
+
+			// 闸2: 短信验码——手机号服务端从会话用户绑定手机解出(库列密文), 不信任前端传参
 
 			if (userVO == null || userVO.getPhone() == null) {
 				throw new FLException(110021, "电话不匹配");

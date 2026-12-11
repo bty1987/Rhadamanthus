@@ -235,6 +235,9 @@ public class UserServiceImpl implements UserService {
 
 		userVO = userPO.ptv(new UserVO(new RoleVO(), new DepartmentVO(), new DutyVO()));
 
+		// 强制改密状态随用户回传(ptv 不含该列): changePasswordForRestricted 闸1 据此放行免登正常令牌的强制改密账号
+		userVO.setPwdreset(userPO.getPwdreset() == 1);
+
 		userVO.setCompanys(companyPO.getName());
 		userVO.setCompanyNo(CompanyServiceImpl.encode(companyPO.getCid()));
 
