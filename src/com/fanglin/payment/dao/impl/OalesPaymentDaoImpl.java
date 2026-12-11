@@ -86,8 +86,10 @@ public class OalesPaymentDaoImpl extends DaoImpl<OalesPaymentPO> implements Oale
 	@Override
 	public long amountOalesPaymentForLottery(String orderId, Timestamp startTime, Timestamp endTime) {
 
-		// 活动窗口外销款净额: 收款(type=0)为正, 退款(type=1)为负; 仅计入已付(1)/已确认(2), 排除初始(0); 归因=oalespayment.orderId(装修单号), 窗口锚=收款时间
-		String sql = "SELECT SUM(CASE WHEN op.type = 0 THEN op.referMoney WHEN op.type = 1 THEN -op.referMoney ELSE 0 END) FROM payment.oalespayment op, payment.oalesreceipt r WHERE op.orderId = :orderId AND op.status IN (1, 2) AND op.orid = r.orid AND r.collectTime >= :startTime AND r.collectTime <= :endTime";
+		// 活动窗口外销款(2026-12-11 口径调整): oalespayment 作判断——装修单名下有窗口内已付/已确认(1,2)收款记录的外销单即参与,
+		// 计入金额=sales.oales.total(外销单应收总额, 非实收 referMoney); 一张外销单多笔收款按 EXISTS 天然去重只计一次 total;
+		// 归因=oalespayment.orderId(装修单号), 窗口锚=收款时间; 急停/退款场景由 serviceapp 同款 status 治理覆盖
+		String sql = "SELECT SUM(o.total) FROM sales.oales o WHERE o.orderId = :orderId AND EXISTS (SELECT 1 FROM payment.oalespayment op, payment.oalesreceipt r WHERE op.oid = o.oid AND op.status IN (1, 2) AND op.orid = r.orid AND r.collectTime >= :startTime AND r.collectTime <= :endTime)";
 
 		BigDecimal sqlQuery = (BigDecimal) session().createSQLQuery(sql).setString("orderId", orderId).setTimestamp("startTime", startTime).setTimestamp("endTime", endTime).uniqueResult();
 
