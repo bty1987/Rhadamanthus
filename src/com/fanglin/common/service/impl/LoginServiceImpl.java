@@ -195,7 +195,9 @@ public class LoginServiceImpl implements LoginService {
 
 			Authentication authentication = new Authentication(userPO.getUserId(), userPO.getCurrentName(), userPO.getRole().getRid(), (new Date()).getTime(), true, userPO.getCompany(), userPO.getFreedom());
 
-			return authTokenService.issue(authentication, clientType, ip, userAgent);
+			// 密码加固§3.4(2026-12-11): 钉钉/企微免登同样按 pwdreset 签受限令牌(照 PC 扫码 LoginInfoServiceImpl 同款),
+			// 默认/弱/临时密码账号仅限改密白名单, 业务接口 110022, 改密(短信验码通道)后全踢重登解除
+			return authTokenService.issue(authentication, clientType, ip, userAgent, userPO.getPwdreset() == 1);
 
 		} catch (FLException e) {
 			throw e;
