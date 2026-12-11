@@ -10,6 +10,7 @@
  *                  存储格式: PBKDF2WithHmacSHA1(MD5(密码)大写hex, 每用户16字节随机盐, 100000轮, 32字节) hex大写64字符;
  *                  "MD5外包一层"使库中存量MD5可离线批量迁移, 不需要明文;
  *                  迁移期双格式: pwdalgo 0=旧MD5(登录即升级), 1=PBKDF2(唯一校验分支, 库值不可当密码登录);
+ *                  新密码强度(§3.6, 2026-12-11 收紧): ≥8位且大写/小写/数字/特殊字符(!@#$%^&*)四类齐全, 与前端五项一致;
  *                  弱密码清单 conf/weakpasswords.txt(一行一个明文), 首次使用加载并预计算MD5集合;
  *                  密码比较一律常量时间(MessageDigest.isEqual);
  *                  JDK1.7 兼容(无 lambda/java.util.Base64/java.time; PBKDF2WithHmacSHA1 为 JDK7 SunJCE 内置)。
@@ -150,8 +151,12 @@ public class PasswordHasher {
 		return weakMd5s().contains(md5Upper.toUpperCase(Locale.ROOT));
 	}
 
+	/** 新密码必含的特殊字符集合(与前端 password-change.html / password2change 规则一致) */
+	private static final String SPECIAL_CHARS = "!@#$%^&*";
+
 	/**
-	 * 新密码强度(服务端, 不可绕过): 长度≥8; 字母/数字/符号至少两类; 不等于登录名/工号/手机号; 不在弱密码清单
+	 * 新密码强度(服务端, 不可绕过), 与前端五项同口径:
+	 * 长度≥8; 至少1个小写字母、1个大写字母、1个数字、1个特殊字符(!@#$%^&*); 不等于登录名/工号/手机号; 不在弱密码清单
 	 */
 	public static boolean checkStrength(String rawPassword, String loginId, String userId, String phone) {
 
@@ -159,26 +164,28 @@ public class PasswordHasher {
 			return false;
 		}
 
-		boolean letter = false;
+		boolean lower = false;
+		boolean upper = false;
 		boolean digit = false;
-		boolean symbol = false;
+		boolean special = false;
 
 		for (int i = 0; i < rawPassword.length(); i++) {
 
 			char c = rawPassword.charAt(i);
 
-			if (Character.isLetter(c)) {
-				letter = true;
-			} else if (Character.isDigit(c)) {
+			// 只认 ASCII, 与前端正则 [a-z]/[A-Z]/\d/[!@#$%^&*] 一致(Character.isLetter 会把汉字等也算作字母)
+			if (c >= 'a' && c <= 'z') {
+				lower = true;
+			} else if (c >= 'A' && c <= 'Z') {
+				upper = true;
+			} else if (c >= '0' && c <= '9') {
 				digit = true;
-			} else {
-				symbol = true;
+			} else if (SPECIAL_CHARS.indexOf(c) >= 0) {
+				special = true;
 			}
 		}
 
-		int classes = (letter ? 1 : 0) + (digit ? 1 : 0) + (symbol ? 1 : 0);
-
-		if (classes < 2) {
+		if (!(lower && upper && digit && special)) {
 			return false;
 		}
 
@@ -192,6 +199,41 @@ public class PasswordHasher {
 		}
 
 		return !isWeak(normalize(rawPassword));
+	}
+
+	/** 临时密码字符池: 去掉易混淆的 0/O/o、1/l/I */
+	private static final String TEMP_LOWER = "abcdefghijkmnpqrstuvwxyz";
+	private static final String TEMP_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+	private static final String TEMP_DIGIT = "23456789";
+
+	/**
+	 * 管理员重置用的随机临时密码(方案§3.7): 12位, SecureRandom, 必含大写/小写/数字/特殊字符各至少1个,
+	 * 保证临时密码本身满足 checkStrength 的字符要求
+	 */
+	public static String newTempPassword() {
+
+		final int length = 12;
+		String all = TEMP_LOWER + TEMP_UPPER + TEMP_DIGIT + SPECIAL_CHARS;
+		char[] chars = new char[length];
+
+		chars[0] = TEMP_LOWER.charAt(RANDOM.nextInt(TEMP_LOWER.length()));
+		chars[1] = TEMP_UPPER.charAt(RANDOM.nextInt(TEMP_UPPER.length()));
+		chars[2] = TEMP_DIGIT.charAt(RANDOM.nextInt(TEMP_DIGIT.length()));
+		chars[3] = SPECIAL_CHARS.charAt(RANDOM.nextInt(SPECIAL_CHARS.length()));
+
+		for (int i = 4; i < length; i++) {
+			chars[i] = all.charAt(RANDOM.nextInt(all.length()));
+		}
+
+		// Fisher-Yates 打乱, 避免前4位类别固定
+		for (int i = length - 1; i > 0; i--) {
+			int j = RANDOM.nextInt(i + 1);
+			char t = chars[i];
+			chars[i] = chars[j];
+			chars[j] = t;
+		}
+
+		return new String(chars);
 	}
 
 	/**
