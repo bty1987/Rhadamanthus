@@ -1535,12 +1535,59 @@ body .layer-alert-error {
     text-shadow: 0 0px 0 rgba(0, 0, 0, 0) !important;
 }
 
+/* 首页待办三卡(消息未读/审批-提交/审批-接收): 面板仅约1/3页宽(col-sm-8×col-sm-6),
+   原 width:50% 横排导致第三卡掉行错位; 改紧凑纵向行卡(图标|数字|标签一行一张), 任意面板宽都稳定 */
 .infobox.homeindex {
-	height: 100px;
-    padding: 20px 10px;
+    width: auto;
+    height: auto;
+    margin: 0 0 8px 0;
+    padding: 9px 12px;
     border: 0px;
-    width: 50%;
     background-color: transparent;
+    display: flex;
+    align-items: center;
+    text-align: left;
+}
+
+.infobox.homeindex:last-child {
+    margin-bottom: 0;
+}
+
+.infobox.homeindex>.infobox-icon {
+    flex: none;
+    width: 34px;
+}
+
+.infobox.homeindex>.infobox-icon>[class*="icon-"] {
+    height: 34px;
+    padding: 0;
+}
+
+.infobox.homeindex>.infobox-icon>[class*="icon-"]:before {
+    font-size: 18px;
+    padding: 8px 0;
+    width: 34px;
+}
+
+.infobox.homeindex>.infobox-data {
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    padding-left: 0;
+    margin-left: 10px;
+}
+
+.infobox.homeindex .infobox-data-number {
+    font-size: 22px;
+    line-height: 26px;
+    margin: 0;
+    min-width: 52px;
+}
+
+.infobox.homeindex .infobox-content {
+    display: inline;
+    font-size: 13px;
+    line-height: 20px;
 }
 
 .btn.btn-app.btn-fastlink>i {

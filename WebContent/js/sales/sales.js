@@ -885,7 +885,22 @@ $(function() {
     salesSearcher.base("condList", "pagenation", "resultList", pageConfig.apiPage);
     salesSearcher.condition(pageConfig.condArr);
     salesSearcher.history(sales.postData);
+    // 创建按钮(searcher配置, popup打开sales2create创建页)
+    salesSearcher.button([{
+        id: "createSales",
+        name: "创建",
+        clazz: "btn-yellow",
+        icon: "icon-plus"
+    }]);
     salesSearcher.line("no", lineprops, linebtns).render();
+
+    com.focusPage('#createSales').on("click", function() {
+
+        com.popup4page("#layerPopUp", "views/sales/sales2create.html", "创建", '', function() {
+
+            salesSearcher.doSearch();
+        })
+    });
 
     // 提交归属
     sales.btns.ascriptionBtn.on('click', function() {
