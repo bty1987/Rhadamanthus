@@ -1529,6 +1529,10 @@ public class DecorationServiceImpl implements DecorationService {
 		messageQueuingDao.save(new MessageQueuingPO().init(decorationPO.getOrderId(), "obsoleteDecoration", "{\"orderId\":\"" + decorationPO.getOrderId() + "\",\"userId\":\"" + userId + "\",\"event\":\"CUSTOMER_STATUS_CHANGED\"" + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + "}"));
 		// 生成消息提示数据
 		messageQueuingDao.save(new MessageCueuingPO().init(decorationPO.getOrderId(), "obsoleteDecoration", "{\"orderId\":\"" + decorationPO.getOrderId() + "\",\"userId\":\"" + userId + "\",\"event\":\"CUSTOMER_STATUS_CHANGED\"" + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + buildCcidArgs(decorationPO.getOrderId()) + "}"));
+
+		// 抽奖券引擎插桩: 废单 → 签约赠回收(status=5 视同未签约, 未中奖券置失效)。
+		// 已签约单不可废单(140022), 但预签单可废单——预签即发签约赠, 废单后须随应得下降回收(与terminalDecoration同款)
+		decorationActivityItemService.issueDecorationActivityItemByOrderId(decorationPO.getOrderId(), userId);
 	}
 
 	@Override

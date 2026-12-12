@@ -270,8 +270,11 @@ public class OalesPaymentServiceImpl implements OalesPaymentService {
 
 		oalesDao.update(oales);
 
-		// 抽奖券引擎插桩: 外销款收款实时同步发券(活动基数=主材预存+外销款, 上涨补发); 引擎内无在窗活动自识别返回
+		// 抽奖券引擎插桩: 外销款收款实时同步发券(活动基数=主材预存+外销款, 上涨补发); 引擎内无在窗活动自识别返回;
+		// 🔴先flush再触发: 引擎外销净额统计是createSQLQuery原生SQL(Hibernate3不auto-flush原生查询), 不flush则本笔
+		// oalesreceipt INSERT与oalespayment.status UPDATE对引擎不可见——单笔外销收款恰跨档漏发(同payment链2610310484坑)
 		if (oalesPayment.getOrderId() != null && oalesPayment.getOrderId().length() > 0) {
+			oalesPaymentDao.flush();
 			decorationActivityItemService.issueDecorationActivityItemByOrderId(oalesPayment.getOrderId(), userId);
 		}
 
@@ -352,8 +355,10 @@ public class OalesPaymentServiceImpl implements OalesPaymentService {
 
 		oalesPaymentDao.update(oalesPayment);
 
-		// 抽奖券引擎插桩: 外销款退款实时同步回收(活动基数下降, 未中奖券置失效)
+		// 抽奖券引擎插桩: 外销款退款实时同步回收(活动基数下降, 未中奖券置失效);
+		// 🔴先flush再触发: 同collect方向, 原生SQL统计须可见本笔 oalesreceipt INSERT(退款方向漏算同理)
 		if (oalesPayment.getOrderId() != null && oalesPayment.getOrderId().length() > 0) {
+			oalesPaymentDao.flush();
 			decorationActivityItemService.issueDecorationActivityItemByOrderId(oalesPayment.getOrderId(), userId);
 		}
 
