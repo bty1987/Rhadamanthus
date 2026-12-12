@@ -951,6 +951,12 @@ public class DecorationServiceImpl implements DecorationService {
 	@Override
 	public DecorationVO queryDecorationForCommonByOrderId(DecorationVO decorationVO, String userId) throws FLException {
 
+		// 前置校验: 客户端空参请求(未带decoration.orderId)时 Action成员decoration为null, 原代码直接NPE(Message=null);
+		// 统一转140013业务错误(2026-12-12 13:59 线上实证)
+		if (decorationVO == null || decorationVO.getOrderId() == null || decorationVO.getOrderId().trim().isEmpty()) {
+			throw new FLException(140013, "装修单不存在");
+		}
+
 		decorationVO = queryDecorationByOrderId(decorationVO.getOrderId());
 
 		return decorationVO;
