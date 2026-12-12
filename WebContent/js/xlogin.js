@@ -393,7 +393,7 @@ jQuery(function($) {
 
             // 生产模式：先获取securityCode，再加载验证码图片
             $.ajax({
-                url: config.communion + '/securityCode.do',
+                url: config.communion + '/queryVode.do',
                 method: 'GET',
                 dataType: 'json',
                 success: function(response) {
