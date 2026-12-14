@@ -1874,35 +1874,79 @@ public class DecorationServiceImpl implements DecorationService {
 	}
 
 	/**
-	 * 装修单撞单校验(仅预签及以上): 电话+楼盘楼号+公司同时匹配, 且装修单状态不在 初始/定金/废单
+	 * 装修单撞单校验(仅预签及以上): 楼盘楼号独立判断 或 电话前三后四×公司, 且装修单状态不在 初始/定金/废单
 	 * 用于客户机会转自身已有装修单(变更/审批): 机会自带的初始/定金单不能算撞单
 	 */
 	@Override
 	public void checkOverDecorationForSigned(long cid, long hid, int company) throws FLException {
 
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, queryOverCompanys(company), false);
+		List<Short> statuss = Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_WASTE_INT);
 
-		for (DecorationPO decorationPO : decorationPOs) {
+		// 楼盘楼号独立判断: 同楼盘楼号(任意公司)且状态不在 初始/定金/废单, 不看电话与公司
+		for (DecorationPO decorationPO : decorationDao.queryDecorationByHid(hid, false)) {
 
-			if (!Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_WASTE_INT).contains(decorationPO.getStatus())) {
+			if (!statuss.contains(decorationPO.getStatus())) {
+				throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
+			}
+		}
+
+		// 电话前三后四×公司: 本公司+量房规则关联公司范围内同电话(前三后四)且状态不在 初始/定金/废单, 不看楼盘楼号
+		for (DecorationPO decorationPO : queryDecorationByPhone(cid, queryOverCompanys(company), false)) {
+
+			if (!statuss.contains(decorationPO.getStatus())) {
 				throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
 			}
 		}
 	}
 
 	/**
-	 * 装修单撞单校验: 电话+楼盘楼号+公司同时匹配的有效装修单即撞单
-	 * 同一电话其他房屋、同一房屋其他电话、范围外公司均不算撞单
+	 * 装修单撞单校验: 楼盘楼号独立判断(同 hid 任意公司) 或 电话前三后四×公司范围(本公司+量房规则关联公司)的有效装修单即撞单
 	 */
 	@Override
 	public void checkOverDecoration(long cid, long hid, int company) throws FLException {
 
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerAndHid(cid, hid, queryOverCompanys(company), true);
+		// 楼盘楼号独立判断: 同楼盘楼号(任意公司)的有效单即撞单, 不看电话与公司
+		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByHid(hid, true);
 
 		if (!decorationPOs.isEmpty()) {
 			DecorationPO decorationPO = decorationPOs.get(0);
 			throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
 		}
+
+		// 电话前三后四×公司: 本公司+量房规则关联公司范围内同电话(前三后四)的有效单即撞单, 不看楼盘楼号
+		decorationPOs = queryDecorationByPhone(cid, queryOverCompanys(company), true);
+
+		if (!decorationPOs.isEmpty()) {
+			DecorationPO decorationPO = decorationPOs.get(0);
+			throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
+		}
+	}
+
+	/**
+	 * 电话前三后四撞单查询: 入参客户电话解密后展开全形态(全号/脱敏 × 明文/旧Base64/新ENC)取启用客户电话行的 cid 集合, 再查公司范围内装修单
+	 * 库中电话为脱敏存储, 脱敏形态等值即前三后四口径; 同一电话可能对应多个 cid, 入参 cid 自身恒在集合内
+	 */
+	private List<DecorationPO> queryDecorationByPhone(long cid, List<Integer> companys, boolean valid) throws FLException {
+
+		if (cid <= 0) return new ArrayList<DecorationPO>();
+
+		CustomerPO customerPO = customerDao.get(cid);
+
+		if (customerPO == null || customerPO.getPhone() == null || customerPO.getPhone().trim().isEmpty()) return new ArrayList<DecorationPO>();
+
+		String phone = SensitiveDataHelper.decrypt(customerPO.getPhone());
+
+		if (phone == null || phone.trim().isEmpty()) return new ArrayList<DecorationPO>();
+
+		List<Long> cids = new ArrayList<Long>();
+		cids.add(cid);
+
+		for (CustomerPhonePO customerPhonePO : customerPhoneDao.queryCustomerPhone(SensitiveDataHelper.getAllPhoneForms(phone), CustomerPhonePO.STATUS_ENABLE_INT, null, null)) {
+
+			if (!cids.contains(customerPhonePO.getCid())) cids.add(customerPhonePO.getCid());
+		}
+
+		return decorationDao.queryDecorationByCustomerIds(cids, companys, valid);
 	}
 
 	@Override

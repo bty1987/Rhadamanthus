@@ -425,18 +425,15 @@ customerprotectrule (保护规则)
 
 ---
 
-## 🔴 装修单撞单规则 (电话 + 楼盘楼号 + 公司)
+## 🔴 装修单撞单规则 (楼盘楼号独立判断 + 电话前三后四×公司)
 
-> 2026-12-11 起生效. 入口: `DecorationService.checkOverDecoration` / `checkOverDecorationForSigned`, 底层 `DecorationDao.queryDecorationByCustomerAndHid`
+> 2026-12-14 起生效. 入口: `DecorationService.checkOverDecoration` / `checkOverDecorationForSigned`, 底层 `DecorationDao.queryDecorationByHid(hid, valid)` + `queryDecorationByCustomerIds(cids, companys, valid)`
 
-**规则**: 电话、楼盘楼号、公司**同时匹配**才算撞单. 同一电话的其他房屋、同一房屋的其他电话、公司范围外的装修单都不算撞单.
+**规则 (两组条件任一命中即撞单)**:
+- 房屋 (独立判断): `hid` 相同即撞单, **不看电话与公司**, 任意公司的单都算 (`existHouse` 已按 楼盘编号 + 楼号全加密形态 去重)
+- 电话×公司: 电话前三后四相同 **且** 公司在 本公司 + 同一量房规则分组 (`data.decorationmeasureruleitem`) 内, **不看楼盘楼号**. 电话按 `customerphone` 启用行全形态等值 (`SensitiveDataHelper.getAllPhoneForms`: 全号/脱敏 × 明文/旧Base64/新ENC), 同一电话可能对应多个 cid, 入参 cid 自身恒在集合内
 
-**为什么不能只看电话**: 库中电话只存前三后四 (`SensitiveDataHelper.encryptPhone`), `existCustomer` 也按前三后四去重, 前三后四相同的不同客户会落到同一个 cid, 只按电话判会误伤.
-
-**匹配口径**:
-- 公司: 本公司 + 同一量房规则分组 (`data.decorationmeasureruleitem`) 内的关联公司, 两个入口统一 (`DecorationServiceImpl.queryOverCompanys`)
-- 房屋: `hid` 相同 (`existHouse` 已按 楼盘编号 + 楼号全加密形态 去重)
-- 电话: `cid` 相同, **或**两侧电话前三后四相同 (`SensitiveDataHelper.phoneEquals`). 全号/脱敏两代客户档案并存, 同一电话可能对应多个 cid, 只比 cid 会漏判
+**有效单口径**:
 - `checkOverDecoration`: 有效装修单才算 (排除废单/终止/决算/完工, 结算状态为初始)
 - `checkOverDecorationForSigned`: 排除 初始/定金/废单 状态, 不过滤结算状态 (终止/决算/完工的老单也算). 用于客户机会转单 (`changeCustomerChance`、客户机会审批), 受 `isCheck` 控制
 - ⚠️ 客户机会转单最终都走 `tranDecoration`, 其内部无条件再调一次 `checkOverDecoration`, 所以 `isCheck=1` (忽略校验) 对转单**不生效**, 只跳过了 ForSigned 那一次. 机会自带的 orderId 只是预分配单号, `makeDecoration` 发现已存在会另生成新号, 不会自己撞自己
@@ -446,13 +443,16 @@ customerprotectrule (保护规则)
 - 审批: 客源初审 `ApprovalCustomerSourceServiceImpl`, 客户机会审批, 客户来源审批 (含转装修单)
 - 新建装修单 `createDecoration` / `makeDecoration`; 前端 `decoration2create.js` 房产已有装修单仅提示不拦截, 由后端判
 - seiya 外部接口 `A20260103ServiceImpl` (电话或房屋查不到时视为不撞单)
-- 客户保护规则 `CustomerProtectRuleServiceImpl.checkCustomerProtectRule` / `protect` 匹配口径相同
+- 客户保护规则 `CustomerProtectRuleServiceImpl.checkCustomerProtectRule` / `protect` 匹配口径相同 (hid 独立 或 电话×公司)
 
 **不适用 (仍按房屋判断)**:
 - `checkDecoration.do`: 按房屋找装修单, 供推荐人查询、房产绑定使用, 不是撞单判断
 - 已有订单换房 (`decoration4detail.js`、`ApprovalDecorationHouseServiceImpl`): 该房屋有有效单即不可换入
 
-**已知影响**: 同一套房换电话 (夫妻各报、客户换号) 可各建一单; 前三后四相同、同楼盘楼号的不同客户会误判为撞单 (概率极低).
+**已知影响**:
+- 同一套房 (同 hid) 不论电话/公司, 只要有有效单即拦 → 换电话重复录同一套房被拦 (2026-12 三对同房双单案例后的规则收紧)
+- 同一客户 (同电话) 同公司第二套房 → 被拦 (电话×公司命中); 跨公司第二套房不拦
+- 电话比对靠 `customerphone` 密文全形态等值: 存量旧全号格式行中"前三后四相同但全号不同"的两行无法互命中 (仅存量旧格式行有此缝隙, 新写入均为脱敏形态)
 
 **已知遗留问题 (与撞单规则无关)**: `CustomerProtectRuleServiceImpl.protect()` 无调用方; `checkCustomerProtectRule` 首行判断 `orderId == null` 即返回, 前端 `customerChance.js` 未传 orderId, 后续匹配实际不执行.
 
@@ -621,6 +621,11 @@ po/
 ---
 
 ## 变更记录 (Changelog)
+
+### 2026-12-14
+- 撞单规则由 "电话 + 楼盘楼号 + 公司 同时匹配" 调整为 "楼盘楼号独立判断 或 电话前三后四×公司" (背景: 12-12/12-13 三对同房换电话双单案例, 2612120431/2612120292、2612090176/2612120396、2612130113/2611210104)
+- 底层查询拆为 `queryDecorationByHid(hid, valid)`(房屋腿, 不限公司) + `queryDecorationByCustomerIds(cids, companys, valid)`(电话腿, 电话经 customerphone 启用行全形态解析 cid 集合); 原 `queryDecorationByCustomerAndHid` 删除
+- 客户保护规则两处匹配口径同步; `decoration2create.js` 房产已有单提示语同步
 
 ### 2026-12-11
 - 装修单撞单规则由 "楼盘楼号 或 电话" 调整为 "电话 + 楼盘楼号 + 公司 同时匹配" (见 [装修单撞单规则](#-装修单撞单规则-电话--楼盘楼号--公司))

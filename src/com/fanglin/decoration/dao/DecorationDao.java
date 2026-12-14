@@ -56,7 +56,23 @@ public interface DecorationDao extends Dao<DecorationPO> {
 
 	public DecorationPO queryDecorationByHid(long hid, List<Integer> companys);
 
-	public List<DecorationPO> queryDecorationByCustomerAndHid(long cid, long hid, List<Integer> companys, boolean valid);
+	/**
+	 * 撞单查询(楼盘楼号独立判断): 同 hid 装修单, 不限公司(existHouse 已按 楼盘编号+楼号全加密形态 去重)
+	 *
+	 * @param valid true: 只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
+	 *              false: 不过滤状态, 由调用方自行过滤
+	 */
+	public List<DecorationPO> queryDecorationByHid(long hid, boolean valid);
+
+	/**
+	 * 撞单查询(电话前三后四×公司): 库中电话脱敏存储, 同一电话前三后四可能对应多个 cid, cid 集合由调用方经 getAllPhoneForms 解析
+	 *
+	 * @param customerIds 客户 cid 集合, 非空
+	 * @param companys    公司范围, 必填(本公司+量房规则关联公司)
+	 * @param valid       true: 只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
+	 *                    false: 不过滤状态, 由调用方自行过滤
+	 */
+	public List<DecorationPO> queryDecorationByCustomerIds(List<Long> customerIds, List<Integer> companys, boolean valid);
 
 	public DecorationPO queryDecorationByOrderId(String orderId);
 

@@ -12,15 +12,14 @@
 package com.fanglin.decoration.dao.impl;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import org.hibernate.Criteria;
+import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
-import com.fanglin.communion.po.CustomerPO;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.security.SensitiveDataHelper;
@@ -290,57 +289,54 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 	}
 
 	/**
-	 * 撞单查询: 电话+楼盘楼号+公司同时匹配的装修单
+	 * 撞单查询(楼盘楼号独立判断): 同 hid 装修单, 不限公司(existHouse 已按 楼盘编号+楼号全加密形态 去重)
 	 *
-	 * 公司: 装修单公司在 companys 内(调用方传 本公司+量房规则关联公司)
-	 * 房屋: hid 相同(existHouse 已按 楼盘编号+楼号全加密形态 去重)
-	 * 电话: cid 相同, 或两侧电话前三后四相同 -- 库中电话为脱敏存储且存在全号/脱敏两代客户档案并存,
-	 *       同一电话可能对应多个 cid, 仅比 cid 会漏判
-	 *
-	 * @param companys 公司范围, 必填
 	 * @param valid true: 只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
 	 *              false: 不过滤状态, 由调用方自行过滤
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<DecorationPO> queryDecorationByCustomerAndHid(long cid, long hid, List<Integer> companys, boolean valid) {
+	public List<DecorationPO> queryDecorationByHid(long hid, boolean valid) {
 
-		Criteria criteria = session().createCriteria(DecorationPO.class).createAlias("house", "house").add(Restrictions.eq("house.hid", hid)).add(Restrictions.in("company", companys));
+		Criteria criteria = session().createCriteria(DecorationPO.class).createAlias("house", "house").add(Restrictions.eq("house.hid", hid));
 
 		if (valid) {
-
-			List<Short> statuss = Arrays.asList(DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_FINAL_INT, DecorationPO.STATUS_COMPLETED_INT);
-			List<Short> balances = Arrays.asList(DecorationPO.BALANCESTATUS_INIT_INT);
-
-			criteria.add(Restrictions.and(Restrictions.not(Restrictions.in("status", statuss)), Restrictions.in("balanceStatus", balances)));
+			criteria.add(queryOverValid());
 		}
 
-		List<DecorationPO> decorationPOs = criteria.list();
+		return criteria.list();
+	}
 
-		List<DecorationPO> results = new ArrayList<DecorationPO>();
+	/**
+	 * 撞单查询(电话前三后四×公司): 库中电话脱敏存储, 同一电话前三后四可能对应多个 cid
+	 *
+	 * @param customerIds 客户 cid 集合, 调用方经 SensitiveDataHelper.getAllPhoneForms 解析电话全形态后取得, 非空
+	 * @param companys    公司范围, 必填(本公司+量房规则关联公司)
+	 * @param valid       true: 只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
+	 *                    false: 不过滤状态, 由调用方自行过滤
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<DecorationPO> queryDecorationByCustomerIds(List<Long> customerIds, List<Integer> companys, boolean valid) {
 
-		if (decorationPOs.isEmpty()) {
-			return results;
+		Criteria criteria = session().createCriteria(DecorationPO.class).createAlias("customer", "customer").add(Restrictions.in("customer.cid", customerIds)).add(Restrictions.in("company", companys));
+
+		if (valid) {
+			criteria.add(queryOverValid());
 		}
 
-		CustomerPO customerPO = (CustomerPO) session().get(CustomerPO.class, cid);
+		return criteria.list();
+	}
 
-		String phone = (customerPO != null) ? SensitiveDataHelper.decrypt(customerPO.getPhone()) : null;
+	/**
+	 * 撞单有效单口径: 排除废单/终止/决算/完工, 结算状态初始
+	 */
+	private Criterion queryOverValid() {
 
-		for (DecorationPO decorationPO : decorationPOs) {
+		List<Short> statuss = Arrays.asList(DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_FINAL_INT, DecorationPO.STATUS_COMPLETED_INT);
+		List<Short> balances = Arrays.asList(DecorationPO.BALANCESTATUS_INIT_INT);
 
-			CustomerPO owner = decorationPO.getCustomer();
-
-			if (owner == null) {
-				continue;
-			}
-
-			if (owner.getCid() == cid || (phone != null && !phone.trim().isEmpty() && SensitiveDataHelper.phoneEquals(phone, owner.getPhone()))) {
-				results.add(decorationPO);
-			}
-		}
-
-		return results;
+		return Restrictions.and(Restrictions.not(Restrictions.in("status", statuss)), Restrictions.in("balanceStatus", balances));
 	}
 
 	@Override
