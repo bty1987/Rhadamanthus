@@ -139,6 +139,11 @@ public class GoodsServiceImpl implements GoodsService {
 	@Override
 	public void pageGoodsForAdvance(Paging paging, List<Filter> filters, int company, GoodsVO goods) throws FLException {
 
+		// goods.status显式传入时固定状态过滤(选品弹窗goods4condition固定只显启用); 不传不生效, 商品管理等其它调用面不受影响
+		if (goods != null && goods.getStatus() != null) {
+			filters.add(new Filter("status", String.valueOf(goods.getStatus()), "eq"));
+		}
+
 		List<GoodsPO> goodsPOs = goodsDao.pageGoodsForAdvance(paging, filters, company);
 		List<GoodsVO> goodsVOs = new ArrayList<GoodsVO>();
 

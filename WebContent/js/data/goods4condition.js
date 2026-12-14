@@ -4,7 +4,12 @@ $(function() {
 
     searcher.base("cond4condList", "cond4pagenation", "cond4resultList", api.data.pageGoodsForAdvance);
 
-    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-name-one', 'data-goods-brand-name', 'data-goods-status']);
+    // 固定只显启用商品(status=0服务端过滤), 状态查询条件不再提供
+    searcher.param({
+        "goods.status": 0
+    });
+
+    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-name-one', 'data-goods-brand-name']);
 
     var lineprops = [{
         field: "no",
