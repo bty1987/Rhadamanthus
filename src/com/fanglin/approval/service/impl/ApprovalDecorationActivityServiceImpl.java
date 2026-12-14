@@ -313,9 +313,12 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 				limitItemPO.setMoney(isLadderCoupon ? approvalDecorationActivityItemPO.getMoney() : limitStockPO.getUnitPrice());
 				limitItemPO.setExpendPrice(0);
 				limitItemPO.setDiscountPrice(0);
-				limitItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);
+				// 31限量物品: 业绩/金额标志取库存行配置(awardstock.isPrefor/isPayment, 如13157计业绩+不计金额);
+				// 30限量券保持不计(券抵扣走salespayment, 物品优惠统计不含); isStock两类均保持不计——
+				// 库存已在上方审批通过时原子扣减(deductAwardStockNum), 领取/退货链按isStock再扣/再补会双算
+				limitItemPO.setIsPrefor(isLadderCoupon ? DecorationActivityItemPO.ISPREFOR_UNCAL_INT : limitStockPO.getIsPrefor());
 				limitItemPO.setIsStock(DecorationActivityItemPO.ISSTOCK_UNCAL_INT);
-				limitItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
+				limitItemPO.setIsPayment(isLadderCoupon ? DecorationActivityItemPO.ISPAYMENT_UNCAL_INT : limitStockPO.getIsPayment());
 				limitItemPO.setIsAffirm(DecorationActivityItemPO.ISAFFIRM_INIT_INT);
 				limitItemPO.setCreater(limitReceiver);
 				limitItemPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
