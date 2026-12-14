@@ -117,6 +117,15 @@ jQuery(function($) {
     decorationActivityItem.activityItems.itemNum = com.focusPage("#itemNum");
     decorationActivityItem.activityItems.receiveType1 = com.focusPage("#receiveType1");
 
+    // 类型下拉走前台常量(constant表 decoration/decorationActivityItem/itemType, 124号SQL); 首项空占位与原html一致;
+    // ||兜底空组: 124号SQL未执行时节点不存在, 不炸页面(下拉为空)
+    decorationActivityItem.activityItems.itemType.bindData([{
+        "key": "",
+        "value": ""
+    }].concat((constant.decoration().decorationActivityItem.itemType || {
+        "datas": []
+    }).datas), "key", "value");
+
     com.selectTypeahead(decorationActivityItem.activityItems.itemObj, [], 'aiid', 'name');
 
     decorationActivityItem.activityItems.activities.on("change", function() {
