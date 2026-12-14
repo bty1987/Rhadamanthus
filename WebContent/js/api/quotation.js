@@ -988,6 +988,9 @@ $.extend(api, {
             url: "queryQuotationForDefaultByOrderId.do",
             demo: true,
             type: "query",
+            validate: {
+                "quotation.orderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "quotation",
                 args: ["discount", "totalPrice", "undisPrice", "disPrice", "manageRate", "managePrice", "trafficRate", "trafficPrice", "basePrice", "costPrice", "unachePrice", "consPrice", "comsPrice", "undisComPrice", "disComPrice", "notSalesmanRate", "taxPrice", "taxRate"]
@@ -1090,6 +1093,9 @@ $.extend(api, {
             url: "queryQuotationFunctionAreaByQuotationId.do",
             demo: true,
             type: "query",
+            validate: {
+                "quotation.qid": { required: true, pattern: /^\d{1,11}$/ }
+            },
             tranargs: [{
                 result: "quotationFunctionAreas",
                 args: ["total"]
@@ -1347,6 +1353,9 @@ $.extend(api, {
         queryExtensionByOrderId: {
             url: "queryExtensionByOrderId.do",
             type: "query",
+            validate: {
+                "extension.orderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "extensions",
                 args: ["undisPrice", "disPrice", "consPrice", "comsPrice", "total", "managePrice", "manageRate", "taxPrice", "taxRate"]
@@ -2593,6 +2602,9 @@ $.extend(api, {
             url: "queryAddReduceByOrderId.do",
             demo: true,
             type: "query",
+            validate: {
+                "addReduce.orderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "addReduces",
                 args: ["total", "manageRate", "managePrice", "undisPrice", "disPrice", "uncalPrice", "calPrice", "consPrice", "comsPrice", "discount", "taxRate", "taxPrice", "accountDiscount", "accountManageDiscount", "accountTaxDiscount"]

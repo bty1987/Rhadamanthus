@@ -85,6 +85,9 @@ $.extend(api, {
         querySalesBySid: {
             url: "querySalesBySid.do",
             type: "query",
+            validate: {
+                "sales.sid": { required: true, pattern: /^\d{1,11}$/ }
+            },
             tranargs: [{
                 result: "sales",
                 args: ["depositpay", "fullpay", "total", "amount", "maling", "venderMaling", "coupon"]

@@ -423,7 +423,10 @@ $.extend(api, {
             url: "queryCompany.do"
         },
         queryCompanyByCid: {
-            url: "queryCompanyByCid.do"
+            url: "queryCompanyByCid.do",
+            validate: {
+                "company.cid": { required: true, pattern: /^\d{1,11}$/ }
+            }
         },
         addCompany: {
             url: "addCompany.do",

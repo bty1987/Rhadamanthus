@@ -438,7 +438,10 @@ $.extend(api, {
             }]
         },
         queryHouseForNumber: {
-            url: "queryHouseForNumber.do"
+            url: "queryHouseForNumber.do",
+            validate: {
+                "house.hid": { required: true, pattern: /^\d{1,11}$/ }
+            }
         },
         queryHouseByNoAHnum: {
             url: "queryHouseByNoAHnum.do",

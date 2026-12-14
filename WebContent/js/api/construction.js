@@ -544,6 +544,9 @@ $.extend(api, {
         queryConstructionInfoByOrderId: {
             url: "queryConstructionInfoByOrderId.do",
             type: "query",
+            validate: {
+                "constructionInfo.orderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "constructionInfo",
                 args: ["timeLimit", "designPeriod"]

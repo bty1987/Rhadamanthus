@@ -154,9 +154,23 @@ var com = {
 
             $.each(api.validate, function(k, v) {
 
-                if (v.required && !options[k]) {
+                var _value = opts[k];
+
+                // required: 参数未传/空串拦截(0为合法值放行)
+                if (v.required && (_value === undefined || _value === null || _value === '')) {
                     $validate = false;
+                    console.warn("[com.post] 必要参数缺失, 请求已拦截: " + api.url + " → " + k);
                     return false;
+                }
+
+                // pattern: 格式校验, 仅对非空值生效(可选参数空值不拦); 支持正则字面量或字符串
+                if (v.pattern && _value !== undefined && _value !== null && _value !== '') {
+                    var _reg = v.pattern instanceof RegExp ? v.pattern : new RegExp(v.pattern);
+                    if (!_reg.test(_value)) {
+                        $validate = false;
+                        console.warn("[com.post] 参数格式不正确, 请求已拦截: " + api.url + " → " + k + " = " + _value);
+                        return false;
+                    }
                 }
             });
 

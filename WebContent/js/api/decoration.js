@@ -99,6 +99,7 @@ $.extend(api, {
             validate: {
                 "decorationActivity.orderId": {
                     required: true,
+                    pattern: /^\d{1,15}$/
                 }
             }
         },
@@ -560,6 +561,9 @@ $.extend(api, {
             url: "queryDecorationByOrderId.do",
             demo: true,
             type: "query",
+            validate: {
+                "decorationOrderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "decoration",
                 args: ["orderTotalPrice", "quotationPrice", "couponCut", "thingCut", "factPrice", "precontractPrice", "notSalesmanRate", "discount"]
@@ -584,6 +588,9 @@ $.extend(api, {
             url: "queryDecorationForCommonByOrderId.do",
             demo: true,
             type: "query",
+            validate: {
+                "decoration.orderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "decoration",
                 args: ["orderTotalPrice", "quotationPrice", "couponCut", "thingCut", "factPrice", "precontractPrice", "notSalesmanRate", "discount"]

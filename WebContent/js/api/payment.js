@@ -178,6 +178,9 @@ $.extend(api, {
             url: "queryDecorationPaymentByOrderId.do",
             demo: true,
             type: "query",
+            validate: {
+                "decorationPayment.decoration.orderId": { required: true, pattern: /^\d{1,15}$/ }
+            },
             tranargs: [{
                 result: "decorationPayments",
                 args: ["referMoney", "cash", "bank", "checkv", "installment", "accounts", "advance", "coupon"]
