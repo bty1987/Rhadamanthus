@@ -7,7 +7,8 @@ $(function() {
         },
 
         items: {
-            instorer: com.focusPage("#instorer", "#addSupplierPartnerModal")
+            instorer: com.focusPage("#instorer", "#addSupplierPartnerModal"),
+            user: com.focusPage("#user", "#addSupplierPartnerModal")
         },
 
         btns: {
@@ -19,11 +20,17 @@ $(function() {
 
         com.cleanItems(supplier4partner.items);
         com.cleanTypeahead('instorer');
+        com.cleanTypeahead('user');
     });
 
     com.initTypeahead(supplier4partner.items.instorer, api.personel.queryInstorerByPinyin, "instorer.pinYin", {
         "user.status": 0
     }, "instorers", "userId", "userName", null);
+
+    // 全量人员联想(不限驻店): 驻店表没有的人员从这里选, 二选一提交
+    com.initTypeahead(supplier4partner.items.user, api.personel.queryUserByPinyin, "pinyinName", {
+        "user.status": 0
+    }, "autoFillKeyValue", "key", "value", null);
 
     var searcher = new Searcher();
 
@@ -89,14 +96,17 @@ $(function() {
             return false;
         }
 
-        if (!com.typeahead(supplier4partner.items.instorer)) {
+        // 二选一: 驻店联想优先, 全量人员联想兜底(两框取值相同=userId)
+        var _userId = com.typeahead(supplier4partner.items.instorer) || com.typeahead(supplier4partner.items.user);
+
+        if (!_userId) {
             com.showAlert(com.warning, "输入名称不匹配");
             return;
         }
 
         var options = {
             "userPartner.uid": params.personel.uid,
-            "userPartner.partner.userId": com.typeahead(supplier4partner.items.instorer),
+            "userPartner.partner.userId": _userId,
             "userPartner.type": 5
         };
 
