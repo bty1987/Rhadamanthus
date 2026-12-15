@@ -225,6 +225,7 @@ public class NormoodItemPO1 extends NormoodItemPO implements Serializable {
 		this.confirmTime = confirmTime;
 	}
 
+	@Column(name = "nid", insertable = false, updatable = false)
 	public long getNid() {
 		return nid;
 	}
