@@ -30,4 +30,10 @@ public interface NormtimeItemDao extends Dao<NormtimeItemPO> {
 
 	public int deleteNormtimeItem(long qid, long sid, short type);
 
+	// 项目确认: 来源项目全组工时明细 INIT->CONFIRMED(与工费/辅料确认口径一致)
+	public int confirmNormtionItemBySource(long qid, short type, long quoteld, String confirmer);
+
+	// 功能区确认: 功能区内全部来源项目(type!=3)工时明细 INIT->CONFIRMED(批量)
+	public int confirmNormtionItemByArea(long qid, long areaId, String confirmer);
+
 }

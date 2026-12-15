@@ -35,12 +35,13 @@ public class NormoodItemDaoImpl extends DaoImpl<NormoodItemPO> implements Normoo
 	}
 
 	@Override
-	public long amountNormoodItem(int index, long qid, long nid) {
+	public long amountNormoodItem(int index, long qid, long nid, short splitLocked) {
 
 		// 同族归一:铺法(normood)全局共享,明细可能挂其他公司同族实例,按pnid族合并统计;pnid=0自建行仅统计自身
-		String sql = "select sum(if(ni.atttype = 0, ni.storenum, -ni.storenum)) from quotation.%s ni where ni.qid = :qid and ni.status = :status and (ni.nid = :nid or ni.nid in (select x.nid from data.noods x where x.pnid != 0 and x.pnid = (select t.pnid from data.noods t where t.nid = :nid)))";
+		// 计入口径按单据拆单状态分支(用户拍板 2026-12-15): 非拆单=原逻辑(INIT 计入); 拆单=确认逻辑(CONFIRMED 才计入)
+		String sql = "select sum(if(ni.atttype = 0, ni.storenum, -ni.storenum)) from quotation.%s ni where ni.qid = :qid and ((:splitLocked = 0 and ni.status = :statusInit) or (:splitLocked = 1 and ni.status = :statusConfirmed)) and (ni.nid = :nid or ni.nid in (select x.nid from data.noods x where x.pnid != 0 and x.pnid = (select t.pnid from data.noods t where t.nid = :nid)))";
 		sql = String.format(sql, NormoodItemPO.tableName(index));
-		BigDecimal count = (BigDecimal) session().createSQLQuery(sql).setLong("qid", qid).setLong("nid", nid).setShort("status", NormoodItemPO.STATUS_INIT_INT).uniqueResult();
+		BigDecimal count = (BigDecimal) session().createSQLQuery(sql).setLong("qid", qid).setLong("nid", nid).setShort("splitLocked", splitLocked).setShort("statusInit", NormoodItemPO.STATUS_INIT_INT).setShort("statusConfirmed", NormoodItemPO.STATUS_CONFIRMED_INT).uniqueResult();
 
 		return count == null ? 0 : count.longValue();
 	}
@@ -142,6 +143,40 @@ public class NormoodItemDaoImpl extends DaoImpl<NormoodItemPO> implements Normoo
 		session().createSQLQuery(sql).setLong("qid", qid).setLong("sid", sid).setLong("quoteId", quoteId).setShort("type", type).executeUpdate();
 
 		return 0;
+	}
+
+
+	@Override
+	public int confirmNormtionItemBySource(int index, long qid, short type, long quoteld, String confirmer) {
+
+		// 项目确认: 来源项目全组材料明细 INIT->CONFIRMED(确认后才计入辅料量, 辅料汇总已翻转为按CONFIRMED)
+		String sql = "update quotation." + NormoodItemPO.tableName(index) + " set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and type = :type and quoteld = :quoteld and status = :init";
+		return session().createSQLQuery(sql).setLong("qid", qid).setShort("type", type).setLong("quoteld", quoteld).setShort("status", NormoodItemPO.STATUS_CONFIRMED_INT).setShort("init", NormoodItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
+
+	@Override
+	public int confirmNormtionItemByArea(int index, long qid, long areaId, String confirmer) {
+
+		// 功能区确认: 区内全部来源项目材料明细 INIT->CONFIRMED(areald 定位, type=3 附加项不经项目/功能区确认)
+		String sql = "update quotation." + NormoodItemPO.tableName(index) + " set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and areald = :areaId and type != :typeQuota and status = :init";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("areaId", areaId).setShort("typeQuota", NormoodItemPO.TYPE_QUOTA_INT).setShort("status", NormoodItemPO.STATUS_CONFIRMED_INT).setShort("init", NormoodItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
+	@Override
+	public int confirmNormoodItem(int index, long qid, long ngiid, String confirmer) {
+
+		// 附加材料确认: INIT/REJECTED -> CONFIRMED(确认后计入辅料量)
+		String sql = "update quotation." + NormoodItemPO.tableName(index) + " set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and ngiid = :ngiid";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("ngiid", ngiid).setShort("status", NormoodItemPO.STATUS_CONFIRMED_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
+	@Override
+	public int rejectNormoodItem(int index, long qid, long ngiid) {
+
+		// 附加材料驳回: -> REJECTED(不计入辅料量)
+		String sql = "update quotation." + NormoodItemPO.tableName(index) + " set status = :status where qid = :qid and ngiid = :ngiid";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("ngiid", ngiid).setShort("status", NormoodItemPO.STATUS_REJECTED_INT).executeUpdate();
 	}
 
 }

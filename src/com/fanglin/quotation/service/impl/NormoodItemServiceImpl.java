@@ -18,6 +18,7 @@ import com.fanglin.data.quotation.dao.impl.NormpackItemDaoImpl;
 import com.fanglin.quotation.dao.NormoodItemDao;
 import com.fanglin.quotation.dao.NormChangeRecordDao;
 import com.fanglin.quotation.dao.NormtionDao;
+import com.fanglin.inventory.dao.AccessoriesItemDao;
 import com.fanglin.quotation.dao.QuotationDao;
 import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.quotation.po.NormoodItemPO;
@@ -43,6 +44,9 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 
 	@Autowired
 	private NormtionDao normtionDao;
+
+	@Autowired
+	private AccessoriesItemDao accessoriesItemDao;
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
@@ -80,9 +84,43 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	public int amountNormoodItem(NormoodItemVO normoodItemVO) {
 
 		int index = resolveIndex(normoodItemVO.getQid());
-		long amount = normoodItemDao.amountNormoodItem(index, normoodItemVO.getQid(), normoodItemVO.getNoods().getNid());
+		NormtionPO normtionPO = normtionDao.queryNormtion(normoodItemVO.getQid());
+		short splitLocked = (short) (normtionPO != null && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
+		long amount = normoodItemDao.amountNormoodItem(index, normoodItemVO.getQid(), normoodItemVO.getNoods().getNid(), splitLocked);
 
 		normoodItemVO.setAmount(amount);
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int confirmNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException {
+
+		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
+
+		if (indexed == null) {
+			return 0;
+		}
+
+		// 附加材料确认(照 confirmNormriceItem 模式): INIT/REJECTED -> CONFIRMED, 确认后计入辅料量
+		normoodItemDao.confirmNormoodItem(indexed.index, indexed.item.getQid(), indexed.item.getNgiid(), userId);
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int rejectNormoodItem(NormoodItemVO normoodItemVO) throws FLException {
+
+		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
+
+		if (indexed == null) {
+			return 0;
+		}
+
+		// 附加材料驳回: -> REJECTED, 不计入辅料量
+		normoodItemDao.rejectNormoodItem(indexed.index, indexed.item.getQid(), indexed.item.getNgiid());
 
 		return 0;
 	}
@@ -209,14 +247,35 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 
 		NormoodItemPO normoodItemPO = indexed.item;
 
-		// 变更记录: 下定材删除(行快照)
+		// 禁用态不可删除
+		if (normoodItemPO.getStatus() == NormoodItemPO.STATUS_DISABLED_INT) {
+			throw new FLException(200137, "定额明细状态不可操作");
+		}
+
+		boolean confirmed = normoodItemPO.getStatus() == NormoodItemPO.STATUS_CONFIRMED_INT;
+
+		QuotationPO quotationPO = quotationDao.get(normoodItemPO.getQid());
+
 		String noodsName = normoodItemPO.getNoods() != null ? normoodItemPO.getNoods().getName() : "---";
 
+		normoodItemDao.deleteNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNgiid(), normoodItemPO.getType());
+
+		// 项目确认明细删除后校验: 同族定额辅料量 >= 已申请辅料量(低于即拒, 事务回滚恢复被删行)
+		if (confirmed) {
+
+			long normamount = normoodItemDao.amountNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNid(), (short) 1);
+
+			long acceamount = accessoriesItemDao.amountAccessoriesItem(quotationPO == null ? "" : quotationPO.getOrderId(), normoodItemPO.getNid());
+
+			if (normamount < acceamount) {
+				throw new FLException(200141, "修改后定额辅料量低于已申请辅料量, 不允许修改");
+			}
+		}
+
+		// 变更记录: 下定材删除(行快照)
 		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMOODITEM_INT, NormChangeRecordPO.CHANGETYPE_DELETE_INT, userId)
 				.qid(normoodItemPO.getQid()).refId(normoodItemPO.getNgiid()).refNo(noodsName)
 				.before(String.format("定材: %s, 定额数量: %s, 库房数量: %s", noodsName, normoodItemPO.getNormnum(), normoodItemPO.getStorenum())));
-
-		normoodItemDao.deleteNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNgiid(), normoodItemPO.getType());
 
 		return 0;
 	}
@@ -251,6 +310,18 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 		normoodItemPO.setStorenum(normoodItemVO.getStorenum());
 
 		normoodItemDao.update(normoodItemPO);
+
+		// 项目确认明细修改后校验: 同族定额辅料量 >= 已申请辅料量(低于即拒, 事务回滚恢复原数量); 拆单单据 CONFIRMED 口径
+		if (normoodItemPO.getStatus() == NormoodItemPO.STATUS_CONFIRMED_INT) {
+
+			long normamount = normoodItemDao.amountNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNid(), (short) 1);
+
+			long acceamount = accessoriesItemDao.amountAccessoriesItem(quotationPO.getOrderId(), normoodItemPO.getNid());
+
+			if (normamount < acceamount) {
+				throw new FLException(200141, "修改后定额辅料量低于已申请辅料量, 不允许修改");
+			}
+		}
 
 		// 变更记录: 下定材数量修改(行快照)
 		String noodsName = normoodItemPO.getNoods() != null ? normoodItemPO.getNoods().getName() : "---";

@@ -163,7 +163,8 @@ public class AccessoriesItemServiceImpl implements AccessoriesItemService {
 
 		if (noodsPO.getCalc() != NoodsPO.CALC_CACL_INT) return 0;
 
-		long normamount = normoodItemDao.amountNormoodItem(normtionPO.getIndex(), quotationPO.getQid(), accessoriesItemVO.getNid());
+		short splitLocked = (short) (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
+		long normamount = normoodItemDao.amountNormoodItem(normtionPO.getIndex(), quotationPO.getQid(), accessoriesItemVO.getNid(), splitLocked);
 		long acceamount = accessoriesItemDao.amountAccessoriesItem(orderId, accessoriesItemVO.getNid());
 
 		normamount = Arith.round(normamount, 0, Arith.ROUND_UP);

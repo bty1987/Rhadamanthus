@@ -102,6 +102,46 @@
 
 </div>
 
+<!-- 添加附加材料弹窗: 不关联报价项目(type=3, 待确认) -->
+<div class="modal fade" id="addQuotaOodModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content col-md-12">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span><span class="sr-only">Close</span>
+                </button>
+                <h4 class="modal-title">添加附加材料</h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaOodNoods">定材</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaOodNoods" class="col-xs-10 col-sm-5 v_typeahead v_required" placeholder="公司下定材, 拼音/名称联想" maxlength="30" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaOodNormnum">定额数量</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaOodNormnum" class="col-xs-10 col-sm-5 v_required v_float" maxlength="10" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaOodStorenum">库房数量</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaOodStorenum" class="col-xs-10 col-sm-5 v_required v_float" maxlength="10" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="saveQuotaOodBtn" class="btn btn-primary" data-i18n="msg.save">保存</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <style>
     #normSplitBox .ns-cols, #normSplitBox .ns-row { display: flex; border-bottom: 1px solid #e1e1e1; }
     #normSplitBox .ns-cols { font-weight: bold; color: #666; background: #f7f8fa; border-top: 1px solid #e1e1e1; }
@@ -127,6 +167,15 @@
     #normSplitBox .ns-kind.time { background: #8a8f99; }
     #normSplitBox .ns-muted { color: #aaa; }
     #normSplitBox .ns-minus { color: #d15b47; }
+    #normSplitBox .ns-confirm { margin-top: 4px; }
+    #normSplitBox .ns-badge { display: inline-block; font-size: 12px; line-height: 16px; padding: 0 6px; margin-right: 6px; border-radius: 2px; }
+    #normSplitBox .ns-badge.ns-wait { background: #f9edc9; color: #c0772a; border: 1px solid #f0d2a8; }
+    #normSplitBox .ns-badge.ns-ok { background: #dff1df; color: #3a8f50; border: 1px solid #b7dfc0; }
+    #normSplitBox .ns-badge.ns-reject { background: #f7dcd9; color: #d15b47; border: 1px solid #e8b5ae; }
+    #normSplitBox .ns-act { margin-left: 6px; }
+    #normSplitBox .ns-act .btn { margin-right: 4px; }
+    #normSplitBox .ns-locked { color: #888; }
+    #addQuotaOodModal .modal-title { font-weight: bold; }
 </style>
 
 <script>

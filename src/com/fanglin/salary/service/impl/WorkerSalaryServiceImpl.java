@@ -223,7 +223,8 @@ public class WorkerSalaryServiceImpl implements WorkerSalaryService {
 
 			NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
 			int index = normtionPO == null ? 0 : normtionPO.getIndex();
-			int nodeSalary = normriceItemDao.amountNormriceItemForSalary(index, quotationPO.getQid(), constructionSchedulePO.getNode().getCnid());
+			short splitLocked = (short) (normtionPO != null && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
+			int nodeSalary = normriceItemDao.amountNormriceItemForSalary(index, quotationPO.getQid(), constructionSchedulePO.getNode().getCnid(), splitLocked);
 
 			if (nodeSalary < constructionSchedulePO.getNode().getSalaryFloor()) {
 				nodeSalary = constructionSchedulePO.getNode().getSalaryFloor(); // 定额工费低于保底额,按保底额管控

@@ -62,6 +62,12 @@ public class NormtionAction extends BaseListAction {
 
 	private NormtionVO normtion;
 
+	private Short type; // 项目确认: 来源类型(0报价/1拓展/2增减)
+
+	private Long quoteld; // 项目确认: 来源行id(qfaiId/eiid/ariId)
+
+	private Long areaId; // 功能区确认: 功能区id(qfaId)
+
 	private Short schedule;
 
 	@Action(value = "pageNormtion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
@@ -290,6 +296,32 @@ public class NormtionAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	// 项目确认(normtionSplit 页面): 来源项目(type=0报价/1拓展/2增减)+quoteld 全组定额明细确认, 确认后才计入工费/辅料
+	@Action(value = "confirmNormtionSource", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String confirmNormtionSource() throws FLException {
+
+		if (type == null || quoteld == null) {
+			throw new FLException(200144, "项目确认参数缺失");
+		}
+
+		normtionService.confirmNormtionSource(normtion, type, quoteld, queryUserId());
+
+		return SUCCESS;
+	}
+
+	// 功能区确认(normtionSplit 页面): 功能区内全部来源项目定额明细批量确认
+	@Action(value = "confirmNormtionArea", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String confirmNormtionArea() throws FLException {
+
+		if (areaId == null) {
+			throw new FLException(200144, "项目确认参数缺失");
+		}
+
+		normtionService.confirmNormtionArea(normtion, areaId, queryUserId());
+
+		return SUCCESS;
+	}
+
 	public QuotationVO getQuotation() {
 		return quotation;
 	}
@@ -376,6 +408,30 @@ public class NormtionAction extends BaseListAction {
 
 	public void setNormtion(NormtionVO normtion) {
 		this.normtion = normtion;
+	}
+
+	public Short getType() {
+		return type;
+	}
+
+	public void setType(Short type) {
+		this.type = type;
+	}
+
+	public Long getQuoteld() {
+		return quoteld;
+	}
+
+	public void setQuoteld(Long quoteld) {
+		this.quoteld = quoteld;
+	}
+
+	public Long getAreaId() {
+		return areaId;
+	}
+
+	public void setAreaId(Long areaId) {
+		this.areaId = areaId;
 	}
 
 }

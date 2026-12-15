@@ -18,7 +18,7 @@ public interface NormoodItemDao extends Dao<NormoodItemPO> {
 
 	public NormoodItemPO getNormoodItem(int index, long ngiid);
 
-	public long amountNormoodItem(int index, long qid, long nid);
+	public long amountNormoodItem(int index, long qid, long nid, short splitLocked);
 
 	public int countNormoodItem(int index, long qid, long sid, short type);
 
@@ -42,5 +42,16 @@ public interface NormoodItemDao extends Dao<NormoodItemPO> {
 	public int deleteNormoodItem(int index, long qid, long sid, short type);
 
 	public int deleteNormoodItem(int index, long qid, long sid, long quoteId, short type);
+
+	// 项目确认: 来源项目全组材料明细 INIT->CONFIRMED(确认后才计入辅料量)
+	public int confirmNormtionItemBySource(int index, long qid, short type, long quoteld, String confirmer);
+
+	// 功能区确认: 功能区内全部来源项目(type!=3)材料明细 INIT->CONFIRMED(批量)
+	public int confirmNormtionItemByArea(int index, long qid, long areaId, String confirmer);
+
+	// 附加材料(type=3)单条确认/驳回(对齐 confirmNormriceItem 模式)
+	public int confirmNormoodItem(int index, long qid, long ngiid, String confirmer);
+
+	public int rejectNormoodItem(int index, long qid, long ngiid);
 
 }

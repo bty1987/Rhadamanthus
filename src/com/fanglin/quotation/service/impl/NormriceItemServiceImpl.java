@@ -20,6 +20,8 @@ import com.fanglin.data.quotation.dao.impl.NormaddDaoImpl;
 import com.fanglin.quotation.dao.NormChangeRecordDao;
 import com.fanglin.quotation.dao.NormriceItemDao;
 import com.fanglin.quotation.dao.NormtionDao;
+import com.fanglin.salary.dao.WorkerSalaryDao;
+import com.fanglin.salary.po.WorkerSalaryPO;
 import com.fanglin.quotation.dao.QuotationDao;
 import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.quotation.po.NormriceItemPO;
@@ -57,6 +59,9 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 	@Autowired
 	private NormtionDao normtionDao;
+
+	@Autowired
+	private WorkerSalaryDao workerSalaryDao;
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
@@ -252,6 +257,9 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			throw new FLException(200137, "定额明细状态不可操作");
 		}
 
+		// 项目确认明细(type=0/1/2)可修改, 但修改后节点定额工费不得低于已发工费; type=3 附加项保留既有"改数量回退重确认"流
+		boolean sourceConfirmed = indexed.item.getStatus() == NormriceItemPO.STATUS_CONFIRMED_INT && indexed.item.getType() != NormriceItemPO.TYPE_QUOTA_INT;
+
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(indexed.item.getQid());
 
 		Integer oldNum = indexed.item.getNum();
@@ -266,6 +274,30 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 		}
 
 		normriceItemDao.update(indexed.item);
+
+		// 已确认来源明细修改后校验: 节点定额工费合计 >= 该节点已发工费(低于即拒, 事务回滚恢复原数量)
+		if (sourceConfirmed) {
+
+			long cnid = indexed.item.getConstructionNode().getCnid();
+
+			ConstructionSchedulePO schedulePO = constructionScheduleDao.queryConstructionScheduleByOrderId(quotationPO.getOrderId(), cnid);
+
+			long cid = schedulePO != null ? schedulePO.getCid() : 0L;
+
+			List<Short> twotypes = Arrays.asList(WorkerSalaryPO.TWOTYPE_SALARY_INT, WorkerSalaryPO.TWOTYPE_ADDITME_INT, WorkerSalaryPO.TWOTYPE_PROPER_INT);
+
+			int paid = workerSalaryDao.amountWorkerSalary(cid, cnid, twotypes);
+
+			NormtionPO normtionPO = normtionDao.queryNormtion(indexed.item.getQid());
+
+			short splitLocked = (short) (normtionPO != null && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
+
+			int nodeSalary = normriceItemDao.amountNormriceItemForSalary(indexed.index, indexed.item.getQid(), cnid, splitLocked);
+
+			if (nodeSalary < paid) {
+				throw new FLException(200141, "修改后节点定额工费低于已发工费, 不允许修改");
+			}
+		}
 
 		// 变更记录: 工费项数量修改
 		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMRICEITEM_NUM_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, userId)

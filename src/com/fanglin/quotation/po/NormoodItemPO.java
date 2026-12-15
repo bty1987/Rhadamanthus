@@ -1,6 +1,7 @@
 package com.fanglin.quotation.po;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.data.po.NoodsPO;
@@ -36,6 +37,10 @@ public class NormoodItemPO implements Serializable {
 
 	public static final short STATUS_DISABLED_INT = 1;
 
+	public static final short STATUS_CONFIRMED_INT = 2; // 项目确认(确认后才计入辅料量)
+
+	public static final short STATUS_REJECTED_INT = 3; // 已驳回(不计入辅料量)
+
 	private long ngiid;
 
 	private long qid;
@@ -66,7 +71,12 @@ public class NormoodItemPO implements Serializable {
 
 	private int storenum;
 
+	private long nid; // 定材(noods)
 	private short status;
+
+	private String confirmer; // 确认人(userId, 项目确认)
+
+	private Timestamp confirmTime; // 确认时间(项目确认)
 
 	public long getNgiid() {
 		return ngiid;
@@ -195,6 +205,31 @@ public class NormoodItemPO implements Serializable {
 	public void setStatus(short status) {
 		this.status = status;
 	}
+
+	public String getConfirmer() {
+		return confirmer;
+	}
+
+	public void setConfirmer(String confirmer) {
+		this.confirmer = confirmer;
+	}
+
+	public Timestamp getConfirmTime() {
+		return confirmTime;
+	}
+
+	public void setConfirmTime(Timestamp confirmTime) {
+		this.confirmTime = confirmTime;
+	}
+
+	public long getNid() {
+		return nid;
+	}
+
+	public void setNid(long nid) {
+		this.nid = nid;
+	}
+
 
 	// 定额明细分表路由(normtion.index 决定): index=0 → normooditem(原表), >0 → normooditem{index} 分表
 	public static String tableName(int index) {

@@ -1,6 +1,7 @@
 package com.fanglin.quotation.po;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -40,6 +41,8 @@ public class NormtimeItemPO implements Serializable {
 
 	public static final short STATUS_DISABLED_INT = 1;
 
+	public static final short STATUS_CONFIRMED_INT = 2; // 项目确认(确认后才计入工费/辅料)
+
 	private long ntiid;
 
 	private long qid;
@@ -73,6 +76,10 @@ public class NormtimeItemPO implements Serializable {
 	private int num;
 
 	private short status;
+
+	private String confirmer; // 确认人(userId, 项目确认)
+
+	private Timestamp confirmTime; // 确认时间(项目确认)
 
 	public NormtimeItemPO() {
 		super();
@@ -237,4 +244,21 @@ public class NormtimeItemPO implements Serializable {
 	public void setStatus(short status) {
 		this.status = status;
 	}
+
+	public String getConfirmer() {
+		return confirmer;
+	}
+
+	public void setConfirmer(String confirmer) {
+		this.confirmer = confirmer;
+	}
+
+	public Timestamp getConfirmTime() {
+		return confirmTime;
+	}
+
+	public void setConfirmTime(Timestamp confirmTime) {
+		this.confirmTime = confirmTime;
+	}
+
 }

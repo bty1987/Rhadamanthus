@@ -27,7 +27,8 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<NormriceItemPO> queryNormriceItemByType(int index, long qid, short type) {
-		return session().createCriteria(NormriceItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.eq("type", type)).add(Restrictions.in("status", new Short[] { NormriceItemPO.STATUS_INIT_INT, NormriceItemPO.STATUS_CONFIRMED_INT })).list();
+		// 含 REJECTED: 拆单页附加项显示驳回状态并支持重新确认(normlabor/normriceOutput 消费方自带 CONFIRMED 过滤不受影响)
+		return session().createCriteria(NormriceItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.eq("type", type)).add(Restrictions.in("status", new Short[] { NormriceItemPO.STATUS_INIT_INT, NormriceItemPO.STATUS_CONFIRMED_INT, NormriceItemPO.STATUS_REJECTED_INT })).list();
 	}
 
 	@Override
@@ -51,11 +52,12 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 	}
 
 	@Override
-	public int amountNormriceItemForSalary(int index, long qid, long cnid) {
+	public int amountNormriceItemForSalary(int index, long qid, long cnid, short splitLocked) {
 
-		String sql = "select sum(if(atttype = 0, salary, -salary)*if(trannum = 0, 1, num/1000*trannum/1000)) from quotation.%s where qid = :qid and cnid = :cnid and ((status = :statusInit and type != :typeQuota) or (status = :statusConfirmed and type = :typeQuota and normtype = :normtypeAdd))";
+		// 计入口径按单据拆单状态分支(用户拍板 2026-12-15): 非拆单=原逻辑(type!=3 INIT 计入 + type=3 附加 CONFIRMED 计入); 拆单=确认逻辑(全类型 CONFIRMED 才计入)
+		String sql = "select sum(if(atttype = 0, salary, -salary)*if(trannum = 0, 1, num/1000*trannum/1000)) from quotation.%s where qid = :qid and cnid = :cnid and ((:splitLocked = 0 and ((status = :statusInit and type != :typeQuota) or (status = :statusConfirmed and type = :typeQuota and normtype = :normtypeAdd))) or (:splitLocked = 1 and status = :statusConfirmed))";
 		sql = String.format(sql, NormriceItemPO.tableName(index));
-		BigDecimal amount = (BigDecimal) session().createSQLQuery(sql).setLong("qid", qid).setLong("cnid", cnid).setShort("statusInit", NormriceItemPO.STATUS_INIT_INT).setShort("statusConfirmed", NormriceItemPO.STATUS_CONFIRMED_INT).setShort("typeQuota", NormriceItemPO.TYPE_QUOTA_INT).setShort("normtypeAdd", NormriceItemPO.NORMTYPE_ADD_INT).uniqueResult();
+		BigDecimal amount = (BigDecimal) session().createSQLQuery(sql).setLong("qid", qid).setLong("cnid", cnid).setShort("splitLocked", splitLocked).setShort("statusInit", NormriceItemPO.STATUS_INIT_INT).setShort("statusConfirmed", NormriceItemPO.STATUS_CONFIRMED_INT).setShort("typeQuota", NormriceItemPO.TYPE_QUOTA_INT).setShort("normtypeAdd", NormriceItemPO.NORMTYPE_ADD_INT).uniqueResult();
 
 		return amount == null ? 0 : amount.intValue();
 	}
@@ -174,6 +176,24 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 		Number num = (Number) session().createSQLQuery(sql).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("status", NormriceItemPO.STATUS_INIT_INT).uniqueResult();
 
 		return num == null ? 0 : num.intValue();
+	}
+
+
+	@Override
+	public int confirmNormtionItemBySource(int index, long qid, short type, long quoteld, String confirmer) {
+
+		// 项目确认: 来源项目全组明细 INIT->CONFIRMED(qid+type+quoteld 定位, 只升待确认行)
+		String sql = "update quotation." + NormriceItemPO.tableName(index) + " set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and type = :type and quoteld = :quoteld and status = :init";
+		return session().createSQLQuery(sql).setLong("qid", qid).setShort("type", type).setLong("quoteld", quoteld).setShort("status", NormriceItemPO.STATUS_CONFIRMED_INT).setShort("init", NormriceItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
+
+	@Override
+	public int confirmNormtionItemByArea(int index, long qid, long areaId, String confirmer) {
+
+		// 功能区确认: 区内全部来源项目明细 INIT->CONFIRMED(areald 定位, type=3 附加项不经项目/功能区确认)
+		String sql = "update quotation." + NormriceItemPO.tableName(index) + " set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and areald = :areaId and type != :typeQuota and status = :init";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("areaId", areaId).setShort("typeQuota", NormriceItemPO.TYPE_QUOTA_INT).setShort("status", NormriceItemPO.STATUS_CONFIRMED_INT).setShort("init", NormriceItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
 	}
 
 }

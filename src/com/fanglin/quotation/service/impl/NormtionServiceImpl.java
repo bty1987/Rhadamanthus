@@ -1560,6 +1560,77 @@ public class NormtionServiceImpl implements NormtionService {
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int confirmNormtionSource(NormtionVO normtionVO, short type, long quoteld, String userId) throws FLException {
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+
+		if (normtionPO == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		// 拆单状态才允许项目确认: 未拆单单据由 makeNormtion 整单覆盖生成, 逐项确认无意义
+		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
+			throw new FLException(200140, "未拆单不允许项目确认");
+		}
+
+		// type=3 定额附加走既有单条确认流(confirmNormriceItem), 不经项目确认
+		if (type == NormriceItemPO.TYPE_QUOTA_INT) {
+			throw new FLException(200143, "定额附加项请走附加项确认流程");
+		}
+
+		int affected = 0;
+
+		affected += normriceItemDao.confirmNormtionItemBySource(normtionPO.getIndex(), normtionPO.getQid(), type, quoteld, userId);
+
+		affected += normoodItemDao.confirmNormtionItemBySource(normtionPO.getIndex(), normtionPO.getQid(), type, quoteld, userId);
+
+		affected += normtimeItemDao.confirmNormtionItemBySource(normtionPO.getQid(), type, quoteld, userId);
+
+		if (affected == 0) {
+			throw new FLException(200142, "项目无待确认定额明细");
+		}
+
+		// 变更记录: 项目确认(来源项目快照)
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(quoteld).before("项目确认: 待确认").after("项目确认: 已确认(type=" + type + ")"));
+
+		return affected;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int confirmNormtionArea(NormtionVO normtionVO, long areaId, String userId) throws FLException {
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+
+		if (normtionPO == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		// 拆单状态才允许功能区确认(同项目确认口径)
+		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
+			throw new FLException(200140, "未拆单不允许项目确认");
+		}
+
+		int affected = 0;
+
+		affected += normriceItemDao.confirmNormtionItemByArea(normtionPO.getIndex(), normtionPO.getQid(), areaId, userId);
+
+		affected += normoodItemDao.confirmNormtionItemByArea(normtionPO.getIndex(), normtionPO.getQid(), areaId, userId);
+
+		affected += normtimeItemDao.confirmNormtionItemByArea(normtionPO.getQid(), areaId, userId);
+
+		if (affected == 0) {
+			throw new FLException(200142, "项目无待确认定额明细");
+		}
+
+		// 变更记录: 功能区确认
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(areaId).before("功能区确认: 有待确认").after("功能区确认: 已确认(areaId=" + areaId + ")"));
+
+		return affected;
+	}
+
+	@Override
 	public List<QuotationFunctionAreaVO> queryQuotationNormtime(QuotationVO quotationVO, Short schedule) throws FLException {
 
 		List<QuotationFunctionAreaPO> quotationFunctionAreaPOs = quotationFunctionAreaDao.queryQuotationFunctionAreaByQuotationId(quotationVO.getQid());

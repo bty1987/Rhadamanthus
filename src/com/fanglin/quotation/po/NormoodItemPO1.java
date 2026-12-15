@@ -1,6 +1,7 @@
 package com.fanglin.quotation.po;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -55,7 +56,12 @@ public class NormoodItemPO1 extends NormoodItemPO implements Serializable {
 
 	private int storenum;
 
+	private long nid; // 定材(noods)
 	private short status;
+
+	private String confirmer; // 确认人(userId, 项目确认)
+
+	private Timestamp confirmTime; // 确认时间(项目确认)
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -202,5 +208,30 @@ public class NormoodItemPO1 extends NormoodItemPO implements Serializable {
 	public void setStatus(short status) {
 		this.status = status;
 	}
+
+	public String getConfirmer() {
+		return confirmer;
+	}
+
+	public void setConfirmer(String confirmer) {
+		this.confirmer = confirmer;
+	}
+
+	public Timestamp getConfirmTime() {
+		return confirmTime;
+	}
+
+	public void setConfirmTime(Timestamp confirmTime) {
+		this.confirmTime = confirmTime;
+	}
+
+	public long getNid() {
+		return nid;
+	}
+
+	public void setNid(long nid) {
+		this.nid = nid;
+	}
+
 
 }

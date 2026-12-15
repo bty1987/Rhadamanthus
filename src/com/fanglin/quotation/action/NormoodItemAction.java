@@ -95,4 +95,23 @@ public class NormoodItemAction extends BaseListAction {
 		this.normoodItems = normoodItems;
 	}
 
+
+	// 附加材料(type=3)确认(normtionSplit 页面): 确认后计入辅料量
+	@Action(value = "confirmNormoodItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String confirmNormoodItem() throws FLException {
+
+		normoodItemService.confirmNormoodItem(normoodItem, queryUserId());
+
+		return SUCCESS;
+	}
+
+	// 附加材料(type=3)驳回: 不计入辅料量
+	@Action(value = "rejectNormoodItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String rejectNormoodItem() throws FLException {
+
+		normoodItemService.rejectNormoodItem(normoodItem);
+
+		return SUCCESS;
+	}
+
 }

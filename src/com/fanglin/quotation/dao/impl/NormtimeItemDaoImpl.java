@@ -108,4 +108,22 @@ public class NormtimeItemDaoImpl extends DaoImpl<NormtimeItemPO> implements Norm
 
 		return 0;
 	}
+
+	@Override
+	public int confirmNormtionItemBySource(long qid, short type, long quoteld, String confirmer) {
+
+		// 项目确认: 来源项目全组工时明细 INIT->CONFIRMED(与工费/辅料确认口径一致)
+		String sql = "update quotation.normtimeitem set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and type = :type and quoteld = :quoteld and status = :init";
+		return session().createSQLQuery(sql).setLong("qid", qid).setShort("type", type).setLong("quoteld", quoteld).setShort("status", NormtimeItemPO.STATUS_CONFIRMED_INT).setShort("init", NormtimeItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
+
+	@Override
+	public int confirmNormtionItemByArea(long qid, long areaId, String confirmer) {
+
+		// 功能区确认: 区内全部来源项目工时明细 INIT->CONFIRMED(areald 定位, type=3 附加项不经项目/功能区确认)
+		String sql = "update quotation.normtimeitem set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and areald = :areaId and type != :typeQuota and status = :init";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("areaId", areaId).setShort("typeQuota", NormtimeItemPO.TYPE_QUOTA_INT).setShort("status", NormtimeItemPO.STATUS_CONFIRMED_INT).setShort("init", NormtimeItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
 }

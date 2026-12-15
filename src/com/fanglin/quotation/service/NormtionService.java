@@ -85,4 +85,10 @@ public interface NormtionService {
 
 	public int unsplitNormtion(NormtionVO normtionVO, String userId) throws FLException;
 
+	// 项目确认(normtionSplit 页面): 来源项目(type=0报价/1拓展/2增减)+quoteld 全组定额明细 INIT->CONFIRMED, 确认后才计入工费/辅料; 仅拆单状态可确认
+	public int confirmNormtionSource(NormtionVO normtionVO, short type, long quoteld, String userId) throws FLException;
+
+	// 功能区确认(normtionSplit 页面): 功能区内全部来源项目(type!=3)定额明细批量 INIT->CONFIRMED
+	public int confirmNormtionArea(NormtionVO normtionVO, long areaId, String userId) throws FLException;
+
 }

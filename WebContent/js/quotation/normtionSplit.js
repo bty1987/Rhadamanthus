@@ -23,6 +23,14 @@ var NormtionSplit = (function () {
         timeItems: [],      // 工时明细(INIT全型)
     };
 
+    // 附加项(type=3)确认状态: 0待确认/2已确认/3已驳回(与 normriceItem 页字典一致)
+    var QUOTA_STATUS = {
+        0: { name: "待确认", clazz: "ns-wait" },
+        1: { name: "已禁用", clazz: "ns-locked" },
+        2: { name: "已确认", clazz: "ns-ok" },
+        3: { name: "已驳回", clazz: "ns-reject" }
+    };
+
     // 来源标签: 报价/拓展(增)/拓展(减)/增项/减项
     var SRC = {
         quotation: { text: "报价", clazz: "" },
@@ -63,6 +71,15 @@ var NormtionSplit = (function () {
             var $dhead = $('<div></div>').addClass('widget-header');
             var $dname = $('<h5></h5>').append($('<em></em>').text(area.em || '')).append('  ').append($('<strong></strong>').text(area.title || ''));
             var $dtoolbar = $('<div></div>').addClass('widget-toolbar no-border');
+
+            // 功能区确认(仅真实功能区, 附加项区不提供): 区内全部来源项目定额明细批量确认
+            if (area.aid != 'extra') {
+                $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-area').text('功能区确认').attr({ 'data-areaId': area.aid, 'data-areaName': area.title || '' }).css({ "margin-right": "4px" }).appendTo($dtoolbar);
+            } else {
+                // 附加项区: 自定义附加材料添加(不关联报价项目, type=3 待确认)
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-add-quota-ood').text('添加材料').css({ "margin-right": "4px" }).appendTo($dtoolbar);
+            }
+
             var $btnFold = $('<a></a>').attr({ "href": "javascript:void(0)", "data-action": "collapse" }).css({ "padding-left": "5px" }).append('<i class="bigger-125 icon-chevron-up"></i>');
             $dtoolbar.append($btnFold);
             $dhead.append($dname).append($dtoolbar);
@@ -95,6 +112,21 @@ var NormtionSplit = (function () {
                 var $sub = $('<div></div>').addClass('ns-sub').appendTo($left);
                 $('<span></span>').text('数量: ' + (source.num == null ? '-' : source.num) + ' ' + (source.unit || '')).appendTo($sub);
                 if (source.workType) $('<span></span>').text(source.workType).appendTo($sub);
+
+                // 项目确认: 有定额明细的来源行显示确认状态/按钮(全组 CONFIRMED=已确认锁定, 有 INIT=待确认)
+                var hasNorm = norms.rice.length + norms.ood.length + norms.time.length > 0;
+                var hasInit = norms.rice.concat(norms.ood, norms.time).some(function (v) { return v.status == 0; });
+
+                if (hasNorm) {
+                    var $act = $('<div></div>').addClass('ns-confirm').appendTo($left);
+
+                    if (hasInit) {
+                        $('<span></span>').addClass('ns-badge ns-wait').text('待确认').appendTo($act);
+                        $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-source').text('确认').attr({ 'data-type': source.key.split('-')[0], 'data-quoteld': source.key.split('-')[1] }).appendTo($act);
+                    } else {
+                        $('<span></span>').addClass('ns-badge ns-ok').text('已确认').appendTo($act);
+                    }
+                }
             }
 
             var $right = $('<div></div>').addClass('ns-right').appendTo($row);
@@ -110,7 +142,7 @@ var NormtionSplit = (function () {
             return $row;
         },
 
-        // 工费: 节点(名称) 单位 单价 × 数量(可改) = 金额 来源 (确认状态暂不显示)
+        // 工费: 节点(名称) 单位 单价 × 数量(可改) = 金额 来源; type=3 附加项带确认状态/确认人/确认驳回操作
         riceLine: function (v) {
 
             var num = parseFloat(v.trannum == '0' ? 1 : v.num);
@@ -132,6 +164,25 @@ var NormtionSplit = (function () {
             $('<span></span>').html('金额 ' + signed(v, utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), salary)))).appendTo($line);
             $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
 
+            // type=3 定额附加: 确认状态 + 确认人 + 确认/驳回操作(INIT/REJECTED 可确认, CONFIRMED 可驳回)
+            if (v.type == 3) {
+
+                var _st = QUOTA_STATUS[v.status] || QUOTA_STATUS[0];
+                $('<span></span>').addClass('ns-badge ' + _st.clazz).text(_st.name).appendTo($line);
+
+                if (v.confirmer) $('<span></span>').addClass('ns-muted').text(v.confirmer).appendTo($line);
+
+                var $act = $('<span></span>').addClass('ns-act').appendTo($line);
+
+                if (v.status != 2) {
+                    $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-quota').text('确认').attr('data-npiid', v.npiid).appendTo($act);
+                }
+
+                if (v.status == 2 || v.status == 0) {
+                    $('<button type="button"></button>').addClass('btn btn-minier btn-danger btn-reject-quota').text('驳回').attr('data-npiid', v.npiid).appendTo($act);
+                }
+            }
+
             return $line;
         },
 
@@ -152,6 +203,29 @@ var NormtionSplit = (function () {
             $line.append(painter.oodNumInput(v.storenum, v, "storenum"));
             $('<span></span>').text(v.storeunit || '').appendTo($line);
             $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
+
+            // type=3 附加材料: 确认状态 + 确认人 + 确认/驳回/删除操作(确认后计入辅料量, 删除须不低于已申请量)
+            if (v.type == 3) {
+
+                var _st = QUOTA_STATUS[v.status] || QUOTA_STATUS[0];
+                $('<span></span>').addClass('ns-badge ' + _st.clazz).text(_st.name).appendTo($line);
+
+                if (v.confirmer) $('<span></span>').addClass('ns-muted').text(v.confirmer).appendTo($line);
+
+                var $act = $('<span></span>').addClass('ns-act').appendTo($line);
+
+                if (v.status != 2) {
+                    $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-quota-ood').text('确认').attr('data-ngiid', v.ngiid).appendTo($act);
+                }
+
+                if (v.status == 2 || v.status == 0) {
+                    $('<button type="button"></button>').addClass('btn btn-minier btn-danger btn-reject-quota-ood').text('驳回').attr('data-ngiid', v.ngiid).appendTo($act);
+                }
+
+                if (v.status == 0 || v.status == 3) {
+                    $('<button type="button"></button>').addClass('btn btn-minier btn-danger btn-del-quota-ood').text('删除').attr('data-ngiid', v.ngiid).appendTo($act);
+                }
+            }
 
             return $line;
         },
@@ -360,7 +434,7 @@ var NormtionSplit = (function () {
             if (quotaByArea[aid]) rows.push(quotaByArea[aid]);
             if (!rows.length) return;
 
-            var domain = painter.createAreaDomain({ title: title, em: em });
+            var domain = painter.createAreaDomain({ title: title, em: em, aid: aid });
 
             $.each(rows, function (i, s) {
                 domain.$body.append(painter.createRow(s, s.norms));
@@ -532,6 +606,156 @@ var NormtionSplit = (function () {
 
             com.focusPage('#splitCloseAreasBtn').on('click', function () {
                 com.focusPage('.icon-chevron-up').parents('[data-action="collapse"]').trigger('click');
+            });
+
+            // 项目确认: 来源项目全组定额明细 INIT->CONFIRMED, 确认后才计入工费/辅料(不可回退)
+            com.focusPage('#normSplitBox').on('click', '.btn-confirm-source', function () {
+
+                var $btn = $(this);
+                var _type = $btn.attr('data-type');
+                var _quoteld = $btn.attr('data-quoteld');
+
+                com.showConfirm("确认后该项目定额将作为工费/辅料依据, 可在不低于实际用量的范围内调整, 是否确认", function () {
+
+                    com.post(api.quotation.confirmNormtionSource, {
+                        "normtion.qid": split.quotationId,
+                        "type": _type,
+                        "quoteld": _quoteld
+                    }, function (res) {
+                        com.showAlert(com.info, "项目已确认");
+                        reload();
+                    });
+                });
+            });
+
+            // 附加项(type=3)确认: 走既有单条确认流(confirmNormriceItem), 确认后才计入工费
+            com.focusPage('#normSplitBox').on('click', '.btn-confirm-quota', function () {
+
+                var npiid = $(this).attr('data-npiid');
+
+                com.showConfirm("确认后该附加项将计入工费, 是否确认", function () {
+                    com.post(api.quotation.confirmNormriceItem, {
+                        "normriceItem.npiid": npiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
+            // 附加项(type=3)驳回: 回退不计入工费
+            com.focusPage('#normSplitBox').on('click', '.btn-reject-quota', function () {
+
+                var npiid = $(this).attr('data-npiid');
+
+                com.showConfirm("驳回后该附加项不计入工费, 是否驳回", function () {
+                    com.post(api.quotation.rejectNormriceItem, {
+                        "normriceItem.npiid": npiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
+            // 功能区确认: 区内全部来源项目定额明细批量确认(不可回退)
+            com.focusPage('#normSplitBox').on('click', '.btn-confirm-area', function () {
+
+                var $btn = $(this);
+                var _areaId = $btn.attr('data-areaId');
+                var _areaName = $btn.attr('data-areaName') || '';
+
+                com.showConfirm("确认后【" + _areaName + "】功能区内全部来源项目定额将作为工费/辅料依据, 可在不低于实际用量的范围内调整, 是否确认", function () {
+
+                    com.post(api.quotation.confirmNormtionArea, {
+                        "normtion.qid": split.quotationId,
+                        "areaId": _areaId
+                    }, function (res) {
+                        com.showAlert(com.info, "功能区已确认");
+                        reload();
+                    });
+                });
+            });
+
+            // 附加材料(type=3)确认: 确认后计入辅料量
+            com.focusPage('#normSplitBox').on('click', '.btn-confirm-quota-ood', function () {
+
+                var ngiid = $(this).attr('data-ngiid');
+
+                com.showConfirm("确认后该附加材料将计入辅料量, 是否确认", function () {
+                    com.post(api.quotation.confirmNormoodItem, {
+                        "normoodItem.qid": split.quotationId,
+                        "normoodItem.ngiid": ngiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
+            // 附加材料(type=3)驳回: 不计入辅料量
+            com.focusPage('#normSplitBox').on('click', '.btn-reject-quota-ood', function () {
+
+                var ngiid = $(this).attr('data-ngiid');
+
+                com.showConfirm("驳回后该附加材料不计入辅料量, 是否驳回", function () {
+                    com.post(api.quotation.rejectNormoodItem, {
+                        "normoodItem.qid": split.quotationId,
+                        "normoodItem.ngiid": ngiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
+            // 附加材料(type=3)删除: 仅待确认/已驳回, 已确认删除须同族余量不低于已申请
+            com.focusPage('#normSplitBox').on('click', '.btn-del-quota-ood', function () {
+
+                var ngiid = $(this).attr('data-ngiid');
+
+                com.showConfirm("是否删除该附加材料", function () {
+                    com.post(api.quotation.deleteNormoodItem, {
+                        "normoodItem.qid": split.quotationId,
+                        "normoodItem.ngiid": ngiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
+            // 添加材料弹窗打开
+            com.focusPage('#normSplitBox').on('click', '.btn-add-quota-ood', function () {
+
+                com.cleanItems(com.focusPage('#addQuotaOodModal').find('input'));
+                com.cleanTypeahead('quotaOodNoods');
+                com.focusPage('#addQuotaOodModal').modal("show");
+            });
+
+            // 添加材料提交: 不传 sid = 自定义附加材料(type=3, 不关联报价项目)
+            com.focusPage('#saveQuotaOodBtn').on('click', function () {
+
+                if (com.validate('addQuotaOodModal'))
+                    return false;
+
+                var _nid = com.typeahead('quotaOodNoods');
+
+                if (!_nid) {
+                    com.showAlert(com.warning, "请选择定材");
+                    return false;
+                }
+
+                com.post(api.quotation.addNormoodItem, {
+                    "quotation.qid": split.quotationId,
+                    "normoodItems[0].noods.nid": _nid,
+                    "normoodItems[0].normnum": com.focusPage('#quotaOodNormnum').val(),
+                    "normoodItems[0].storenum": com.focusPage('#quotaOodStorenum').val()
+                }, function (res) {
+                    com.showAlert(com.info, "添加成功, 待确认");
+                    com.focusPage('#addQuotaOodModal').modal("hide");
+                    reload();
+                });
             });
         }
     };

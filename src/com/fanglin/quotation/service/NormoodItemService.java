@@ -18,4 +18,10 @@ public interface NormoodItemService {
 
 	public int amountNormoodItem(NormoodItemVO normoodItemVO);
 
+	// 附加材料(type=3)确认(normtionSplit 页面): 确认后计入辅料量
+	public int confirmNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException;
+
+	// 附加材料(type=3)驳回: 不计入辅料量
+	public int rejectNormoodItem(NormoodItemVO normoodItemVO) throws FLException;
+
 }

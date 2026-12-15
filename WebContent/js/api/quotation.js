@@ -1955,6 +1955,18 @@ $.extend(api, {
             url: "rejectNormriceItem.do"
         },
 
+        // 项目确认(normtionSplit 页面): 来源项目全组定额明细 INIT->CONFIRMED, 确认后才计入工费/辅料
+        confirmNormtionSource: {
+            url: "confirmNormtionSource.do",
+            type: "update"
+        },
+
+        // 功能区确认(normtionSplit 页面): 功能区内全部来源项目定额明细批量确认
+        confirmNormtionArea: {
+            url: "confirmNormtionArea.do",
+            type: "update"
+        },
+
         queryNormriceItemByType: {
             url: "queryNormriceItemByType.do",
             type: "query",

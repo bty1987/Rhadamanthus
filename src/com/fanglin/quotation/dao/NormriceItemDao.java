@@ -27,7 +27,7 @@ public interface NormriceItemDao extends Dao<NormriceItemPO> {
 
 	public int amountNormriceItem(int index, long qid, long cnid);
 
-	public int amountNormriceItemForSalary(int index, long qid, long cnid);
+	public int amountNormriceItemForSalary(int index, long qid, long cnid, short splitLocked);
 
 	public int disabledNormriceItem(int index, long qid);
 
@@ -50,5 +50,11 @@ public interface NormriceItemDao extends Dao<NormriceItemPO> {
 	public int confirmNormriceItem(int index, long qid, long npiid, String confirmer);
 
 	public int rejectNormriceItem(int index, long qid, long npiid);
+
+	// 项目确认: 来源项目(type=0报价/1拓展/2增减)+quoteld 全组明细 INIT->CONFIRMED(normtionSplit 页面项目确认)
+	public int confirmNormtionItemBySource(int index, long qid, short type, long quoteld, String confirmer);
+
+	// 功能区确认: 功能区内全部来源项目(type!=3)明细 INIT->CONFIRMED(批量)
+	public int confirmNormtionItemByArea(int index, long qid, long areaId, String confirmer);
 
 }
