@@ -11,16 +11,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.approval.service.ApprovalDecorationBelongService;
-import com.fanglin.communion.dao.CustomerDao;
-import com.fanglin.communion.dao.CustomerPhoneDao;
 import com.fanglin.communion.dao.DutyDao;
-import com.fanglin.communion.po.CustomerPO;
-import com.fanglin.communion.po.CustomerPhonePO;
 import com.fanglin.communion.po.DutyPO;
 import com.fanglin.communion.vo.DepartmentVO;
 import com.fanglin.communion.vo.DutyVO;
 import com.fanglin.core.interceptor.FLException;
-import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.customer.dao.CustomerProtectRuleDao;
 import com.fanglin.customer.po.CustomerProtectRulePO;
@@ -63,12 +58,6 @@ public class CustomerProtectRuleServiceImpl implements CustomerProtectRuleServic
 
 	@Autowired
 	private DecorationDao decorationDao;
-
-	@Autowired
-	private CustomerDao customerDao;
-
-	@Autowired
-	private CustomerPhoneDao customerPhoneDao;
 
 	@Autowired
 	private PaymentDao paymentDao;
@@ -127,8 +116,14 @@ public class CustomerProtectRuleServiceImpl implements CustomerProtectRuleServic
 			companys.add(measure.getCompany());
 		}
 
-		// 保护匹配口径同撞单: 楼盘楼号独立判断 或 电话前三后四×公司
-		DecorationPO decorationPO = queryOverDecoration(customerProtectRuleVO.getCid(), customerProtectRuleVO.getHid(), companys);
+		DecorationPO decorationPO = decorationDao.queryDecorationByHid(customerProtectRuleVO.getHid(), companys);
+
+		if (decorationPO == null) {
+
+			List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomer(customerProtectRuleVO.getCid(), null, companys);
+
+			if (decorationPOs.size() > 0) decorationPO = decorationPOs.get(0);
+		}
 
 		if (decorationPO == null) return customerProtectRuleVO;
 
@@ -300,42 +295,6 @@ public class CustomerProtectRuleServiceImpl implements CustomerProtectRuleServic
 		customerProtectRuleDao.delete(customerProtectRulePO);
 	}
 
-	/**
-	 * 保护匹配口径同撞单: 楼盘楼号独立判断(同 hid 任意公司) 或 电话前三后四×公司(本公司+量房规则关联公司)的有效装修单
-	 * hid 优先命中; 电话按启用客户电话行全形态等值(getAllPhoneForms)取 cid 集合, 入参 cid 自身恒在集合内
-	 */
-	private DecorationPO queryOverDecoration(Long cid, Long hid, List<Integer> companys) {
-
-		if (hid != null && hid > 0) {
-
-			List<DecorationPO> decorationPOs = decorationDao.queryDecorationByHid(hid, true);
-
-			if (!decorationPOs.isEmpty()) return decorationPOs.get(0);
-		}
-
-		if (cid == null || cid <= 0) return null;
-
-		CustomerPO customerPO = customerDao.get(cid);
-
-		if (customerPO == null || customerPO.getPhone() == null || customerPO.getPhone().trim().isEmpty()) return null;
-
-		String phone = SensitiveDataHelper.decrypt(customerPO.getPhone());
-
-		if (phone == null || phone.trim().isEmpty()) return null;
-
-		List<Long> cids = new ArrayList<Long>();
-		cids.add(cid);
-
-		for (CustomerPhonePO customerPhonePO : customerPhoneDao.queryCustomerPhone(SensitiveDataHelper.getAllPhoneForms(phone), CustomerPhonePO.STATUS_ENABLE_INT, null, null)) {
-
-			if (!cids.contains(customerPhonePO.getCid())) cids.add(customerPhonePO.getCid());
-		}
-
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomerIds(cids, companys, true);
-
-		return decorationPOs.isEmpty() ? null : decorationPOs.get(0);
-	}
-
 	public boolean protect(long cid, long hid, String userId, int company) throws FLException {
 
 		List<Integer> companys = new ArrayList<Integer>(Arrays.asList(company));
@@ -346,8 +305,14 @@ public class CustomerProtectRuleServiceImpl implements CustomerProtectRuleServic
 			companys.add(measure.getCompany());
 		}
 
-		// 保护匹配口径同撞单: 楼盘楼号独立判断 或 电话前三后四×公司
-		DecorationPO decorationPO = queryOverDecoration(cid, hid, companys);
+		DecorationPO decorationPO = decorationDao.queryDecorationByHid(hid, companys);
+
+		if (decorationPO == null) {
+
+			List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomer(cid, null, companys);
+
+			if (decorationPOs.size() > 0) decorationPO = decorationPOs.get(0);
+		}
 
 		if (decorationPO == null) return true;
 

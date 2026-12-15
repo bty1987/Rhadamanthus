@@ -282,27 +282,25 @@ jQuery(function($) {
                 "decoration.house.hid": res.house.hid
             }, function(des) {
 
-                // 撞单口径为 楼盘楼号独立判断 或 电话前三后四×公司, 仅房产已有装修单不拦截, 提示后仍可绑定, 由后台 createDecoration 校验
-                var bindTip = "已有该房产信息,是否绑定?";
-
                 if (des.decoration && des.decoration.orderId) {
-                    bindTip = "该房产已有装修单(" + des.decoration.orderId + "), 同楼盘楼号将无法重复录入, 是否绑定?";
+                    com.showTip(orderEntry.orderItems.houseNumber, "装修单已存在.", "right");
+                    orderEntry.repeatFlg = true;
+                } else {
+                    com.showConfirm("已有该房产信息,是否绑定?", function() {
+
+                        orderEntry.houseItems.hid = res.house.hid;
+                        orderEntry.repeatFlg = false;
+                        orderEntry.orderItems.houseArea.val(res.house.buildArea);
+                        orderEntry.orderItems.houseFreeArea.val(res.house.freeArea);
+                        orderEntry.orderItems.houseInnerArea.val(res.house.innerArea);
+                        orderEntry.orderItems.houseTotalArea.val(res.house.totalArea);
+                        orderEntry.orderItems.apartmentType.val(res.house.houseType);
+                        com.showAlert(com.info, "绑定成功");
+                    }, function() {
+
+                        com.focusPage("#houseModal").modal("show");
+                    });
                 }
-
-                com.showConfirm(bindTip, function() {
-
-                    orderEntry.houseItems.hid = res.house.hid;
-                    orderEntry.repeatFlg = false;
-                    orderEntry.orderItems.houseArea.val(res.house.buildArea);
-                    orderEntry.orderItems.houseFreeArea.val(res.house.freeArea);
-                    orderEntry.orderItems.houseInnerArea.val(res.house.innerArea);
-                    orderEntry.orderItems.houseTotalArea.val(res.house.totalArea);
-                    orderEntry.orderItems.apartmentType.val(res.house.houseType);
-                    com.showAlert(com.info, "绑定成功");
-                }, function() {
-
-                    com.focusPage("#houseModal").modal("show");
-                });
             }, null, false);
 
         }, function() {

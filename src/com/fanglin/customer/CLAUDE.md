@@ -425,34 +425,25 @@ customerprotectrule (保护规则)
 
 ---
 
-## 🔴 装修单撞单规则 (楼盘楼号独立判断 + 电话前三后四×公司)
+## 🔴 装修单撞单规则 (还原 12-11 前原始口径, 两重载并存)
 
-> 2026-12-14 起生效. 入口: `DecorationService.checkOverDecoration` / `checkOverDecorationForSigned`, 底层 `DecorationDao.queryDecorationByHid(hid, valid)` + `queryDecorationByCustomerIds(cids, companys, valid)`
+> 2026-12-15 起: 完整还原到 c9c676f3d(12-11)之前的原始版本 (12-11 AND 化、12-14 v3 两腿 OR 及其后续微调全部废弃). 入口: `DecorationService.checkOverDecoration` 二参 + 三参两个重载, 底层原始 DAO 查询 (`queryDecorationByHid(hid)` / `queryDecorationByHid(hid, companys)` / `queryDecorationByCustomerId(cid)` / `queryDecorationByCustomer(cid, no, companys)`)
 
-**规则 (两组条件任一命中即撞单)**:
-- 房屋 (独立判断): `hid` 相同即撞单, **不看电话与公司**, 任意公司的单都算 (`existHouse` 已按 楼盘编号 + 楼号全加密形态 去重)
-- 电话×公司: 电话前三后四相同 **且** 公司在 本公司 + 同一量房规则分组 (`data.decorationmeasureruleitem`) 内, **不看楼盘楼号**. 电话按 `customerphone` 启用行全形态等值 (`SensitiveDataHelper.getAllPhoneForms`: 全号/脱敏 × 明文/旧Base64/新ENC), 同一电话可能对应多个 cid, 入参 cid 自身恒在集合内
+**二参 `checkOverDecoration(cid, hid)` (不限公司)**:
+- 房屋腿: 同 `hid` 的装修单, 状态不在 初始/定金/废单 即撞
+- 电话腿: 同客户 (同 `cid`) 的装修单, 状态不在 初始/定金/废单 即撞
+- 用于客户机会变更 `changeCustomerChance` (受 `isCheck` 控制, 1=忽略)、客户机会审批直接初审
 
-**有效单口径**:
-- `checkOverDecoration`: 有效装修单才算 (排除废单/终止/决算/完工, 结算状态为初始)
-- `checkOverDecorationForSigned`: 排除 初始/定金/废单 状态, 不过滤结算状态 (终止/决算/完工的老单也算). 用于客户机会转单 (`changeCustomerChance`、客户机会审批), 受 `isCheck` 控制
-- ⚠️ 客户机会转单最终都走 `tranDecoration`, 其内部无条件再调一次 `checkOverDecoration`, 所以 `isCheck=1` (忽略校验) 对转单**不生效**, 只跳过了 ForSigned 那一次. 机会自带的 orderId 只是预分配单号, `makeDecoration` 发现已存在会另生成新号, 不会自己撞自己
+**三参 `checkOverDecoration(cid, hid, company)` (公司范围=本公司+量房规则分组)**:
+- 房屋腿: 同 `hid` 且公司在量房规则分组 (`data.decorationmeasureruleitem`) 内的**有效单** (排除废单/终止/决算/完工, 结算状态初始) 即撞
+- 电话腿: 同客户且公司在分组范围内的有效单即撞
+- 用于客源/客源机会/客户来源审批转单、新建装修单 `createDecoration`、seiya 外部接口 `A20260103ServiceImpl`
 
-**适用调用处**:
-- 客户机会: 直接初审 `approveCustomerChance` (受 `isCheck` 控制, 1=忽略), 转单 `tranCustomerChance`, 变更 `changeCustomerChance` (走 ForSigned)
-- 审批: 客源初审 `ApprovalCustomerSourceServiceImpl`, 客户机会审批, 客户来源审批 (含转装修单)
-- 新建装修单 `createDecoration` / `makeDecoration`; 前端 `decoration2create.js` 房产已有装修单仅提示不拦截, 由后端判
-- seiya 外部接口 `A20260103ServiceImpl` (电话或房屋查不到时视为不撞单)
-- 客户保护规则 `CustomerProtectRuleServiceImpl.checkCustomerProtectRule` / `protect` 匹配口径相同 (hid 独立 或 电话×公司)
-
-**不适用 (仍按房屋判断)**:
-- `checkDecoration.do`: 按房屋找装修单, 供推荐人查询、房产绑定使用, 不是撞单判断
-- 已有订单换房 (`decoration4detail.js`、`ApprovalDecorationHouseServiceImpl`): 该房屋有有效单即不可换入
-
-**已知影响**:
-- 同一套房 (同 hid) 不论电话/公司, 只要有有效单即拦 → 换电话重复录同一套房被拦 (2026-12 三对同房双单案例后的规则收紧)
-- 同一客户 (同电话) 同公司第二套房 → 被拦 (电话×公司命中); 跨公司第二套房不拦
-- 电话比对靠 `customerphone` 密文全形态等值: 存量旧全号格式行中"前三后四相同但全号不同"的两行无法互命中 (仅存量旧格式行有此缝隙, 新写入均为脱敏形态)
+**还原说明**:
+- 前端 `decoration2create.js` 房产已有装修单恢复为**拦截**形态 (12-11 改的"提示后可绑定"一并还原)
+- 客户保护规则 `CustomerProtectRuleServiceImpl` 匹配逻辑同步还原 (12-11 前形态)
+- 已知行为: 不在量房规则分组的跨公司同房双单由二参入口 (机会变更/初审) 拦截, 三参入口 (分组内) 拦截; 分组外跨公司的转单/建单入口放行——该敞口为原始设计
+- 🔴 遗留敞口: `createDecorationForAdvance` 预签入口不调撞单校验; 换房/建单后改数据不校验; 楼号字符串差异分裂 hid 漏判; 电话腿纯 cid, 副号/换号不同 cid 漏判
 
 **已知遗留问题 (与撞单规则无关)**: `CustomerProtectRuleServiceImpl.protect()` 无调用方; `checkCustomerProtectRule` 首行判断 `orderId == null` 即返回, 前端 `customerChance.js` 未传 orderId, 后续匹配实际不执行.
 
@@ -621,6 +612,9 @@ po/
 ---
 
 ## 变更记录 (Changelog)
+
+### 2026-12-15
+- 🔴 撞单规则完整还原到 c9c676f3d(12-11)之前的原始版本, 12-11 AND 化(c9c676f3d/a4d25ae34)、12-14 v3 两腿 OR(ba5aec68d)及当日中间调整全部废弃; 8 文件 checkout/手工还原(DecorationServiceImpl 保留 12-11 后混入的 NPE 修复 0aff83928 与 lottery 废单插桩 3199fecfe), 三 jar 同批(decoration 343,558B/customer 613,475B/approval 358,157B)
 
 ### 2026-12-14
 - 撞单规则由 "电话 + 楼盘楼号 + 公司 同时匹配" 调整为 "楼盘楼号独立判断 或 电话前三后四×公司" (背景: 12-12/12-13 三对同房换电话双单案例, 2612120431/2612120292、2612090176/2612120396、2612130113/2611210104)

@@ -16,7 +16,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.hibernate.Criteria;
-import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
@@ -286,57 +285,6 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 		List<Short> balances = Arrays.asList(DecorationPO.BALANCESTATUS_INIT_INT);
 
 		return (DecorationPO) session().createCriteria(DecorationPO.class).createAlias("house", "house").add(Restrictions.eq("house.hid", hid)).add(Restrictions.and(Restrictions.not(Restrictions.in("status", statuss)), Restrictions.in("balanceStatus", balances))).add(Restrictions.in("company", companys)).setMaxResults(1).uniqueResult();
-	}
-
-	/**
-	 * 撞单查询(楼盘楼号独立判断): 同 hid 装修单, 不限公司(existHouse 已按 楼盘编号+楼号全加密形态 去重)
-	 *
-	 * @param valid true: 只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
-	 *              false: 不过滤状态, 由调用方自行过滤
-	 */
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<DecorationPO> queryDecorationByHid(long hid, boolean valid) {
-
-		Criteria criteria = session().createCriteria(DecorationPO.class).createAlias("house", "house").add(Restrictions.eq("house.hid", hid));
-
-		if (valid) {
-			criteria.add(queryOverValid());
-		}
-
-		return criteria.list();
-	}
-
-	/**
-	 * 撞单查询(电话前三后四×公司): 库中电话脱敏存储, 同一电话前三后四可能对应多个 cid
-	 *
-	 * @param customerIds 客户 cid 集合, 调用方经 SensitiveDataHelper.getAllPhoneForms 解析电话全形态后取得, 非空
-	 * @param companys    公司范围, 必填(本公司+量房规则关联公司)
-	 * @param valid       true: 只取有效单(排除废单/终止/决算/完工, 结算状态初始), 口径同 queryDecorationByHid(hid, companys)
-	 *                    false: 不过滤状态, 由调用方自行过滤
-	 */
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<DecorationPO> queryDecorationByCustomerIds(List<Long> customerIds, List<Integer> companys, boolean valid) {
-
-		Criteria criteria = session().createCriteria(DecorationPO.class).createAlias("customer", "customer").add(Restrictions.in("customer.cid", customerIds)).add(Restrictions.in("company", companys));
-
-		if (valid) {
-			criteria.add(queryOverValid());
-		}
-
-		return criteria.list();
-	}
-
-	/**
-	 * 撞单有效单口径: 排除废单/终止/决算/完工, 结算状态初始
-	 */
-	private Criterion queryOverValid() {
-
-		List<Short> statuss = Arrays.asList(DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_FINAL_INT, DecorationPO.STATUS_COMPLETED_INT);
-		List<Short> balances = Arrays.asList(DecorationPO.BALANCESTATUS_INIT_INT);
-
-		return Restrictions.and(Restrictions.not(Restrictions.in("status", statuss)), Restrictions.in("balanceStatus", balances));
 	}
 
 	@Override
