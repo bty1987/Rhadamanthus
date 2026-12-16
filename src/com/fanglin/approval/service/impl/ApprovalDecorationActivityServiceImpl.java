@@ -137,6 +137,8 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 		for (ApprovalDecorationActivityItemVO approvalDecorationActivityItemVO : approvalDecorationActivityItemVOs) {
 
+			ensureActivityItemEnabled(approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
+
 			ActivityItemPO activityItemPO = resolveActivityItem(approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
 
 			ActivityItemPO limitItemPO = decorationActivityItemService.queryLimitActivityItem(null, approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
@@ -228,6 +230,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 		long costAmountSum = 0;
 
 		for (ApprovalDecorationActivityItemPO approvalDecorationActivityItemPO : approvalDecorationActivityItemPOs) {
+
+			// 通过时复查: 提交后被禁用的物品不再发放
+			ensureActivityItemEnabled(approvalDecorationActivityItemPO.getAsid(), approvalDecorationActivityPO.getActivityId());
 
 			List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(approvalDecorationActivityItemPO.getAsid());
 
@@ -470,6 +475,29 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 		}
 
 		return activityItemPOs.get(0);
+	}
+
+	// 启用守卫: 该奖品在本活动下有配置且全部为禁用时拒绝(其他活动的禁用不影响本活动; 本活动无配置的存量数据不拦)
+	private void ensureActivityItemEnabled(long asid, Long activityId) throws FLException {
+
+		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(asid);
+
+		if (activityItemPOs == null || activityId == null) return;
+
+		boolean disabled = false;
+
+		for (ActivityItemPO activityItemPO : activityItemPOs) {
+
+			if (activityItemPO.getAid() != activityId.longValue()) continue;
+
+			if (activityItemPO.getStatus() != ActivityItemPO.STATUS_DISABLE_INT) return;
+
+			disabled = true;
+		}
+
+		if (disabled) {
+			throw new FLException(160066, "活动物品已禁用, 无法使用");
+		}
 	}
 
 	// 限量奖品本次件数: 30 一条明细一张; 31 明细 num 毫口径(前端 tranargs ×1000), 须为整件(140126)

@@ -73,6 +73,10 @@ public class NoodsServiceImpl implements NoodsService {
 			for (NoodsVO item : noodsVOs) {
 				if (item.getPnid() != null && item.getPnid() > 0) {
 					NoodsPO parentPO = parents.get(item.getPnid());
+
+					// 上级定材已不存在时不回填, 不影响列表展示
+					if (parentPO == null) continue;
+
 					item.setParentName(parentPO.getName());
 					item.setParentNo(parentPO.getNo());
 				}
@@ -140,7 +144,7 @@ public class NoodsServiceImpl implements NoodsService {
 		// 编码发号(ND+6位流水, counting基准行已按MAX(nid)+1预置, 新号必大于全部存量编号)
 		int count = countingService.queryCountingByTypeDate(CountingPO.TYPE_NOODS_INT, "0000", 0);
 
-		noodsPO.setNo("ND" + FormatUtil.fillZero(count, "0000"));
+		noodsPO.setNo("ND" + FormatUtil.fillZero(count, "000000"));
 		noodsPO.setStatus(NoodsPO.STATUS_ENABLE_INT);
 		noodsPO.setCompany(company);
 

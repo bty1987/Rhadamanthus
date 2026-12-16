@@ -32,6 +32,8 @@ public class ActivityItemVO implements java.io.Serializable {
 
 	private Integer freight; // 运费(厘, 维护展示用)
 
+	private Short status; // 启用状态 0:启用 1:禁用
+
 	private Integer unitPrice; // 奖品库单价(awardstock.unitPrice, 厘, 展示用非映射字段; 31限量物品申领金额取该值)
 
 	public ActivityItemVO() {
@@ -164,6 +166,14 @@ public class ActivityItemVO implements java.io.Serializable {
 
 	public void setUnitPrice(Integer unitPrice) {
 		this.unitPrice = unitPrice;
+	}
+
+	public Short getStatus() {
+		return status;
+	}
+
+	public void setStatus(Short status) {
+		this.status = status;
 	}
 
 }

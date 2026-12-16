@@ -47,6 +47,9 @@ public interface NormriceItemDao extends Dao<NormriceItemPO> {
 	public int deleteNormriceItem(int index, long qid, long sid, short type);
 
 	// qid+主键双键: 路由后表内主键定位
+	// 按明细主键删除单行(其余 deleteNormriceItem 重载均为按类型/来源批量删除)
+	public int deleteNormriceItemByNpiid(int index, long qid, long npiid);
+
 	public int confirmNormriceItem(int index, long qid, long npiid, String confirmer);
 
 	public int rejectNormriceItem(int index, long qid, long npiid);

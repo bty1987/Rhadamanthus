@@ -443,6 +443,22 @@ public class NormtionAction extends BaseListAction {
 		this.quoteld = quoteld;
 	}
 
+	public String getItemType() {
+		return itemType;
+	}
+
+	public void setItemType(String itemType) {
+		this.itemType = itemType;
+	}
+
+	public Long getItemId() {
+		return itemId;
+	}
+
+	public void setItemId(Long itemId) {
+		this.itemId = itemId;
+	}
+
 	public Long getAreaId() {
 		return areaId;
 	}

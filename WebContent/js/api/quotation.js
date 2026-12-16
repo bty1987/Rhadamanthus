@@ -1915,11 +1915,7 @@ $.extend(api, {
                 query: [{
                     result: "normoodItems",
                     args: ["normnum", "storenum"]
-                }
-
-        addNormriceItem: {
-            url: "addNormriceItem.do"
-        },]
+                }]
             }
         },
         deleteNormoodItem: {
@@ -1981,6 +1977,15 @@ $.extend(api, {
             tranargs: [{
                 result: "normriceItems",
                 args: ["trannum", "salary", "num"]
+            }]
+        },
+
+        queryNormoodItemByType: {
+            url: "queryNormoodItemByType.do",
+            type: "query",
+            tranargs: [{
+                result: "normoodItems",
+                args: ["normnum", "storenum"]
             }]
         },
 

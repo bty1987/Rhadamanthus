@@ -39,6 +39,14 @@ public class NormoodItemAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "queryNormoodItemByType", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryNormoodItemByType() {
+
+		normoodItems = normoodItemService.queryNormoodItemByType(normoodItem);
+
+		return SUCCESS;
+	}
+
 	@Action(value = "addNormoodItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String addNormoodItem() throws FLException {
 

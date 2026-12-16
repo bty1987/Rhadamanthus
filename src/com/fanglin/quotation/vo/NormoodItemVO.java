@@ -40,6 +40,10 @@ public class NormoodItemVO implements Serializable {
 
 	private Long amount;
 
+	private Short status; // 状态 0待确认/1禁用/2已确认/3已驳回
+
+	private String confirmer; // 确认人(userId)
+
 	public NormoodItemVO() {
 		super();
 	}
@@ -176,4 +180,21 @@ public class NormoodItemVO implements Serializable {
 	public void setAmount(Long amount) {
 		this.amount = amount;
 	}
+
+	public Short getStatus() {
+		return status;
+	}
+
+	public void setStatus(Short status) {
+		this.status = status;
+	}
+
+	public String getConfirmer() {
+		return confirmer;
+	}
+
+	public void setConfirmer(String confirmer) {
+		this.confirmer = confirmer;
+	}
+
 }

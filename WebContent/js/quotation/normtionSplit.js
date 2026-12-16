@@ -349,18 +349,18 @@ var NormtionSplit = (function () {
         }
     };
 
-    // 工费项全集 = INIT全型 + type=3的INIT/CONFIRMED(queryNormriceItemByType), 按npiid去重
-    function mergeRiceItems(initItems, quotaItems) {
+    // 工费/材料全集 = 待确认/已确认明细 + type=3全状态(含已驳回, queryNorm*ItemByType), 按主键去重
+    function mergeItems(initItems, quotaItems, idKey) {
 
         var merged = [];
         var exists = {};
 
         $.each(initItems, function (i, v) {
-            if (!exists[v.npiid]) { exists[v.npiid] = true; merged.push(v); }
+            if (!exists[v[idKey]]) { exists[v[idKey]] = true; merged.push(v); }
         });
 
         $.each(quotaItems, function (i, v) {
-            if (!exists[v.npiid]) { exists[v.npiid] = true; merged.push(v); }
+            if (!exists[v[idKey]]) { exists[v[idKey]] = true; merged.push(v); }
         });
 
         return merged;
@@ -486,17 +486,58 @@ var NormtionSplit = (function () {
         refreshSummary();
     }
 
+    // 归属下拉选项: 功能区(areald=qfaId)/扩展单(quoteld=eiid)/增减单(quoteld=ariId), render后按当前单据数据刷新
+    function buildOwnOptions() {
+
+        var optOwns = ["quotaOodOwnType", "quotaRiceOwnType"];
+
+        $.each(optOwns, function (i, ownId) {
+
+            var $sel = com.focusPage("#" + ownId);
+
+            $sel.find('optgroup[data-own] option').remove();
+
+            $.each(split.areas, function (j, a) {
+                $('<option></option>').val("A_" + a.qfaId).text(a.functionAreaName || a.qfaId).appendTo($sel.find('optgroup[data-own="area"]'));
+            });
+
+            $.each(split.sources, function (j, s) {
+
+                if (s.src == "extAdd" || s.src == "extMinus") {
+                    $('<option></option>').val("E_" + s.key.split('-')[1]).text("(扩展) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ext"]'));
+                } else if (s.src == "arAdd" || s.src == "arMinus") {
+                    $('<option></option>').val("R_" + s.key.split('-')[1]).text("(增减) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ar"]'));
+                }
+            });
+        });
+    }
+
+    // 归属值解析: "A_qfaId"=areald(功能区) / "E_eiid"/"R_ariId"=quoteld(扩展/增减行), 空=附加项区
+    function parseOwn(val) {
+
+        if (!val) return {};
+
+        var p = val.split('_');
+
+        return p[0] == "A" ? { areald: p[1] } : { quoteld: p[1] };
+    }
+
     function refreshSummary() {
 
         var normnumtotal = 0, storenumtotal = 0, ricetotal = 0, timetotal = 0;
         var rulenodes = {};
 
         $.each(split.oodItems, function (i, v) {
+
+            if (v.status == 3) return; // 已驳回不计入
+
             normnumtotal = utils.changeThrDecimal(utils.accAdd(normnumtotal, utils.accMul(v.normnum, v.atttype == "0" ? 1 : -1)));
             storenumtotal = utils.changeThrDecimal(utils.accAdd(storenumtotal, utils.accMul(v.storenum, v.atttype == "0" ? 1 : -1)));
         });
 
         $.each(split.riceItems, function (i, v) {
+
+            if (v.status == 3) return; // 已驳回不计入
 
             var num = parseFloat(v.trannum == '0' ? 1 : v.num);
             var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
@@ -546,17 +587,22 @@ var NormtionSplit = (function () {
 
             com.post(api.quotation.queryNormriceItemByType, { "normriceItem.qid": split.quotationId, "normriceItem.type": 3 }, function (res2) {
 
-                split.riceItems = mergeRiceItems(initItems, res2.normriceItems || []);
+                split.riceItems = mergeItems(initItems, res2.normriceItems || [], "npiid");
 
                 com.post(api.quotation.queryNormoodItem, { "normoodItem.qid": split.quotationId }, function (res3) {
 
-                    split.oodItems = res3.normoodItems || [];
+                    var oodItems = res3.normoodItems || [];
 
-                    com.post(api.quotation.queryNormtimeItem, { "normtimeItem.qid": split.quotationId }, function (res4) {
+                    com.post(api.quotation.queryNormoodItemByType, { "normoodItem.qid": split.quotationId, "normoodItem.type": 3 }, function (res5) {
 
-                        split.timeItems = res4.normtimeItems || [];
-                        render();
+                        split.oodItems = mergeItems(oodItems, res5.normoodItems || [], "ngiid");
 
+                        com.post(api.quotation.queryNormtimeItem, { "normtimeItem.qid": split.quotationId }, function (res4) {
+
+                            split.timeItems = res4.normtimeItems || [];
+                            render();
+
+                        }, null, false);
                     }, null, false);
                 }, null, false);
             }, null, false);
@@ -598,8 +644,14 @@ var NormtionSplit = (function () {
                 com.focusPage('#splitVersion').text(res.decoration.version.name);
             }, null, false);
 
+            // 添加材料弹窗: 公司下定材联想
+            com.initTypeahead('quotaOodNoods', api.data.queryNoodsByName, "noods.name", {}, "noodes", "nid", "name", null);
+
             // 工费节点汇总行
             com.post(api.data.queryConstructionNode, {}, function (res) {
+
+                // 添加工费弹窗: 施工节点下拉
+                com.focusPage('#quotaRiceNode').bindData(res.constructionNodes || [], "cnid", "name", " ");
 
                 var $nodeList = com.focusPage("#splitRiceNodeList");
 
@@ -761,8 +813,7 @@ var NormtionSplit = (function () {
             // 添加材料弹窗打开
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-ood', function () {
 
-                com.cleanItems(com.focusPage('#addQuotaOodModal').find('input'));
-                com.cleanTypeahead('quotaOodNoods');
+                com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
                 com.focusPage('#addQuotaOodModal').modal("show");
             });
 
@@ -801,8 +852,7 @@ var NormtionSplit = (function () {
             // 添加工费弹窗打开
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-rice', function () {
 
-                com.cleanItems(com.focusPage('#addQuotaRiceModal').find('input, select'));
-                buildOwnOptions();
+                com.cleanItems([com.focusPage('#quotaRiceName'), com.focusPage('#quotaRiceNode'), com.focusPage('#quotaRiceSalary'), com.focusPage('#quotaRiceNum'), com.focusPage('#quotaRiceOwnType')]);
                 com.focusPage('#addQuotaRiceModal').modal("show");
             });
 
@@ -827,7 +877,7 @@ var NormtionSplit = (function () {
                     "normriceItem.constructionNode.cnid": _cnid,
                     "normriceItem.salary": com.focusPage('#quotaRiceSalary').val(),
                     "normriceItem.num": com.focusPage('#quotaRiceNum').val(),
-                    "normriceItem.trannum": 0
+                    "normriceItem.trannum": 1 // 0=总额行约定(不乘数量), 此处按 单价×数量 计
                 };
 
                 if (_own.areald) _riceOpt["normriceItem.areald"] = _own.areald;
@@ -839,42 +889,6 @@ var NormtionSplit = (function () {
                     reload();
                 });
             });
-
-            // 归属下拉选项: 功能区(areald=qfaId)/扩展单(quoteld=eiid)/增减单(quoteld=ariId), render后按当前单据数据刷新
-            function buildOwnOptions() {
-
-                var optOwns = ["quotaOodOwnType", "quotaRiceOwnType"];
-
-                $.each(optOwns, function (i, ownId) {
-
-                    var $sel = com.focusPage("#" + ownId);
-
-                    $sel.find('optgroup[data-own] option').remove();
-
-                    $.each(split.areas, function (j, a) {
-                        $('<option></option>').val("A_" + a.qfaId).text(a.functionAreaName || a.qfaId).appendTo($sel.find('optgroup[data-own="area"]'));
-                    });
-
-                    $.each(split.sources, function (j, s) {
-
-                        if (s.src == "extAdd" || s.src == "extMinus") {
-                            $('<option></option>').val("E_" + s.key.split('-')[1]).text("(扩展) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ext"]'));
-                        } else if (s.src == "arAdd" || s.src == "arMinus") {
-                            $('<option></option>').val("R_" + s.key.split('-')[1]).text("(增减) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ar"]'));
-                        }
-                    });
-                });
-            }
-
-            // 归属值解析: "A_qfaId"=areald(功能区) / "E_eiid"/"R_ariId"=quoteld(扩展/增减行), 空=附加项区
-            function parseOwn(val) {
-
-                if (!val) return {};
-
-                var p = val.split('_');
-
-                return p[0] == "A" ? { areald: p[1] } : { quoteld: p[1] };
-            }
         }
     };
 

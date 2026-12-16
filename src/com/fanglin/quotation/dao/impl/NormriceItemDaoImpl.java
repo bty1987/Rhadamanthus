@@ -21,7 +21,8 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<NormriceItemPO> queryNormriceItem(int index, long qid) {
-		return session().createCriteria(NormriceItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.eq("status", NormriceItemPO.STATUS_INIT_INT)).list();
+		// INIT 全类型 + 来源项(type!=3)已确认行: 拆单行确认后仍须可见可调整; type=3 已确认/已驳回行走 queryNormriceItemByType
+		return session().createCriteria(NormriceItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.or(Restrictions.eq("status", NormriceItemPO.STATUS_INIT_INT), Restrictions.and(Restrictions.eq("status", NormriceItemPO.STATUS_CONFIRMED_INT), Restrictions.ne("type", NormriceItemPO.TYPE_QUOTA_INT)))).list();
 	}
 
 	@Override
@@ -121,6 +122,13 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 	}
 
 	@Override
+	public int deleteNormriceItemByNpiid(int index, long qid, long npiid) {
+
+		String sql = "delete from quotation." + NormriceItemPO.tableName(index) + " where qid = :qid and npiid = :npiid";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("npiid", npiid).executeUpdate();
+	}
+
+	@Override
 	public int deleteNormriceItemBySource(int index, long qid, long sid, short type, short status) {
 
 		String sql = "delete from quotation." + NormriceItemPO.tableName(index) + " where qid = :qid and sid = :sid and type = :type and status = :status";
@@ -152,9 +160,7 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 
 		// qid+主键双键: 路由后表内主键定位
 		String sql = "update quotation." + NormriceItemPO.tableName(index) + " set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and npiid = :npiid";
-		session().createSQLQuery(sql).setLong("qid", qid).setLong("npiid", npiid).setShort("status", NormriceItemPO.STATUS_CONFIRMED_INT).setString("confirmer", confirmer).executeUpdate();
-
-		return 0;
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("npiid", npiid).setShort("status", NormriceItemPO.STATUS_CONFIRMED_INT).setString("confirmer", confirmer).executeUpdate();
 	}
 
 	@Override

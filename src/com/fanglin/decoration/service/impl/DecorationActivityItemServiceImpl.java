@@ -1124,6 +1124,8 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			return null;
 		}
 
+		// 同范围内启用行优先, 仅有禁用行时才返回禁用行(由 ensureLimitQuota 拒绝), 防止其他活动的禁用配置误伤
+		ActivityItemPO activityLimit = null;
 		ActivityItemPO anyLimit = null;
 
 		for (ActivityItemPO activityItemPO : activityItemPOs) {
@@ -1132,16 +1134,16 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 				continue;
 			}
 
-			if (activityId != null && activityItemPO.getAid() == activityId.longValue()) {
-				return activityItemPO;
+			if (activityId != null && activityItemPO.getAid() == activityId.longValue() && (activityLimit == null || activityLimit.getStatus() == ActivityItemPO.STATUS_DISABLE_INT)) {
+				activityLimit = activityItemPO;
 			}
 
-			if (anyLimit == null) {
+			if (anyLimit == null || anyLimit.getStatus() == ActivityItemPO.STATUS_DISABLE_INT) {
 				anyLimit = activityItemPO;
 			}
 		}
 
-		return anyLimit;
+		return activityLimit != null ? activityLimit : anyLimit;
 	}
 
 	@Override
@@ -1149,6 +1151,11 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		if (!isLimitItem(limitItem)) {
 			return;
+		}
+
+		// 禁用物品不可申领/发放(提交、审批通过、积分商城同步共用本守卫)
+		if (limitItem.getStatus() == ActivityItemPO.STATUS_DISABLE_INT) {
+			throw new FLException(160066, "活动物品已禁用, 无法使用");
 		}
 
 		// ① 有效期: 物品有效期优先, 逐边界空则回退活动窗, 均空=不设限

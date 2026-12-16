@@ -20,7 +20,8 @@ public class NormtimeItemDaoImpl extends DaoImpl<NormtimeItemPO> implements Norm
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<NormtimeItemPO> queryNormtimeItem(long qid) {
-		return createCriteria(NormtimeItemPO.class).add(Restrictions.eq("qid", qid)).add(Restrictions.eq("status", NormtimeItemPO.STATUS_INIT_INT)).list();
+		// 含 CONFIRMED: 拆单行确认后仍须可见可调整
+		return createCriteria(NormtimeItemPO.class).add(Restrictions.eq("qid", qid)).add(Restrictions.in("status", new Short[] { NormtimeItemPO.STATUS_INIT_INT, NormtimeItemPO.STATUS_CONFIRMED_INT })).list();
 	}
 
 	@Override

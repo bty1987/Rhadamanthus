@@ -212,7 +212,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 		long cnid = indexed.item.getConstructionNode().getCnid();
 
-		normriceItemDao.deleteNormriceItem(indexed.index, indexed.item.getQid(), indexed.item.getType(), indexed.item.getStatus());
+		normriceItemDao.deleteNormriceItemByNpiid(indexed.index, indexed.item.getQid(), indexed.item.getNpiid());
 
 		// 更新工程计划附加项状态
 		updateConstructionScheduleForAdditemStatus(quotationPO, cnid);
@@ -292,14 +292,20 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 		normriceItemDao.update(indexed.item);
 
-		// 已确认来源明细修改后校验: 节点定额工费合计 >= 该节点已发工费(低于即拒, 事务回滚恢复原数量)
+		// 已确认来源明细修改后校验: 节点工费上限 >= 该节点已发工费(低于即拒, 事务回滚恢复原数量)
+		// 上限口径同发放校验(WorkerSalaryServiceImpl 280014): max(定额工费, 节点保底额) + 工程节点额外限额, 否则合法超定额发放的节点会被误拒
 		if (sourceConfirmed) {
+
+			// 先flush: 汇总为原生SQL(Hibernate3不auto-flush原生查询), 否则读到的仍是修改前数量, 校验失效
+			normriceItemDao.flush();
 
 			long cnid = indexed.item.getConstructionNode().getCnid();
 
 			ConstructionSchedulePO schedulePO = constructionScheduleDao.queryConstructionScheduleByOrderId(quotationPO.getOrderId(), cnid);
 
 			long cid = schedulePO != null ? schedulePO.getCid() : 0L;
+			long salaryFloor = schedulePO != null ? schedulePO.getNode().getSalaryFloor() : 0L;
+			long salaryExtra = schedulePO != null ? schedulePO.getSalaryLimit() : 0L;
 
 			List<Short> twotypes = Arrays.asList(WorkerSalaryPO.TWOTYPE_SALARY_INT, WorkerSalaryPO.TWOTYPE_ADDITME_INT, WorkerSalaryPO.TWOTYPE_PROPER_INT);
 
@@ -311,7 +317,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 			int nodeSalary = normriceItemDao.amountNormriceItemForSalary(indexed.index, indexed.item.getQid(), cnid, splitLocked);
 
-			if (nodeSalary < paid) {
+			if (Math.max(nodeSalary, salaryFloor) + salaryExtra < paid) {
 				throw new FLException(200141, "修改后节点定额工费低于已发工费, 不允许修改");
 			}
 		}

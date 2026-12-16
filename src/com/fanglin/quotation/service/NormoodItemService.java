@@ -10,6 +10,8 @@ public interface NormoodItemService {
 
 	public List<NormoodItemVO> queryNormoodItem(NormoodItemVO normoodItem);
 
+	public List<NormoodItemVO> queryNormoodItemByType(NormoodItemVO normoodItem);
+
 	public List<NormoodItemVO> addNormoodItem(QuotationVO quotationVO, List<NormoodItemVO> normoodItemVOs, String userId) throws FLException;
 
 	public int deleteNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException;

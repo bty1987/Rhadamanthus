@@ -675,6 +675,16 @@ public class NormtionServiceImpl implements NormtionService {
 
 		normoodItemDao.flush();
 
+		// 拆单版本首次整单生成: 报价项生成后即落锁, 拓展/增减旧行(已禁用)若保留会被锁定分支判为"已生成"而跳过, 再被下方自清理删除;
+		// 故先清掉, 由后续步骤按新来源重新生成
+		if (isSplitVersion(quotationDao.get(normtionVO.getQid()))) {
+			for (short type : new short[] { NormoodItemPO.TYPE_EXPAND_INT, NormoodItemPO.TYPE_ADDCUT_INT }) {
+				normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), type, NormoodItemPO.STATUS_DISABLED_INT);
+				normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), type, NormriceItemPO.STATUS_DISABLED_INT);
+				normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), type, NormtimeItemPO.STATUS_DISABLED_INT);
+			}
+		}
+
 		normtionVO.setOrderId(normtionPO.getOrderId());
 
 		makeNormtion(normtionVO, null, userId);
@@ -713,12 +723,23 @@ public class NormtionServiceImpl implements NormtionService {
 		return 0;
 	}
 
-	// 版本拆单标识同步(单向): 报价版本配置拆单(QuotationVersionPO.split=1)且定额单未锁定时, 置定额单拆单锁定; 已锁定不回退
-	private void syncSplitFromVersion(QuotationPO quotationPO, NormtionPO normtionPO, String userId) {
+	// 报价版本是否配置拆单口径
+	private static boolean isSplitVersion(QuotationPO quotationPO) {
 
 		QuotationVersionPO versionPO = quotationPO == null ? null : quotationPO.getVersion();
 
-		if (versionPO == null || versionPO.getSplit() != QuotationVersionPO.SPLIT_YES_INT || normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+		return versionPO != null && versionPO.getSplit() == QuotationVersionPO.SPLIT_YES_INT;
+	}
+
+	// 版本拆单标识同步(单向): 报价版本配置拆单(QuotationVersionPO.split=1)且报价项定额已生成、定额单未锁定时, 置定额单拆单锁定; 已锁定不回退
+	private void syncSplitFromVersion(QuotationPO quotationPO, NormtionPO normtionPO, String userId) {
+
+		if (!isSplitVersion(quotationPO) || normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+			return;
+		}
+
+		// 报价项定额尚未生成时不落锁: 锁定后报价项不再生成, 先锁会导致首单无任何报价项定额
+		if (normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), normtionPO.getQid(), NormoodItemPO.TYPE_OFFER_INT) == 0) {
 			return;
 		}
 
@@ -763,7 +784,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
 		}
 
-		// 版本拆单标识同步: 已存在的定额单在任何生成/确认触点前按报价版本配置落锁定(新生成的定额单由下一次触点补同步)
+		// 版本拆单标识同步: 已有报价项定额的定额单在生成触点前按报价版本配置落锁定(首次生成不落锁, 由报价项生成完成后同步)
 		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
 
 		return normtionPO;
@@ -980,6 +1001,9 @@ public class NormtionServiceImpl implements NormtionService {
 		normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT, NormoodItemPO.STATUS_DISABLED_INT);
 		normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT, NormriceItemPO.STATUS_DISABLED_INT);
 		normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+
+		// 报价项首次生成完成即按版本配置落拆单锁(后续拓展/增减为新来源, 锁定状态下照常生成)
+		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
 
 		return 0;
 	}

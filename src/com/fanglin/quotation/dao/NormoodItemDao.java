@@ -14,6 +14,8 @@ public interface NormoodItemDao extends Dao<NormoodItemPO> {
 
 	public List<NormoodItemPO> queryNormoodItem(int index, long qid);
 
+	public List<NormoodItemPO> queryNormoodItemByType(int index, long qid, short type);
+
 	public NormoodItemPO queryNormoodItem(int index, long sid, long quoteId, long ngid, short type);
 
 	public NormoodItemPO getNormoodItem(int index, long ngiid);
@@ -42,6 +44,9 @@ public interface NormoodItemDao extends Dao<NormoodItemPO> {
 	public int deleteNormoodItem(int index, long qid, long sid, short type);
 
 	public int deleteNormoodItem(int index, long qid, long sid, long quoteId, short type);
+
+	// 按明细主键删除单行(其余 deleteNormoodItem 重载均按来源 sid/quoteld 批量删除, 勿传 ngiid)
+	public int deleteNormoodItemByNgiid(int index, long qid, long ngiid);
 
 	// 项目确认: 来源项目全组材料明细 INIT->CONFIRMED(确认后才计入辅料量)
 	public int confirmNormtionItemBySource(int index, long qid, short type, long quoteld, String confirmer);

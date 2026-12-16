@@ -15,6 +15,8 @@ import com.fanglin.data.material.vo.NoodsVO;
 import com.fanglin.data.po.NoodsPO;
 import com.fanglin.data.po.NormpackItemPO;
 import com.fanglin.data.quotation.dao.impl.NormpackItemDaoImpl;
+import com.fanglin.decoration.dao.DecorationDao;
+import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.quotation.dao.NormoodItemDao;
 import com.fanglin.quotation.dao.NormChangeRecordDao;
 import com.fanglin.quotation.dao.NormtionDao;
@@ -49,6 +51,9 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	private AccessoriesItemDao accessoriesItemDao;
 
 	@Autowired
+	private DecorationDao decorationDao;
+
+	@Autowired
 	private SystemConfigDao systemConfigDao;
 
 	@Autowired
@@ -75,6 +80,26 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 			BeanUtil.copyPropertie(normoodItemPO.getNoods(), normoodItem.getNoods());
 
 			normoodItemVOs.add(normoodItem);
+		}
+
+		return normoodItemVOs;
+	}
+
+	@Override
+	public List<NormoodItemVO> queryNormoodItemByType(NormoodItemVO normoodItem) {
+
+		int index = resolveIndex(normoodItem.getQid());
+		List<NormoodItemPO> normoodItemPOs = normoodItemDao.queryNormoodItemByType(index, normoodItem.getQid(), normoodItem.getType());
+		List<NormoodItemVO> normoodItemVOs = new ArrayList<NormoodItemVO>();
+
+		for (NormoodItemPO normoodItemPO : normoodItemPOs) {
+
+			NormoodItemVO normoodItemVO = new NormoodItemVO(new NoodsVO());
+
+			BeanUtil.copyProperties(normoodItemPO, normoodItemVO, Arrays.asList("noods"));
+			BeanUtil.copyPropertie(normoodItemPO.getNoods(), normoodItemVO.getNoods());
+
+			normoodItemVOs.add(normoodItemVO);
 		}
 
 		return normoodItemVOs;
@@ -266,18 +291,11 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 
 		String noodsName = normoodItemPO.getNoods() != null ? normoodItemPO.getNoods().getName() : "---";
 
-		normoodItemDao.deleteNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNgiid(), normoodItemPO.getType());
+		normoodItemDao.deleteNormoodItemByNgiid(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNgiid());
 
-		// 项目确认明细删除后校验: 同族定额辅料量 >= 已申请辅料量(低于即拒, 事务回滚恢复被删行)
-		if (confirmed) {
-
-			long normamount = normoodItemDao.amountNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNid(), (short) 1);
-
-			long acceamount = accessoriesItemDao.amountAccessoriesItem(quotationPO == null ? "" : quotationPO.getOrderId(), normoodItemPO.getNid());
-
-			if (normamount < acceamount) {
-				throw new FLException(200141, "修改后定额辅料量低于已申请辅料量, 不允许修改");
-			}
+		// 项目确认明细删除后校验(不满足即拒, 事务回滚恢复被删行)
+		if (confirmed && quotationPO != null) {
+			ensureAccessoriesAmount(normoodItemPO, quotationPO.getOrderId());
 		}
 
 		// 变更记录: 下定材删除(行快照)
@@ -319,16 +337,13 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 
 		normoodItemDao.update(normoodItemPO);
 
-		// 项目确认明细修改后校验: 同族定额辅料量 >= 已申请辅料量(低于即拒, 事务回滚恢复原数量); 拆单单据 CONFIRMED 口径
+		// 项目确认明细修改后校验(不满足即拒, 事务回滚恢复原数量)
 		if (normoodItemPO.getStatus() == NormoodItemPO.STATUS_CONFIRMED_INT) {
 
-			long normamount = normoodItemDao.amountNormoodItem(indexed.index, normoodItemPO.getQid(), normoodItemPO.getNid(), (short) 1);
+			// 先flush: 汇总为原生SQL(Hibernate3不auto-flush原生查询), 否则读到的仍是修改前数量, 校验失效
+			normoodItemDao.flush();
 
-			long acceamount = accessoriesItemDao.amountAccessoriesItem(quotationPO.getOrderId(), normoodItemPO.getNid());
-
-			if (normamount < acceamount) {
-				throw new FLException(200141, "修改后定额辅料量低于已申请辅料量, 不允许修改");
-			}
+			ensureAccessoriesAmount(normoodItemPO, quotationPO.getOrderId());
 		}
 
 		// 变更记录: 下定材数量修改(行快照)
@@ -340,6 +355,47 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 				.after(String.format("定额数量: %s, 库房数量: %s", normoodItemVO.getNormnum(), normoodItemVO.getStorenum())));
 
 		return 0;
+	}
+
+	/**
+	 * 已确认材料改/删后校验: 同族定额辅料量 + 定材浮动量 >= 已申请辅料量。
+	 * 口径同领料校验(AccessoriesItemServiceImpl.checkAccessoriesItem 260082): 定额单禁用或定材不参与核算时不管控。
+	 */
+	private void ensureAccessoriesAmount(NormoodItemPO normoodItemPO, String orderId) throws FLException {
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(normoodItemPO.getQid());
+
+		if (normtionPO == null || normtionPO.getStatus() != NormtionPO.STATUS_INIT_INT) return;
+
+		NoodsPO noodsPO = queryNoodsForOrder(normoodItemPO.getNid(), orderId);
+
+		if (noodsPO == null || noodsPO.getCalc() != NoodsPO.CALC_CACL_INT) return;
+
+		short splitLocked = (short) (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
+
+		long normamount = normoodItemDao.amountNormoodItem(normtionPO.getIndex(), normoodItemPO.getQid(), noodsPO.getNid(), splitLocked);
+
+		long acceamount = accessoriesItemDao.amountAccessoriesItem(orderId, noodsPO.getNid());
+
+		if (normamount + noodsPO.getSurplus() < acceamount) {
+			throw new FLException(200141, "修改后定额辅料量低于已申请辅料量, 不允许修改");
+		}
+	}
+
+	// 铺法全局共享, 明细可能挂其他公司的同族定材; 浮动量/核算标志按公司维护, 优先取装修单所属公司的实例(领料即用该实例), 无则用明细自身定材
+	private NoodsPO queryNoodsForOrder(long nid, String orderId) {
+
+		NoodsPO noodsPO = noodsDao.get(nid);
+
+		if (noodsPO == null || noodsPO.getPnid() == 0) return noodsPO;
+
+		DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(orderId);
+
+		if (decorationPO == null || decorationPO.getCompany() == noodsPO.getCompany()) return noodsPO;
+
+		List<NoodsPO> noodsPOs = noodsDao.queryNoodsByPnids(Arrays.asList(noodsPO.getPnid()), decorationPO.getCompany());
+
+		return noodsPOs.isEmpty() ? noodsPO : noodsPOs.get(0);
 	}
 
 	/**

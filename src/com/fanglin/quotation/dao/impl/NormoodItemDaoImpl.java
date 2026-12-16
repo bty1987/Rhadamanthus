@@ -21,7 +21,15 @@ public class NormoodItemDaoImpl extends DaoImpl<NormoodItemPO> implements Normoo
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<NormoodItemPO> queryNormoodItem(int index, long qid) {
-		return session().createCriteria(NormoodItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.eq("status", NormoodItemPO.STATUS_INIT_INT)).list();
+		// 含 CONFIRMED: 拆单行确认后仍须可见可调整(已驳回行不计入, 仅 queryNormoodItemByType 返回)
+		return session().createCriteria(NormoodItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.in("status", new Short[] { NormoodItemPO.STATUS_INIT_INT, NormoodItemPO.STATUS_CONFIRMED_INT })).list();
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<NormoodItemPO> queryNormoodItemByType(int index, long qid, short type) {
+		// 含 REJECTED: 拆单页附加材料显示驳回状态并支持重新确认/删除(同 queryNormriceItemByType)
+		return session().createCriteria(NormoodItemPO.factoryToClazz(index)).add(Restrictions.eq("qid", qid)).add(Restrictions.eq("type", type)).add(Restrictions.in("status", new Short[] { NormoodItemPO.STATUS_INIT_INT, NormoodItemPO.STATUS_CONFIRMED_INT, NormoodItemPO.STATUS_REJECTED_INT })).list();
 	}
 
 	@Override
@@ -107,6 +115,13 @@ public class NormoodItemDaoImpl extends DaoImpl<NormoodItemPO> implements Normoo
 		session().createSQLQuery(sql).setLong("qid", qid).setShort("type", type).executeUpdate();
 
 		return 0;
+	}
+
+	@Override
+	public int deleteNormoodItemByNgiid(int index, long qid, long ngiid) {
+
+		String sql = "delete from quotation." + NormoodItemPO.tableName(index) + " where qid = :qid and ngiid = :ngiid";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("ngiid", ngiid).executeUpdate();
 	}
 
 	@Override
