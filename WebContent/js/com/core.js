@@ -2921,7 +2921,10 @@ var com = {
 // 大图查看统一接管(框架级): cboxElement锚点内嵌img时,点击打开layer-src(原图/预签名)或src
 // 覆盖全系统未接href的图片卡片(历史缺口约20处),对已接href页面行为等价(layer-src与href同源);
 // 无内嵌img的cboxElement(如删除按钮)直接放行,不影响原有逻辑
+// 有href的锚点放行给页面自身的colorbox/layer弹层, 委托不再window.open(此前弹层+新标签页双开, 2026-12-16拍板去新标签)
 $(document).on("click", "a.cboxElement", function(e) {
+
+    if (this.getAttribute("href")) return;
 
     var $img = $(this).find("img").first();
 
