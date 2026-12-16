@@ -19,7 +19,7 @@ public class DecorationScaleDetailDaoImpl extends DaoImpl<DecorationScaleDetailP
 	}
 
 	@Override
-	public int countDecorationScaleDetailByDaiId(long daiId) {
+	public int countDecorationScaleDetail(long daiId) {
 
 		String sql = "SELECT COUNT(*) FROM decoration.decorationscaledetail WHERE daiId = :daiId AND status = 0";
 
@@ -48,22 +48,22 @@ public class DecorationScaleDetailDaoImpl extends DaoImpl<DecorationScaleDetailP
 	}
 
 	@Override
-	public int countDecorationScaleDetailBySpid(long spid) {
-
-		String sql = "SELECT COUNT(*) FROM decoration.decorationscaledetail WHERE spid = :spid AND status = 0";
-
-		BigInteger count = (BigInteger) session().createSQLQuery(sql).setLong("spid", spid).uniqueResult();
-
-		return count == null ? 0 : count.intValue();
-	}
-
-	@Override
-	public int countDecorationScaleDetailByOrderId(String orderId) {
+	public int countDecorationScaleDetail(String orderId) {
 
 		String sql = "SELECT COUNT(*) FROM decoration.decorationscaledetail WHERE orderId = :orderId AND status = 0";
 
 		// COUNT(*) 原生查询返回 BigInteger
 		BigInteger count = (BigInteger) session().createSQLQuery(sql).setString("orderId", orderId).uniqueResult();
+
+		return count == null ? 0 : count.intValue();
+	}
+
+	@Override
+	public int countDecorationScaleDetailBySpid(long spid) {
+
+		String sql = "SELECT COUNT(*) FROM decoration.decorationscaledetail WHERE spid = :spid AND status = 0";
+
+		BigInteger count = (BigInteger) session().createSQLQuery(sql).setLong("spid", spid).uniqueResult();
 
 		return count == null ? 0 : count.intValue();
 	}

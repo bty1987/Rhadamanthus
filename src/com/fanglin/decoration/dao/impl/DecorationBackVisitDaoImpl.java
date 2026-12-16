@@ -51,14 +51,4 @@ public class DecorationBackVisitDaoImpl extends DaoImpl<DecorationBackVisitPO> i
 		return session().createCriteria(DecorationBackVisitPO.class).createAlias("decoration", "decoration").add(Restrictions.eq(DecorationBackVisitPO.COLUMN_ORDERID_STR, orderId)).addOrder(Order.desc(DecorationBackVisitPO.COLUMN_CREATETIME_STR)).list();
 	}
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<DecorationBackVisitPO> queryDecorationBackVisitByOrderIdAStartAEndTime(String orderId,Timestamp start, Timestamp end){
-		return createCriteria(DecorationBackVisitPO.class).createAlias("decoration", "decoration")
-				.add(Restrictions.eq("decoration.orderId", orderId))
-				.add(Restrictions.gt("createTime", start))
-				.add(Restrictions.lt("createTime", end))
-				.list();
-	}
-
 }
