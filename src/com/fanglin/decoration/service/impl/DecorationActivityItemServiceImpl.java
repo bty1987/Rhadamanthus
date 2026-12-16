@@ -163,6 +163,11 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			activityItemPO = activityItemPOs != null && activityItemPOs.size() > 0 ? activityItemPOs.get(0) : null;
 		}
 
+		// 启用守卫: 禁用物品使用侧不可见不可用(选品已过滤, 此为直加/绕过调用兜底), 已发放记录不受影响
+		if (activityItemPO != null && activityItemPO.getStatus() == ActivityItemPO.STATUS_DISABLE_INT) {
+			throw new FLException(160066, "活动物品已禁用, 无法使用");
+		}
+
 		// 限量奖品(type=30限量券/31限量物品, 2026-12-01 拍板): 不允许直接添加(无预占/无直插生效), 统一走申领审批流程——
 		// 提交审批(submitApprovalForDecorationActivity)校验活动窗+库存数量, 审批通过即扣减数量生效(30=已领可抵扣/31=初始走物品链)
 		// 识别不只看 aiid/asid 首条配置: 前端传 type=30/31, 或该奖品(asid)任一配置为限量, 均拒(防 aiid 指向普通配置/asid 多配置取首条绕过 orderLimit)

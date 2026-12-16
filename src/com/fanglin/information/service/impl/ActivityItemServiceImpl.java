@@ -64,6 +64,9 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 
 			if (activityItemPO.getAsid() == 0) continue;
 
+			// 业务侧(filterWindow=1)选品过滤禁用物品(使用侧不可见); 维护页不传filterWindow全量可见(管理侧)
+			if (now != null && activityItemPO.getStatus() == ActivityItemPO.STATUS_DISABLE_INT) continue;
+
 			if (now != null && (activityItemPO.getType() == ActivityItemPO.TYPE_LADDER_LOTTERY_INT || activityItemPO.getType() == ActivityItemPO.TYPE_LIMIT_THING_INT)) {
 
 				Timestamp start = activityItemPO.getStartTime() != null ? activityItemPO.getStartTime() : activityPO.getStartTime();
@@ -135,6 +138,40 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 	public int deleteActivityItem(ActivityVO activityVO, ActivityItemVO activityItemVO) {
 
 		activityItemDao.deleteById(activityItemVO.getAiid());
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int enableActivityItem(ActivityItemVO activityItemVO) {
+
+		ActivityItemPO activityItemPO = activityItemDao.get(activityItemVO.getAiid());
+
+		if (activityItemPO == null) {
+			throw new FLException(160067, "活动物品不存在");
+		}
+
+		activityItemPO.setStatus(ActivityItemPO.STATUS_ENABLE_INT);
+
+		activityItemDao.update(activityItemPO);
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int disableActivityItem(ActivityItemVO activityItemVO) {
+
+		ActivityItemPO activityItemPO = activityItemDao.get(activityItemVO.getAiid());
+
+		if (activityItemPO == null) {
+			throw new FLException(160067, "活动物品不存在");
+		}
+
+		activityItemPO.setStatus(ActivityItemPO.STATUS_DISABLE_INT);
+
+		activityItemDao.update(activityItemPO);
 
 		return 0;
 	}

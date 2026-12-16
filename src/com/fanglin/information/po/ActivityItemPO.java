@@ -20,6 +20,12 @@ public class ActivityItemPO implements java.io.Serializable {
 	private static final long serialVersionUID = -7540185816527717351L;
 
 	public static final String COLUMN_LEVEL_STR = "level";
+
+	public static final String COLUMN_STATUS_STR = "status";
+
+	public static final short STATUS_ENABLE_INT = 0;// 启用
+
+	public static final short STATUS_DISABLE_INT = 1;// 禁用
 	public static final short LEVEL_COMMON_INT = 0; // 普通(申领可见)
 	public static final short LEVEL_MANAGE_INT = 1; // 管理专用(仅"添加活动物品"高级功能可见), 后续层级递增
 
@@ -74,6 +80,8 @@ public class ActivityItemPO implements java.io.Serializable {
 	private int price; // 价格(厘, 维护展示用, 不参与申领计算)
 
 	private int freight; // 运费(厘, 维护展示用, 不参与申领计算)
+
+	private short status; // 启用状态 0:启用 1:禁用(禁用=使用侧选品不可见/申领发放拒绝/抽奖不参与, 管理侧可见可恢复; 只挡新增不影响已发放记录)
 
 	public ActivityItemPO() {
 		super();
@@ -206,6 +214,15 @@ public class ActivityItemPO implements java.io.Serializable {
 
 	public void setPrice(int price) {
 		this.price = price;
+	}
+
+	@Column(name = "status")
+	public short getStatus() {
+		return status;
+	}
+
+	public void setStatus(short status) {
+		this.status = status;
 	}
 
 	@Column(name = "freight")

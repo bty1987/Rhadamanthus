@@ -52,7 +52,8 @@ public class ActivityItemDaoImpl extends DaoImpl<ActivityItemPO> implements Acti
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ActivityItemPO> queryActivityItemForLadder(long aId) {
-		return session().createCriteria(ActivityItemPO.class).add(Restrictions.eq(ActivityItemPO.COLUMN_AID_STR, aId)).add(Restrictions.eq("type", ActivityItemPO.TYPE_LADDER_LOTTERY_INT)).list();
+		// 阶梯抽奖只取启用物品: 禁用物品不参与抽奖(使用侧不可见)
+		return session().createCriteria(ActivityItemPO.class).add(Restrictions.eq(ActivityItemPO.COLUMN_AID_STR, aId)).add(Restrictions.eq("type", ActivityItemPO.TYPE_LADDER_LOTTERY_INT)).add(Restrictions.eq(ActivityItemPO.COLUMN_STATUS_STR, ActivityItemPO.STATUS_ENABLE_INT)).list();
 	}
 
 }

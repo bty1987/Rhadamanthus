@@ -117,6 +117,22 @@ public class ActivityAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "enableActivityItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String enableActivityItem() throws FLException {
+
+		activityItemService.enableActivityItem(activityItem);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "disableActivityItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String disableActivityItem() throws FLException {
+
+		activityItemService.disableActivityItem(activityItem);
+
+		return SUCCESS;
+	}
+
 	public ActivityVO getActivity() {
 		return activity;
 	}

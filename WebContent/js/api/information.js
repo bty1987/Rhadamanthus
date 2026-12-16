@@ -164,6 +164,14 @@ $.extend(api, {
             url: "deleteActivityItem.do"
         },
 
+        enableActivityItem: {
+            url: "enableActivityItem.do"
+        },
+
+        disableActivityItem: {
+            url: "disableActivityItem.do"
+        },
+
         queryEvent: {
             url: "queryEvent.do",
             demo: true

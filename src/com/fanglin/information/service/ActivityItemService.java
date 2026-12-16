@@ -27,4 +27,8 @@ public interface ActivityItemService {
 
 	public int deleteActivityItem(ActivityVO activityVO, ActivityItemVO activityItemVO);
 
+	public int enableActivityItem(ActivityItemVO activityItemVO) throws FLException;
+
+	public int disableActivityItem(ActivityItemVO activityItemVO) throws FLException;
+
 }

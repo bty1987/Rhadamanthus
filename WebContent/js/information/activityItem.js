@@ -69,17 +69,24 @@ jQuery(function($) {
         return v;
     });
 
-    com.post(api.information.queryActivityItemByAid, {
-        "activity.aid": params.infomation.aid
-    }, function(res) {
+    function loadActivityItems() {
 
-        var activityItems = res.activityItems;
+        activityItem.items.activityItems.empty();
 
-        $.each(activityItems, function(i, v) {
+        com.post(api.information.queryActivityItemByAid, {
+            "activity.aid": params.infomation.aid
+        }, function(res) {
 
-            addActivityItemForDiv(activityItem.items.activityItems, v);
+            var activityItems = res.activityItems;
+
+            $.each(activityItems, function(i, v) {
+
+                addActivityItemForDiv(activityItem.items.activityItems, v);
+            });
         });
-    });
+    }
+
+    loadActivityItems();
 
     function addActivityItemForDiv(_activityItems, _activityItem) {
 
@@ -134,6 +141,10 @@ jQuery(function($) {
         var validLi = $("<li></li>").text("有效期:").appendTo(ul);
         var validSpan = $("<span></span>").attr("id", "valid_" + _activityItem.aiid).text(_activityItem.startTime || _activityItem.endTime ? (_activityItem.startTime || "").substring(0, 10) + " ~ " + (_activityItem.endTime || "").substring(0, 10) : "不限").appendTo(validLi);
 
+        // 启用状态: 管理侧全量可见, 禁用物品使用侧(选品/申领/抽奖)不可见不可用
+        var statusLi = $("<li></li>").text("状态:").appendTo(ul);
+        $("<span></span>").attr("id", "status_" + _activityItem.aiid).text(_activityItem.status == 1 ? "已禁用" : "启用").css("color", _activityItem.status == 1 ? "red" : "green").appendTo(statusLi);
+
         // 限量奖品(type=30限量券/31限量物品)展示每单上限
         if (_activityItem.type == 30 || _activityItem.type == 31) {
             var orderLimitLi = $("<li></li>").text("每单上限:").appendTo(ul);
@@ -146,6 +157,22 @@ jQuery(function($) {
         deleteBtn.on("click", function() {
 
             deleteActivityItem(_activityItem.aiid, _activityItem.name);
+        });
+
+        var statusBtn = $("<button></button>").addClass("btn btn-minier").attr("id", "statusBtn_" + _activityItem.aiid).text(_activityItem.status == 1 ? "启用" : "禁用").addClass(_activityItem.status == 1 ? "btn-primary" : "btn-danger").css("margin-right", "4px").appendTo(uiPgDiv);
+
+        statusBtn.on("click", function() {
+
+            var disable = _activityItem.status != 1;
+
+            com.post(disable ? api.information.disableActivityItem : api.information.enableActivityItem, {
+                "activityItem.aiid": _activityItem.aiid
+            }, function(res) {
+
+                com.showAlert(com.info, disable ? "已禁用" : "已启用");
+
+                loadActivityItems();
+            });
         });
     }
 
