@@ -58,7 +58,13 @@ public class DecorationActivityServiceImpl implements DecorationActivityService 
 	private PaymentDao paymentDao;
 
 	@Override
-	public List<DecorationActivityVO> queryDecorationActivityByOrderId(DecorationActivityVO decorationActivityVO) {
+	public List<DecorationActivityVO> queryDecorationActivityByOrderId(DecorationActivityVO decorationActivityVO) throws FLException {
+
+		// 前置校验: 客户端空参请求(未带decorationActivity.orderId)时 Action成员decorationActivity为null, 原代码直接NPE(Message=null);
+		// 统一转140013业务错误(2026-12-16 三方通道线上实证, 与 queryDecorationForCommonByOrderId 0aff83928 同款)
+		if (decorationActivityVO == null || decorationActivityVO.getOrderId() == null || decorationActivityVO.getOrderId().trim().isEmpty()) {
+			throw new FLException(140013, "装修单不存在");
+		}
 
 		List<DecorationActivityPO> decorationActivityPOs = decorationActivityDao.queryDecorationActivityByOrderId(decorationActivityVO.getOrderId());
 		List<DecorationActivityVO> decorationActivityVOs = new ArrayList<DecorationActivityVO>();
@@ -80,6 +86,11 @@ public class DecorationActivityServiceImpl implements DecorationActivityService 
 
 	@Override
 	public DecorationActivityVO amountDecorationActivity(DecorationActivityVO decorationActivityVO, DecorationActivityItemVO decorationActivityItemVO) throws FLException {
+
+		// 前置校验: 同 query 口径, 空参转140013(避免同族NPE)
+		if (decorationActivityVO == null || decorationActivityVO.getOrderId() == null || decorationActivityVO.getOrderId().trim().isEmpty() || decorationActivityItemVO == null) {
+			throw new FLException(140013, "装修单不存在");
+		}
 
 		long amount = decorationActivityDao.amountDecorationActivity(decorationActivityVO.getOrderId(), decorationActivityItemVO.getType(), decorationActivityItemVO.getIsPrefor(), decorationActivityItemVO.getIsPayment());
 

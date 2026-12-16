@@ -19,7 +19,7 @@ import com.fanglin.decoration.vo.DecorationActivityVO;
 
 public interface DecorationActivityService {
 
-	public List<DecorationActivityVO> queryDecorationActivityByOrderId(DecorationActivityVO decorationActivityVO);
+	public List<DecorationActivityVO> queryDecorationActivityByOrderId(DecorationActivityVO decorationActivityVO) throws FLException;
 
 	public DecorationActivityVO amountDecorationActivity(DecorationActivityVO decorationActivityVO, DecorationActivityItemVO decorationActivityItemVO) throws FLException;
 

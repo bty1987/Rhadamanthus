@@ -35,7 +35,7 @@ public class DecorationActivityAction extends BaseListAction {
 	private DecorationActivityItemVO decorationActivityItem;
 
 	@Action(value = "queryDecorationActivityByOrderId", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String queryDecorationActivityByOrderId() {
+	public String queryDecorationActivityByOrderId() throws FLException {
 
 		decorationActivitys = decorationActivityService.queryDecorationActivityByOrderId(decorationActivity);
 
