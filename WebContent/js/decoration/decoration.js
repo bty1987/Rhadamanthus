@@ -274,7 +274,8 @@ $(function() {
         // 3. 根据面积获取 constructionPace 数据
         var pace = null;
         com.post(api.data.queryConstructionPace, {
-            "constructionPace.lowerArea": decoration.house.innerArea
+            "constructionPace.lowerArea": decoration.house.innerArea,
+            "constructionPace.type": decoration.type
         }, function(res) {
 
             pace = res.constructionPace;

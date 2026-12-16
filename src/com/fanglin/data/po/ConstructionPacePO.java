@@ -22,11 +22,15 @@ public class ConstructionPacePO implements Serializable {
 
 	public static final String COLUMN_NAME_STR = "name";
 
+	public static final short TYPE_COMMON_INT = -1;// 通用(兜底): 未配置签单类型专属计划时使用
+
 	private long cpid;
 
 	private String name;
 
 	private short typeness;
+
+	private short type;
 
 	private int upperArea;
 
@@ -69,6 +73,15 @@ public class ConstructionPacePO implements Serializable {
 
 	public void setTypeness(short typeness) {
 		this.typeness = typeness;
+	}
+
+	@Column(name = "type")
+	public short getType() {
+		return type;
+	}
+
+	public void setType(short type) {
+		this.type = type;
 	}
 
 	@Column(name = "upperArea")

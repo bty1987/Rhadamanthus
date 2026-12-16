@@ -44,7 +44,10 @@ public class ConstructionPaceServiceImpl implements ConstructionPaceService {
 	@Override
 	public ConstructionPaceVO queryConstructionPace(ConstructionPaceVO constructionPaceVO, int company) {
 
-		ConstructionPacePO constructionPacePO = constructionPaceDao.queryConstructionPace(constructionPaceVO.getLowerArea(), company);
+		// 查询入口: 传签单类型则两段匹配(DAO内类型精确优先+通用兜底), 未传按通用(-1)查; 消费方=decoration预派预览/放线信息/施工计划/放线设置四个业务场景(维护页走pageConstructionPace不经此)
+		short type = constructionPaceVO.getType() == null ? ConstructionPacePO.TYPE_COMMON_INT : constructionPaceVO.getType();
+
+		ConstructionPacePO constructionPacePO = constructionPaceDao.queryConstructionPace(constructionPaceVO.getLowerArea(), company, type);
 
 		if (constructionPacePO != null) constructionPacePO.ptv(constructionPaceVO);
 

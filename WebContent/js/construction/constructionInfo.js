@@ -599,7 +599,8 @@ jQuery(function($) {
         var pace = null;
 
         com.post(api.data.queryConstructionPace, {
-            "constructionPace.lowerArea": v.decoration.house.innerArea
+            "constructionPace.lowerArea": v.decoration.house.innerArea,
+            "constructionPace.type": v.decoration.type
         }, function(res) {
 
             pace = res.constructionPace;

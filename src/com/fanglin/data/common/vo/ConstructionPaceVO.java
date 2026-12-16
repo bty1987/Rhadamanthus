@@ -12,6 +12,8 @@ public class ConstructionPaceVO implements Serializable {
 
 	private Short typeness;
 
+	private Short type;
+
 	private Integer upperArea;
 
 	private Integer lowerArea;
@@ -48,6 +50,14 @@ public class ConstructionPaceVO implements Serializable {
 
 	public void setTypeness(Short typeness) {
 		this.typeness = typeness;
+	}
+
+	public Short getType() {
+		return type;
+	}
+
+	public void setType(Short type) {
+		this.type = type;
 	}
 
 	public Integer getUpperArea() {

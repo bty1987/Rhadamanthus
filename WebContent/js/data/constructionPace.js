@@ -16,6 +16,7 @@ jQuery(function($) {
 
             name: com.focusPage("#name"),
             typeness: com.focusPage("#typeness"),
+            type: com.focusPage("#type"),
             upperArea: com.focusPage("#upperArea"),
             lowerArea: com.focusPage("#lowerArea"),
             period: com.focusPage("#period"),
@@ -25,6 +26,9 @@ jQuery(function($) {
     };
 
     constructionPace.items.typeness.bindData(constant.decoration().decoration.typeness.datas, "key", "value").prop("-1", false);
+
+    // 签单类型: 通用(-1)兜底 + decoration.type字典(0半包/1整装/2满减), 数据缺失时||兜底空组仅剩通用
+    constructionPace.items.type.bindData([{ "key": -1, "value": "通用" }].concat(constant.decoration().decoration.type.datas || []), "key", "value");
 
     constructionPace.modals.updatePaceModal.on("hide.bs.modal", function() {
 
@@ -73,6 +77,7 @@ jQuery(function($) {
                     constructionPace.cpid = v.cpid;
                     constructionPace.items.name.val(v.name);
                     constructionPace.items.typeness.val(v.typeness);
+                    constructionPace.items.type.val(v.type);
                     constructionPace.items.upperArea.val(v.upperArea);
                     constructionPace.items.lowerArea.val(v.lowerArea);
                     constructionPace.items.period.val(v.period);
@@ -123,6 +128,7 @@ jQuery(function($) {
         var options = {
             'constructionPace.name': constructionPace.items.name.val(),
             "constructionPace.typeness": constructionPace.items.typeness.val(),
+            "constructionPace.type": constructionPace.items.type.val(),
             "constructionPace.upperArea": constructionPace.items.upperArea.val(),
             "constructionPace.lowerArea": constructionPace.items.lowerArea.val(),
             "constructionPace.period": constructionPace.items.period.val(),

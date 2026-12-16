@@ -78,7 +78,8 @@ public class ConstructionPlanServiceImpl implements ConstructionPlanService {
 
 		if (constructionPlanDao.countConstructionPlan(constructionPlanVO.getOrderId()) > 0) return;
 
-		ConstructionPacePO constructionPacePO = constructionPaceDao.queryConstructionPace(decorationPO.getHouse().getInnerArea(), decorationPO.getCompany());
+		// 放线生成计划: 按签单类型(decoration.type)两段匹配, 类型专属优先未配置落通用(-1)兜底
+		ConstructionPacePO constructionPacePO = constructionPaceDao.queryConstructionPace(decorationPO.getHouse().getInnerArea(), decorationPO.getCompany(), decorationPO.getType());
 
 		if (constructionPacePO == null) return;
 

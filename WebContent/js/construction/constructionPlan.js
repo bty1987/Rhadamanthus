@@ -42,7 +42,8 @@
     };
 
     com.post(api.data.queryConstructionPace, {
-        "constructionPace.lowerArea": constructionPlan.construction.decoration.house.innerArea
+        "constructionPace.lowerArea": constructionPlan.construction.decoration.house.innerArea,
+        "constructionPace.type": constructionPlan.construction.decoration.type
     }, function(res) {
 
         if (res.constructionPace.cpid)

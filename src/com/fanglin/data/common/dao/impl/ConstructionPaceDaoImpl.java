@@ -31,8 +31,16 @@ public class ConstructionPaceDaoImpl extends DaoImpl<ConstructionPacePO> impleme
 	}
 
 	@Override
-	public ConstructionPacePO queryConstructionPace(int area, int company) {
-		return (ConstructionPacePO) session().createCriteria(ConstructionPacePO.class).add(Restrictions.gt("lowerArea", area)).add(Restrictions.lt("upperArea", area)).add(Restrictions.eq("company", company)).setMaxResults(1).uniqueResult();
+	public ConstructionPacePO queryConstructionPace(int area, int company, short type) {
+
+		// 两段匹配: 签单类型精确优先, 未命中落通用(-1)兜底; 两段皆空返回null(上层不生成计划)
+		ConstructionPacePO constructionPacePO = (ConstructionPacePO) session().createCriteria(ConstructionPacePO.class).add(Restrictions.gt("lowerArea", area)).add(Restrictions.lt("upperArea", area)).add(Restrictions.eq("company", company)).add(Restrictions.eq("type", type)).setMaxResults(1).uniqueResult();
+
+		if (constructionPacePO == null && type != ConstructionPacePO.TYPE_COMMON_INT) {
+			constructionPacePO = (ConstructionPacePO) session().createCriteria(ConstructionPacePO.class).add(Restrictions.gt("lowerArea", area)).add(Restrictions.lt("upperArea", area)).add(Restrictions.eq("company", company)).add(Restrictions.eq("type", ConstructionPacePO.TYPE_COMMON_INT)).setMaxResults(1).uniqueResult();
+		}
+
+		return constructionPacePO;
 	}
 
 	private static void queryFilterExcute(PagingQuery<?> query, List<Filter> filters, String prefix) {
