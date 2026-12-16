@@ -76,7 +76,8 @@ var NormtionSplit = (function () {
             if (area.aid != 'extra') {
                 $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-area').text('功能区确认').attr({ 'data-areaId': area.aid, 'data-areaName': area.title || '' }).css({ "margin-right": "4px" }).appendTo($dtoolbar);
             } else {
-                // 附加项区: 自定义附加材料添加(不关联报价项目, type=3 待确认)
+                // 附加项区: 自定义附加材料/自定义工费添加(不关联报价项目, type=3 待确认)
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-add-quota-rice').text('添加工费').css({ "margin-right": "4px" }).appendTo($dtoolbar);
                 $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-add-quota-ood').text('添加材料').css({ "margin-right": "4px" }).appendTo($dtoolbar);
             }
 
@@ -118,14 +119,9 @@ var NormtionSplit = (function () {
                 var hasInit = norms.rice.concat(norms.ood, norms.time).some(function (v) { return v.status == 0; });
 
                 if (hasNorm) {
+                    // 来源行仅聚合展示确认状态(行级确认按钮已移至定额明细行)
                     var $act = $('<div></div>').addClass('ns-confirm').appendTo($left);
-
-                    if (hasInit) {
-                        $('<span></span>').addClass('ns-badge ns-wait').text('待确认').appendTo($act);
-                        $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-source').text('确认').attr({ 'data-type': source.key.split('-')[0], 'data-quoteld': source.key.split('-')[1] }).appendTo($act);
-                    } else {
-                        $('<span></span>').addClass('ns-badge ns-ok').text('已确认').appendTo($act);
-                    }
+                    $('<span></span>').addClass(hasInit ? 'ns-badge ns-wait' : 'ns-badge ns-ok').text(hasInit ? '待确认' : '已确认').appendTo($act);
                 }
             }
 
@@ -140,6 +136,23 @@ var NormtionSplit = (function () {
             $.each(norms.time, function (i, v) { $right.append(painter.timeLine(v)); });
 
             return $row;
+        },
+
+        // 行级确认徽标: INIT=待确认+确认按钮, CONFIRMED=已确认; type=3 附加项走专属确认/驳回流返回null
+        confirmBadge: function (kind, id, v) {
+
+            if (v.type == 3) return null;
+
+            var $wrap = $('<span></span>').addClass('ns-confirm-item');
+
+            if (v.status == 0) {
+                $('<span></span>').addClass('ns-badge ns-wait').text('待确认').appendTo($wrap);
+                $('<button type="button"></button>').addClass('btn btn-minier btn-primary btn-confirm-norm').text('确认').attr({ 'data-kind': kind, 'data-id': id }).appendTo($wrap);
+            } else if (v.status == 2) {
+                $('<span></span>').addClass('ns-badge ns-ok').text('已确认').appendTo($wrap);
+            }
+
+            return $wrap;
         },
 
         // 工费: 节点(名称) 单位 单价 × 数量(可改) = 金额 来源; type=3 附加项带确认状态/确认人/确认驳回操作
@@ -163,6 +176,9 @@ var NormtionSplit = (function () {
             $line.append(painter.numInput(v.num, { api: api.quotation.updateNormriceItemForNum, idKey: "npiid", id: v.npiid, paramKey: "normriceItem", quota: v.type == 3 && v.status == 2 }));
             $('<span></span>').html('金额 ' + signed(v, utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), salary)))).appendTo($line);
             $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
+
+            var $cb = painter.confirmBadge('rice', v.npiid, v);
+            if ($cb) $line.append($cb);
 
             // type=3 定额附加: 确认状态 + 确认人 + 确认/驳回操作(INIT/REJECTED 可确认, CONFIRMED 可驳回)
             if (v.type == 3) {
@@ -203,6 +219,9 @@ var NormtionSplit = (function () {
             $line.append(painter.oodNumInput(v.storenum, v, "storenum"));
             $('<span></span>').text(v.storeunit || '').appendTo($line);
             $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
+
+            var $cb = painter.confirmBadge('ood', v.ngiid, v);
+            if ($cb) $line.append($cb);
 
             // type=3 附加材料: 确认状态 + 确认人 + 确认/驳回/删除操作(确认后计入辅料量, 删除须不低于已申请量)
             if (v.type == 3) {
@@ -248,6 +267,9 @@ var NormtionSplit = (function () {
             $line.append(painter.numInput(v.num, { api: api.quotation.updateNormtimeItemForNum, idKey: "ntiid", id: v.ntiid, paramKey: "normtimeItem" }));
             $('<span></span>').html('总额 ' + signed(v, utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), workdays)))).appendTo($line);
             $('<span></span>').addClass('ns-muted').text(_typeName).appendTo($line);
+
+            var $cb = painter.confirmBadge('time', v.ntiid, v);
+            if ($cb) $line.append($cb);
 
             return $line;
         },
@@ -411,7 +433,14 @@ var NormtionSplit = (function () {
         var attach = function (items, kind) {
             $.each(items, function (i, v) {
 
-                var s = v.type != 3 ? sourceByKey[v.type + "-" + v.quoteld] : null;
+                // type=3自定义行带quoteld归属: 按来源行id匹配挂组(扩展1-eiid/增减2-ariId), 匹配不到落附加项区
+                var s = null;
+
+                if (v.type != 3) {
+                    s = sourceByKey[v.type + "-" + v.quoteld];
+                } else if (v.quoteld != null && v.quoteld > 0) {
+                    s = sourceByKey["1-" + v.quoteld] || sourceByKey["2-" + v.quoteld];
+                }
 
                 if (!s) {
                     var aid = areaOf(v.areald);
@@ -428,11 +457,13 @@ var NormtionSplit = (function () {
 
         var $box = com.focusPage('#normSplitBox').html('');
 
-        var paintArea = function (title, em, aid) {
+        var paintArea = function (title, em, aid, force) {
 
             var rows = (rowsByArea[aid] || []).slice();
             if (quotaByArea[aid]) rows.push(quotaByArea[aid]);
-            if (!rows.length) return;
+
+            // force: 附加项区恒渲染(空区也要显示, "添加材料"入口挂在其toolbar上, 否则首个附加材料永远无入口)
+            if (!rows.length && !force) return;
 
             var domain = painter.createAreaDomain({ title: title, em: em, aid: aid });
 
@@ -447,8 +478,10 @@ var NormtionSplit = (function () {
             paintArea(area.functionAreaName, area.functionAreaOrder, area.qfaId);
         });
 
-        // 附加/未分区块 (areald=0或区外: 页面新增的自定义/字典行, 及区外的拓展/增减项)
-        paintArea("附加项", "", EXTRA);
+        // 附加/未分区块 (areald=0或区外: 页面新增的自定义/字典行, 及区外的拓展/增减项); 恒渲染=添加材料入口
+        paintArea("附加项", "", EXTRA, true);
+
+        buildOwnOptions();
 
         refreshSummary();
     }
@@ -608,21 +641,21 @@ var NormtionSplit = (function () {
                 com.focusPage('.icon-chevron-up').parents('[data-action="collapse"]').trigger('click');
             });
 
-            // 项目确认: 来源项目全组定额明细 INIT->CONFIRMED, 确认后才计入工费/辅料(不可回退)
-            com.focusPage('#normSplitBox').on('click', '.btn-confirm-source', function () {
+            // 行级确认: 单条定额明细(工费/材料/工时)确认, 确认后才计入工费/辅料
+            com.focusPage('#normSplitBox').on('click', '.btn-confirm-norm', function () {
 
                 var $btn = $(this);
-                var _type = $btn.attr('data-type');
-                var _quoteld = $btn.attr('data-quoteld');
+                var _kind = $btn.attr('data-kind');
+                var _id = $btn.attr('data-id');
 
-                com.showConfirm("确认后该项目定额将作为工费/辅料依据, 可在不低于实际用量的范围内调整, 是否确认", function () {
+                com.showConfirm("确认后该定额行将作为工费/辅料依据, 是否确认", function () {
 
-                    com.post(api.quotation.confirmNormtionSource, {
+                    com.post(api.quotation.confirmNormtionItem, {
                         "normtion.qid": split.quotationId,
-                        "type": _type,
-                        "quoteld": _quoteld
+                        "itemType": _kind,
+                        "itemId": _id
                     }, function (res) {
-                        com.showAlert(com.info, "项目已确认");
+                        com.showAlert(com.info, "已确认");
                         reload();
                     });
                 });
@@ -746,17 +779,102 @@ var NormtionSplit = (function () {
                     return false;
                 }
 
-                com.post(api.quotation.addNormoodItem, {
+                var _own = parseOwn(com.focusPage('#quotaOodOwnType').val());
+
+                var _oodOpt = {
                     "quotation.qid": split.quotationId,
                     "normoodItems[0].noods.nid": _nid,
                     "normoodItems[0].normnum": com.focusPage('#quotaOodNormnum').val(),
                     "normoodItems[0].storenum": com.focusPage('#quotaOodStorenum').val()
-                }, function (res) {
+                };
+
+                if (_own.areald) _oodOpt["normoodItems[0].areald"] = _own.areald;
+                if (_own.quoteld) _oodOpt["normoodItems[0].quoteld"] = _own.quoteld;
+
+                com.post(api.quotation.addNormoodItem, _oodOpt, function (res) {
                     com.showAlert(com.info, "添加成功, 待确认");
                     com.focusPage('#addQuotaOodModal').modal("hide");
                     reload();
                 });
             });
+
+            // 添加工费弹窗打开
+            com.focusPage('#normSplitBox').on('click', '.btn-add-quota-rice', function () {
+
+                com.cleanItems(com.focusPage('#addQuotaRiceModal').find('input, select'));
+                buildOwnOptions();
+                com.focusPage('#addQuotaRiceModal').modal("show");
+            });
+
+            // 添加工费提交: type=3工费附加(名称/节点/单价/数量, 节点必填=工费按节点计入)
+            com.focusPage('#saveQuotaRiceBtn').on('click', function () {
+
+                if (com.validate('addQuotaRiceModal'))
+                    return false;
+
+                var _cnid = com.focusPage('#quotaRiceNode').val();
+
+                if (!_cnid) {
+                    com.showAlert(com.warning, "请选择施工节点");
+                    return false;
+                }
+
+                var _own = parseOwn(com.focusPage('#quotaRiceOwnType').val());
+
+                var _riceOpt = {
+                    "normtion.qid": split.quotationId,
+                    "normriceItem.name": com.focusPage('#quotaRiceName').val(),
+                    "normriceItem.constructionNode.cnid": _cnid,
+                    "normriceItem.salary": com.focusPage('#quotaRiceSalary').val(),
+                    "normriceItem.num": com.focusPage('#quotaRiceNum').val(),
+                    "normriceItem.trannum": 0
+                };
+
+                if (_own.areald) _riceOpt["normriceItem.areald"] = _own.areald;
+                if (_own.quoteld) _riceOpt["normriceItem.quoteld"] = _own.quoteld;
+
+                com.post(api.quotation.addNormriceItem, _riceOpt, function (res) {
+                    com.showAlert(com.info, "添加成功, 待确认");
+                    com.focusPage('#addQuotaRiceModal').modal("hide");
+                    reload();
+                });
+            });
+
+            // 归属下拉选项: 功能区(areald=qfaId)/扩展单(quoteld=eiid)/增减单(quoteld=ariId), render后按当前单据数据刷新
+            function buildOwnOptions() {
+
+                var optOwns = ["quotaOodOwnType", "quotaRiceOwnType"];
+
+                $.each(optOwns, function (i, ownId) {
+
+                    var $sel = com.focusPage("#" + ownId);
+
+                    $sel.find('optgroup[data-own] option').remove();
+
+                    $.each(split.areas, function (j, a) {
+                        $('<option></option>').val("A_" + a.qfaId).text(a.functionAreaName || a.qfaId).appendTo($sel.find('optgroup[data-own="area"]'));
+                    });
+
+                    $.each(split.sources, function (j, s) {
+
+                        if (s.src == "extAdd" || s.src == "extMinus") {
+                            $('<option></option>').val("E_" + s.key.split('-')[1]).text("(扩展) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ext"]'));
+                        } else if (s.src == "arAdd" || s.src == "arMinus") {
+                            $('<option></option>').val("R_" + s.key.split('-')[1]).text("(增减) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ar"]'));
+                        }
+                    });
+                });
+            }
+
+            // 归属值解析: "A_qfaId"=areald(功能区) / "E_eiid"/"R_ariId"=quoteld(扩展/增减行), 空=附加项区
+            function parseOwn(val) {
+
+                if (!val) return {};
+
+                var p = val.split('_');
+
+                return p[0] == "A" ? { areald: p[1] } : { quoteld: p[1] };
+            }
         }
     };
 

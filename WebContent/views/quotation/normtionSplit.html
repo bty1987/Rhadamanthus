@@ -1,7 +1,7 @@
 <div class="page-content">
     <div class="row">
         <div class="col-xs-12">
-            <div class="col-xs-12 col-md-2">
+            <div class="col-xs-12 col-md-3">
                 <div class="widget-box  transparent">
                     <div class="widget-header">
                         <h4>装修单</h4>
@@ -68,7 +68,7 @@
             </div>
 
             <!--左下角按钮-->
-            <div class="col-xs-12 col-md-2" style="position:fixed; bottom:10px; background-color: white;">
+            <div class="col-xs-12 col-md-3" style="position:fixed; bottom:10px; background-color: white;">
                 <div class="ui-pg-div">
                     <button class="btn btn-minier col-md-5" id="splitOpenAreasBtn">
                         <i class="icon-folder-close"></i>
@@ -93,7 +93,7 @@
             </div>
 
             <!--右边: 按功能区分区, 每行左=报价项/拓展项/增减项, 右=对应的定额工费/材料/工时(数量可改), 布局参照selectionPart -->
-            <div class="col-xs-12 col-md-10" style="border-width: 0 0 0 1px;border-style: solid; border-color: #c1c1c1;">
+            <div class="col-xs-12 col-md-9" style="border-width: 0 0 0 1px;border-style: solid; border-color: #c1c1c1;">
                 <div id="normSplitBox"></div>
             </div>
 
@@ -132,10 +132,78 @@
                             <input type="text" id="quotaOodStorenum" class="col-xs-10 col-sm-5 v_required v_float" maxlength="10" />
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="quotaOodOwnType">归属</label>
+                        <div class="col-sm-9">
+                            <select id="quotaOodOwnType" class="col-xs-10 col-sm-5" style="min-width: 50%; width: 230px;">
+                                <option value="">附加项区(默认)</option>
+                                <optgroup label="功能区" data-own="area"></optgroup>
+                                <optgroup label="扩展单" data-own="ext"></optgroup>
+                                <optgroup label="增减单" data-own="ar"></optgroup>
+                            </select>
+                        </div>
+                    </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" id="saveQuotaOodBtn" class="btn btn-primary" data-i18n="msg.save">保存</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加自定义工费弹窗: 不关联报价项目(type=3, 待确认, 节点必填=工费按节点计入) -->
+<div class="modal fade" id="addQuotaRiceModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content col-md-12">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span><span class="sr-only">Close</span>
+                </button>
+                <h4 class="modal-title">添加自定义工费</h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaRiceName">名称</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaRiceName" class="col-xs-10 col-sm-5 v_required" maxlength="30" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaRiceNode">施工节点</label>
+                        <div class="col-sm-9">
+                            <select id="quotaRiceNode" class="col-xs-10 col-sm-5 v_required" style="min-width: 50%; width: 230px;"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaRiceSalary">单价</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaRiceSalary" class="col-xs-10 col-sm-5 v_required v_float" maxlength="10" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaRiceNum">数量</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaRiceNum" class="col-xs-10 col-sm-5 v_required v_float" maxlength="10" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="quotaRiceOwnType">归属</label>
+                        <div class="col-sm-9">
+                            <select id="quotaRiceOwnType" class="col-xs-10 col-sm-5" style="min-width: 50%; width: 230px;">
+                                <option value="">附加项区(默认)</option>
+                                <optgroup label="功能区" data-own="area"></optgroup>
+                                <optgroup label="扩展单" data-own="ext"></optgroup>
+                                <optgroup label="增减单" data-own="ar"></optgroup>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="saveQuotaRiceBtn" class="btn btn-primary" data-i18n="msg.save">保存</button>
                 <button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
             </div>
         </div>

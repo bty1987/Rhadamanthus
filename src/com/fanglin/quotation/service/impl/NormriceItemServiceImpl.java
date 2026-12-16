@@ -146,9 +146,18 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			BeanUtil.copyPropertie(normriceItemPO.getConstructionNode(), normriceItemVO.getConstructionNode(), Arrays.asList("startSurvey", "endSurvey"));
 		} else {
 
+			// 自定义工费(拆单页附加项区"添加工费"): 名称/节点/单价/数量必填, 节点缺失时任何节点口径的工费汇总都无法计入
+			if (normriceItemVO.getConstructionNode() == null || normriceItemVO.getConstructionNode().getCnid() == null || normriceItemVO.getName() == null || normriceItemVO.getName().trim().isEmpty() || normriceItemVO.getSalary() == null || normriceItemVO.getNum() == null) {
+				throw new FLException(200146, "自定义工费参数缺失(名称/施工节点/单价/数量必填)");
+			}
+
 			normriceItemPO.setQid(quotationPO.getQid());
 
 			ConstructionNodePO constructionNodePO = constructionNodeDao.get(normriceItemVO.getConstructionNode().getCnid());
+
+			if (constructionNodePO == null) {
+				throw new FLException(200146, "自定义工费参数缺失(名称/施工节点/单价/数量必填)");
+			}
 
 			normriceItemPO.setConstructionNode(constructionNodePO);
 
@@ -156,6 +165,14 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			normriceItemPO.setNum(normriceItemVO.getNum());
 			normriceItemPO.setTrannum(normriceItemVO.getTrannum());
 			normriceItemPO.setSalary(normriceItemVO.getSalary());
+
+			// 归属(可选): 功能区=areald / 扩展单行或增减单行=quoteld, 不传落附加项区
+			if (normriceItemVO.getAreald() != null) {
+				normriceItemPO.setAreald(normriceItemVO.getAreald());
+			}
+			if (normriceItemVO.getQuoteld() != null) {
+				normriceItemPO.setQuoteld(normriceItemVO.getQuoteld());
+			}
 
 			normriceItemPO.setType(NormriceItemPO.TYPE_QUOTA_INT);
 			normriceItemPO.setNormtype(NormriceItemPO.NORMTYPE_WORKFEE_INT);

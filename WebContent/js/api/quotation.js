@@ -1915,7 +1915,11 @@ $.extend(api, {
                 query: [{
                     result: "normoodItems",
                     args: ["normnum", "storenum"]
-                }]
+                }
+
+        addNormriceItem: {
+            url: "addNormriceItem.do"
+        },]
             }
         },
         deleteNormoodItem: {
@@ -1959,6 +1963,10 @@ $.extend(api, {
         confirmNormtionSource: {
             url: "confirmNormtionSource.do",
             type: "update"
+        },
+
+        confirmNormtionItem: {
+            url: "confirmNormtionItem.do"
         },
 
         // 功能区确认(normtionSplit 页面): 功能区内全部来源项目定额明细批量确认

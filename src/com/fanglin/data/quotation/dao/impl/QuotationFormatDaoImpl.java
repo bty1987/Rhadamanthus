@@ -71,6 +71,15 @@ public class QuotationFormatDaoImpl extends DaoImpl<QuotationFormatPO> implement
 					criteria.add(getCriterion("type", data, op));
 				} else if ("status".equals(field)) {
 					criteria.add(getCriterion("status", data, op));
+				} else if ("quotationClassificationId".equals(field)) {
+					criteria.createAlias("quotationCtem.quotationClassification", "qc_cls");
+					criteria.add(Restrictions.eq("qc_cls.id", Long.valueOf(data)));
+				} else if ("quotationBigCategoryId".equals(field)) {
+					criteria.createAlias("quotationCtem.quotationBigCategory", "qc_big");
+					criteria.add(Restrictions.eq("qc_big.id", Long.valueOf(data)));
+				} else if ("quotationSmallCategoryId".equals(field)) {
+					criteria.createAlias("quotationCtem.quotationSmallCategory", "qc_small");
+					criteria.add(Restrictions.eq("qc_small.id", Long.valueOf(data)));
 				}
 			}
 		}
@@ -110,6 +119,15 @@ public class QuotationFormatDaoImpl extends DaoImpl<QuotationFormatPO> implement
 				query.add(query.getCriterion("type", Short.parseShort(data), op));
 			} else if ("status".equals(field)) {
 				query.add(query.getCriterion(QuotationFormatPO.COLUMN_STATUS_STR, Short.parseShort(data), op));
+			} else if ("quotationClassificationId".equals(field)) {
+				query.alias("quotationCtem.quotationClassification", "qc_cls");
+				query.add(query.getCriterion("qc_cls.id", Long.valueOf(data), op));
+			} else if ("quotationBigCategoryId".equals(field)) {
+				query.alias("quotationCtem.quotationBigCategory", "qc_big");
+				query.add(query.getCriterion("qc_big.id", Long.valueOf(data), op));
+			} else if ("quotationSmallCategoryId".equals(field)) {
+				query.alias("quotationCtem.quotationSmallCategory", "qc_small");
+				query.add(query.getCriterion("qc_small.id", Long.valueOf(data), op));
 			}
 		}
 	}

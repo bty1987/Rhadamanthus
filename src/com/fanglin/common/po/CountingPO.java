@@ -109,6 +109,8 @@ public class CountingPO implements Serializable {
 
 	public static int TYPE_REGION_INT = 19;
 
+	public static int TYPE_NOODS_INT = 20;
+
 	public static int TYPE_CITY_INT = 20;
 
 	public static int TYPE_CITY_PROPER_INT = 21;

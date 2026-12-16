@@ -127,7 +127,7 @@
     }];
 
     // 条件键: data.js 规则库已注册(quotation-format-*), 提交字段与 pageQuotationFormat/queryQuotationFormatByQcid 白名单对齐
-    var conditions = ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status"];
+    var conditions = ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status", "data-quotation-format-classification", "data-quotation-format-bigcategory", "data-quotation-format-smallcategory"];
 
     if (popupMode) {
 

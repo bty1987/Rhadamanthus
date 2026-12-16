@@ -169,6 +169,14 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 				normoodItemPO.setStoreunit(normoodItemVO.getStoreunit());
 				normoodItemPO.setStorenum(normoodItemVO.getStorenum());
 
+				// 归属(可选): 功能区=areald / 扩展单行或增减单行=quoteld, 不传落附加项区
+				if (normoodItemVO.getAreald() != null) {
+					normoodItemPO.setAreald(normoodItemVO.getAreald());
+				}
+				if (normoodItemVO.getQuoteld() != null) {
+					normoodItemPO.setQuoteld(normoodItemVO.getQuoteld());
+				}
+
 				NoodsPO noodsPO = noodsDao.get(normoodItemVO.getNoods().getNid());
 
 				normoodItemPO.setNoods(noodsPO);

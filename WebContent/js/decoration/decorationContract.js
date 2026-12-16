@@ -122,10 +122,13 @@ jQuery(function($) {
     }, function(res) {
 
         decorationContract.authFlag = true;
-        
-        decorationContract.btns.saveBtn.removeClass("hide");
-        decorationContract.btns.approvalBtn.removeClass("hide");
-        decorationContract.btns.authentication.addClass("hide");
+
+        // design(合同设计)入口创建合同按钮恒隐藏: 初始化的design隐藏分支会被本异步回调覆盖, 此处按入口类型回补(2026-12-16 拍板)
+        if (decorationContract.showtype != "design") {
+            decorationContract.btns.saveBtn.removeClass("hide");
+            decorationContract.btns.approvalBtn.removeClass("hide");
+            decorationContract.btns.authentication.addClass("hide");
+        }
     }, function(res){
         console.log(res);
     }, null, false);
@@ -134,7 +137,8 @@ jQuery(function($) {
         decorationContract.items.approveContract.bindData(res.contracts, "cid", "name", " ");
     });
     
-    if(decorationContract.authFlag) {
+    // design(合同设计)入口恒隐藏创建合同按钮(与初始化design分支同口径)
+    if(decorationContract.authFlag && decorationContract.showtype != "design") {
         decorationContract.btns.saveBtn.removeClass("hide");
         decorationContract.btns.approvalBtn.removeClass("hide");
         decorationContract.btns.authentication.addClass("hide");

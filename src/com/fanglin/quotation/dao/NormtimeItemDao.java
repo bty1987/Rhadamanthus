@@ -13,6 +13,11 @@ public interface NormtimeItemDao extends Dao<NormtimeItemPO> {
 
 	public int amountNormtimeItem(long qid, long cnid);
 
+	/**
+	 * 行级确认: 单条工时明细置 CONFIRMED(定额行确认, 与项目组确认口径一致)
+	 */
+	public int confirmNormtimeItem(long qid, long ntiid, String confirmer);
+
 	public int disabledNormtimeItem(long qid);
 
 	public int disabledNormtimeItem(long qid, short type);

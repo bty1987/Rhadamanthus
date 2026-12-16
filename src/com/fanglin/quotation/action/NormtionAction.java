@@ -66,6 +66,10 @@ public class NormtionAction extends BaseListAction {
 
 	private Long quoteld; // 项目确认: 来源行id(qfaiId/eiid/ariId)
 
+	private String itemType; // 行级确认: 明细类型(rice工费/ood材料/time工时)
+
+	private Long itemId; // 行级确认: 明细行id(npiid/ngiid/ntiid)
+
 	private Long areaId; // 功能区确认: 功能区id(qfaId)
 
 	private Short schedule;
@@ -305,6 +309,19 @@ public class NormtionAction extends BaseListAction {
 		}
 
 		normtionService.confirmNormtionSource(normtion, type, quoteld, queryUserId());
+
+		return SUCCESS;
+	}
+
+	// 行级确认(normtionSplit 页面): 单条定额明细(工费/材料/工时)确认, 确认后才计入工费/辅料
+	@Action(value = "confirmNormtionItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String confirmNormtionItem() throws FLException {
+
+		if (itemType == null || itemId == null) {
+			throw new FLException(200144, "项目确认参数缺失");
+		}
+
+		normtionService.confirmNormtionItem(normtion, itemType, itemId, queryUserId());
 
 		return SUCCESS;
 	}

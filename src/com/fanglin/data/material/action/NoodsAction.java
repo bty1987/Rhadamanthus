@@ -76,6 +76,14 @@ public class NoodsAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "bindNoodsParent", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String bindNoodsParent() throws FLException {
+
+		noodsService.bindNoodsParent(noods, queryUserId());
+
+		return SUCCESS;
+	}
+
 	@Action(value = "updateNoodsForStatus", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String updateNoodsForStatus() throws FLException {
 

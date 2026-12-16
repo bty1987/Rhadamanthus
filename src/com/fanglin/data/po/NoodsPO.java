@@ -31,6 +31,8 @@ public class NoodsPO implements Serializable {
 
 	private long nid;
 
+	private String no; // 定材编码(ND+6位流水, 全局唯一, counting发号; 展示用编码与关系锚点nid解耦)
+
 	private long pnid; // 上级定材:0=集团行/自建行,>0=引用行(指向集团行nid,名称等字段为集团快照)
 
 	private String name;
@@ -65,6 +67,15 @@ public class NoodsPO implements Serializable {
 
 	public void setNid(long nid) {
 		this.nid = nid;
+	}
+
+	@Column(name = "no")
+	public String getNo() {
+		return no;
+	}
+
+	public void setNo(String no) {
+		this.no = no;
 	}
 
 	@Column(name = "pnid")

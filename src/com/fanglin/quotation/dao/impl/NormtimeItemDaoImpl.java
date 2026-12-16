@@ -29,6 +29,14 @@ public class NormtimeItemDaoImpl extends DaoImpl<NormtimeItemPO> implements Norm
 	}
 
 	@Override
+	public int confirmNormtimeItem(long qid, long ntiid, String confirmer) {
+
+		// 行级确认: 单条工时明细置 CONFIRMED(对齐项目组确认口径, 确认后才计入工时/工费)
+		String sql = "update quotation.normtimeitem set status = :status, confirmer = :confirmer, confirmTime = now() where qid = :qid and ntiid = :ntiid";
+		return session().createSQLQuery(sql).setLong("qid", qid).setLong("ntiid", ntiid).setShort("status", NormtimeItemPO.STATUS_CONFIRMED_INT).setString("confirmer", confirmer).executeUpdate();
+	}
+
+	@Override
 	public int amountNormtimeItem(long qid, long cnid) {
 
 		String sql = "select sum(if(atttype = 0, workdays, -workdays)*if(trannum = 0, 1, num/1000*trannum/1000)) from quotation.normtimeitem where qid =:qid and cnid = :cnid and status = :status";

@@ -26,6 +26,8 @@ public class QuotationVersionPO implements Serializable {
 
 	private static final long serialVersionUID = -852822561077114137L;
 
+	public static final short SPLIT_YES_INT = 1;// 拆单标识: 该版本走拆单口径(生成/同步定额单时置定额单拆单锁定)
+
 	public static final short DEFAULTFLAG_DEFAULT_INT = 1;
 
 	public static final short DEFAULTFLAG_INIT_INT = 0;
@@ -60,6 +62,8 @@ public class QuotationVersionPO implements Serializable {
 	private short taxDiscount;
 
 	private int offset;
+
+	private short split; // 拆单标识 1:该版本走拆单口径(生成/同步定额单时置定额单拆单锁定)
 
 	private short type;
 
@@ -232,6 +236,16 @@ public class QuotationVersionPO implements Serializable {
 
 	public void setCompany(int company) {
 		this.company = company;
+	}
+
+
+	@Column(name = "split")
+	public short getSplit() {
+		return split;
+	}
+
+	public void setSplit(short split) {
+		this.split = split;
 	}
 
 }

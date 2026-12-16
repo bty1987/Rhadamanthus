@@ -2427,4 +2427,52 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "quotation-format-classification": {
+        label: "分类",
+        type: "select",
+        submitConfig: {
+            name: "quotationClassificationId",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: api.quotation.queryQuotationClassification,
+            postData: {},
+            listPath: "quotationClassifications",
+            keyPath: "id",
+            valuePath: "name"
+        }
+    },
+    "quotation-format-bigcategory": {
+        label: "大类",
+        type: "select",
+        submitConfig: {
+            name: "quotationBigCategoryId",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: api.quotation.queryQuotationBigCategory,
+            postData: {},
+            listPath: "quotationBigCategorys",
+            keyPath: "id",
+            valuePath: "name"
+        }
+    },
+    "quotation-format-smallcategory": {
+        label: "小类",
+        type: "select",
+        submitConfig: {
+            name: "quotationSmallCategoryId",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: api.quotation.queryQuotationSmallCategory,
+            postData: {},
+            listPath: "quotationSmallCategorys",
+            keyPath: "id",
+            valuePath: "name"
+        }
+    },
 });

@@ -12,6 +12,7 @@ $(function() {
         },
 
         items: {
+            splitFlag: com.focusPage("#splitFlag"),
             name: com.focusPage("#name", "#updateQuotationVersionModal"),
             trafficRate: com.focusPage("#trafficRate", "#updateQuotationVersionModal"),
             trafficDiscount: com.focusPage("#trafficDiscount", "#updateQuotationVersionModal").switchBtn(),
@@ -234,6 +235,8 @@ $(function() {
 
         quotationVersion.items.relateFlag.prop("checked", b.relateFlag == 1);
 
+        quotationVersion.items.splitFlag.prop("checked", b.split == 1);
+
         quotationVersion.items.comment.val(b.comment);
 
         quotationVersion.items.trafficDiscount.prop("checked", b.trafficDiscount == constant.data().quotationVersion.TRAFFIC_DISCOUNT_INT);
@@ -274,6 +277,7 @@ $(function() {
             "quotationVersion.type": quotationVersion.items.type.val(),
             "quotationVersion.offset": quotationVersion.items.offset.val(),
             "quotationVersion.relateFlag": quotationVersion.items.relateFlag.prop("checked") ? 1 : 0,
+            "quotationVersion.split": quotationVersion.items.splitFlag.prop("checked") ? 1 : 0,
             "quotationVersion.comment": quotationVersion.items.comment.val(),
         };
 

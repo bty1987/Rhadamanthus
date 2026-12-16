@@ -10,6 +10,8 @@ $(function() {
 
         calc: null,
 
+        bindMode: false,
+
         items: {
             noodSel: com.focusPage("#noodSel"),
             name: com.focusPage("#name"),
@@ -70,6 +72,7 @@ $(function() {
 
             noods.nid = v.nid;
             noods.pnid = v.pnid;
+            noods.bindMode = false;
 
             noods.items.name.val(v.name);
             noods.items.selling.val(v.selling);
@@ -88,6 +91,28 @@ $(function() {
             noods.modals.updateNoodsModal.modal("show");
 
             return false;
+        }
+    }, {
+        name: "绑定",
+        clazz: "btn-yellow",
+        show: function(v) {
+
+            return pageType != 'group' && (v.pnid == null || v.pnid == 0);
+        },
+        handle: function(v) {
+
+            bindParent(v, "绑定集团定材");
+        }
+    }, {
+        name: "换绑",
+        clazz: "btn-yellow",
+        show: function(v) {
+
+            return pageType != 'group' && v.pnid != null && v.pnid > 0;
+        },
+        handle: function(v) {
+
+            bindParent(v, "换绑集团定材");
         }
     }, {
         name: "状态",
@@ -129,9 +154,19 @@ $(function() {
     }];
 
     var noodsprops = [{
+        field: "no",
+        name: "编码",
+        prop: "no",
+        clazz: "blue"
+    }, {
         field: "name",
         name: "名称",
         prop: "name",
+        clazz: "grey"
+    }, {
+        field: "parentNo",
+        name: "来源编码",
+        prop: "parentNo",
         clazz: "grey"
     }, {
         field: "parentName",
@@ -190,6 +225,9 @@ $(function() {
 
         noods.pnid = null;
         noods.calc = null;
+        noods.bindMode = false;
+
+        com.focusPage("#noodsDialog").text("编辑定材");
 
         noods.items.name.prop("readonly", false);
         noods.items.selling.prop("readonly", false);
@@ -219,7 +257,50 @@ $(function() {
         });
     });
 
+    // 绑定/换绑集团定材(公司版): 弹编辑弹窗变形, 仅noodSel可选, 名称/售价/结算价显示现状(提交后由集团快照覆盖), 浮动量保留
+    function bindParent(v, title) {
+
+        noods.nid = v.nid;
+        noods.pnid = null;
+        noods.bindMode = true;
+
+        com.focusPage("#noodsDialog").text(title);
+
+        noods.items.name.val(v.name).prop("readonly", true);
+        noods.items.selling.val(v.selling).prop("readonly", true);
+        noods.items.balance.val(v.balance).prop("readonly", true);
+        noods.items.surplus.val(v.surplus).prop("readonly", true);
+
+        com.focusPage("#noodSel").closest(".form-group").show();
+        com.focusPage("#noodSel").val("");
+
+        noods.modals.updateNoodsModal.modal("show");
+    }
+
     function saveData() {
+
+        if (noods.bindMode) {
+
+            if (noods.pnid == null) {
+                com.showAlert(com.error, "请选择集团定材");
+                return false;
+            }
+
+            com.post(api.data.bindNoodsParent, {
+                "noods.nid": noods.nid,
+                "noods.pnid": noods.pnid
+            }, function(res) {
+
+                com.showAlert(com.info, "绑定成功");
+
+                noods.modals.updateNoodsModal.modal("hide");
+
+                searcher.doSearch();
+            });
+
+            return false;
+        }
+
 
         if (com.validate('updateNoodsModal'))
             return false;

@@ -8,6 +8,8 @@ public class NoodsVO implements Serializable {
 
 	private Long nid;
 
+	private String no;
+
 	private Long pnid;
 
 	private String name;
@@ -27,12 +29,22 @@ public class NoodsVO implements Serializable {
 	/* 上级定材(集团行)名称, 仅引用行(pnid>0)回填 */
 	private String parentName;
 
+	private String parentNo;
+
 	public NoodsVO() {
 		super();
 	}
 
 	public Long getNid() {
 		return nid;
+	}
+
+	public String getNo() {
+		return no;
+	}
+
+	public void setNo(String no) {
+		this.no = no;
 	}
 
 	public void setNid(Long nid) {
@@ -93,6 +105,14 @@ public class NoodsVO implements Serializable {
 
 	public void setCalc(Short calc) {
 		this.calc = calc;
+	}
+
+	public String getParentNo() {
+		return parentNo;
+	}
+
+	public void setParentNo(String parentNo) {
+		this.parentNo = parentNo;
 	}
 
 	public String getParentName() {

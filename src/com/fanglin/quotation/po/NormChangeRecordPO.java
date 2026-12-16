@@ -52,6 +52,8 @@ public class NormChangeRecordPO implements Serializable {
 
 	public static final short TYPE_NORMTION_SPLIT_INT = 13;
 
+	public static final short TYPE_NOODS_BIND_INT = 14;
+
 	/** 动作: 1添加 2修改 3删除 4绑定 5解绑 6启用 7禁用 */
 	public static final short CHANGETYPE_ADD_INT = 1;
 

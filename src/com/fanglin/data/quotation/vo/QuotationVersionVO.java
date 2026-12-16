@@ -167,4 +167,15 @@ public class QuotationVersionVO implements Serializable {
 		this.comment = comment;
 	}
 
+
+	private Short split;
+
+	public Short getSplit() {
+		return split;
+	}
+
+	public void setSplit(Short split) {
+		this.split = split;
+	}
+
 }

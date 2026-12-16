@@ -27,6 +27,7 @@ import com.fanglin.core.vo.Filter;
 import com.fanglin.data.common.vo.ConstructionNodeVO;
 import com.fanglin.data.material.vo.NoodsVO;
 import com.fanglin.data.po.ConstructionNodePO;
+import com.fanglin.data.po.QuotationVersionPO;
 import com.fanglin.data.po.NoodsPO;
 import com.fanglin.data.po.NormoodPO;
 import com.fanglin.data.po.NormricePO;
@@ -712,6 +713,22 @@ public class NormtionServiceImpl implements NormtionService {
 		return 0;
 	}
 
+	// 版本拆单标识同步(单向): 报价版本配置拆单(QuotationVersionPO.split=1)且定额单未锁定时, 置定额单拆单锁定; 已锁定不回退
+	private void syncSplitFromVersion(QuotationPO quotationPO, NormtionPO normtionPO, String userId) {
+
+		QuotationVersionPO versionPO = quotationPO == null ? null : quotationPO.getVersion();
+
+		if (versionPO == null || versionPO.getSplit() != QuotationVersionPO.SPLIT_YES_INT || normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+			return;
+		}
+
+		normtionPO.setSplit(NormtionPO.SPLIT_LOCKED_INT);
+
+		normtionDao.update(normtionPO);
+
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_ENABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before("拆单: 未锁定").after("拆单: 已锁定(版本拆单标识)"));
+	}
+
 	// 定额单定位(四个 makeNormtion 统一口径): 传了报价ID按该报价(支持一单多报价各自定额单), 未传按装修单默认报价; 定额单不存在则新建
 	private NormtionPO resolveNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
@@ -745,6 +762,9 @@ public class NormtionServiceImpl implements NormtionService {
 
 			normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
 		}
+
+		// 版本拆单标识同步: 已存在的定额单在任何生成/确认触点前按报价版本配置落锁定(新生成的定额单由下一次触点补同步)
+		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
 
 		return normtionPO;
 	}
@@ -1593,6 +1613,47 @@ public class NormtionServiceImpl implements NormtionService {
 
 		// 变更记录: 项目确认(来源项目快照)
 		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(quoteld).before("项目确认: 待确认").after("项目确认: 已确认(type=" + type + ")"));
+
+		return affected;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int confirmNormtionItem(NormtionVO normtionVO, String itemType, long itemId, String userId) throws FLException {
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+
+		if (normtionPO == null) {
+			throw new FLException(200013, "定额单不存在");
+		}
+
+		// 版本拆单标识同步(在拆单闸判定前落锁): 配了版本拆单标识的报价, 行确认即带入拆单口径
+		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
+
+		// 拆单状态才允许行确认(与项目组确认同闸): 未拆单单据由 makeNormtion 整单覆盖生成, 逐行确认无意义
+		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
+			throw new FLException(200140, "未拆单不允许项目确认");
+		}
+
+		int affected;
+
+		// 分派三表单条确认(复用既有DAO, 附加项type=3行的重复确认与专属流语义一致无冲突)
+		if ("rice".equals(itemType)) {
+			affected = normriceItemDao.confirmNormriceItem(normtionPO.getIndex(), normtionPO.getQid(), itemId, userId);
+		} else if ("ood".equals(itemType)) {
+			affected = normoodItemDao.confirmNormoodItem(normtionPO.getIndex(), normtionPO.getQid(), itemId, userId);
+		} else if ("time".equals(itemType)) {
+			affected = normtimeItemDao.confirmNormtimeItem(normtionPO.getQid(), itemId, userId);
+		} else {
+			throw new FLException(200145, "定额明细不存在");
+		}
+
+		if (affected == 0) {
+			throw new FLException(200145, "定额明细不存在");
+		}
+
+		// 变更记录: 行确认
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(itemId).before("行确认: 待确认").after("行确认: 已确认(" + itemType + ")"));
 
 		return affected;
 	}

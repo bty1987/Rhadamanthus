@@ -30,6 +30,14 @@ public class BaseListAction extends BaseAction {
 	private String condition;
 	
 	public Paging getPaging(){
+
+		// 框架级兜底: paging由Struts参数注入(paging.rows/page), 调用方未携带时为null, 透传到PagingQuery构造NPE;
+		// 惰性初始化为第一页20条, 全站分页接口免判空(2026-12-16 pageAddReduce外部调用方缺失paging NPE实证);
+		// 显式new Paging(1, 20)而非默认构造: 默认page=0会被分页应用(setFirstResult((page-1)*rows))算出负偏移
+		if (paging == null) {
+			paging = new Paging(1, Paging.DEFAULT_MAX_RESULTS);
+		}
+
 		return paging;
 	}
 
