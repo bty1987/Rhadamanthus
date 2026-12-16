@@ -1858,7 +1858,8 @@ public class DecorationServiceImpl implements DecorationService {
 	}
 
 	/**
-	 * 装修单撞单校验(不限公司): 同房屋 或 同客户 任一存在非 初始/定金/废单 的装修单即撞单
+	 * 装修单撞单校验(不限公司): 同房屋存在非 初始/定金/废单 的装修单即撞单
+	 * 电话(同客户)验证已暂停(2026-12-16 拍板, 代码注释保留待恢复)
 	 */
 	@Override
 	public void checkOverDecoration(long cid, long hid) throws FLException {
@@ -1872,18 +1873,20 @@ public class DecorationServiceImpl implements DecorationService {
 			}
 		}
 
-		decorationPOs = decorationDao.queryDecorationByCustomerId(cid);
-
-		for (DecorationPO decorationPO : decorationPOs) {
-
-			if (!Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_WASTE_INT).contains(decorationPO.getStatus())) {
-				throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
-			}
-		}
+		// 电话(同客户)验证暂停(2026-12-16 拍板, 恢复时取消注释)
+		// decorationPOs = decorationDao.queryDecorationByCustomerId(cid);
+		//
+		// for (DecorationPO decorationPO : decorationPOs) {
+		//
+		// 	if (!Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_WASTE_INT).contains(decorationPO.getStatus())) {
+		// 		throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
+		// 	}
+		// }
 	}
 
 	/**
-	 * 装修单撞单校验: 同房屋 或 同客户 任一存在有效装修单(排除废单/终止/决算/完工, 结算初始)即撞单, 公司范围=本公司+量房规则关联公司
+	 * 装修单撞单校验: 同房屋存在有效装修单(排除废单/终止/决算/完工, 结算初始)即撞单, 公司范围=本公司+量房规则关联公司
+	 * 电话(同客户)验证已暂停(2026-12-16 拍板, 代码注释保留待恢复)
 	 */
 	@Override
 	public void checkOverDecoration(long cid, long hid, int company) throws FLException {
@@ -1902,12 +1905,13 @@ public class DecorationServiceImpl implements DecorationService {
 			throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
 		}
 
-		List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomer(cid, null, companys);
-
-		if (decorationPOs.size() > 0) {
-			decorationPO = decorationPOs.get(0);
-			throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
-		}
+		// 电话(同客户)验证暂停(2026-12-16 拍板, 恢复时取消注释)
+		// List<DecorationPO> decorationPOs = decorationDao.queryDecorationByCustomer(cid, null, companys);
+		//
+		// if (decorationPOs.size() > 0) {
+		// 	decorationPO = decorationPOs.get(0);
+		// 	throw new FLException(140063, String.format("装修单(%s)存在, 设计师:%s", decorationPO.getOrderId(), decorationPO.getDesigner().getCurrentName()));
+		// }
 	}
 
 	@Override
