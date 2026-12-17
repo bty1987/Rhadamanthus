@@ -26,6 +26,7 @@ import com.fanglin.approval.service.ApprovalDecorationHouseService;
 import com.fanglin.approval.vo.ApprovalDecorationHouseVO;
 import com.fanglin.approval.vo.ApprovalVO;
 import com.fanglin.communion.dao.HouseDao;
+import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.communion.po.HousePO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.decoration.dao.DecorationDao;
@@ -51,6 +52,9 @@ public class ApprovalDecorationHouseServiceImpl implements ApprovalDecorationHou
 
 	@Autowired
 	private HouseDao houseDao;
+
+	@Autowired
+	private SalesDao salesDao;
 
 	@Autowired
 	private MessageService messageService;
@@ -147,6 +151,9 @@ public class ApprovalDecorationHouseServiceImpl implements ApprovalDecorationHou
 		decorationPO.setHouse(newhousePO);
 
 		decorationDao.update(decorationPO);
+
+		// 换房审批通过: 同步该订单销售单的楼盘快照(装修单换房后sales与decoration口径一致)
+		salesDao.updateSalesHouseForOrderId(aprovalDecorationHousePO.getOrderId(), newhousePO);
 
 		return 0;
 	}

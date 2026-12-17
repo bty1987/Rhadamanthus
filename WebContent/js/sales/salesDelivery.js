@@ -276,6 +276,10 @@ $(function() {
                 name: "楼盘地址",
                 prop: function(v) {
 
+                    // 楼盘地址统一装修单口径(sales.ptv时赋值sales.decoration, 与配送弹窗同源); 无装修单行回退销售单快照
+                    if (v.sales.decoration && v.sales.decoration.house && v.sales.decoration.house.village)
+                        return v.sales.decoration.house.village.name + v.sales.decoration.house.houseNumber;
+
                     return v.sales.house.village.name + " " + v.sales.house.houseNumber;
                 },
                 clazz: "grey"

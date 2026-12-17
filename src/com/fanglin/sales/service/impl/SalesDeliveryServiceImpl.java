@@ -30,6 +30,9 @@ import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.right.dao.SalesDeliveryStatusRightDao;
 import com.fanglin.right.po.SalesDeliveryStatusRightPO;
 import com.fanglin.sales.dao.SalesBalanceDao;
+import com.fanglin.decoration.dao.DecorationDao;
+import com.fanglin.decoration.po.DecorationPO;
+import com.fanglin.decoration.vo.DecorationVO;
 import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.dao.SalesDeliveryDao;
 import com.fanglin.sales.dao.SalesDeliveryItemDao;
@@ -68,6 +71,9 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 	private SalesDao salesDao;
 
 	@Autowired
+	private DecorationDao decorationDao;
+
+	@Autowired
 	private SalesItemDao salesItemDao;
 
 	@Autowired
@@ -79,7 +85,28 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 	@Autowired
 	private BrandDao brandDao;
 
-	@Override
+	/**
+	 * 楼盘地址统一到装修单口径: 逐行按sales.orderId取装修单, sales.ptv过程赋值sales.decoration(与配送弹窗queryDecorationByOrderId同接口同口径),
+	 * 前端列表列优先显示sales.decoration.house(装修单hid的楼盘), 无装修单行回退sales.house; 页行数少(分页20)逐行查询可接受
+	 */
+	private void fillDecoration(List<SalesDeliveryItemVO> salesDeliveryItemVOs) {
+
+		for (SalesDeliveryItemVO item : salesDeliveryItemVOs) {
+
+			if (item.getSales() == null || item.getSales().getOrderId() == null || item.getSales().getDecoration() != null) continue;
+
+			DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(item.getSales().getOrderId());
+
+			if (decorationPO == null) continue;
+
+			DecorationVO decorationVO = new DecorationVO();
+
+			decorationPO.ptvcascade(decorationVO);
+
+			item.getSales().setDecoration(decorationVO);
+		}
+	}
+
 	public void pageSalesDeliveryItem(Paging paging, List<Filter> filters, int company, List<Short> statuses, String companyType) throws FLException {
 
 		filters.add(new Filter("statuses", statuses, "in", Filter.RANGE_TYPE_SHORT_INT));
@@ -93,6 +120,8 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 		for (SalesDeliveryItemPO salesDeliveryItemPO : salesDeliveryItemPOs) {
 			salesDeliveryItemVOs.add(salesDeliveryItemPO.ptv(new SalesDeliveryItemVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO()), new SalesItemVO(new GoodsVO(), new ColorVO(), new FormatVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()))));
 		}
+
+		fillDecoration(salesDeliveryItemVOs);
 
 		paging.setData(salesDeliveryItemVOs);
 	}
@@ -123,6 +152,8 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 			salesDeliveryItemVOs.add(salesDeliveryItemPO.ptv(new SalesDeliveryItemVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO()), new SalesItemVO(new GoodsVO(), new ColorVO(), new FormatVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()))));
 		}
 
+		fillDecoration(salesDeliveryItemVOs);
+
 		paging.setData(salesDeliveryItemVOs);
 	}
 
@@ -144,6 +175,8 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 		for (SalesDeliveryItemPO salesDeliveryItemPO : salesDeliveryItemPOs) {
 			salesDeliveryItemVOs.add(salesDeliveryItemPO.ptv(new SalesDeliveryItemVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO()), new SalesItemVO(new GoodsVO(), new ColorVO(), new FormatVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()))));
 		}
+
+		fillDecoration(salesDeliveryItemVOs);
 
 		paging.setData(salesDeliveryItemVOs);
 	}

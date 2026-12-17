@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
+import com.fanglin.communion.po.CustomerPO;
+import com.fanglin.communion.po.HousePO;
 import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
@@ -298,4 +300,17 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 			}
 		}
 	}
+
+	// 装修单换房/换客户时同步该订单销售单的关联快照(hid/cId列), 保证sales与decoration口径一致(配送完结列表楼盘地址等)
+	@Override
+	public int updateSalesHouseForOrderId(String orderId, HousePO house) {
+		return session().createQuery("update SalesPO as s set s.house = :house where s.orderId = :orderId").setEntity("house", house).setString("orderId", orderId).executeUpdate();
+	}
+
+	@Override
+	public int updateSalesCustomerForOrderId(String orderId, CustomerPO customer) {
+		return session().createQuery("update SalesPO as s set s.customer = :customer where s.orderId = :orderId").setEntity("customer", customer).setString("orderId", orderId).executeUpdate();
+	}
+
 }
+

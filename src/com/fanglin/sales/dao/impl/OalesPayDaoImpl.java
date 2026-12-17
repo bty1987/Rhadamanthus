@@ -1,6 +1,7 @@
 package com.fanglin.sales.dao.impl;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.hibernate.criterion.Restrictions;
@@ -58,9 +59,24 @@ public class OalesPayDaoImpl extends DaoImpl<OalesPayPO> implements OalesPayDao 
 
 		if (filters == null) return;
 
-		OalesDaoImpl.queryFilterExecute(query, filters, "oales");
+		// 装修单号条件(前端field=decoration.orderId)在本实体精确解析: OalesPayOO→oales→decoration→orderId;
+		// 先摘除再委托, 共享白名单(OalesDaoImpl/DecorationDaoImpl)在OalesPayOO上无decoration路径, 原样委托即QueryException(2026-12-17 pageOalesPay实证)
+		List<Filter> rest = new ArrayList<Filter>();
 
 		for (Filter filter : filters) {
+
+			if ("decoration.orderId".equals(filter.getField())) {
+				query.alias("oales.decoration", "oalesDecoration");
+				query.alias("oalesDecoration.decoration", "oalesDecorationDec");
+				query.add(query.getCriterion("oalesDecorationDec.orderId", filter.getData(), filter.getOp()));
+			} else {
+				rest.add(filter);
+			}
+		}
+
+		OalesDaoImpl.queryFilterExecute(query, rest, "oales");
+
+		for (Filter filter : rest) {
 
 			String field = filter.getField();
 			String data = filter.getData();
