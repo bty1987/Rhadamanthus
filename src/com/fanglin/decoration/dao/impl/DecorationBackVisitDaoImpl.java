@@ -11,7 +11,6 @@
 
 package com.fanglin.decoration.dao.impl;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 import org.hibernate.criterion.Order;
@@ -27,15 +26,15 @@ import com.fanglin.utils.Paging;
 @Repository("decorationBackVisitDao")
 public class DecorationBackVisitDaoImpl extends DaoImpl<DecorationBackVisitPO> implements DecorationBackVisitDao {
 
-	public DecorationBackVisitDaoImpl(){
+	public DecorationBackVisitDaoImpl() {
 		super(DecorationBackVisitPO.class);
 	}
 
 	@Override
-	public List<DecorationBackVisitPO> pageDecorationBackVisitByOrderId(Paging paging, List<Filter> filters, String orderId){
+	public List<DecorationBackVisitPO> pageDecorationBackVisitByOrderId(Paging paging, List<Filter> filters, String orderId) {
 		PagingQuery<DecorationBackVisitPO> query = pagingQuery(paging, DecorationBackVisitPO.class);
 
-		if(!"".equals(orderId)){
+		if (!"".equals(orderId)) {
 			query.add(query.getCriterion("decoration.orderId", orderId, "eq"));
 		}
 
