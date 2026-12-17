@@ -129,6 +129,30 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
 		}
 
+		// 关联规格(上级)名称回填: qfid>0的报价项按qfid批量查报价格式, 防循环单查
+		List<Integer> qfids = new ArrayList<Integer>();
+
+		for (QuotationItemVO item : quotationItemVOs) {
+			if (item.getQfid() != null && item.getQfid() > 0) {
+				qfids.add(item.getQfid());
+			}
+		}
+
+		if (!qfids.isEmpty()) {
+
+			Map<Integer, String> formatNames = new HashMap<Integer, String>();
+
+			for (QuotationFormatPO formatPO : quotationFormatDao.queryQuotationFormatByQfids(qfids)) {
+				formatNames.put(Integer.valueOf((int) formatPO.getQfid()), formatPO.getName());
+			}
+
+			for (QuotationItemVO item : quotationItemVOs) {
+				if (item.getQfid() != null && item.getQfid() > 0) {
+					item.setFormatName(formatNames.get(item.getQfid()));
+				}
+			}
+		}
+
 		paging.setData(quotationItemVOs);
 	}
 
