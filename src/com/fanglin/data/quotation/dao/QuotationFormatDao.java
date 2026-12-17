@@ -17,6 +17,6 @@ public interface QuotationFormatDao extends Dao<QuotationFormatPO> {
 
 	public List<QuotationFormatPO> queryQuotationFormatByQcidAndFormat(Long qcid, String format);
 
-	public List<QuotationFormatPO> queryQuotationFormatByQfids(List<Integer> qfids);
+	public List<QuotationFormatPO> queryQuotationFormatByQfids(List<Long> qfids);
 
 }

@@ -130,25 +130,25 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		}
 
 		// 关联规格(上级)名称回填: qfid>0的报价项按qfid批量查报价格式, 防循环单查
-		List<Integer> qfids = new ArrayList<Integer>();
+		List<Long> qfids = new ArrayList<Long>();
 
 		for (QuotationItemVO item : quotationItemVOs) {
 			if (item.getQfid() != null && item.getQfid() > 0) {
-				qfids.add(item.getQfid());
+				qfids.add(item.getQfid().longValue());
 			}
 		}
 
 		if (!qfids.isEmpty()) {
 
-			Map<Integer, String> formatNames = new HashMap<Integer, String>();
+			Map<Long, String> formatNames = new HashMap<Long, String>();
 
 			for (QuotationFormatPO formatPO : quotationFormatDao.queryQuotationFormatByQfids(qfids)) {
-				formatNames.put(Integer.valueOf((int) formatPO.getQfid()), formatPO.getName());
+				formatNames.put(formatPO.getQfid(), formatPO.getName() + "-" + formatPO.getFormat());
 			}
 
 			for (QuotationItemVO item : quotationItemVOs) {
 				if (item.getQfid() != null && item.getQfid() > 0) {
-					item.setFormatName(formatNames.get(item.getQfid()));
+					item.setFormatName(formatNames.get(item.getQfid().longValue()));
 				}
 			}
 		}
@@ -503,7 +503,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 			throw new FLException(200013, "报价项不存在");
 		}
 
-		if (quotationItemVO.getQfid() == null || quotationFormatDao.get(quotationItemVO.getQfid()) == null) {
+		if (quotationItemVO.getQfid() == null || quotationFormatDao.get(quotationItemVO.getQfid().longValue()) == null) {
 			throw new FLException(200070, "报价规格不存在");
 		}
 

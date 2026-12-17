@@ -88,7 +88,7 @@ public class QuotationFormatDaoImpl extends DaoImpl<QuotationFormatPO> implement
 	}
 
 	@Override
-	public List<QuotationFormatPO> queryQuotationFormatByQfids(List<Integer> qfids) {
+	public List<QuotationFormatPO> queryQuotationFormatByQfids(List<Long> qfids) {
 		return session().createCriteria(QuotationFormatPO.class).add(Restrictions.in("qfid", qfids)).list();
 	}
 
