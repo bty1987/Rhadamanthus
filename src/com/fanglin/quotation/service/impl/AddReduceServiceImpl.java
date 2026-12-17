@@ -444,11 +444,12 @@ public class AddReduceServiceImpl implements AddReduceService {
 		addReduceDao.update(addReducePO);
 
 		// 开工费即补生成工费/工时定额(未付款先开工费的场景: 工费准入经 isSalary=1 放开), 否则工人工资添加
-		// 增加项工费(twotype=ADDITME)时额度基准(nodeSalary=normriceItem 汇总)不含增项份额, 必撞 280014
+		// 增加项工费(twotype=ADDITME)时额度基准(nodeSalary=normriceItem 汇总)不含增项份额, 必撞 280014;
+		// 节点参数传 null=生成全部施工节点: addreduce.schedule 存的是装修单状态, 不是施工节点序号(constructionnode.sort), 不可用于节点过滤
 		QuotationPO openQuotationPO = quotationDao.queryQuotationForDefaultByOrderId(addReducePO.getOrderId());
 
 		if (openQuotationPO != null) {
-			normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), openQuotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), addReducePO.getSchedule(), userId);
+			normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), openQuotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), null, userId);
 		}
 
 		return 0;
@@ -559,7 +560,7 @@ public class AddReduceServiceImpl implements AddReduceService {
 			addReduceDao.update(addReducePO);
 
 			if (submitQuotationPO != null) {
-				normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), submitQuotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), addReducePO.getSchedule(), userId);
+				normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), submitQuotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), null, userId);
 			}
 		}
 
@@ -653,7 +654,7 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 		addReduceDao.update(addReducePO);
 
-		normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), quotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), addReducePO.getSchedule(), userId);
+		normtionService.makeNormtion(new NormtionVO(addReducePO.getOrderId(), quotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), null, userId);
 
 		// 1: 下拨(增项) , 2: 特批(增项) , 3: 不退(减项)
 

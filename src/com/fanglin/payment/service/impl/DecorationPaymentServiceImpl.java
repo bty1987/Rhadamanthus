@@ -673,7 +673,7 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 
 				addReduceDao.update(addReducePO);
 
-				normtionService.makeNormtion(new NormtionVO(orderId, quotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), addReducePO.getSchedule(), userId);
+				normtionService.makeNormtion(new NormtionVO(orderId, quotationPO.getQid()), new AddReduceVO(addReducePO.getArId()), null, userId);
 			}
 
 			// 增项款发送群通知

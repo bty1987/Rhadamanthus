@@ -699,8 +699,9 @@ public class NormtionServiceImpl implements NormtionService {
 
 		for (AddReducePO addReducePO : addReducePOs) {
 
-			// 材料按提交准入(已提交即生成); 工费/工时深度由 makeNormtion(arId) 内部按付款/开工费口径自查
-			if (!isAddReduceNormableMaterial(addReducePO)) continue;
+			// 已提交, 或已到工费阶段(未提交先开工费/无需收款)的增减单参与重算: 上方已整单禁用, 跳过即被尾部自清理删除;
+			// 工费/工时深度由 makeNormtion(arId) 内部按付款/开工费口径自查
+			if (!isAddReduceNormableMaterial(addReducePO) && !isAddReduceNormableSalary(addReducePO)) continue;
 
 			makeNormtion(normtionVO, new AddReduceVO(addReducePO.getArId()), null, userId);
 		}
