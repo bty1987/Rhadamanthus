@@ -405,6 +405,10 @@ public class QuotationItemPO implements Serializable {
 
 		if (quotationItemVO.getQuotationCtem() != null) BeanUtil.copyPropertie(getQuotationCtem(), quotationItemVO.getQuotationCtem());
 
+		// 关联规格(上级)名称: 分页链DAO fetch join随行带出零额外查询; 未预取链路session内LAZY补载, qfid=0或规格已删置空
+		QuotationFormatPO quotationFormatPO = getQuotationFormat();
+		quotationItemVO.setFormatName(quotationFormatPO != null ? quotationFormatPO.getName() + "-" + quotationFormatPO.getFormat() : null);
+
 		return quotationItemVO;
 	}
 }

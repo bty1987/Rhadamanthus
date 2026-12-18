@@ -2,6 +2,7 @@ package com.fanglin.data.quotation.dao.impl;
 
 import java.util.List;
 
+import org.hibernate.FetchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
@@ -21,7 +22,8 @@ public class FunctionAreaItemDaoImpl extends DaoImpl<FunctionAreaItemPO> impleme
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<FunctionAreaItemPO> queryFunctionAreaItem(long faid) {
-		return (List<FunctionAreaItemPO>) session().createCriteria(FunctionAreaItemPO.class).createAlias("quotationItem", "quotationItem").add(Restrictions.eq("functionArea.faid", faid)).add(Restrictions.eq("quotationItem.status", QuotationItemPO.STATUS_ENABLE_INT)).addOrder(Order.asc("sort")).list();
+		// quotationItem.quotationFormat预取: ptv组装formatName访问二跳LAZY关联, 避免逐行单查
+		return (List<FunctionAreaItemPO>) session().createCriteria(FunctionAreaItemPO.class).createAlias("quotationItem", "quotationItem").setFetchMode("quotationItem.quotationFormat", FetchMode.JOIN).add(Restrictions.eq("functionArea.faid", faid)).add(Restrictions.eq("quotationItem.status", QuotationItemPO.STATUS_ENABLE_INT)).addOrder(Order.asc("sort")).list();
 	}
 
 	@Override

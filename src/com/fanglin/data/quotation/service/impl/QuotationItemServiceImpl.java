@@ -125,17 +125,9 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		List<QuotationItemPO> quotationItemPOs = quotationItemDao.pageQuotationItem(paging, filters);
 		List<QuotationItemVO> quotationItemVOs = new ArrayList<QuotationItemVO>();
 
+		// formatName由ptv统一组装(quotationFormat fetch join随行带出)
 		for (QuotationItemPO quotationItemPO : quotationItemPOs) {
-
-			QuotationItemVO quotationItemVO = quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null)));
-
-			// 关联规格(上级)名称: DAO层fetch join随行带出(qfid=0或规格已删时无关联, 与原批量查口径一致置空)
-			QuotationFormatPO quotationFormatPO = quotationItemPO.getQuotationFormat();
-			if (quotationFormatPO != null) {
-				quotationItemVO.setFormatName(quotationFormatPO.getName() + "-" + quotationFormatPO.getFormat());
-			}
-
-			quotationItemVOs.add(quotationItemVO);
+			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
 		}
 
 		paging.setData(quotationItemVOs);
@@ -217,14 +209,9 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 
 			QuotationItemVO formatVO = formatPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null)));
 
-			if (formatPO.getQfid() > 0) {
-
-				// 候选个位数规模, 明细组装非统计; get须long强转(DaoImpl.get(Serializable)装箱陷阱)
-				QuotationFormatPO quotationFormatPO = quotationFormatDao.get((long) formatPO.getQfid());
-
-				if (quotationFormatPO != null) {
-					formatVO.setFormatName(quotationFormatPO.getName());
-				}
+			// 候选列表formatName只装name(ptv默认装name-format组合值, 此处覆盖); 规格已删时关联为null与原口径一致
+			if (formatPO.getQuotationFormat() != null) {
+				formatVO.setFormatName(formatPO.getQuotationFormat().getName());
 			}
 
 			formatVOs.add(formatVO);
