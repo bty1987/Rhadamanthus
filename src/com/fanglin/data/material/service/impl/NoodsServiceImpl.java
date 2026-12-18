@@ -182,13 +182,9 @@ public class NoodsServiceImpl implements NoodsService {
 	}
 
 	// 换绑前快照描述(集团行nid或"无")
-	private String pnidDesc(Long pnid) {
-		return pnid != null && pnid > 0 ? String.valueOf(pnid) : "无";
-	}
-
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int bindNoodsParent(NoodsVO noodsVO, String userId) throws FLException {
+	public int updateNoodsForParent(NoodsVO noodsVO, String userId) throws FLException {
 
 		NoodsPO noodsPO = noodsDao.get(noodsVO.getNid());
 
@@ -203,7 +199,7 @@ public class NoodsServiceImpl implements NoodsService {
 			throw new FLException(130119, "集团定材不存在或不可引用");
 		}
 
-		String before = "引用集团定材: " + pnidDesc(noodsPO.getPnid());
+		String before = "引用集团定材: " + (noodsPO.getPnid() > 0 ? String.valueOf(noodsPO.getPnid()) : "无");
 
 		// 换绑: pnid指向新集团行, 名称/售价/结算价刷新为集团快照, 浮动量保留
 		noodsPO.setPnid(parentPO.getNid());

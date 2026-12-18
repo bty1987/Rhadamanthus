@@ -153,7 +153,7 @@ public class ApprovalDecorationHouseServiceImpl implements ApprovalDecorationHou
 		decorationDao.update(decorationPO);
 
 		// 换房审批通过: 同步该订单销售单的楼盘快照(装修单换房后sales与decoration口径一致)
-		salesDao.updateSalesHouseForOrderId(aprovalDecorationHousePO.getOrderId(), newhousePO);
+		salesDao.updateSalesForHouse(aprovalDecorationHousePO.getOrderId(), newhousePO);
 
 		return 0;
 	}

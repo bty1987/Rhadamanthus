@@ -1287,7 +1287,7 @@ public class DecorationServiceImpl implements DecorationService {
 		decorationDao.update(decorationPO);
 
 		// 同步该订单销售单的客户快照
-		salesDao.updateSalesCustomerForOrderId(decorationVO.getOrderId(), customerPO);
+		salesDao.updateSalesForCustomer(decorationVO.getOrderId(), customerPO);
 	}
 
 	@Override
@@ -1317,7 +1317,7 @@ public class DecorationServiceImpl implements DecorationService {
 		decorationDao.update(decorationPO);
 
 		// 同步该订单销售单的楼盘快照(装修单换房后sales与decoration口径一致, 配送完结等列表楼盘地址不再偏差)
-		salesDao.updateSalesHouseForOrderId(orderId, housePO);
+		salesDao.updateSalesForHouse(orderId, housePO);
 
 		serviceRecordDao.save(new ServiceRecordPO().init(ServiceRecordPO.TYPE_CHANGE_DECORATION_INT, userId, orderId, String.format("装修单:%s房产修改,原房产:%s,修改房产为:%s.", orderId, oldHouse, newHouse)));
 	}

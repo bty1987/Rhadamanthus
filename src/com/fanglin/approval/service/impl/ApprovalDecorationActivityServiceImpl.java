@@ -137,7 +137,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 		for (ApprovalDecorationActivityItemVO approvalDecorationActivityItemVO : approvalDecorationActivityItemVOs) {
 
-			ensureActivityItemEnabled(approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
+			checkActivityItem(approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
 
 			ActivityItemPO activityItemPO = resolveActivityItem(approvalDecorationActivityItemVO.getAsid(), approvalDecorationActivityVO.getActivityId());
 
@@ -232,7 +232,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 		for (ApprovalDecorationActivityItemPO approvalDecorationActivityItemPO : approvalDecorationActivityItemPOs) {
 
 			// 通过时复查: 提交后被禁用的物品不再发放
-			ensureActivityItemEnabled(approvalDecorationActivityItemPO.getAsid(), approvalDecorationActivityPO.getActivityId());
+			checkActivityItem(approvalDecorationActivityItemPO.getAsid(), approvalDecorationActivityPO.getActivityId());
 
 			List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(approvalDecorationActivityItemPO.getAsid());
 
@@ -478,7 +478,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 	}
 
 	// 启用守卫: 该奖品在本活动下有配置且全部为禁用时拒绝(其他活动的禁用不影响本活动; 本活动无配置的存量数据不拦)
-	private void ensureActivityItemEnabled(long asid, Long activityId) throws FLException {
+	private void checkActivityItem(long asid, Long activityId) throws FLException {
 
 		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(asid);
 

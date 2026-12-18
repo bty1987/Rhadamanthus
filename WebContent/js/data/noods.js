@@ -286,7 +286,7 @@ $(function() {
                 return false;
             }
 
-            com.post(api.data.bindNoodsParent, {
+            com.post(api.data.updateNoodsForParent, {
                 "noods.nid": noods.nid,
                 "noods.pnid": noods.pnid
             }, function(res) {

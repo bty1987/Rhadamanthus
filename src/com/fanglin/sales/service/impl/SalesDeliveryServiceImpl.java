@@ -123,6 +123,8 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 
 		fillDecoration(salesDeliveryItemVOs);
 
+		fillDecoration(salesDeliveryItemVOs);
+
 		paging.setData(salesDeliveryItemVOs);
 	}
 
@@ -154,6 +156,8 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 
 		fillDecoration(salesDeliveryItemVOs);
 
+		fillDecoration(salesDeliveryItemVOs);
+
 		paging.setData(salesDeliveryItemVOs);
 	}
 
@@ -175,6 +179,8 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 		for (SalesDeliveryItemPO salesDeliveryItemPO : salesDeliveryItemPOs) {
 			salesDeliveryItemVOs.add(salesDeliveryItemPO.ptv(new SalesDeliveryItemVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO()), new SalesItemVO(new GoodsVO(), new ColorVO(), new FormatVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(new DutyVO(), new DepartmentVO()))));
 		}
+
+		fillDecoration(salesDeliveryItemVOs);
 
 		fillDecoration(salesDeliveryItemVOs);
 

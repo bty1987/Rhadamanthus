@@ -1397,8 +1397,8 @@ $.extend(api, {
             url: "updateNoodsForStatus.do"
         },
 
-        bindNoodsParent: {
-            url: "bindNoodsParent.do"
+        updateNoodsForParent: {
+            url: "updateNoodsForParent.do"
         },
         updateNoodsForCalc: {
             url: "updateNoodsForCalc.do"

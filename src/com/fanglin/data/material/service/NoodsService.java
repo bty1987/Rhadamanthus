@@ -23,7 +23,7 @@ public interface NoodsService {
 
 	public int updateNoodsForStatus(NoodsVO noodsVO) throws FLException;
 
-	public int bindNoodsParent(NoodsVO noodsVO, String userId) throws FLException;
+	public int updateNoodsForParent(NoodsVO noodsVO, String userId) throws FLException;
 
 	public int updateNoodsForCalc(NoodsVO noodsVO) throws FLException;
 

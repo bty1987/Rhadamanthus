@@ -204,6 +204,17 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 		return sqlQuery == null ? 0 : sqlQuery.longValue();
 	}
 
+	// 装修单换房/换客户时同步该订单销售单的关联快照(hid/cId列), 保证sales与decoration口径一致(配送完结列表楼盘地址等)
+	@Override
+	public int updateSalesForHouse(String orderId, HousePO house) {
+		return session().createQuery("update SalesPO as s set s.house = :house where s.orderId = :orderId").setEntity("house", house).setString("orderId", orderId).executeUpdate();
+	}
+
+	@Override
+	public int updateSalesForCustomer(String orderId, CustomerPO customer) {
+		return session().createQuery("update SalesPO as s set s.customer = :customer where s.orderId = :orderId").setEntity("customer", customer).setString("orderId", orderId).executeUpdate();
+	}
+
 	private void queryFilterExcute(PagingQuery<SalesPO> query, List<Filter> filters) throws FLException {
 		queryFilterExcute(query, filters, "");
 	}
@@ -299,17 +310,6 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 				query.add(query.getCriterion(field, Integer.valueOf(data), op));
 			}
 		}
-	}
-
-	// 装修单换房/换客户时同步该订单销售单的关联快照(hid/cId列), 保证sales与decoration口径一致(配送完结列表楼盘地址等)
-	@Override
-	public int updateSalesHouseForOrderId(String orderId, HousePO house) {
-		return session().createQuery("update SalesPO as s set s.house = :house where s.orderId = :orderId").setEntity("house", house).setString("orderId", orderId).executeUpdate();
-	}
-
-	@Override
-	public int updateSalesCustomerForOrderId(String orderId, CustomerPO customer) {
-		return session().createQuery("update SalesPO as s set s.customer = :customer where s.orderId = :orderId").setEntity("customer", customer).setString("orderId", orderId).executeUpdate();
 	}
 
 }

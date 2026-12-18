@@ -38,10 +38,9 @@ public interface SalesDao extends Dao<SalesPO> {
 
 	public long amountSales(String orderId, short type);
 
+	public int updateSalesForHouse(String orderId, com.fanglin.communion.po.HousePO house);
 
-	public int updateSalesHouseForOrderId(String orderId, com.fanglin.communion.po.HousePO house);
-
-	public int updateSalesCustomerForOrderId(String orderId, com.fanglin.communion.po.CustomerPO customer);
+	public int updateSalesForCustomer(String orderId, com.fanglin.communion.po.CustomerPO customer);
 
 }
 
