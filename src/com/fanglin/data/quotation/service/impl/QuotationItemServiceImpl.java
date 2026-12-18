@@ -126,31 +126,16 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		List<QuotationItemVO> quotationItemVOs = new ArrayList<QuotationItemVO>();
 
 		for (QuotationItemPO quotationItemPO : quotationItemPOs) {
-			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
-		}
 
-		// 关联规格(上级)名称回填: qfid>0的报价项按qfid批量查报价格式, 防循环单查
-		List<Long> qfids = new ArrayList<Long>();
+			QuotationItemVO quotationItemVO = quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null)));
 
-		for (QuotationItemVO item : quotationItemVOs) {
-			if (item.getQfid() != null && item.getQfid() > 0) {
-				qfids.add(item.getQfid().longValue());
-			}
-		}
-
-		if (!qfids.isEmpty()) {
-
-			Map<Long, String> formatNames = new HashMap<Long, String>();
-
-			for (QuotationFormatPO formatPO : quotationFormatDao.queryQuotationFormatByQfids(qfids)) {
-				formatNames.put(formatPO.getQfid(), formatPO.getName() + "-" + formatPO.getFormat());
+			// 关联规格(上级)名称: DAO层fetch join随行带出(qfid=0或规格已删时无关联, 与原批量查口径一致置空)
+			QuotationFormatPO quotationFormatPO = quotationItemPO.getQuotationFormat();
+			if (quotationFormatPO != null) {
+				quotationItemVO.setFormatName(quotationFormatPO.getName() + "-" + quotationFormatPO.getFormat());
 			}
 
-			for (QuotationItemVO item : quotationItemVOs) {
-				if (item.getQfid() != null && item.getQfid() > 0) {
-					item.setFormatName(formatNames.get(item.getQfid().longValue()));
-				}
-			}
+			quotationItemVOs.add(quotationItemVO);
 		}
 
 		paging.setData(quotationItemVOs);

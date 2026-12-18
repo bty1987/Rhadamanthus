@@ -88,6 +88,8 @@ public class QuotationItemPO implements Serializable {
 
 	private QuotationCtemPO quotationCtem;
 
+	private QuotationFormatPO quotationFormat;
+
 	private int qfid; // 关联规格(quotationformat.qfid),0=未关联;建行即定,换绑走SQL
 
 	private int addPrice; // 增补价
@@ -249,6 +251,17 @@ public class QuotationItemPO implements Serializable {
 
 	public void setQuotationCtem(QuotationCtemPO quotationCtem) {
 		this.quotationCtem = quotationCtem;
+	}
+
+	// qfid同列只读关联(同GoodsPO.company形态): 写路径归qfid基本列, 读侧供JOIN fetch带出关联规格
+	@javax.persistence.ManyToOne(fetch = FetchType.LAZY)
+	@javax.persistence.JoinColumn(name = "qfid", referencedColumnName = "qfid", insertable = false, updatable = false)
+	public QuotationFormatPO getQuotationFormat() {
+		return quotationFormat;
+	}
+
+	public void setQuotationFormat(QuotationFormatPO quotationFormat) {
+		this.quotationFormat = quotationFormat;
 	}
 
 	@Column(name = "qfid")
