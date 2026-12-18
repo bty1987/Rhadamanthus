@@ -49,7 +49,12 @@ public class DecorationUserServiceImpl implements DecorationUserService {
 		List<DecorationVO> decorationVOs = new ArrayList<DecorationVO>();
 
 		for (DecorationPO decorationPO : decorationPOs) {
-			decorationVOs.add(decorationPO.ptvcascade(new DecorationVO(new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO())));
+
+			DecorationVO decorationVO = decorationPO.ptvcascade(new DecorationVO(new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO()));
+
+			decorationVO.getHouse().setHouseNumber(null); // 本接口不返回楼号(楼号列随接口数据消失, 前端列定义保留)
+
+			decorationVOs.add(decorationVO);
 		}
 
 		paging.setData(decorationVOs);
