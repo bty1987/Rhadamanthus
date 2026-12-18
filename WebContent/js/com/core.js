@@ -259,6 +259,15 @@ var com = {
                     return false;
                 }
 
+                // 无 errorCode 字段的响应(如空对象{}: 拦截器短路/异常出口/传参格式错误时后端返回的非常规结构):
+                // 无业务语义, 与 res==null 同策略静默返回, 不走 else 失败提示(避免页面弹"请求失败")
+                if (res.errorCode === undefined) {
+                    if (loader) {
+                        layer.close(loader);
+                    }
+                    return false;
+                }
+
                 if (res.errorCode == 0) {
 
                     if ((api.type == 'query' && api.tranargs) || (api.type == "update" && api.tranargs && api.tranargs.query)) {
