@@ -43,7 +43,7 @@ public class NormtimeServiceImpl implements NormtimeService {
 
 		for (NormtimePO normtimePO : normtimePOs) {
 
-			NormtimeVO normtimeVO = new NormtimeVO(new ConstructionNodeVO(), new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO()));
+			NormtimeVO normtimeVO = new NormtimeVO(new ConstructionNodeVO(), new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(), null));
 
 			BeanUtil.copyProperties(normtimePO, normtimeVO, Arrays.asList("constructionNode", "quotationItem"));
 			BeanUtil.copyProperties(normtimePO.getConstructionNode(), normtimeVO.getConstructionNode(), Arrays.asList("startSurvey", "endSurvey"));
@@ -64,7 +64,7 @@ public class NormtimeServiceImpl implements NormtimeService {
 
 		for (NormtimePO normtimePO : normtimePOs) {
 
-			NormtimeVO normtimeVO = new NormtimeVO(new ConstructionNodeVO(), new QuotationItemVO(null, null, null, null, null, new WorkTypeVO(), new MeasurementUnitVO(), null));
+			NormtimeVO normtimeVO = new NormtimeVO(new ConstructionNodeVO(), new QuotationItemVO(null, null, null, null, null, new WorkTypeVO(), new MeasurementUnitVO(), null, null));
 
 			BeanUtil.copyProperties(normtimePO, normtimeVO, Arrays.asList("constructionNode", "quotationItem"));
 			BeanUtil.copyProperties(normtimePO.getConstructionNode(), normtimeVO.getConstructionNode(), Arrays.asList("startSurvey", "endSurvey"));

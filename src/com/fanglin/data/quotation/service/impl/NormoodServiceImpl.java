@@ -48,7 +48,7 @@ public class NormoodServiceImpl implements NormoodService {
 
 		for (NormoodPO normoodPO : normoodPOs) {
 
-			NormoodVO normoodVO = new NormoodVO(new NoodsVO(), new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO()));
+			NormoodVO normoodVO = new NormoodVO(new NoodsVO(), new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(), null));
 
 			BeanUtil.copyProperties(normoodPO, normoodVO, Arrays.asList("noods", "quotationItem"));
 			BeanUtil.copyPropertie(normoodPO.getNoods(), normoodVO.getNoods());
@@ -69,7 +69,7 @@ public class NormoodServiceImpl implements NormoodService {
 
 		for (NormoodPO normoodPO : normoodPOs) {
 
-			NormoodVO normoodVO = new NormoodVO(new NoodsVO(), new QuotationItemVO(null, null, null, null, null, new WorkTypeVO(), new MeasurementUnitVO(), null));
+			NormoodVO normoodVO = new NormoodVO(new NoodsVO(), new QuotationItemVO(null, null, null, null, null, new WorkTypeVO(), new MeasurementUnitVO(), null, null));
 
 			BeanUtil.copyProperties(normoodPO, normoodVO, Arrays.asList("noods", "quotationItem"));
 			BeanUtil.copyPropertie(normoodPO.getNoods(), normoodVO.getNoods());

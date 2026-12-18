@@ -392,7 +392,7 @@ public class QuotationItemPO implements Serializable {
 
 	public QuotationItemVO ptv(QuotationItemVO quotationItemVO) {
 
-		BeanUtil.copyProperties(this, quotationItemVO, Arrays.asList("version", "category", "classification", "bigCategory", "smallCategory", "unit", "workType", "quotationCtem"));
+		BeanUtil.copyProperties(this, quotationItemVO, Arrays.asList("version", "category", "classification", "bigCategory", "smallCategory", "unit", "workType", "quotationCtem", "format"));
 
 		if (quotationItemVO.getVersion() != null) BeanUtil.copyPropertie(getQuotationVersion(), quotationItemVO.getVersion());
 		if (quotationItemVO.getCategory() != null) BeanUtil.copyPropertie(getQuotationType(), quotationItemVO.getCategory());
@@ -405,9 +405,8 @@ public class QuotationItemPO implements Serializable {
 
 		if (quotationItemVO.getQuotationCtem() != null) BeanUtil.copyPropertie(getQuotationCtem(), quotationItemVO.getQuotationCtem());
 
-		// 关联规格(上级)名称: 分页链DAO fetch join随行带出零额外查询; 未预取链路session内LAZY补载, qfid=0或规格已删置空
-		QuotationFormatPO quotationFormatPO = getQuotationFormat();
-		quotationItemVO.setFormatName(quotationFormatPO != null ? quotationFormatPO.getName() + "-" + quotationFormatPO.getFormat() : null);
+		// 关联规格(上级): qfid可空(0=未关联/规格已删PO侧为null), 与其余关联不同须双侧判null; 分页链DAO fetch join随行带出零额外查询, 未预取链路session内LAZY补载
+		if (quotationItemVO.getFormat() != null && getQuotationFormat() != null) getQuotationFormat().ptv(quotationItemVO.getFormat());
 
 		return quotationItemVO;
 	}

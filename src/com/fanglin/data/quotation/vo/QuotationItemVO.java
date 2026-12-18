@@ -52,7 +52,7 @@ public class QuotationItemVO implements Serializable {
 
 	private Integer qfid;
 
-	private String formatName;
+	private QuotationFormatVO format;
 
 	private Integer addPrice;
 
@@ -91,7 +91,7 @@ public class QuotationItemVO implements Serializable {
 		this.version = version;
 	}
 
-	public QuotationItemVO(QuotationVersionVO version, QuotationTypeVO category, QuotationClassificationVO classification, QuotationBigCategoryVO bigCategory, QuotationSmallCategoryVO smallCategory, WorkTypeVO workType, MeasurementUnitVO unit, QuotationCtemVO quotationCtem) {
+	public QuotationItemVO(QuotationVersionVO version, QuotationTypeVO category, QuotationClassificationVO classification, QuotationBigCategoryVO bigCategory, QuotationSmallCategoryVO smallCategory, WorkTypeVO workType, MeasurementUnitVO unit, QuotationCtemVO quotationCtem, QuotationFormatVO format) {
 		super();
 		this.version = version;
 		this.category = category;
@@ -101,6 +101,7 @@ public class QuotationItemVO implements Serializable {
 		this.workType = workType;
 		this.unit = unit;
 		this.quotationCtem = quotationCtem;
+		this.format = format;
 	}
 
 	public Long getQiid() {
@@ -215,12 +216,12 @@ public class QuotationItemVO implements Serializable {
 		this.qfid = qfid;
 	}
 
-	public String getFormatName() {
-		return formatName;
+	public QuotationFormatVO getFormat() {
+		return format;
 	}
 
-	public void setFormatName(String formatName) {
-		this.formatName = formatName;
+	public void setFormat(QuotationFormatVO format) {
+		this.format = format;
 	}
 
 	public Integer getAddPrice() {

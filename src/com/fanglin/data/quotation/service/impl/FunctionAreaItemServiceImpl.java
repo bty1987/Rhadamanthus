@@ -23,6 +23,7 @@ import com.fanglin.data.quotation.service.FunctionAreaItemService;
 import com.fanglin.data.quotation.vo.FunctionAreaItemVO;
 import com.fanglin.data.quotation.vo.FunctionAreaVO;
 import com.fanglin.data.quotation.vo.QuotationCtemVO;
+import com.fanglin.data.quotation.vo.QuotationFormatVO;
 import com.fanglin.data.quotation.vo.QuotationItemVO;
 import com.fanglin.data.quotation.vo.QuotationVersionVO;
 import com.fanglin.utils.BeanUtil;
@@ -65,7 +66,7 @@ public class FunctionAreaItemServiceImpl implements FunctionAreaItemService {
 			functionAreaItemVO.setFunctionArea(functionAreaVO);
 			functionAreaItemVO.setSort(functionAreaItemPO.getSort());
 
-			functionAreaItemVO.setQuotationItem(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
+			functionAreaItemVO.setQuotationItem(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), new QuotationFormatVO())));
 
 			functionAreaItemVOs.add(functionAreaItemVO);
 		}

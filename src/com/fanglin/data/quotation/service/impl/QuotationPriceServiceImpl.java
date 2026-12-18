@@ -47,7 +47,7 @@ public class QuotationPriceServiceImpl implements QuotationPriceService {
 
 		for (QuotationPricePO quotationPricePO : quotationPricePOs) {
 
-			quotationPriceVO = new QuotationPriceVO(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO()));
+			quotationPriceVO = new QuotationPriceVO(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(), null));
 
 			BeanUtil.copyPropertie(quotationPricePO, quotationPriceVO, Arrays.asList("quotationItem"));
 

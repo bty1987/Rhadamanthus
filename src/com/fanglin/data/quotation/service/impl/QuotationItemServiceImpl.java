@@ -64,6 +64,7 @@ import com.fanglin.data.material.dao.NoodsDao;
 import com.fanglin.data.quotation.dao.QuotationVersionDao;
 import com.fanglin.data.quotation.service.QuotationItemService;
 import com.fanglin.data.quotation.vo.QuotationCtemVO;
+import com.fanglin.data.quotation.vo.QuotationFormatVO;
 import com.fanglin.data.quotation.vo.QuotationItemVO;
 import com.fanglin.data.quotation.vo.QuotationPriceVO;
 import com.fanglin.data.quotation.vo.QuotationVersionVO;
@@ -127,7 +128,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 
 		// formatName由ptv统一组装(quotationFormat fetch join随行带出)
 		for (QuotationItemPO quotationItemPO : quotationItemPOs) {
-			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
+			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), new QuotationFormatVO())));
 		}
 
 		paging.setData(quotationItemVOs);
@@ -146,7 +147,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		List<QuotationItemPO> quotationItemPOs = quotationItemDao.pageQuotationItem(paging, filters);
 
 		for (QuotationItemPO quotationItemPO : quotationItemPOs) {
-			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
+			quotationItemVOs.add(quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), new QuotationFormatVO())));
 		}
 
 		paging.setData(quotationItemVOs);
@@ -164,7 +165,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		List<QuotationPricePO> quotationPricePOs = quotationPriceDao.pageQuotationPrice(paging, filters, quotationItemVO.getVersion().getNo(), quotationPriceVO.getUpdateTime(), quotationItemVO.getType());
 
 		for (QuotationPricePO quotationPricePO : quotationPricePOs) {
-			quotationItemVOs.add(quotationPricePO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null))));
+			quotationItemVOs.add(quotationPricePO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), null)));
 		}
 
 		paging.setData(quotationItemVOs);
@@ -176,7 +177,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		QuotationItemPO quotationItemPO = quotationItemDao.queryQuotationItemByIdAVersionId(quotationItemVO.getNo(), quotationItemVO.getVersion().getNo());
 
 		if (quotationItemPO != null) {
-			quotationItemVO = quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null)));
+			quotationItemVO = quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), new QuotationFormatVO()));
 		}
 
 		return quotationItemVO;
@@ -188,7 +189,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		QuotationItemPO quotationItemPO = quotationItemDao.get(quotationItemVO.getQiid());
 
 		if (quotationItemPO != null) {
-			quotationItemVO = quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null)));
+			quotationItemVO = quotationItemPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), new QuotationFormatVO()));
 		}
 
 		return quotationItemVO;
@@ -207,14 +208,8 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 
 		for (QuotationItemPO formatPO : quotationItemDao.queryQuotationItemForFormatByQiid(quotationItemVO.getQiid())) {
 
-			QuotationItemVO formatVO = formatPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null)));
-
-			// 候选列表formatName只装name(ptv默认装name-format组合值, 此处覆盖); 规格已删时关联为null与原口径一致
-			if (formatPO.getQuotationFormat() != null) {
-				formatVO.setFormatName(formatPO.getQuotationFormat().getName());
-			}
-
-			formatVOs.add(formatVO);
+			// 候选规格名前端取format.name(ptv经quotationFormat关联copy, 规格已删时format为空VO)
+			formatVOs.add(formatPO.ptv(new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(null, null, null, null, null, null), new QuotationFormatVO())));
 		}
 
 		return formatVOs;

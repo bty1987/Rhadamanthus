@@ -43,7 +43,7 @@ public class NormriceServiceImpl implements NormriceService {
 
 		for (NormricePO normricePO : normricePOs) {
 
-			NormriceVO normriceVO = new NormriceVO(new ConstructionNodeVO(), new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO()));
+			NormriceVO normriceVO = new NormriceVO(new ConstructionNodeVO(), new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(), null));
 
 			BeanUtil.copyProperties(normricePO, normriceVO, Arrays.asList("constructionNode", "quotationItem"));
 			BeanUtil.copyProperties(normricePO.getConstructionNode(), normriceVO.getConstructionNode(), Arrays.asList("startSurvey", "endSurvey"));
@@ -64,7 +64,7 @@ public class NormriceServiceImpl implements NormriceService {
 
 		for (NormricePO normricePO : normricePOs) {
 
-			NormriceVO normriceVO = new NormriceVO(new ConstructionNodeVO(), new QuotationItemVO(null, null, null, null, null, new WorkTypeVO(), new MeasurementUnitVO(), null));
+			NormriceVO normriceVO = new NormriceVO(new ConstructionNodeVO(), new QuotationItemVO(null, null, null, null, null, new WorkTypeVO(), new MeasurementUnitVO(), null, null));
 
 			BeanUtil.copyProperties(normricePO, normriceVO, Arrays.asList("constructionNode", "quotationItem"));
 			BeanUtil.copyProperties(normricePO.getConstructionNode(), normriceVO.getConstructionNode(), Arrays.asList("startSurvey", "endSurvey"));

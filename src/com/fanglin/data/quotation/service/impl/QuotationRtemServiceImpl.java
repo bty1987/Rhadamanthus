@@ -51,8 +51,8 @@ public class QuotationRtemServiceImpl implements QuotationRtemService {
 
 		for (QuotationRtemPO quotationRtemPO : quotationRtemPOs) {
 
-			QuotationItemVO sourceVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO());
-			QuotationItemVO targetVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO());
+			QuotationItemVO sourceVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(), null);
+			QuotationItemVO targetVO = new QuotationItemVO(new QuotationVersionVO(), new QuotationTypeVO(), new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), new WorkTypeVO(), new MeasurementUnitVO(), new QuotationCtemVO(), null);
 
 			quotationRtemVOs.add(quotationRtemPO.ptv(new QuotationRtemVO(sourceVO, targetVO)));
 		}

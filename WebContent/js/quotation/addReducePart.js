@@ -1032,7 +1032,7 @@
 
                 var _label = function(v) {
 
-                    return v.name + (v.formatName ? " | " + v.formatName : "") + " | " + (v.unit ? v.unit.name : "-") + " | 单价" + v.unitPrice;
+                    return v.name + (v.format && v.format.name ? " | " + v.format.name : "") + " | " + (v.unit ? v.unit.name : "-") + " | 单价" + v.unitPrice;
                 };
 
                 com.focusPage('#arFormatCurrent').text(_label(_current));
