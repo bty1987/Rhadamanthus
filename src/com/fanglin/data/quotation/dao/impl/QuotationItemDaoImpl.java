@@ -38,6 +38,16 @@ public class QuotationItemDaoImpl extends DaoImpl<QuotationItemPO> implements Qu
 
 		queryFilterExcute(query, filters);
 
+		// 关联JOIN预取(N+1治理): ptv转换访问8个LAZY多对一关联, 一次JOIN带出(消每行每关联的逐次查询)
+		query.setFetchMode("quotationType");
+		query.setFetchMode("quotationClassification");
+		query.setFetchMode("quotationBigCategory");
+		query.setFetchMode("quotationSmallCategory");
+		query.setFetchMode("measurementUnit");
+		query.setFetchMode("workType");
+		query.setFetchMode("quotationVersion");
+		query.setFetchMode("quotationCtem");
+
 		query.asc("no");
 
 		return query.list();
