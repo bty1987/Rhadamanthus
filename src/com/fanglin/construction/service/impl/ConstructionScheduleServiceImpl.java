@@ -590,10 +590,6 @@ public class ConstructionScheduleServiceImpl implements ConstructionScheduleServ
 			throw new FLException(120024, "工程环节不存在");
 		}
 
-		if (constructionSchedulePO.getPlanStatus() != 0) {
-			throw new FLException(120039, "预估工费已确认,不可重复操作");
-		}
-
 		// 操作窗口 = 工程单验收后(验收必落finishTime) ~ 结算前(结算标记已结算即冻结)
 		ConstructionPO constructionPO = constructionDao.queryConstructionByCid(constructionSchedulePO.getCid());
 
@@ -609,9 +605,29 @@ public class ConstructionScheduleServiceImpl implements ConstructionScheduleServ
 			throw new FLException(120057, "工程单已结算,不可操作");
 		}
 
-		constructionSchedulePO.setPlanSalary(constructionScheduleVO.getPlanSalary());
+		// 窗口内金额/状态可反复编辑; 未传状态按预估处理(兼容旧客户端)
+		short planStatus = constructionScheduleVO.getPlanStatus() == null ? ConstructionSchedulePO.PLAN_STATUS_PLAN_INT : constructionScheduleVO.getPlanStatus();
+		int planSalary = constructionScheduleVO.getPlanSalary() == null ? 0 : constructionScheduleVO.getPlanSalary();
+
+		if (planStatus != ConstructionSchedulePO.PLAN_STATUS_PLAN_INT && planStatus != ConstructionSchedulePO.PLAN_STATUS_INIT_INT) {
+			throw new FLException(120059, "预估工费状态无效");
+		}
+
+		if (planStatus == ConstructionSchedulePO.PLAN_STATUS_PLAN_INT) {
+
+			if (planSalary <= 0) {
+				throw new FLException(120058, "预估工费金额须大于0");
+			}
+
+			// 反结算场景下可能已开出预估工费, 新额度不得低于已开额度
+			if (planSalary < constructionScheduleDao.amountPlanSalaryUsed(constructionSchedulePO.getCsid())) {
+				throw new FLException(120060, "预估工费不可低于已开预估工费");
+			}
+		}
+
+		constructionSchedulePO.setPlanSalary(planSalary);
 		constructionSchedulePO.setPlanTime(new Timestamp(System.currentTimeMillis()));
-		constructionSchedulePO.setPlanStatus(ConstructionSchedulePO.PLAN_STATUS_PLAN_INT);
+		constructionSchedulePO.setPlanStatus(planStatus);
 
 		constructionScheduleDao.update(constructionSchedulePO);
 	}

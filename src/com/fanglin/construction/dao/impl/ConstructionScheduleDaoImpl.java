@@ -80,6 +80,16 @@ public class ConstructionScheduleDaoImpl extends DaoImpl<ConstructionSchedulePO>
 		return count.intValue();
 	}
 
+	@Override
+	public long amountPlanSalaryUsed(long csid) {
+
+		// 节点已开预估工费(isPlan=1), 口径同 salary WorkerSalaryDaoImpl.amountWorkerSalaryForPlan: twotype 1工费/2增项/11预支, status 0待审/1通过, 加减按 type 区分
+		String sql = "select sum(if(type = 0, money, -money)) from salary.workersalary where csid = :csid and isPlan = 1 and twotype in (1, 2, 11) and status in (0, 1)";
+		Number amount = (Number) session().createSQLQuery(sql).setLong("csid", csid).uniqueResult();
+
+		return amount == null ? 0 : amount.longValue();
+	}
+
 	private void queryFilterExcute(PagingQuery<?> query, List<Filter> filters) throws FLException {
 
 		if (filters == null) return;

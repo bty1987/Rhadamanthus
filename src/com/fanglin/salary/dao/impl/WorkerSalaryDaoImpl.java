@@ -92,7 +92,7 @@ public class WorkerSalaryDaoImpl extends DaoImpl<WorkerSalaryPO> implements Work
 	@Override
 	public int amountWorkerSalaryForPlan(long csid, List<Short> twotypes) {
 
-		String sql = "select sum(money) from salary.workersalary where csid = :csid and isPlan = :isPlan and twotype in :twotypes and status in (0, 1)";
+		String sql = "select sum(if(type = 0, money, -money)) from salary.workersalary where csid = :csid and isPlan = :isPlan and twotype in :twotypes and status in (0, 1)";
 		BigDecimal count = (BigDecimal) session().createSQLQuery(sql).setLong("csid", csid).setParameterList("twotypes", twotypes).setShort("isPlan", WorkerSalaryPO.ISPLAN_PLAN_INT).uniqueResult();
 
 		return count == null ? 0 : count.intValue();

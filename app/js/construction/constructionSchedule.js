@@ -111,17 +111,19 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
                 });
             } });
     });
-    reg('planSalary', '确认预估', function () { return btnVisible('planSalary'); }, function (v) {
-        if (v.planStatus != 0) { app.showAlert(app.warning, '预估工费已确认,不可重复操作'); return; }
+    reg('planSalary', '编辑预估', function () { return btnVisible('planSalary'); }, function (v) {
+        // 验收后~结算前可反复编辑金额与状态, 窗口由后端 120056/120057 把关
         state.schedule = v;
         $('#planSalary').val(v.planSalary);
-        layer.open({ type: 1, title: '确认预估工费', content: $('#planSalaryBox'), area: ['400px', 'auto'],
+        $('#planStatus').val(v.planStatus == 0 && !v.planTime ? 1 : v.planStatus);
+        layer.open({ type: 1, title: '编辑预估工费', content: $('#planSalaryBox'), area: ['400px', 'auto'],
             btn: ['保存', '取消'], yes: function (idx) {
                 app.post(api.construction.planConstructionSchedule, {
                     'constructionSchedule.csid': state.schedule.csid,
-                    'constructionSchedule.planSalary': $('#planSalary').val()
+                    'constructionSchedule.planSalary': $('#planSalary').val(),
+                    'constructionSchedule.planStatus': $('#planStatus').val()
                 }, function () {
-                    app.showAlert(app.success, '预估工费确认成功');
+                    app.showAlert(app.success, '预估工费保存成功');
                     layer.close(idx); query(state.page);
                 });
             } });

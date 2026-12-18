@@ -31,6 +31,7 @@ jQuery(function($) {
             period: com.focusPage("#period", "#updatePeriodModal"),
 
             planSalary: com.focusPage("#planSalary", "#planSalaryModal"),
+            planStatus: com.focusPage("#planStatus", "#planSalaryModal"),
         },
 
         decorationStatus: {},
@@ -378,18 +379,15 @@ jQuery(function($) {
             return btnVisible("updatePeriod");
         }
     }, {
-        name: "确认预估",
+        name: "编辑预估",
         clazz: "btn-danger",
         handle: function(v) {
 
-            if (v.planStatus != 0) { // 0 = 未确认（planStatus 枚举值）
-                com.showAlert(com.warning, "预估工费已确认,不可重复操作");
-                return false;
-            }
-
+            // 验收后~结算前可反复编辑金额与状态, 窗口由后端 120056/120057 把关
             constructionSchedule.schedule = v;
 
             constructionSchedule.items.planSalary.val(v.planSalary);
+            constructionSchedule.items.planStatus.val(v.planStatus == 0 && !v.planTime ? 1 : v.planStatus);
 
             constructionSchedule.modals.planSalaryModal.modal("show");
 
@@ -527,12 +525,13 @@ jQuery(function($) {
 
         var options = {
             "constructionSchedule.csid": constructionSchedule.schedule.csid,
-            "constructionSchedule.planSalary": constructionSchedule.items.planSalary.val()
+            "constructionSchedule.planSalary": constructionSchedule.items.planSalary.val(),
+            "constructionSchedule.planStatus": constructionSchedule.items.planStatus.val()
         };
 
         com.post(api.construction.planConstructionSchedule, options, function(res) {
 
-            com.showAlert(com.info, "预估工费确认成功");
+            com.showAlert(com.info, "预估工费保存成功");
 
             constructionSchedule.modals.planSalaryModal.modal("hide");
 

@@ -29,4 +29,6 @@ public interface ConstructionScheduleDao extends Dao<ConstructionSchedulePO> {
 
 	public int countConstructionSchedule(long cid, short status, short process);
 
+	public long amountPlanSalaryUsed(long csid);
+
 }

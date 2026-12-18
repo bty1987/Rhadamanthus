@@ -190,10 +190,6 @@ public class WorkerSalaryServiceImpl implements WorkerSalaryService {
 
 			ConstructionSchedulePO constructionSchedulePO = constructionScheduleDao.get(workerSalaryVO.getCsid());
 
-			if (constructionSchedulePO.getPlanStatus() == 2) {
-				throw new FLException(280015, "预估工费已锁定,不可创建工费");
-			}
-
 			// 完工或工费(未完工已开放工费)状态均可创建工费
 			if (constructionSchedulePO.getStatus() != ConstructionSchedulePO.STATUS_FINISH_INT && constructionSchedulePO.getStatus() != ConstructionSchedulePO.STATUS_SALARY_INT) {
 				throw new FLException(280003, "施工环节未完工");
@@ -207,9 +203,14 @@ public class WorkerSalaryServiceImpl implements WorkerSalaryService {
 				throw new FLException(120020, "工程信息不存在");
 			}
 
-			if (constructionPO.getBalanceStatus() == ConstructionPO.BALANCE_STATUS_BALANCE_INT && constructionSchedulePO.getPlanStatus() != ConstructionSchedulePO.PLAN_STATUS_PLAN_INT) {
+			boolean balanced = constructionPO.getBalanceStatus() == ConstructionPO.BALANCE_STATUS_BALANCE_INT;
+
+			// 结算后仅预估节点可开(预估工费); 结算前一律按标准工费开, 不占预估额度
+			if (balanced && constructionSchedulePO.getPlanStatus() != ConstructionSchedulePO.PLAN_STATUS_PLAN_INT) {
 				throw new FLException(280017, "工程单已结算,普通工费不可操作");
 			}
+
+			boolean isPlan = balanced && constructionSchedulePO.getPlanStatus() == ConstructionSchedulePO.PLAN_STATUS_PLAN_INT;
 
 			long salaryTotal = Arith.add(constructionPO.getSalaryTotal(), workerSalaryVO.getMoney());
 
@@ -249,15 +250,16 @@ public class WorkerSalaryServiceImpl implements WorkerSalaryService {
 			workerSalaryPO.setCsid(workerSalaryVO.getCsid());
 			workerSalaryPO.setCnid(constructionSchedulePO.getNode().getCnid());
 
-			workerSalaryPO.setIsPlan(constructionSchedulePO.getPlanStatus() == ConstructionSchedulePO.PLAN_STATUS_PLAN_INT ? WorkerSalaryPO.ISPLAN_PLAN_INT : WorkerSalaryPO.ISPLAN_STANDARD_INT);
+			workerSalaryPO.setIsPlan(isPlan ? WorkerSalaryPO.ISPLAN_PLAN_INT : WorkerSalaryPO.ISPLAN_STANDARD_INT);
 
-			if (twotypes.contains(workerSalaryVO.getTwotype()) && workerSalaryPO.getCsid() != 0 && constructionSchedulePO.getPlanStatus() == ConstructionSchedulePO.PLAN_STATUS_PLAN_INT) {
+			// 预估工费额度闸: 预估金额即硬上限(0 即不可开), 同时仍受上方 280007/280014 管控
+			if (isPlan && twotypes.contains(workerSalaryVO.getTwotype())) {
 
 				long planSalary = constructionSchedulePO.getPlanSalary();
 				long planUsed = workerSalaryDao.amountWorkerSalaryForPlan(workerSalaryPO.getCsid(), twotypes);
-				long planAdd = Math.abs(workerSalaryVO.getMoney());
+				long planAdd = workerSalaryVO.getMoney();
 
-				if (planSalary > 0 && Arith.add(planUsed, planAdd) > planSalary) {
+				if (Arith.add(planUsed, planAdd) > planSalary) {
 					throw new FLException(280009, "计划工费已超出预估工费限额");
 				}
 			}
