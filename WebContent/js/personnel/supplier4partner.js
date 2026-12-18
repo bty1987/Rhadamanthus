@@ -3,16 +3,18 @@ $(function() {
     var supplier4partner = {
 
         modals: {
-            addSupplierPartnerModal: com.focusPage("#addSupplierPartnerModal")
+            addSupplierPartnerModal: com.focusPage("#addSupplierPartnerModal"),
+            addSupplierPartner4UserModal: com.focusPage("#addSupplierPartner4UserModal")
         },
 
         items: {
             instorer: com.focusPage("#instorer", "#addSupplierPartnerModal"),
-            user: com.focusPage("#user", "#addSupplierPartnerModal")
+            user: com.focusPage("#user", "#addSupplierPartner4UserModal")
         },
 
         btns: {
-            saveUserPartnerBtn: com.focusPage("#saveSupplierPartnerBtn", "#addSupplierPartnerModal")
+            saveSupplierPartnerBtn: com.focusPage("#saveSupplierPartnerBtn", "#addSupplierPartnerModal"),
+            saveSupplierPartner4UserBtn: com.focusPage("#saveSupplierPartner4UserBtn", "#addSupplierPartner4UserModal")
         },
     };
 
@@ -20,6 +22,11 @@ $(function() {
 
         com.cleanItems(supplier4partner.items);
         com.cleanTypeahead('instorer');
+    });
+
+    supplier4partner.modals.addSupplierPartner4UserModal.on("show.bs.modal", function(a) {
+
+        com.cleanItems(supplier4partner.items);
         com.cleanTypeahead('user');
     });
 
@@ -27,7 +34,7 @@ $(function() {
         "user.status": 0
     }, "instorers", "userId", "userName", null);
 
-    // 全量人员联想(不限驻店): 驻店表没有的人员从这里选, 二选一提交
+    // 全量人员联想(不限驻店): 驻店表没有的人员从这里选
     com.initTypeahead(supplier4partner.items.user, api.personel.queryUserByPinyin, "pinyinName", {
         "user.status": 0
     }, "autoFillKeyValue", "key", "value", null);
@@ -40,8 +47,13 @@ $(function() {
     }, null, null, "userPartners", true);
 
     searcher.button([{
-        id: "createSupplierPartner",
-        name: "添加",
+        id: "createSupplierPartner4Instorer",
+        name: "添加驻店人员",
+        clazz: "btn-yellow",
+        icon: "icon-plus"
+    }, {
+        id: "createSupplierPartner4User",
+        name: "绑定人员",
         clazz: "btn-yellow",
         icon: "icon-plus"
     }]);
@@ -85,24 +97,20 @@ $(function() {
 
     searcher.line("partner.currentName", props, btns).render();
 
-    com.focusPage("#createSupplierPartner").click(function() {
+    // 添加关联用户(驻店)
+    com.focusPage("#createSupplierPartner4Instorer").click(function() {
 
         supplier4partner.modals.addSupplierPartnerModal.modal("show");
     });
 
-    supplier4partner.btns.saveUserPartnerBtn.click(function() {
+    // 绑定人员(全量)
+    com.focusPage("#createSupplierPartner4User").click(function() {
 
-        if (com.validate('addSupplierPartnerModal')) {
-            return false;
-        }
+        supplier4partner.modals.addSupplierPartner4UserModal.modal("show");
+    });
 
-        // 二选一: 驻店联想优先, 全量人员联想兜底(两框取值相同=userId)
-        var _userId = com.typeahead(supplier4partner.items.instorer) || com.typeahead(supplier4partner.items.user);
-
-        if (!_userId) {
-            com.showAlert(com.warning, "输入名称不匹配");
-            return;
-        }
+    // 提交共用: 取 typeahead 选中的 userId 落 userPartner(type=5 厂商关联用户), 刷新列表关弹窗
+    function addPartner(_userId, $modal) {
 
         var options = {
             "userPartner.uid": params.personel.uid,
@@ -113,7 +121,31 @@ $(function() {
         com.post(api.personel.addUserPartner, options, function(res) {
 
             searcher.doSearch();
-            supplier4partner.modals.addSupplierPartnerModal.modal("hide");
+            $modal.modal("hide");
         });
+    }
+
+    supplier4partner.btns.saveSupplierPartnerBtn.click(function() {
+
+        var _userId = com.typeahead(supplier4partner.items.instorer);
+
+        if (!_userId) {
+            com.showAlert(com.warning, "输入名称不匹配");
+            return;
+        }
+
+        addPartner(_userId, supplier4partner.modals.addSupplierPartnerModal);
+    });
+
+    supplier4partner.btns.saveSupplierPartner4UserBtn.click(function() {
+
+        var _userId = com.typeahead(supplier4partner.items.user);
+
+        if (!_userId) {
+            com.showAlert(com.warning, "输入名称不匹配");
+            return;
+        }
+
+        addPartner(_userId, supplier4partner.modals.addSupplierPartner4UserModal);
     });
 });
