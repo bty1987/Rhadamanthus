@@ -12,6 +12,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.sales.dao.SalesDeliveryItemDao;
 import com.fanglin.sales.po.SalesDeliveryItemPO;
+import com.fanglin.sales.po.SalesDeliveryItemSO;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
 
@@ -23,9 +24,9 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 	}
 
 	@Override
-	public List<SalesDeliveryItemPO> pageSalesDeliveryItem(Paging paging, List<Filter> filters, int company) throws FLException {
+	public List<SalesDeliveryItemSO> pageSalesDeliveryItem(Paging paging, List<Filter> filters, int company) throws FLException {
 
-		PagingQuery<SalesDeliveryItemPO> query = pagingQuery(paging, SalesDeliveryItemPO.class);
+		PagingQuery<SalesDeliveryItemSO> query = pagingQuery(paging, SalesDeliveryItemSO.class);
 
 		queryFilterExcute(query, filters);
 
@@ -35,28 +36,14 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 	}
 
 	@Override
-	public List<SalesDeliveryItemPO> pageSalesDeliveryItem(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
+	public List<SalesDeliveryItemSO> pageSalesDeliveryItem(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		// 供应商可见 sid 闭包(2026-12-09 慢日志实锤: 原跨表 OR 三路 JOIN 使 count/取数每次全表扫
-		// salesdeliveryitem ≈690万行, 5~8秒/次, 单日 2600+ 次进慢日志; MySQL 对跨表 OR 无法逐路走索引,
-		// 改为三段索引轻查询求并后主查询单腿 sid IN):
-		//   腿1 配送项品牌归属: salesdeliveryitem.bid -> brand.ocuid = uid
-		//   腿2 销售单品牌归属: sales.bid -> brand.ocuid = uid
-		//   腿3 销售单直挂厂商: sales.ocuid = uid(supplier 关联列, SalesPO:271, 非 iuid)
-		// 各腿走 114号DDL 索引(idx_sdi_bid/idx_sales_bid/idx_brand_ocuid/idx_sales_ocuid), 毫秒级
-		// 闭包结果统一归一 Long: sid 列 JDBC 返回类型随真实列型漂移(INT→Integer/BIGINT→Long), 而 in 目标属性
-		// sales.sid 是 long(Hibernate LongType), 3.6 in 绑定元素按属性类型硬转 ((Long) value), 传 Integer 直接
-		// CCE(12-09 15:59 生产实锤 pageSalesDeliveryItemForSupplier); 声明成 List<Integer> 泛型只是擦除谎言
 		@SuppressWarnings("unchecked")
-		List<Number> sidNums = session().createSQLQuery(
-				"SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" +
-				" UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" +
-				" UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid")
-				.setParameter("uid", uid).list();
+		List<Number> sidNums = session().createSQLQuery("SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" + " UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" + " UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid").setParameter("uid", uid).list();
 
 		if (sidNums == null || sidNums.isEmpty()) {
 			paging.setTotalRecords(0);
-			return new ArrayList<SalesDeliveryItemPO>();
+			return new ArrayList<SalesDeliveryItemSO>();
 		}
 
 		List<Long> sids = new ArrayList<Long>(sidNums.size());
@@ -64,7 +51,7 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 			sids.add(sidNum.longValue());
 		}
 
-		PagingQuery<SalesDeliveryItemPO> query = pagingQuery(paging, SalesDeliveryItemPO.class);
+		PagingQuery<SalesDeliveryItemSO> query = pagingQuery(paging, SalesDeliveryItemSO.class);
 
 		// 闭包求并后主查询单腿: sales.sid(ManyToOne主键路径, Hibernate用FK列不额外JOIN)走 idx_sdi_sid; filters 的 sales.* 字段翻译仍依赖 sales alias
 		query.alias("sales", "sales").add(query.getCriterion("sales.sid", sids, "in"));
@@ -77,9 +64,9 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 	}
 
 	@Override
-	public List<SalesDeliveryItemPO> pageSalesDeliveryItemForInstorer(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
+	public List<SalesDeliveryItemSO> pageSalesDeliveryItemForInstorer(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		PagingQuery<SalesDeliveryItemPO> query = pagingQuery(paging, SalesDeliveryItemPO.class);
+		PagingQuery<SalesDeliveryItemSO> query = pagingQuery(paging, SalesDeliveryItemSO.class);
 
 		// 驻店/导购双身份: 单据的驻店人或导购人是登录人即命中(sales.instorer/guider生产零null, inner join安全)
 		query.alias("sales", "sales").alias("sales.instorer", "instorer").alias("sales.guider", "guider").add(Restrictions.or(query.getCriterion(SalesPO.COLUMN_IUID_STR, uid, "eq"), query.getCriterion(SalesPO.COLUMN_GUID_STR, uid, "eq")));
@@ -112,7 +99,7 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 		return count.intValue();
 	}
 
-	private void queryFilterExcute(PagingQuery<SalesDeliveryItemPO> query, List<Filter> filters) throws FLException {
+	private void queryFilterExcute(PagingQuery<SalesDeliveryItemSO> query, List<Filter> filters) throws FLException {
 
 		if (filters == null) return;
 

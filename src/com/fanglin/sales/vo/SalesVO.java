@@ -142,6 +142,24 @@ public class SalesVO implements Serializable {
 		this.brand = brand;
 	}
 
+	public SalesVO(DecorationVO decoration, HouseVO house, CustomerVO customer, UserBaseVO salesman, DepartmentVO dept, DepartmentVO region, UserBaseVO guider, DepartmentVO guideDept, UserBaseVO instorer, UserBaseVO supplier, UserBaseVO finisher, UserBaseVO creater, BrandVO brand) {
+		super();
+
+		this.decoration = decoration;
+		this.house = house;
+		this.customer = customer;
+		this.salesman = salesman;
+		this.dept = dept;
+		this.region = region;
+		this.guider = guider;
+		this.guideDept = guideDept;
+		this.instorer = instorer;
+		this.supplier = supplier;
+		this.finisher = finisher;
+		this.creater = creater;
+		this.brand = brand;
+	}
+
 	public Long getSid() {
 		return sid;
 	}
