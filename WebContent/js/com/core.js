@@ -1460,8 +1460,22 @@ var com = {
         }, 200);
     },
     /**
+     * 弹窗容器留白(popup4mini / popup4model / popup4page 共用)
+     *
+     * @param $box 弹窗容器(jQuery 对象)
+     */
+    popupPadding: function($box) {
+
+        // 多彩模板(ace): 弹窗容器统一补 page-content 留白(各页容器写法不一, 未加者内容贴边); 嵌套 page-content 由 main.css 清零防叠加
+        // 仅限 ace: 新版(arco)为右侧抽屉由 arco.css 负责; clear/metro/dark 的 page-content 各有自定义(边框/负边距等)且部分不载 main.css, 不处理
+        if (window.templateStyle != 'ace')
+            return;
+        if ($box && $box.length && !$box.hasClass('page-content'))
+            $box.addClass('page-content');
+    },
+    /**
      * 弹窗 , 密你页类型
-     * 
+     *
      * @param container 页面容器
      * @param holder 页面容器
      * @param title 标题
@@ -1478,8 +1492,10 @@ var com = {
         var _holder = com.focusPage(holder).clone(true).show();
         var _container = com.focusPage(container).html("").append($(_holder));
 
+        com.popupPadding(_container);
+
         var _width = (_holder.width() > 521 ? _holder.width() + 50 : 521);
-        var _height = _container.height() > $(window).height() * 0.8 ? $(window).height() * 0.8 : _container.height() + 50;
+        var _height = _container.outerHeight() > $(window).height() * 0.8 ? $(window).height() * 0.8 : _container.outerHeight() + 50;
 
         var _id = "popup-mini";
 
@@ -1542,8 +1558,10 @@ var com = {
         else
             return false;
 
-        var _width = (holder.width() > 521 ? holder.width() + 50 : 521);
-        var _height = holder.height() > $(window).height() * 0.8 ? $(window).height() * 0.8 : holder.height() + 50;
+        com.popupPadding($(holder));
+
+        var _width = ($(holder).outerWidth() > 521 ? $(holder).outerWidth() + 50 : 521);
+        var _height = $(holder).outerHeight() > $(window).height() * 0.8 ? $(window).height() * 0.8 : $(holder).outerHeight() + 50;
 
         // 新版视觉(html.theme-arco，页面模板 arco)下改为右侧抽屉：宽度不变，贴右、满高，样式见 css/arco.css .fl-layer-drawer
         var _drawer = document.documentElement.className.indexOf('theme-arco') > -1;
@@ -1604,6 +1622,8 @@ var com = {
             prepare();
 
         var _holder = com.focusPage(holder);
+
+        com.popupPadding(_holder);
 
         var _rate = 0.8;
 

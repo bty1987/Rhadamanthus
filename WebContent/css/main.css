@@ -1647,3 +1647,9 @@ body .layer-alert-error {
     line-height: 40px;
 }
 
+
+/* 弹窗留白(多彩模板): core.js com.popupPadding 已给 popup4page/popup4model/popup4mini 容器统一加 page-content,
+   内嵌子页自身也以 page-content 开头时清零内层留白, 避免两层叠加(左右各 40px); 新版(arco)抽屉不受影响 */
+html:not(.theme-arco) .layui-layer-content .page-content .page-content {
+    padding: 0;
+}
