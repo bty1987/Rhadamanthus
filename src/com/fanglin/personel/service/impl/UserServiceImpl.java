@@ -549,7 +549,8 @@ public class UserServiceImpl implements UserService {
 		userPO.setRole(rolePO);
 
 		userPO.setIsLogin(UserPO.ISLOGIN_NOT_INT);
-		userPO.setExtranet((short) (UserPO.EXTRANET_QCODE_INT + UserPO.EXTRANET_WEB_INT + UserPO.EXTRANET_PC_INT));
+		// D9(2026-12-19): 入职默认收窄为仅 QCODE(扫码免登主路径)——WEB 位=免登换票授权(D8 闸)默认不给, PC 位无消费方, 需要时由管理员按需置位
+		userPO.setExtranet(UserPO.EXTRANET_QCODE_INT);
 		userPO.setType(UserPO.TYPE_USER_INT);
 		userPO.setCompany(company);
 
@@ -722,7 +723,8 @@ public class UserServiceImpl implements UserService {
 		if (newstatus != oldstatus || newdept.getDid() != olddept.getDid() || oldduty.getDid() != newduty.getDid()) {
 
 			if (newstatus == UserPO.STATUS_ONJOB_INT) {
-				userPO.setExtranet((short) (UserPO.EXTRANET_QCODE_INT + UserPO.EXTRANET_WEB_INT + UserPO.EXTRANET_PC_INT));
+				// D9(2026-12-19): 转在职默认同入职收窄, 仅 QCODE
+				userPO.setExtranet(UserPO.EXTRANET_QCODE_INT);
 			} else {
 				userPO.setIsLogin(UserPO.ISLOGIN_NOT_INT);
 				userPO.setExtranet(UserPO.EXTRANET_NONE_INT);
@@ -901,6 +903,15 @@ public class UserServiceImpl implements UserService {
 			}
 
 			userPO.setRole(newRolePO);
+
+			// D9(2026-12-19): 配置为游客角色即收回登录通道(与离职同语义)——重置 isLogin/extranet(免登/密码链全断),
+			// 覆盖本请求 VO 透传的置位; 恢复登录由管理员显式重新置位
+			SystemConfigPO visitorRole = systemConfigDao.querySystemConfig("visitor");
+
+			if (visitorRole != null && newRolePO.getRid() == Integer.valueOf(visitorRole.getValue())) {
+				userPO.setIsLogin(UserPO.ISLOGIN_NOT_INT);
+				userPO.setExtranet(UserPO.EXTRANET_NONE_INT);
+			}
 		}
 
 		CompanyPO newCompanyPO = null;

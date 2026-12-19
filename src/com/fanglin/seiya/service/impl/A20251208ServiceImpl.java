@@ -287,7 +287,8 @@ public class A20251208ServiceImpl implements A20251208Service {
 		userPO.setRole(rolePO);
 
 		userPO.setIsLogin(UserPO.ISLOGIN_NOT_INT);
-		userPO.setExtranet((short) (UserPO.EXTRANET_QCODE_INT + UserPO.EXTRANET_WEB_INT + UserPO.EXTRANET_PC_INT));
+		// D9(2026-12-19): 建号默认收窄为仅 QCODE, 与 addUser 同口径(WEB 位=免登换票授权默认不给, PC 位无消费方)
+		userPO.setExtranet(UserPO.EXTRANET_QCODE_INT);
 		userPO.setType(UserPO.TYPE_USER_INT);
 		userPO.setCompany(company);
 
