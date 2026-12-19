@@ -119,6 +119,12 @@ public class LoginServiceImpl implements LoginService {
 				throw new FLException(110004, "该用户不能登陆系统");
 			}
 
+			// D8(2026-12-19): extranet 独立闸, 与 status 的 HR 语义解耦——免登换票归 WEB 外网通道,
+			// 无 WEB 位即拒签; 在职账号由人员管理 extranet 位(updateUser 透传)单独管控免登链, 不必动在职状态
+			if ((userPO.getExtranet() & UserPO.EXTRANET_WEB_INT) != UserPO.EXTRANET_WEB_INT) {
+				throw new FLException(110004, "该用户不能登陆系统");
+			}
+
 			// 关联校验: buid>0 时换票 uid 必须与之相等(按110008拒绝,不泄露关联关系)
 			if (tokenPO.getBuid() > 0 && tokenPO.getBuid() != userPO.getUid()) {
 				throw new FLException(110008, "验证信息错误");
