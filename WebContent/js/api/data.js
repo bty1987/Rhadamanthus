@@ -2263,6 +2263,9 @@ $.extend(api, {
         queryConstant: {
             url: "queryConstant.do"
         },
+        queryConstantVersion: {
+            url: "queryConstantVersion.do"
+        },
         addConstant: {
             url: "addConstant.do",
             server: "communion"

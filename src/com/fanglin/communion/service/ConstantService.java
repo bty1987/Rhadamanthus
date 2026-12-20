@@ -13,6 +13,8 @@ public interface ConstantService {
 
 	public List<ConstantVO> queryConstant(ConstantVO constantVO);
 
+	public long queryConstantVersion();
+
 	public int addConstant(ConstantVO constantVO) throws FLException;
 
 	public int updateConstant(ConstantVO constantVO) throws FLException;

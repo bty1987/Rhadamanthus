@@ -5,6 +5,10 @@
  *   - constant         按模块组织的常量树（兼容旧 API）
  *   - Constant         构造器，提供 init / module / clazz / type / get / keyOf / valueOf / datas
  *
+ * localStorage 版本缓存：init() 时经 queryConstantVersion 一次轻量请求比对版本，
+ * 命中则从 localStorage 同步水合全部模块（零 queryConstant 请求）；未命中走网络并在
+ * 全部模块加载成功后落盘。字典变更（常量配置页四个写入口）翻版服务端校验和，下次登录生效。
+ *
  * 旧调用形态（保持兼容，324 个调用点无需改动）：
  *   constant.decoration().decoration.typeness.keys[decoration.typeness]
  *   constant.data.aoodsCharge.type.datas
@@ -33,6 +37,159 @@
         //   true  - 异步预取，不阻塞 UI。用于菜单点击/登录后等"提前加载"场景，让后续业务访问命中缓存。
         //           异步预取期间若业务侧同步访问，会命中 load=true 的同步返回分支拿到未填满对象，
         //           因此 async:true 仅用于"确定业务尚未访问该模块"的预加载时机。
+        // localStorage 常量缓存键: 存 {version, savedAt, modules:{<module>:[原始行...]}}。
+        // 常量为全局字典(communion.constant 表无公司维度), 全公司共享; localStorage 按 origin 隔离,
+        // 多域名访问各存一份互不干扰。敏感性与页面内存中的字典一致, 无脱敏诉求。
+        var STORAGE_KEY = "fl_constant_cache_v1";
+
+        // 行数据 → 模块树填充(网络回调与 localStorage 水合共用同一构建逻辑)。
+        // 🔴只重建行集管辖的(clazz,type)节点——其他机制写入同节点的镜像
+        //   (如loadConstructionNodes写入的decoration.projectStatus施工节点镜像,
+        //   及data.construction.node, 均不出现在 queryConstant 行集内)不在行集内, 不得清除。
+        var fillModuleRows = function(module, rows) {
+
+            var touched = {};
+
+            $.each(rows, function(i, v) {
+
+                if (!constant[module][v.clazz]) {
+                    constant[module][v.clazz] = {};
+                }
+
+                var nodeId = v.clazz + "/" + v.type;
+
+                if (!touched[nodeId]) {
+                    touched[nodeId] = true;
+                    constant[module][v.clazz][v.type] = {
+                        "datas": [],
+                        "keys": {},
+                        "values": {}
+                    };
+                }
+
+                if (/^\d+$/.test(v.key)) {
+                    v.key = parseInt(v.key);
+                }
+
+                constant[module][v.clazz][v.field] = v.key;
+                constant[module][v.clazz][v.type]["keys"][v.key] = v.value;
+                constant[module][v.clazz][v.type]["values"][v.value] = v.key;
+
+                constant[module][v.clazz][v.type]["datas"].push({
+                    "key": v.key,
+                    "value": v.value
+                });
+            });
+        }
+
+        var readCache = function() {
+
+            try {
+                var raw = window.localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null; // 解析失败/隐私模式禁用 → 视为无缓存, 走网络
+            }
+        }
+
+        var saveCache = function(version, rowsMap) {
+
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    "version": version,
+                    "verified": true, // 版本端点已证可用, 后续 init 允许盲水合
+                    "savedAt": new Date().getTime(),
+                    "modules": rowsMap
+                }));
+            } catch (e) {
+                // 配额超限/禁用: 缓存不可用, 退化为每次登录按需拉取(与旧版行为一致)
+            }
+        }
+
+        // 首次版本协商成功后给存量缓存补 verified 标志(旧结构缓存无此字段)
+        var markVerified = function(cache) {
+
+            if (cache && !cache.verified) {
+                cache.verified = true;
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+                } catch (e) {
+                    // 同 saveCache: 缓存不可用则维持按需拉取
+                }
+            }
+        }
+
+        // 版本命中时的同步水合: 从 localStorage 重建模块树, 零请求, 保持 3000+ 调用点的同步取值语义。
+        // 已加载模块(load=true)跳过, 防止覆盖业务已拉取的数据。
+        var hydrate = function(cache) {
+
+            $.each(MODULES, function(i, module) {
+
+                var rows = cache.modules && cache.modules[module];
+
+                if (!rows || !rows.length || constant[module]["load"]) {
+                    return;
+                }
+
+                fillModuleRows(module, rows);
+
+                constant[module]["load"] = true;
+            });
+        }
+
+        // 版本协商: 登录/切公司后一次轻量请求(queryConstantVersion)定版本。
+        // 命中 → localStorage 水合, 零 queryConstant 请求;
+        // 未命中/无缓存 → 重建空访问器后按模块并发拉取(全量成功才落盘, 任一失败不落盘,
+        // 防止半量数据配新版本号导致下次水合缺模块)。重建会丢弃版本往返期间业务加载的
+        // 旧数据(其内容本身是服务端现值, 丢弃无害), 并重跑 loadConstructionNodes 恢复施工节点镜像。
+        var refresh = function() {
+
+            com.post(api.data.queryConstantVersion, {}, function(res) {
+
+                var version = res.constantVersion;
+                var cache = readCache();
+
+                markVerified(cache);
+
+                if (cache && cache.verified && cache.version === version) {
+                    hydrate(cache);
+                    return;
+                }
+
+                buildAccessors();
+
+                loadConstructionNodes({ "async": false });
+
+                var pending = MODULES.length;
+                var rowsMap = {};
+
+                $.each(MODULES, function(i, module) {
+
+                    handle(module, null, null, {
+                        "async": true,
+                        "onDone": function(rows) {
+                            rowsMap[module] = rows;
+                            pending--;
+                            if (pending === 0) saveCache(version, rowsMap);
+                        }
+                    });
+                });
+
+            }, null, true);
+        }
+
+        // 访问器重建: 丢弃旧的数据对象(含上一家公司缓存), 新访问器函数无 "load" 标志,
+        // handle() 首次访问会重新拉取当前数据。init() 与 refresh() 的未命中路径共用。
+        var buildAccessors = function() {
+
+            $.each(MODULES, function(i, module) {
+
+                constant[module] = function() {
+                    return handle(module);
+                };
+            });
+        }
+
         var handle = function(module, clazz, type, opts) {
 
             if (!module) {
@@ -74,49 +231,16 @@
 
             com.post(api.data.queryConstant, options, function(res) {
 
-                var constants = res.constants;
-
-                var touched = {};
-
-                $.each(constants, function(i, v) {
-
-                    if (!constant[module][v.clazz]) {
-                        constant[module][v.clazz] = {};
-                    }
-
-                    // 每个(clazz,type)节点整体重建(非追加): 失败重试/并发双发时datas不翻倍。
-                    // 🔴只重建queryConstant响应管辖的节点——其他机制写入同节点的镜像
-                    //   (如loadConstructionNodes写入的decoration.projectStatus施工节点镜像)
-                    //   不在响应内,不得清除(decoration.js:777等直接读镜像.keys)。
-                    var nodeId = v.clazz + "/" + v.type;
-
-                    if (!touched[nodeId]) {
-                        touched[nodeId] = true;
-                        constant[module][v.clazz][v.type] = {
-                            "datas": [],
-                            "keys": {},
-                            "values": {}
-                        };
-                    }
-
-                    if (/^\d+$/.test(v.key)) {
-                        v.key = parseInt(v.key);
-                    }
-
-                    constant[module][v.clazz][v.field] = v.key;
-                    constant[module][v.clazz][v.type]["keys"][v.key] = v.value;
-                    constant[module][v.clazz][v.type]["values"][v.value] = v.key;
-
-                    constant[module][v.clazz][v.type]["datas"].push({
-                        "key": v.key,
-                        "value": v.value
-                    });
-                });
+                // 每个(clazz,type)节点整体重建(非追加): 失败重试/并发双发时datas不翻倍(见fillModuleRows)。
+                fillModuleRows(module, res.constants);
 
                 // 🔴仅在成功回调置位: 失败(会话失效110000/110005/网络错等)不进本回调,
                 // load保持false, 下次访问自动重试——否则模块被永久污染(空字典+load=true),
                 // 只能整框重载(重新登录)恢复。
                 constant[module]["load"] = true;
+
+                // init 版本协商路径的全量落盘回调(业务按需加载路径无 onDone, 不受影响)
+                if (opts.onDone) opts.onDone(res.constants);
             }, null, asyncFlag);
 
             return constant[module];
@@ -263,20 +387,25 @@
         return {
             init: function() {
 
-                // 将 constant 重建为按需加载的模块访问器。
-                // 重建会丢弃旧的数据对象（含上一家公司缓存），实现切公司失效。
-                // 新访问器函数无 "load" 标志，handle() 首次访问会重新拉取当前公司数据。
-                $.each(MODULES, function(i, module) {
+                // 将 constant 重建为按需加载的模块访问器(丢弃旧数据, 实现切公司失效)。
+                buildAccessors();
 
-                    constant[module] = function() {
-                        return handle(module);
-                    };
-                });
+                // localStorage 版本缓存: verified(版本端点已被证可用)且 24h 内才允许盲水合——
+                // 后端 jar 未部署(端点404)时标志永不置位, 行为与旧版完全一致, 杜绝陈旧缓存永生;
+                // 24h 保底防端点后续故障时陈旧数据无界存活。未水合/未命中由 refresh() 的版本
+                // 回调走网络并落盘。版本往返期间业务同步访问与旧版行为一致, 无回归窗口。
+                var cache = readCache();
+
+                if (cache && cache.verified && new Date().getTime() - (cache.savedAt || 0) < 86400000) {
+                    hydrate(cache);
+                }
 
                 // 施工节点独立于 queryConstant 接口，单独加载。
                 // 必须同步：切公司场景下，若异步回调在访问器重建后才返回，
                 // 会把上一家公司节点数据写进新公司的 constant.data.construction.node（公司隔离 bug）。
                 loadConstructionNodes({ async: false });
+
+                refresh();
 
                 window.console && window.console.log && console.log("%cConstant Config Ready 常量配置就绪", "color:#0a0; font-size:1em");
             },

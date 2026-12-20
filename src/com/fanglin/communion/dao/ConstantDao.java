@@ -14,4 +14,6 @@ public interface ConstantDao extends Dao<ConstantPO> {
 	public List<ConstantPO> queryConstant(String module, String clazz, String type);
 
 	public ConstantPO queryConstant(String module, String clazz, String type, String key);
+
+	public long sumConstantVersion();
 }

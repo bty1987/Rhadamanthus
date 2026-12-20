@@ -29,6 +29,8 @@ public class ConstantAction extends BaseListAction {
 
 	private List<ConstantVO> constants;
 
+	private long constantVersion;
+
 	@Action(value = "pageConstant", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String pageConstant() throws FLException {
 
@@ -41,6 +43,14 @@ public class ConstantAction extends BaseListAction {
 	public String queryConstant() throws FLException {
 
 		constants = constantService.queryConstant(constant);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "queryConstantVersion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryConstantVersion() throws FLException {
+
+		constantVersion = constantService.queryConstantVersion();
 
 		return SUCCESS;
 	}
@@ -95,6 +105,14 @@ public class ConstantAction extends BaseListAction {
 
 	public void setConstants(List<ConstantVO> constants) {
 		this.constants = constants;
+	}
+
+	public long getConstantVersion() {
+		return constantVersion;
+	}
+
+	public void setConstantVersion(long constantVersion) {
+		this.constantVersion = constantVersion;
 	}
 
 }
