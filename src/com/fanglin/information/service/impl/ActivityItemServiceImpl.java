@@ -92,9 +92,19 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 	}
 
 	@Override
-	public ActivityItemVO queryActivityItemByAiid(ActivityItemVO activityItemVO) {
+	public ActivityItemVO queryActivityItemByAiid(ActivityItemVO activityItemVO) throws FLException {
+
+		// 前置校验: aiid空时Hibernate get即抛"id to load is required"(2026-12-20 09:35线上实证, 前端typeahead未选中物品即点添加),
+		// 查无PO时copyProperties对null直拆NPE, 两态统一转160067
+		if (activityItemVO == null || activityItemVO.getAiid() == null) {
+			throw new FLException(160067, "活动物品不存在");
+		}
 
 		ActivityItemPO activityItemPO = activityItemDao.get(activityItemVO.getAiid());
+
+		if (activityItemPO == null) {
+			throw new FLException(160067, "活动物品不存在");
+		}
 
 		BeanUtil.copyProperties(activityItemPO, activityItemVO);
 

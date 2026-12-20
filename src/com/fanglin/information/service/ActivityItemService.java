@@ -21,7 +21,7 @@ public interface ActivityItemService {
 
 	public List<ActivityItemVO> queryActivityItemByAid(ActivityVO activityVO);
 
-	public ActivityItemVO queryActivityItemByAiid(ActivityItemVO activityItemVO);
+	public ActivityItemVO queryActivityItemByAiid(ActivityItemVO activityItemVO) throws FLException;
 
 	public int addActivityItem(ActivityVO activityVO, ActivityItemVO activityItemVO) throws FLException;
 

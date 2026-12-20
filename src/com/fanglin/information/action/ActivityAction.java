@@ -62,7 +62,7 @@ public class ActivityAction extends BaseListAction {
 	}
 
 	@Action(value = "queryActivityItemByAiid", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String queryActivityItemByAiid() {
+	public String queryActivityItemByAiid() throws FLException {
 
 		activityItem = activityItemService.queryActivityItemByAiid(activityItem);
 
