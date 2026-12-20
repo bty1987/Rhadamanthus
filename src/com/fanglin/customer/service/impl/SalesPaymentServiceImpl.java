@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.customer.dao.SalesPaymentDao;
 import com.fanglin.customer.service.SalesPaymentService;
@@ -39,6 +40,12 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 		String platform = "";
 
 		DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(orderId);
+
+		// 前置校验: 免检通道(小程序/业主微信端查收款)传入decoration表不存在的orderId(纯销售单/空单号)时PO为null直接NPE
+		// (2026-12-20 10:28线上实证, 来源A节点老平台内网转发), 统一转140013
+		if (decorationPO == null) {
+			throw new FLException(140013, "装修单不存在");
+		}
 
 		String grade = decorationPO.getGrade();
 		int company = decorationPO.getCompany();
