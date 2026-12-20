@@ -21,6 +21,11 @@
 	<constant name="struts.multipart.saveDir " value="/upload/tmp" />
 
 	<package name="base" extends="json-default,struts-default"> <!-- 这里可以设置一些全局的返回值映射关系等 -->
+		<!-- 🔴result-type必须注册后才能在type=引用(只认注册名,FQCN形态启动即炸Dispatcher init, 12-18二轮启动炸实锤);
+		     本包input落点专用, 发版雷修复, 不含error映射(12-18实验被否决) -->
+		<result-types>
+			<result-type name="inputJson" class="com.fanglin.core.result.InputJsonResult"/>
+		</result-types>
 		<interceptors>
 			<interceptor name="accessInterceptor" class="com.fanglin.core.interceptor.AccessInterceptor" />
 			<interceptor-stack name="accessItctStack">
@@ -38,7 +43,7 @@
 			<result name="error">operateError.do</result>
 			<result name="login">login.do</result>
 			<!-- 参数转换失败兜底: 补置110040后JSON直出, 复用前端统一弹错链, 消除"No result defined ... input"异常 -->
-			<result name="input" type="com.fanglin.core.result.InputJsonResult">
+			<result name="input" type="inputJson">
 				<param name="errorCode">110040</param>
 				<param name="errorMsg">请求参数格式不正确</param>
 				<param name="ignoreHierarchy">false</param>
