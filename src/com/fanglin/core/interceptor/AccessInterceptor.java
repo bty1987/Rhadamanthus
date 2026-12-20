@@ -166,6 +166,11 @@ public class AccessInterceptor extends AbstractInterceptor {
 					checkRestricted(authentication, actionName);
 				}
 
+				// 异常日志归属(2026-12-20): PASS 通道尽力补记真实用户(有解析结果才赋值, 未认证保持 base 默认签名)
+				if (authentication != null) {
+					userId = authentication.getUserId();
+				}
+
 				String result = invocation.invoke();
 
 				// P2a(2026-12-03): 统一解析(AuthResolver, T1-/老串双轨+authKey 域), PASS 通道只做尽力补种
@@ -236,6 +241,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 				request.setAttribute(AuthResolver.ATTR_AUTH_CONTEXT, authentication);
 
 				authenticationRef = authentication; // Phase 1: 供 recorder 使用
+
+				// 异常日志归属(2026-12-20): 主链原漏赋值致 COMMON 通道动作异常的 Exception User 恒为 base 默认签名
+				userId = authentication.getUserId();
 
 				return invocation.invoke();
 
