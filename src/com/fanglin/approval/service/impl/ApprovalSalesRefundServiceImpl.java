@@ -217,7 +217,13 @@ public class ApprovalSalesRefundServiceImpl implements ApprovalSalesRefundServic
 		approvalSalesRefundPO.setAid(approvalPO.getAid());
 		approvalSalesRefundPO.setSid(sid);
 		approvalSalesRefundPO.setRefund(approvalSalesRefundVO.getRefund());
-		approvalSalesRefundPO.setType(approvalSalesRefundVO.getType());
+		// 前置校验: 退款类型须为 1退货/2全退/3倒单(12-14); 漏传历史致 salesbalance.onetype 落 INIT(0)不可辨识
+		Short refundTypeVal = approvalSalesRefundVO.getType();
+		if (refundTypeVal == null || (refundTypeVal != ApprovalSalesRefundAO.TYPE_REFUND_INT && refundTypeVal != SalesPO.STATUS_ALLBACK_SHORT && refundTypeVal != SalesPO.STATUS_DBACKORDER_SHORT)) {
+			throw new FLException(370018, "退款类型不合法");
+		}
+
+		approvalSalesRefundPO.setType(refundTypeVal.shortValue());
 
 		approvalSalesRefundDao.save(approvalSalesRefundPO);
 
