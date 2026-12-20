@@ -75,11 +75,11 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 		for (QuotationAssignUserRuleItemPO itemPO : itemPOs) {
 
 			// ptv 一并填所属规则(主键+状态)与预算员基本信息
-			QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO = new QuotationAssignUserRuleItemVO(new CompanyVO(), new DepartmentVO());
-			quotationAssignUserRuleItemVO.setUserRule(new QuotationAssignUserRuleVO());
-			quotationAssignUserRuleItemVO.setUser(new UserBaseVO());
+			QuotationAssignUserRuleItemVO itemVO = new QuotationAssignUserRuleItemVO(new CompanyVO(), new DepartmentVO());
+			itemVO.setUserRule(new QuotationAssignUserRuleVO());
+			itemVO.setUser(new UserBaseVO());
 
-			itemVOs.add(itemPO.ptv(quotationAssignUserRuleItemVO));
+			itemVOs.add(itemPO.ptv(itemVO));
 		}
 
 		paging.setData(itemVOs);
