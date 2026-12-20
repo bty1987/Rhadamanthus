@@ -238,12 +238,20 @@ public class QuotationServiceImpl implements QuotationService {
 	}
 
 	@Override
-	public Map<String, List<String>> queryQuotationForConfig(int company) {
+	public Map<String, List<String>> queryQuotationForConfig(int company) throws FLException {
 
 		Map<String, List<String>> config = new HashMap<String, List<String>>();
 
-		config.put("manageRates", Arrays.asList(systemConfigDao.querySystemConfig("manageRate", company).getValue().split(",")));
-		config.put("trafficRates", Arrays.asList(systemConfigDao.querySystemConfig("trafficRate", company).getValue().split(",")));
+		SystemConfigPO manageRate = systemConfigDao.querySystemConfig("manageRate", company);
+		SystemConfigPO trafficRate = systemConfigDao.querySystemConfig("trafficRate", company);
+
+		// 前置校验: 公司未配置费率键时DAO按company维度查无返回null(2026-12-20 09:27线上NPE实证, 104公司中36家无此两键), 统一转130013
+		if (manageRate == null || trafficRate == null) {
+			throw new FLException(130013, "系统配置不存在");
+		}
+
+		config.put("manageRates", Arrays.asList(manageRate.getValue().split(",")));
+		config.put("trafficRates", Arrays.asList(trafficRate.getValue().split(",")));
 
 		return config;
 	}

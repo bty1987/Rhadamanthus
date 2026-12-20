@@ -29,7 +29,7 @@ public interface QuotationService {
 
 	public List<QuotationVO> queryQuotationByOrderId(QuotationVO quotationVO) throws FLException;
 
-	public Map<String, List<String>> queryQuotationForConfig(int company);
+	public Map<String, List<String>> queryQuotationForConfig(int company) throws FLException;
 
 	public int addQuotation(QuotationVO quotationVO, String userId, int company) throws FLException;
 
