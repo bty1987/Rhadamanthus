@@ -56,7 +56,7 @@ public class QuotationVersionAction extends BaseListAction {
 	}
 
 	@Action(value = "queryQuotationVersionByVersionId", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String queryQuotationVersionByVersionId() {
+	public String queryQuotationVersionByVersionId() throws FLException {
 
 		quotationVersion = quotationVersionService.queryQuotationVersionById(quotationVersion);
 

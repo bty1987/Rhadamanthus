@@ -67,9 +67,18 @@ public class QuotationVersionServiceImpl implements QuotationVersionService {
 	}
 
 	@Override
-	public QuotationVersionVO queryQuotationVersionById(QuotationVersionVO quotationVersionVO) {
+	public QuotationVersionVO queryQuotationVersionById(QuotationVersionVO quotationVersionVO) throws FLException {
+
+		// 前置校验: 版本号不存在时PO为null, BeanUtil.copyProperties直接NPE(Message=null, 12-12 14:59线上实证); 统一转200022
+		if (quotationVersionVO == null || quotationVersionVO.getNo() == null) {
+			throw new FLException(200022, "报价版本不存在");
+		}
 
 		QuotationVersionPO quotationVersionPO = quotationVersionDao.queryQuotationVersionByVersionId(quotationVersionVO.getNo());
+
+		if (quotationVersionPO == null) {
+			throw new FLException(200022, "报价版本不存在");
+		}
 
 		BeanUtil.copyProperties(quotationVersionPO, quotationVersionVO);
 

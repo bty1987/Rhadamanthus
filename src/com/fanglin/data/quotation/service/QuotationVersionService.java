@@ -24,7 +24,7 @@ public interface QuotationVersionService {
 
 	public List<QuotationVersionVO> queryQuotationVersion(int company);
 
-	public QuotationVersionVO queryQuotationVersionById(QuotationVersionVO quotationVersionVO);
+	public QuotationVersionVO queryQuotationVersionById(QuotationVersionVO quotationVersionVO) throws FLException;
 
 	public void saveQuotationVersion(QuotationVersionVO quotationVersionVO, int company) throws FLException;
 
