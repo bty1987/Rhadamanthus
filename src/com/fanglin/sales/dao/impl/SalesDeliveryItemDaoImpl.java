@@ -103,9 +103,23 @@ public class SalesDeliveryItemDaoImpl extends DaoImpl<SalesDeliveryItemPO> imple
 
 		if (filters == null) return;
 
-		SalesDaoImpl.queryFilterExcute(query, filters, "sales");
+		// 装修单号条件(field=sales.orderId)在本实体精确解析: SalesDeliveryItemSO→sales(SalesDO)→decoration→orderId;
+		// 先摘除再委托, 共享白名单的sales.orderId分支按SalesPO独立列翻译, 在SalesDO上无orderId属性即QueryException(2026-12-18 pageSalesDeliveryItemForInstorer实证)
+		List<Filter> rest = new ArrayList<Filter>();
 
 		for (Filter filter : filters) {
+
+			if ("sales.orderId".equals(filter.getField())) {
+				query.alias("sales.decoration", "salesDecoration");
+				query.add(query.getCriterion("salesDecoration.orderId", filter.getData(), filter.getOp()));
+			} else {
+				rest.add(filter);
+			}
+		}
+
+		SalesDaoImpl.queryFilterExcute(query, rest, "sales");
+
+		for (Filter filter : rest) {
 
 			String field = filter.getField();
 			String data = filter.getData();

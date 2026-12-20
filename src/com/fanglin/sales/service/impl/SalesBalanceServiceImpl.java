@@ -850,7 +850,9 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 				salesBalancePO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
 
 				salesBalancePO.setType(balanceStatus == SalesPO.BALANCESTATUS_SETTLEMENT_SHORT ? SalesBalancePO.TYPE_BALANCEREFUNDS_INT : SalesBalancePO.TYPE_PREBALANCEREFUNDS_INT);
-				salesBalancePO.setOnetype(salesRefundsPO.getType());
+				// 退款类型跨枚举映射(12-14): 退货单体系 退货=STATUS_TYPE_REFUNDS(0)/全退=2/倒单=3, 结算单体系 ONETYPE 退货=1/全退=2/倒单=3;
+				// 直接透传致"退货"落 ONETYPE_INIT(0=购货初始坑位), 历史数据被误读为购货(用户已刷存量0→1, 此处修根因)
+				salesBalancePO.setOnetype(salesRefundsPO.getType() == SalesRefundsPO.STATUS_TYPE_REFUNDS_INT ? SalesBalancePO.ONETYPE_REFUND_INT : salesRefundsPO.getType());
 				salesBalancePO.setStatus(SalesBalancePO.STATUS_PREBALANCE_INT);
 
 				salesBalancePO.setSalesman(salesPO.getSalesman());
