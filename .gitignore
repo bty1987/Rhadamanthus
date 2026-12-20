@@ -54,3 +54,4 @@ Thumbs.db
 
 # WebContent JAR files (already in project-libs/ or external dependencies)
 WebContent/WEB-INF/lib/*.jar
+exports/
