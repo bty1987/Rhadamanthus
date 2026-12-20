@@ -76,6 +76,14 @@ public class RuotationAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "obsoleteRuotation", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String obsoleteRuotation() throws FLException {
+
+		ruotationService.obsoleteRuotation(ruotation);
+
+		return SUCCESS;
+	}
+
 	public RuotationVO getRuotation() {
 		return ruotation;
 	}

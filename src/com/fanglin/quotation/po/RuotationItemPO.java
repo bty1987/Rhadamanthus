@@ -66,6 +66,10 @@ public class RuotationItemPO implements Serializable {
 
 	private Long qfaiId;
 
+	private long ratio; // 来源单据折算系数(×1000000, 实收/原价)
+
+	private long amount; // 折后已发生金额(厘)
+
 	@Id
 	@GeneratedValue
 	@Column(name = "qriid")
@@ -252,13 +256,32 @@ public class RuotationItemPO implements Serializable {
 		this.qfaiId = qfaiId;
 	}
 
+	@Column(name = "ratio")
+	public long getRatio() {
+		return ratio;
+	}
+
+	public void setRatio(long ratio) {
+		this.ratio = ratio;
+	}
+
+	@Column(name = "amount")
+	public long getAmount() {
+		return amount;
+	}
+
+	public void setAmount(long amount) {
+		this.amount = amount;
+	}
+
 	public RuotationItemVO ptv(RuotationItemVO ruotationItemVO) {
 
 		BeanUtil.copyProperties(this, ruotationItemVO, Arrays.asList("ruotation", "quotationFunctionArea", "quotationItem"));
 
-		if (ruotationItemVO.getRuotation() != null) getRuotation().ptv(ruotationItemVO.getRuotation());
-		if (ruotationItemVO.getQuotationFunctionArea() != null) BeanUtil.copyProperties(getQuotationFunctionArea(), ruotationItemVO.getQuotationFunctionArea());
-		if (ruotationItemVO.getQuotationItem() != null) getQuotationItem().ptv(ruotationItemVO.getQuotationItem());
+		if (ruotationItemVO.getRuotation() != null && getRuotation() != null) getRuotation().ptv(ruotationItemVO.getRuotation());
+		if (ruotationItemVO.getQuotationFunctionArea() != null && getQuotationFunctionArea() != null) getQuotationFunctionArea().ptv(ruotationItemVO.getQuotationFunctionArea());
+		// qiid 可空(自定义/扩展/增减来源行可能无数据报价项), 判空防 NPE
+		if (ruotationItemVO.getQuotationItem() != null && getQuotationItem() != null) getQuotationItem().ptv(ruotationItemVO.getQuotationItem());
 
 		return ruotationItemVO;
 

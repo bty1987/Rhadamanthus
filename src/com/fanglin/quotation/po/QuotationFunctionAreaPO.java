@@ -12,6 +12,7 @@
 package com.fanglin.quotation.po;
 
 import java.io.Serializable;
+import java.util.Arrays;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -21,6 +22,9 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+
+import com.fanglin.quotation.vo.QuotationFunctionAreaVO;
+import com.fanglin.utils.BeanUtil;
 
 @Entity
 @Table(name = "quotationfunctionarea", catalog = "quotation")
@@ -144,5 +148,12 @@ public class QuotationFunctionAreaPO implements Serializable {
 	public void setIndex(short index) {
 		this.index = index;
 	}
-	
+
+	public QuotationFunctionAreaVO ptv(QuotationFunctionAreaVO quotationFunctionAreaVO) {
+
+		// quotation 为懒加载关联, VO 无对应字段, 排除以免无谓触发加载
+		BeanUtil.copyProperties(this, quotationFunctionAreaVO, Arrays.asList("quotation"));
+
+		return quotationFunctionAreaVO;
+	}
 }

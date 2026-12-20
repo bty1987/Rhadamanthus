@@ -20,6 +20,9 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.fanglin.data.quotation.vo.QuotationVersionVO;
+import com.fanglin.utils.BeanUtil;
+
 @Entity
 @Table(name = "quotationVersion", catalog = "quotation")
 public class QuotationVersionPO implements Serializable {
@@ -248,4 +251,10 @@ public class QuotationVersionPO implements Serializable {
 		this.split = split;
 	}
 
+	public QuotationVersionVO ptv(QuotationVersionVO quotationVersionVO) {
+
+		BeanUtil.copyProperties(this, quotationVersionVO);
+
+		return quotationVersionVO;
+	}
 }

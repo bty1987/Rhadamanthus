@@ -33,6 +33,8 @@ import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.quotation.dao.RuotationDao;
 import com.fanglin.quotation.po.RuotationPO;
+import com.fanglin.quotation.service.RuotationService;
+import com.fanglin.quotation.vo.RuotationVO;
 import com.fanglin.utils.Arith;
 import com.fanglin.utils.BeanUtil;
 
@@ -70,6 +72,9 @@ public class ApprovalDecorationTerminalServiceImpl implements ApprovalDecoration
 	@Autowired
 	private RuotationDao ruotationDao;
 
+	@Autowired
+	private RuotationService ruotationService;
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int submitApprovalForDecorationTerminal(ApprovalVO approvalVO, ApprovalDecorationTerminalVO approvalDecorationTerminalVO, List<ApprovalDecorationTerminalItemVO> approvalDecorationTerminalItemVOs, String userId, int company, String code, String forms) throws FLException {
@@ -95,6 +100,13 @@ public class ApprovalDecorationTerminalServiceImpl implements ApprovalDecoration
 		if (!unstatus.contains(decorationPO.getStatus())) {
 			throw new FLException(140049, "装修单状态,不可操作");
 		}
+
+		// 退报单硬约束前置(线上开关, 默认关=原行为): 提交即要求已建退报单(提交后锁定);
+		// 扣留款项在审批通过后的终止落地(terminalDecoration)才录入, 金额校验在落地时做, 此处传 null 只验存在
+		RuotationVO terminalRuotation = new RuotationVO();
+		terminalRuotation.setDecoration(new DecorationVO());
+		terminalRuotation.getDecoration().setOrderId(orderId);
+		ruotationService.verifyTerminalRetain(terminalRuotation, null, company);
 
 		StringBuffer content = new StringBuffer(String.format("装修单号:%s", orderId));
 

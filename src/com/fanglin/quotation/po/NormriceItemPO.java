@@ -2,9 +2,12 @@ package com.fanglin.quotation.po;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Arrays;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.data.po.ConstructionNodePO;
+import com.fanglin.quotation.vo.NormriceItemVO;
+import com.fanglin.utils.BeanUtil;
 
 /**
  * 定额工费明细字段基类(纯字段载体, 零JPA注解 —— 映射注解在各分表实体上, 照qfai正统: QuotationFunctionAreaItemPO基类同为纯类)。
@@ -262,4 +265,12 @@ public class NormriceItemPO implements Serializable {
 		}
 	}
 
+	public NormriceItemVO ptv(NormriceItemVO normriceItemVO) {
+
+		BeanUtil.copyProperties(this, normriceItemVO, Arrays.asList("constructionNode"));
+
+		if (normriceItemVO.getConstructionNode() != null && getConstructionNode() != null) getConstructionNode().ptv(normriceItemVO.getConstructionNode());
+
+		return normriceItemVO;
+	}
 }

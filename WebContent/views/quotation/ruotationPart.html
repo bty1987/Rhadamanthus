@@ -29,6 +29,27 @@
 							<div class="col-md-12 hr hr-14"></div>
 
 							<div class="col-md-12">
+								<!-- 金额口径(后端计算): 计算金额 = Σ数量×原价×来源单据折算系数(总额功能区有项目即整块计入); 总价 = 计算金额 + 人工调整额 -->
+								<div class="form-group">
+									<label class=" col-md-6 no-padding-right">折算系数</label>
+									<label id="ruotationRatio" class="col-md-6 no-padding-left" title="报价折后总额 ÷ 报价原价计入合计(建单快照)">-</label>
+								</div>
+								<div class="form-group">
+									<label class=" col-md-6 no-padding-right">计算金额</label>
+									<label id="computePrice" class="col-md-6 no-padding-left">0.00</label>
+								</div>
+								<div class="form-group">
+									<label class=" col-md-6 no-padding-right">调整额</label>
+									<div class="col-md-6 no-padding-left">
+										<input type="number" step="0.01" id="adjustPrice" class="col-md-12" placeholder="可正可负" value="0" />
+									</div>
+								</div>
+								<div class="form-group">
+									<label class=" col-md-6 no-padding-right">调整原因</label>
+									<div class="col-md-6 no-padding-left">
+										<input type="text" id="adjustReason" class="col-md-12" maxlength="200" placeholder="调整额不为0时必填" />
+									</div>
+								</div>
 								<div class="form-group">
 									<label class=" col-md-6 no-padding-right" data-i18n="page.quotation.label.totalPrice">总价</label>
 									<label id="totalPrice" class="col-md-6 no-padding-left">0.00</label>

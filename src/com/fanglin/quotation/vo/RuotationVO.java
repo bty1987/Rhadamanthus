@@ -31,6 +31,16 @@ public class RuotationVO implements Serializable {
 
 	private Short status;
 
+	private Long computePrice;
+
+	private Long adjustPrice;
+
+	private String adjustReason;
+
+	private Long contractPrice;
+
+	private Long listPrice;
+
 	public RuotationVO() {
 		super();
 	}
@@ -115,5 +125,45 @@ public class RuotationVO implements Serializable {
 
 	public void setStatus(Short status) {
 		this.status = status;
+	}
+
+	public Long getComputePrice() {
+		return computePrice;
+	}
+
+	public void setComputePrice(Long computePrice) {
+		this.computePrice = computePrice;
+	}
+
+	public Long getAdjustPrice() {
+		return adjustPrice;
+	}
+
+	public void setAdjustPrice(Long adjustPrice) {
+		this.adjustPrice = adjustPrice;
+	}
+
+	public String getAdjustReason() {
+		return adjustReason;
+	}
+
+	public void setAdjustReason(String adjustReason) {
+		this.adjustReason = adjustReason;
+	}
+
+	public Long getContractPrice() {
+		return contractPrice;
+	}
+
+	public void setContractPrice(Long contractPrice) {
+		this.contractPrice = contractPrice;
+	}
+
+	public Long getListPrice() {
+		return listPrice;
+	}
+
+	public void setListPrice(Long listPrice) {
+		this.listPrice = listPrice;
 	}
 }

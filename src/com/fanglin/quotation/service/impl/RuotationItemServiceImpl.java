@@ -93,6 +93,9 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 	@Autowired
 	public ConstructionScheduleDao constructionScheduleDao;
 
+	@Autowired
+	public RuotationPricer ruotationPricer;
+
 	@Override
 	public List<RuotationItemVO> queryRuotationItem(RuotationItemVO ruotationItemVO) throws FLException {
 
@@ -200,11 +203,15 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 
 			List<Long> eids = new ArrayList<Long>();
 
+			// 口径(2026-12-20): 仅已锁定的增补类扩展单; 退减类已退给客户, 对退报单无意义
 			for (ExtensionPO extensionPO : extensionPOs) {
+
+				if (extensionPO.getStatus() != ExtensionPO.STATUS_LOCK_INT || extensionPO.getType() != ExtensionPO.TYPE_ADD_INT) continue;
+
 				eids.add(extensionPO.getEid());
 			}
 
-			for (ExtensionItemPO extensionItemPO : extensionItemDao.queryExtensionItem(eids)) {
+			if (!eids.isEmpty()) for (ExtensionItemPO extensionItemPO : extensionItemDao.queryExtensionItem(eids)) {
 
 				RuotationItemVO candidate = new RuotationItemVO(new RuotationVO(), new QuotationFunctionAreaVO(), new QuotationItemVO());
 
@@ -226,15 +233,22 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 		}
 
 		// 增减源: 增减单项按arid批量, 所属增减单挂施工节点, 节点状态直接判定
+		// 口径(2026-12-20): 未提交增减单不纳入; 减项单已退给客户, 对退报单无意义, 不纳入
 		List<AddReducePO> addReducePOs = addReduceDao.queryAddReduceByOrderId(orderId);
 
-		if (addReducePOs != null && !addReducePOs.isEmpty()) {
+		Map<Long, AddReducePO> addReducePOMap = new HashMap<Long, AddReducePO>();
 
-			Map<Long, AddReducePO> addReducePOMap = new HashMap<Long, AddReducePO>();
+		if (addReducePOs != null) {
 
 			for (AddReducePO addReducePO : addReducePOs) {
+
+				if (addReducePO.getStatus() == AddReducePO.STATUS_UNSUBMIT_INT || addReducePO.getType() == AddReducePO.TYPE_REDUCE_INT) continue;
+
 				addReducePOMap.put(addReducePO.getArId(), addReducePO);
 			}
+		}
+
+		if (!addReducePOMap.isEmpty()) {
 
 			for (AddReduceItemPO addReduceItemPO : addReduceItemDao.queryAddReduceItem(new ArrayList<Long>(addReducePOMap.keySet()))) {
 
@@ -318,17 +332,34 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 
 		if (ruotationItemVO.getQriid() == null) {
 
+			if (ruotationItemVO.getSource() != null && ruotationItemVO.getSourceItemId() != null && ruotationItemDao.queryRuotationItemBySource(ruotationPO.getQrid(), ruotationItemVO.getSource(), ruotationItemVO.getSourceItemId()) != null) {
+				throw new FLException(200148, "退报项已存在");
+			}
+
 			ruotationItemPO = new RuotationItemPO();
 
 			QuotationFunctionAreaPO quotationFunctionAreaPO = quotationFunctionAreaDao.get(ruotationItemVO.getQuotationFunctionArea().getQfaId());
 
-			QuotationItemPO quotationItemPO = quotationItemDao.get(ruotationItemVO.getQuotationItem().getQiid());
+			if (quotationFunctionAreaPO == null || quotationFunctionAreaPO.getQuotation() == null || ruotationPO.getQuotation() == null || quotationFunctionAreaPO.getQuotation().getQid() != ruotationPO.getQuotation().getQid()) {
+				throw new FLException(200153, "功能区不属于退报单报价");
+			}
 
-			BeanUtil.copyProperties(ruotationItemVO, ruotationItemPO, Arrays.asList("ruotation", "quotationFunctionArea", "quotationItem"));
+			QuotationItemPO quotationItemPO = ruotationItemVO.getQuotationItem() == null || ruotationItemVO.getQuotationItem().getQiid() == null ? null : quotationItemDao.get(ruotationItemVO.getQuotationItem().getQiid());
+
+			BeanUtil.copyProperties(ruotationItemVO, ruotationItemPO, Arrays.asList("ruotation", "quotationFunctionArea", "quotationItem", "unitPrice", "initNum", "ratio", "amount"));
 
 			ruotationItemPO.setRuotation(ruotationPO);
 			ruotationItemPO.setQuotationFunctionArea(quotationFunctionAreaPO);
 			ruotationItemPO.setQuotationItem(quotationItemPO);
+
+			// 后端定价: 单价/折算系数取自来源单据, 数量上限 = 来源行原数量
+			int sourceNum = ruotationPricer.priceFromSource(ruotationItemPO, ruotationPO);
+
+			ruotationItemPO.setInitNum(sourceNum);
+
+			verifyNum(ruotationItemPO.getNum(), sourceNum);
+
+			ruotationPricer.amountItem(ruotationItemPO);
 
 			ruotationItemDao.save(ruotationItemPO);
 
@@ -336,18 +367,27 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 
 		} else {
 
-			ruotationItemPO = ruotationItemDao.get(ruotationItemVO.getQriid());
+			ruotationItemPO = queryOwnedRuotationItem(ruotationItemVO.getQriid(), ruotationPO.getQrid());
 
 			ruotationItemPO.setFormula(ruotationItemVO.getFormula());
-			ruotationItemPO.setInitNum(ruotationItemVO.getInitNum());
-			ruotationItemPO.setNum(ruotationItemVO.getNum());
+
+			// initNum = 来源行原数量(新增时后端落定), 编辑只改实际已发生数量, 不得超过来源数量
+			if (ruotationItemVO.getNum() != null) {
+				verifyNum(ruotationItemVO.getNum(), ruotationItemPO.getInitNum());
+				ruotationItemPO.setNum(ruotationItemVO.getNum());
+			}
+
+			ruotationPricer.amountItem(ruotationItemPO);
 
 			ruotationItemDao.update(ruotationItemPO);
 		}
 
-		ruotationPO.setTotalPrice(ruotationVO.getTotalPrice());
+		// 总额后端重算, 不再采信前端 totalPrice
+		ruotationPricer.recalc(ruotationPO);
 
 		ruotationDao.update(ruotationPO);
+
+		ruotationItemVO.setAmount(ruotationItemPO.getAmount());
 
 		return ruotationItemVO;
 	}
@@ -359,6 +399,10 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 		for (RuotationItemVO ruotationItemVO : ruotationItemVOs) {
 
 			RuotationItemPO ruotationItemPO = ruotationItemDao.get(ruotationItemVO.getQriid());
+
+			if (ruotationItemPO == null) {
+				throw new FLException(200147, "退报项不存在或不属于该退报单");
+			}
 
 			if (ruotationItemPO.getRuotation().getStatus() != RuotationPO.STATUS_INIT_INT) {
 				throw new FLException(200125, "退报单状态不可操作");
@@ -384,15 +428,36 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 			throw new FLException(200125, "退报单状态不可操作");
 		}
 
-		RuotationItemPO ruotationItemPO = ruotationItemDao.get(ruotationItemVO.getQriid());
-
-		ruotationPO.setTotalPrice(ruotationVO.getTotalPrice());
+		RuotationItemPO ruotationItemPO = queryOwnedRuotationItem(ruotationItemVO.getQriid(), ruotationPO.getQrid());
 
 		ruotationItemDao.delete(ruotationItemPO);
+
+		ruotationPricer.recalc(ruotationPO);
 
 		ruotationDao.update(ruotationPO);
 
 		return 0;
+	}
+
+	private void verifyNum(int num, int sourceNum) throws FLException {
+
+		if (num < 0 || num > sourceNum) {
+			throw new FLException(200154, "退报数量不能为负或超出来源单据数量");
+		}
+	}
+
+	/**
+	 * 取退报项并校验归属: 防止借一张编辑中的退报单改/删其他退报单的明细
+	 */
+	private RuotationItemPO queryOwnedRuotationItem(Long qriid, long qrid) throws FLException {
+
+		RuotationItemPO ruotationItemPO = qriid == null ? null : ruotationItemDao.get(qriid);
+
+		if (ruotationItemPO == null || ruotationItemPO.getRuotation() == null || ruotationItemPO.getRuotation().getQrid() != qrid) {
+			throw new FLException(200147, "退报项不存在或不属于该退报单");
+		}
+
+		return ruotationItemPO;
 	}
 
 	/**

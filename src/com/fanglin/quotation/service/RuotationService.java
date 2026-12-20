@@ -20,4 +20,11 @@ public interface RuotationService {
 	public int updateRuotation(RuotationVO ruotationVO) throws FLException;
 
 	public int deleteRuotation(RuotationVO ruotationVO) throws FLException;
+
+	public int obsoleteRuotation(RuotationVO ruotationVO) throws FLException;
+
+	/**
+	 * 合同终止退报单硬约束(线上开关 RUOTATION_TERMINAL_HARD=1 生效): 须有编辑中/已提交退报单; retain 非空时再校验扣留款项 >= 退报单已发生项目金额
+	 */
+	public void verifyTerminalRetain(RuotationVO ruotationVO, Long retain, int company) throws FLException;
 }

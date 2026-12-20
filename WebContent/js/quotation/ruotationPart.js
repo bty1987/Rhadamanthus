@@ -26,9 +26,31 @@ var RuotationDetail = (function() {
                     com.focusPage('.icon-chevron-up').parents().trigger('click');
                 }),
 
-                $btnSave: com.focusPage('#saveRuotationBtn').bindClick(function() { // 保存退报单信息
+                $btnSave: com.focusPage('#saveRuotationBtn').bindClick(function() { // 保存人工调整(总价由后端按 计算金额 + 调整额 重算)
 
-                    com.post(api.quotation.updateRuotation, quoRefund.quoteRefundParams);
+                    var adjustPrice = parseFloat(com.focusPage('#adjustPrice').val() || 0);
+                    var adjustReason = $.trim(com.focusPage('#adjustReason').val() || "");
+
+                    if (isNaN(adjustPrice)) {
+                        com.showAlert(com.error, "调整额格式不正确");
+                        return false;
+                    }
+
+                    if (adjustPrice != 0 && adjustReason == "") {
+                        com.showAlert(com.error, "调整额不为0时须填写调整原因");
+                        return false;
+                    }
+
+                    com.post(api.quotation.updateRuotation, {
+                        "ruotation.qrid": quoRefund.quoteRefundId,
+                        "ruotation.adjustPrice": adjustPrice,
+                        "ruotation.adjustReason": adjustReason
+                    }, function(res) {
+
+                        com.showAlert(com.info, "保存成功");
+
+                        quoRefund.refreshTotal(true);
+                    });
                 }, 2000),
 
                 $btnPrint: com.focusPage('#printBtn').bindClick(function() { // 打印退报单信息
@@ -112,11 +134,31 @@ var RuotationDetail = (function() {
 
             });
 
-            _total = utils.changeThrDecimal(_totalAmount);
+            // 总价改由后端计算(数量×原价×来源单据折算系数 + 人工调整), 前端功能区小计仅为原价参考
+            quoRefund.refreshTotal(false);
+        },
 
-            com.focusPage('#totalPrice').text(_total); // 显示到左侧的总价
+        // 从后端刷新金额; withAdjust=true 时同时回填调整额/原因输入框
+        refreshTotal: function(withAdjust) {
 
-            quoRefund.quoteRefundParams["ruotation.totalPrice"] = _total;
+            if (!quoRefund.quoteRefundId)
+                return;
+
+            com.post(api.quotation.queryRuotationById, {
+                "ruotation.qrid": quoRefund.quoteRefundId
+            }, function(data) {
+
+                var r = data.ruotation;
+
+                com.focusPage('#computePrice').text(utils.changeThrDecimal(r.computePrice || 0));
+                com.focusPage('#totalPrice').text(utils.changeThrDecimal(r.totalPrice || 0));
+                com.focusPage('#ruotationRatio').text(r.listPrice > 0 ? (r.contractPrice / r.listPrice).toFixed(4) : "-");
+
+                if (withAdjust) {
+                    com.focusPage('#adjustPrice').val(r.adjustPrice || 0);
+                    com.focusPage('#adjustReason').val(r.adjustReason || "");
+                }
+            });
         },
 
         // 计算功能区总价
@@ -389,6 +431,8 @@ var RuotationDetail = (function() {
 
                     that.$nowLine.attr("data-qriid", res.ruotationItem.qriid);
                     that.$nowLine.find('.icon-circle-arrow-down').hide();
+
+                    quoRefund.refreshTotal(false);
                 }, function(res) {
 
                     com.showAlert(com.error, res.errorMsg);
@@ -1173,13 +1217,10 @@ var RuotationDetail = (function() {
                         }
                     });
 
-                    _total = utils.changeThrDecimal(_totalAmount);
-
-                    com.focusPage('#totalPrice').text(_total);
-
-                    quoRefund.quoteRefundParams["ruotation.totalPrice"] = _total;
                 }
             }, null, false);
+
+            quoRefund.refreshTotal(true);
 
             quoRefund.init();
             domain.init();

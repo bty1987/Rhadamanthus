@@ -48,6 +48,16 @@ public class RuotationPO implements Serializable{
 
 	private short status;
 
+	private long computePrice; // 按明细计算的已发生金额(厘)
+
+	private long adjustPrice; // 人工调整额(厘, 可负)
+
+	private String adjustReason; // 人工调整原因
+
+	private long contractPrice; // 快照: 报价折后总额(厘)
+
+	private long listPrice; // 快照: 报价原价计入合计(厘)
+
 	@Id
 	@GeneratedValue
 	@Column(name = "qrid")
@@ -135,14 +145,66 @@ public class RuotationPO implements Serializable{
 		this.status = status;
 	}
 
+	@Column(name = "computePrice")
+	public long getComputePrice() {
+		return computePrice;
+	}
+
+	public void setComputePrice(long computePrice) {
+		this.computePrice = computePrice;
+	}
+
+	@Column(name = "adjustPrice")
+	public long getAdjustPrice() {
+		return adjustPrice;
+	}
+
+	public void setAdjustPrice(long adjustPrice) {
+		this.adjustPrice = adjustPrice;
+	}
+
+	@Column(name = "adjustReason")
+	public String getAdjustReason() {
+		return adjustReason;
+	}
+
+	public void setAdjustReason(String adjustReason) {
+		this.adjustReason = adjustReason;
+	}
+
+	@Column(name = "contractPrice")
+	public long getContractPrice() {
+		return contractPrice;
+	}
+
+	public void setContractPrice(long contractPrice) {
+		this.contractPrice = contractPrice;
+	}
+
+	@Column(name = "listPrice")
+	public long getListPrice() {
+		return listPrice;
+	}
+
+	public void setListPrice(long listPrice) {
+		this.listPrice = listPrice;
+	}
+
 	public RuotationVO ptv(RuotationVO ruotationVO) {
 
 		BeanUtil.copyProperties(this, ruotationVO, Arrays.asList("decoration", "quotation", "version", "creater"));
 
-		if (ruotationVO.getDecoration() != null) getDecoration().ptvcascade(ruotationVO.getDecoration(), true);
-		if (ruotationVO.getQuotation() != null) BeanUtil.copyProperties(getQuotation(), ruotationVO.getQuotation(), Arrays.asList("decoration", "creater", "version"));
-		if (ruotationVO.getVersion() != null) BeanUtil.copyProperties(getVersion(), ruotationVO.getVersion());
-		if (ruotationVO.getCreater() != null) BeanUtil.copyProperties(getCreater(), ruotationVO.getCreater(), Arrays.asList("duty", "dept", "role"));
+		if (ruotationVO.getDecoration() != null && getDecoration() != null) getDecoration().ptvcascade(ruotationVO.getDecoration(), true);
+		if (ruotationVO.getQuotation() != null && getQuotation() != null) getQuotation().ptv(ruotationVO.getQuotation());
+		if (ruotationVO.getVersion() != null && getVersion() != null) getVersion().ptv(ruotationVO.getVersion());
+
+		if (ruotationVO.getCreater() != null && getCreater() != null) {
+
+			getCreater().ptv(ruotationVO.getCreater());
+
+			// 退报单只展示创建人姓名, 最小暴露: 不下发手机号
+			ruotationVO.getCreater().setPhone(null);
+		}
 
 		return ruotationVO;
 	}

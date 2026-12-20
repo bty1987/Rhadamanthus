@@ -28,6 +28,7 @@ import com.fanglin.communion.po.DutyPO;
 import com.fanglin.communion.vo.DepartmentTypeVO;
 import com.fanglin.communion.vo.DepartmentVO;
 import com.fanglin.core.security.SensitiveDataHelper;
+import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.personel.vo.UserVO;
 import com.fanglin.system.po.RolePO;
 import com.fanglin.utils.BeanUtil;
@@ -480,6 +481,14 @@ public class UserPO implements Serializable {
 
 	public void setToken(String token) {
 		this.token = token;
+	}
+
+	/**
+	 * 转基础用户 VO: 复用 UserBaseVO.ptv(UserPO)(排除 role/password/identity, 部门岗位级联, 手机号解密)
+	 */
+	public UserBaseVO ptv(UserBaseVO userBaseVO) {
+
+		return userBaseVO.ptv(this);
 	}
 
 	public UserVO ptv(UserVO userVO) {

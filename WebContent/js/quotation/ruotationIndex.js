@@ -43,14 +43,43 @@ $(function() {
     var btnDelete = {
         name: "删除",
         clazz: "btn-danger",
+        show: function(v) {
+            return v.status == constant.quotation().ruotation.STATUS_INIT_INT;
+        },
         handle: function(v) {
 
-            com.post(api.quotation.deleteRuotation, {
-                "ruotation.qrid": v.qrid,
-                "ruotation.decoration.orderId": v.decoration.orderId
-            }, function(res) {
+            com.showConfirm("是否确认删除", function() {
 
-                searcher.doSearch();
+                com.post(api.quotation.deleteRuotation, {
+                    "ruotation.qrid": v.qrid,
+                    "ruotation.decoration.orderId": v.decoration.orderId
+                }, function(res) {
+
+                    searcher.doSearch();
+                });
+            });
+        }
+    };
+
+    // 手动作废: 仅编辑中可作废, 作废后该订单可重建退报单
+    var btnObsolete = {
+        name: "作废",
+        clazz: "btn-warning",
+        show: function(v) {
+            return v.status == constant.quotation().ruotation.STATUS_INIT_INT;
+        },
+        handle: function(v) {
+
+            com.showConfirm("是否确认作废, 作废后不可恢复", function() {
+
+                com.post(api.quotation.obsoleteRuotation, {
+                    "ruotation.qrid": v.qrid
+                }, function(res) {
+
+                    com.showAlert(com.info, "作废成功");
+
+                    searcher.doSearch();
+                });
             });
         }
     };
@@ -64,6 +93,9 @@ $(function() {
 
     if (ruotation.pageConfig.pageBtn.contains("delete"))
         cardbtns.push(btnDelete);
+
+    if (ruotation.pageConfig.pageBtn.contains("obsolete"))
+        cardbtns.push(btnObsolete);
 
     searcher.base("condList", "pagenation", "resultList", ruotation.pageConfig.apiPage);
     searcher.condition(ruotation.pageConfig.condArr);

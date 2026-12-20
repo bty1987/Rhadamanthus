@@ -96,6 +96,8 @@ import com.fanglin.quotation.dao.QuotationDao;
 import com.fanglin.quotation.dao.RuotationDao;
 import com.fanglin.quotation.po.QuotationPO;
 import com.fanglin.quotation.po.RuotationPO;
+import com.fanglin.quotation.service.RuotationService;
+import com.fanglin.quotation.vo.RuotationVO;
 import com.fanglin.right.dao.DecorationDesignDepartmentRightDao;
 import com.fanglin.right.dao.DecorationSalesmanDepartmentRightDao;
 import com.fanglin.right.dao.DecorationStatusRightDao;
@@ -140,6 +142,9 @@ public class DecorationServiceImpl implements DecorationService {
 
 	@Autowired
 	private RuotationDao ruotationDao;
+
+	@Autowired
+	private RuotationService ruotationService;
 
 	@Autowired
 	private QuotationVersionDao quotationVersionDao;
@@ -1573,6 +1578,11 @@ public class DecorationServiceImpl implements DecorationService {
 		for (DecorationPaymentVO decorationPaymentVO : decorationPaymentVOs) {
 			backup = Arith.add(backup, decorationPaymentVO.getReferMoney());
 		}
+
+		// 退报单硬约束(线上开关, 默认关=原行为): 扣留款项不得低于退报单已发生项目金额
+		RuotationVO terminalRuotation = new RuotationVO();
+		terminalRuotation.setDecoration(decorationVO);
+		ruotationService.verifyTerminalRetain(terminalRuotation, backup, company);
 
 		UserPO operater = userDao.queryUserByUserId(userId);
 

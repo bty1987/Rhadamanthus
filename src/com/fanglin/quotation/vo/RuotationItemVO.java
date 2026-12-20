@@ -50,6 +50,10 @@ public class RuotationItemVO implements Serializable {
 
 	private Short incur;
 
+	private Long ratio;
+
+	private Long amount;
+
 	public RuotationItemVO() {
 		super();
 	}
@@ -229,5 +233,21 @@ public class RuotationItemVO implements Serializable {
 
 	public void setIncur(Short incur) {
 		this.incur = incur;
+	}
+
+	public Long getRatio() {
+		return ratio;
+	}
+
+	public void setRatio(Long ratio) {
+		this.ratio = ratio;
+	}
+
+	public Long getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Long amount) {
+		this.amount = amount;
 	}
 }

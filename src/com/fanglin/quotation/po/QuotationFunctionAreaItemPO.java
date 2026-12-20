@@ -12,10 +12,13 @@
 package com.fanglin.quotation.po;
 
 import java.io.Serializable;
+import java.util.Arrays;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.data.po.QuotationItemPO;
 import com.fanglin.data.po.QuotationVersionPO;
+import com.fanglin.quotation.vo.QuotationFunctionAreaItemVO;
+import com.fanglin.utils.BeanUtil;
 
 public class QuotationFunctionAreaItemPO implements Serializable {
 
@@ -350,5 +353,30 @@ public class QuotationFunctionAreaItemPO implements Serializable {
 		} catch (Exception e) {
 			throw new FLException(200029, "报价项存储对象错误");
 		}
+	}
+
+	/**
+	 * 分表子类(QuotationFunctionAreaItemPO{index})继承此方法。
+	 * 关联转扁平字段: 功能区 → quotationFunctionAreaId; 数据报价项 → quotationItemId/说明/公式/重点/人材标识(与 QuotationFunctionAreaServiceImpl 既有口径一致)
+	 */
+	public QuotationFunctionAreaItemVO ptv(QuotationFunctionAreaItemVO quotationFunctionAreaItemVO) {
+
+		BeanUtil.copyProperties(this, quotationFunctionAreaItemVO, Arrays.asList("quotationFunctionArea", "quotationItem"));
+
+		if (getQuotationFunctionArea() != null) quotationFunctionAreaItemVO.setQuotationFunctionAreaId(getQuotationFunctionArea().getQfaId());
+
+		if (getQuotationItem() != null) {
+
+			QuotationItemPO quotationItemPO = getQuotationItem();
+
+			quotationFunctionAreaItemVO.setQuotationItemId(quotationItemPO.getQiid());
+			quotationFunctionAreaItemVO.setContent(quotationItemPO.getComment());
+			quotationFunctionAreaItemVO.setExpres(quotationItemPO.getFormula());
+			quotationFunctionAreaItemVO.setIsRtem(quotationItemPO.getIsRtem());
+			quotationFunctionAreaItemVO.setIsImportant(quotationItemPO.getIsImportant());
+			quotationFunctionAreaItemVO.setQuotationRtemId(quotationItemPO.getRtemFlag());
+		}
+
+		return quotationFunctionAreaItemVO;
 	}
 }

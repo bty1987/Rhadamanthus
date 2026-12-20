@@ -1251,7 +1251,7 @@ $.extend(api, {
             type: "query",
             tranargs: [{
                 result: "ruotation",
-                args: ["totalPrice"]
+                args: ["totalPrice", "computePrice", "adjustPrice", "contractPrice", "listPrice"]
             }]
         },
         queryRuotationByOrderId: {
@@ -1273,11 +1273,14 @@ $.extend(api, {
             url: "updateRuotation.do",
             type: "update",
             tranargs: {
-                args: ["ruotation.totalPrice"],
+                args: ["ruotation.totalPrice", "ruotation.adjustPrice"],
             }
         },
         deleteRuotation: {
             url: "deleteRuotation.do"
+        },
+        obsoleteRuotation: {
+            url: "obsoleteRuotation.do"
         },
 
         queryRuotationItem: {
