@@ -1,6 +1,9 @@
 package com.fanglin.personel.vo;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
+
+import org.apache.struts2.json.annotations.JSON;
 
 public class RecruitmentVO implements Serializable {
 
@@ -89,6 +92,14 @@ public class RecruitmentVO implements Serializable {
 	private String identityPathF;
 
 	private String identityPathB;
+
+	private Timestamp createTime;
+
+	private String createUser;
+
+	private Integer companyId;
+
+	private String duty;
 
 	public Long getRid() {
 		return rid;
@@ -424,5 +435,38 @@ public class RecruitmentVO implements Serializable {
 
 	public void setIdentityPathB(String identityPathB) {
 		this.identityPathB = identityPathB;
+	}
+
+	@JSON(format = "yyyy-MM-dd HH:mm:ss")
+	public Timestamp getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Timestamp createTime) {
+		this.createTime = createTime;
+	}
+
+	public String getCreateUser() {
+		return createUser;
+	}
+
+	public void setCreateUser(String createUser) {
+		this.createUser = createUser;
+	}
+
+	public Integer getCompanyId() {
+		return companyId;
+	}
+
+	public void setCompanyId(Integer companyId) {
+		this.companyId = companyId;
+	}
+
+	public String getDuty() {
+		return duty;
+	}
+
+	public void setDuty(String duty) {
+		this.duty = duty;
 	}
 }

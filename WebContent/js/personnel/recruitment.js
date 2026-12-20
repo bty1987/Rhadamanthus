@@ -23,6 +23,7 @@ jQuery(function($) {
             recruitmentModal: com.focusPage("#recruitmentModal"),
             enterModal: com.focusPage("#enterModal"),
             pictureModal: com.focusPage("#pictureModal"),
+            flowModal: com.focusPage("#flowModal"),
         },
 
         items: {
@@ -32,6 +33,8 @@ jQuery(function($) {
             phone: com.focusPage("#phone", "#recruitmentModal"),
             employWay: com.focusPage("#employWay", "#recruitmentModal"),
             education: com.focusPage("#education", "#recruitmentModal"),
+            companyId: com.focusPage("#companyId", "#recruitmentModal"),
+            recDuty: com.focusPage("#recDuty", "#recruitmentModal"),
 
             photoPath: com.focusPage("#photoPath", "#pictureModal"),
             identityPathF: com.focusPage("#identityPathF", "#pictureModal"),
@@ -41,6 +44,9 @@ jQuery(function($) {
             deptType: com.focusPage("#deptType", "#enterModal"),
             dept: com.focusPage("#dept", "#enterModal"),
             duty: com.focusPage("#duty", "#enterModal"),
+
+            flowStatus: com.focusPage("#flowStatus", "#flowModal"),
+            flowReason: com.focusPage("#flowReason", "#flowModal"),
         },
 
     };
@@ -57,6 +63,34 @@ jQuery(function($) {
 
     com.focusPage("#employWay").bindData(constant.personel().recruitment.employWay.datas, "key", "value");
     com.focusPage("#education").bindData(constant.personel().recruitment.education.datas, "key", "value");
+
+    // 应聘公司下拉与列表映射
+    var companyMap = {};
+
+    com.post(api.system.queryCompany, {}, function(res) {
+
+        $.each(res.companys, function(i, v) {
+
+            companyMap[v.cid] = v.name;
+        });
+
+        recruitment.items.companyId.bindData(res.companys, "cid", "name");
+    }, null, false);
+
+    // 状态机: 0待处理/1已入职/2已作废/3待面试/4待复试/5待入职/6已淘汰; 活跃态可编辑/流转/入职
+    var ACTIVE_STATUS = [0, 3, 4, 5];
+
+    var FLOW_STATUS = {
+        0: [{v: 3, n: '待面试'}, {v: 4, n: '待复试'}, {v: 5, n: '待入职'}, {v: 1, n: '已入职'}, {v: 6, n: '已淘汰'}, {v: 2, n: '已作废'}],
+        3: [{v: 4, n: '待复试'}, {v: 5, n: '待入职'}, {v: 1, n: '已入职'}, {v: 6, n: '已淘汰'}, {v: 2, n: '已作废'}],
+        4: [{v: 5, n: '待入职'}, {v: 1, n: '已入职'}, {v: 6, n: '已淘汰'}, {v: 2, n: '已作废'}],
+        5: [{v: 1, n: '已入职'}, {v: 6, n: '已淘汰'}, {v: 2, n: '已作废'}]
+    };
+
+    function inActiveStatus(v) {
+
+        return ACTIVE_STATUS.indexOf(v.status) > -1;
+    }
 
     com.post(api.communion.queryDepartmentType, {}, function(res) {
 
@@ -108,6 +142,52 @@ jQuery(function($) {
 
     }).trigger("change");
 
+    // 流转弹窗: 目标为已淘汰(6)时必填原因, 原因留痕至流转备注(recruitmentoperation.type=2)
+    recruitment.items.flowStatus.on("change", function() {
+
+        com.focusPage("#flowReasonGroup").toggle(Number(this.value) == 6);
+    });
+
+    function flowSave() {
+
+        var status = Number(recruitment.items.flowStatus.val() || -1);
+        var reason = recruitment.items.flowReason.val().trim();
+
+        if (status < 0) {
+            return false;
+        }
+
+        var doFlow = function() {
+
+            com.post(api.personel.updateRecruitmentForStatus, {
+                "recruitment.rid": recruitment.rid,
+                "recruitment.status": status
+            }, function(res) {
+
+                com.showAlert(com.info, "流转成功");
+                recruitment.modals.flowModal.modal("hide");
+                searcher.doSearch();
+            });
+        };
+
+        if ("" != reason) {
+
+            com.post(api.personel.addRecruitmentOperation, {
+                "recruitmentOperation.rid": recruitment.rid,
+                "recruitmentOperation.type": 2,
+                "recruitmentOperation.comment": reason
+            }, function(res) {
+
+                doFlow();
+            });
+
+        } else {
+            doFlow();
+        }
+    }
+
+    com.focusPage("#flowSaveBtn").on("click", flowSave);
+
     recruitment.items.userName.on("blur", function() {
 
         if ("" == recruitment.items.userName.val().trim()) {
@@ -131,7 +211,7 @@ jQuery(function($) {
 
     searcher.base("condList", "pagenation", "resultList", api.personel.pageRecruitment);
 
-    searcher.condition(["personel-name", "personel-identity", "personel-phone", "personel-recruitment-status"]);
+    searcher.condition(["personel-name", "personel-identity", "personel-phone", "personel-recruitment-status", "personel-recruitment-employway"]);
 
     searcher.button([{
         id: "addRecruitment",
@@ -162,9 +242,20 @@ jQuery(function($) {
         prop: "place",
         clazz: "grey"
     }, {
-        field: "phone",
-        name: "电话",
-        prop: "phone",
+        field: "companyId",
+        name: "应聘公司",
+        prop: "companyId",
+        clazz: "grey",
+        dataset: companyMap
+    }, {
+        field: "duty",
+        name: "应聘岗位",
+        prop: "duty",
+        clazz: "grey"
+    }, {
+        field: "createTime",
+        name: "登记时间",
+        prop: "createTime",
         clazz: "grey"
     }, {
         field: "employWay",
@@ -186,7 +277,7 @@ jQuery(function($) {
         dataset: constant.personel().recruitment.status.keys
     }, ];
 
-    // 字段上的功能按钮
+    // 字段上的功能按钮(状态口径: 0待处理/3待面试/4待复试/5待入职为活跃态, 1入职/2作废/6淘汰为终态)
     var linebtns = [{
         name: "查看",
         clazz: "btn-blue",
@@ -198,7 +289,23 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status != constant.personel().recruitment.STATUS_CANCEL_INT);
+            return (v.status != 2);
+        }
+    }, {
+        name: "流转",
+        clazz: "btn-blue",
+        handle: function(v) {
+
+            recruitment.rid = v.rid;
+            recruitment.items.flowStatus.bindData(FLOW_STATUS[v.status] || [], "v", "n");
+            recruitment.items.flowReason.val("");
+            com.focusPage("#flowReasonGroup").hide();
+            recruitment.modals.flowModal.modal("show");
+            return false;
+        },
+        show: function(v) {
+
+            return inActiveStatus(v);
         }
     }, {
         name: "入职",
@@ -211,7 +318,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status == constant.personel().recruitment.STATUS_INIT_INT);
+            return inActiveStatus(v);
         }
     }, {
         name: "编辑",
@@ -227,7 +334,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status == constant.personel().recruitment.STATUS_INIT_INT);
+            return inActiveStatus(v);
         }
     }, {
         name: "教育信息",
@@ -240,7 +347,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status == constant.personel().recruitment.STATUS_INIT_INT);
+            return inActiveStatus(v);
         }
     }, {
         name: "工作信息",
@@ -253,7 +360,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status == constant.personel().recruitment.STATUS_INIT_INT);
+            return inActiveStatus(v);
         }
     }, {
         name: "作废",
@@ -271,7 +378,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status == constant.personel().recruitment.STATUS_INIT_INT);
+            return (v.status == 0);
         }
     }, {
         name: "图片",
@@ -285,7 +392,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return (v.status == constant.personel().recruitment.STATUS_INIT_INT);
+            return inActiveStatus(v);
         }
     }, ];
 
@@ -314,6 +421,8 @@ jQuery(function($) {
             "recruitment.phone": recruitment.items.phone.val(),
             "recruitment.employWay": recruitment.items.employWay.val(),
             "recruitment.education": recruitment.items.education.val(),
+            "recruitment.companyId": recruitment.items.companyId.val(),
+            "recruitment.duty": recruitment.items.recDuty.val(),
         };
 
         com.post(url, options, function() {
@@ -443,7 +552,7 @@ jQuery(function($) {
             "recruitment.identityPathB": com.focusPage("#picture2").val()
         };
 
-        com.post(api.personel.updateRecruitmentForAdvance, parm, function(res) {
+        com.post(api.personel.updateRecruitment, parm, function(res) {
 
             recruitment.photoPath = com.focusPage("#picture").val();
             recruitment.identityPathF = com.focusPage("#picture1").val();

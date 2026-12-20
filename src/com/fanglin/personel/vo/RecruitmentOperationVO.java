@@ -29,6 +29,8 @@ public class RecruitmentOperationVO implements Serializable {
 
 	private String comment;
 
+	private Short type;
+
 	public RecruitmentOperationVO() {
 		super();
 	}
@@ -103,6 +105,14 @@ public class RecruitmentOperationVO implements Serializable {
 
 	public void setComment(String comment) {
 		this.comment = comment;
+	}
+
+	public Short getType() {
+		return type;
+	}
+
+	public void setType(Short type) {
+		this.type = type;
 	}
 
 	@JSON(format = "yyyy-MM-dd HH:mm:ss")

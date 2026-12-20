@@ -4,11 +4,11 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, enterIndex: null, picIndex: null, rid: null };
 
-    var employWayMap = { 0: '网络', 1: '推荐', 2: '招聘会', 3: '其他' };
-    var educationMap = { 0: '博士', 1: '硕士', 2: '本科', 3: '大专', 4: '高中', 5: '其他' };
-    var statusMap = { 0: '初始', 1: '入职', 2: '作废' };
+    var employWayMap = { 0: '校园招聘', 1: '网络招聘', 2: '内部推荐', 3: '主动应聘', 4: '猎头' };
+    var educationMap = { 0: '小学及以下', 1: '初中', 2: '中专', 3: '高中', 4: '大专', 5: '本科', 6: '研究生及以上' };
+    var statusMap = { 0: '待处理', 1: '已入职', 2: '已作废', 3: '待面试', 4: '待复试', 5: '待入职', 6: '已淘汰' };
     function stStatus(d) {
-        var cls = { 0: 'layui-bg-blue', 1: 'layui-bg-green', 2: 'layui-bg-gray' };
+        var cls = { 0: 'layui-bg-blue', 1: 'layui-bg-green', 2: 'layui-bg-gray', 3: 'layui-bg-blue', 4: 'layui-bg-orange', 5: 'layui-bg-orange', 6: 'layui-bg-red' };
         return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>';
     }
 

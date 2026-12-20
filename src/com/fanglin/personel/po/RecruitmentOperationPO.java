@@ -36,6 +36,8 @@ public class RecruitmentOperationPO implements Serializable {
 
 	private String comment;
 
+	private Short type;
+
 	public RecruitmentOperationPO() {
 		super();
 	}
@@ -130,6 +132,15 @@ public class RecruitmentOperationPO implements Serializable {
 
 	public void setCreateTime(Timestamp createTime) {
 		this.createTime = createTime;
+	}
+
+	@Column(name = "type")
+	public Short getType() {
+		return type;
+	}
+
+	public void setType(Short type) {
+		this.type = type;
 	}
 
 }

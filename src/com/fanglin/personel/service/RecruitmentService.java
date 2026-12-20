@@ -13,7 +13,7 @@ public interface RecruitmentService {
 
 	public void pageRecruitment(Paging paging, List<Filter> filters);
 
-	public void addRecruitment(RecruitmentVO recruitmentVO, List<RecruitmentEducationVO> recruitmentEducationVOs, List<RecruitmentOperationVO> recruitmentOperationVOs) throws FLException;
+	public void addRecruitment(RecruitmentVO recruitmentVO, List<RecruitmentEducationVO> recruitmentEducationVOs, List<RecruitmentOperationVO> recruitmentOperationVOs, String userId) throws FLException;
 
 	public RecruitmentVO queryRecruitmentByRid(RecruitmentVO recruitmentVO) throws FLException;
 
@@ -21,7 +21,7 @@ public interface RecruitmentService {
 
 	public void updateRecruitment(RecruitmentVO recruitmentVO) throws FLException;
 
-	public void updateRecruitmentForAdvance(RecruitmentVO recruitmentVO) throws FLException;
+	public void updateRecruitmentForStatus(RecruitmentVO recruitmentVO) throws FLException;
 
 	public int entryRecruitment(RecruitmentVO recruitmentVO) throws FLException;
 

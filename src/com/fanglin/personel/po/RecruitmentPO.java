@@ -3,6 +3,7 @@ package com.fanglin.personel.po;
 import static javax.persistence.GenerationType.IDENTITY;
 
 import java.io.Serializable;
+import java.sql.Timestamp;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -23,6 +24,14 @@ public class RecruitmentPO implements Serializable {
 	public static final short STATUS_ENTRY_INT = 1;// 入职
 
 	public static final short STATUS_CANCEL_INT = 2;// 作废
+
+	public static final short STATUS_INTERVIEW_INT = 3;// 待面试
+
+	public static final short STATUS_RETAKE_INT = 4;// 待复试
+
+	public static final short STATUS_OFFER_INT = 5;// 待入职
+
+	public static final short STATUS_ELIMINATED_INT = 6;// 已淘汰
 
 	public static final short EMPLOYWAY_CAMPUS_INT = 0;// 校园招聘
 
@@ -117,6 +126,14 @@ public class RecruitmentPO implements Serializable {
 	private short isDisease;
 
 	private short status;
+
+	private Timestamp createTime;
+
+	private String createUser;
+
+	private Integer companyId;
+
+	private String duty;
 
 	private String photoPath;
 
@@ -506,5 +523,41 @@ public class RecruitmentPO implements Serializable {
 
 	public void setIdentityPathB(String identityPathB) {
 		this.identityPathB = identityPathB;
+	}
+
+	@Column(name = "createTime")
+	public Timestamp getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Timestamp createTime) {
+		this.createTime = createTime;
+	}
+
+	@Column(name = "createUser")
+	public String getCreateUser() {
+		return createUser;
+	}
+
+	public void setCreateUser(String createUser) {
+		this.createUser = createUser;
+	}
+
+	@Column(name = "companyId")
+	public Integer getCompanyId() {
+		return companyId;
+	}
+
+	public void setCompanyId(Integer companyId) {
+		this.companyId = companyId;
+	}
+
+	@Column(name = "duty")
+	public String getDuty() {
+		return duty;
+	}
+
+	public void setDuty(String duty) {
+		this.duty = duty;
 	}
 }

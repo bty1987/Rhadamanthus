@@ -61,11 +61,58 @@
                         </div>
                     </div>
 
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="companyId">应聘公司:</label>
+                        <div class="col-sm-9">
+                            <select id="companyId" class="col-xs-10 col-sm-5" style="width: 200px"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right" for="recDuty">应聘岗位:</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="recDuty" class="col-xs-10 col-sm-6" maxlength="64"/>
+                        </div>
+                    </div>
+
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" id="saveBtn" class="btn btn-primary" data-i18n="msg.save">保存</button>
                 <button type="button" id="cancelBtn" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="flowModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">
+                    &times;
+                </button>
+                <h4 class="modal-title">候选人流转</h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="flowStatus">流转到:</label>
+                        <div class="col-sm-9">
+                            <select id="flowStatus" class="col-xs-10 col-sm-5 v_required" style="width: 200px"></select>
+                        </div>
+                    </div>
+                    <div class="form-group" id="flowReasonGroup" style="display: none">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="flowReason">淘汰原因:</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="flowReason" class="col-xs-10 col-sm-8" maxlength="128" placeholder="流转到已淘汰时必填"/>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="flowSaveBtn" class="btn btn-primary">确认流转</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
             </div>
         </div>
     </div>

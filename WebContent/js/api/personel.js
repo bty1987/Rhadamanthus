@@ -618,8 +618,8 @@ $.extend(api, {
         updateRecruitment: {
             url: "updateRecruitment.do"
         },
-        updateRecruitmentForAdvance: {
-            url: "updateRecruitmentForAdvance.do"
+        updateRecruitmentForStatus: {
+            url: "updateRecruitmentForStatus.do"
         },
         entryRecruitment: {
             url: "entryRecruitment.do"

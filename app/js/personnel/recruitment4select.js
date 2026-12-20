@@ -4,10 +4,10 @@ layui.use(['jquery'], function () {
     var $ = layui.jquery;
     function getUrlParam(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? m[1] : ''; }
     var rid = getUrlParam('rid');
-    var employWayMap = { 0: '网络', 1: '推荐', 2: '招聘会', 3: '其他' };
+    var employWayMap = { 0: '校园招聘', 1: '网络招聘', 2: '内部推荐', 3: '主动应聘', 4: '猎头' };
     var householdMap = { 0: '城镇', 1: '农村' };
-    var politicalMap = { 0: '群众', 1: '党员', 2: '团员' };
-    var educationMap = { 0: '博士', 1: '硕士', 2: '本科', 3: '大专', 4: '高中', 5: '其他' };
+    var politicalMap = { 0: '群众', 1: '团员', 2: '党员' };
+    var educationMap = { 0: '小学及以下', 1: '初中', 2: '中专', 3: '高中', 4: '大专', 5: '本科', 6: '研究生及以上' };
     function nv(v, def) { return (v == null || v === '') ? (def || '无') : v; }
     function yn(v, t, f) { return v == 0 ? (t || '是') : (f || '否'); }
     function yh(v) { return v == 0 ? '有' : '无'; }

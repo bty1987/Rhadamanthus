@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.personel.dao.RecruitmentDao;
 import com.fanglin.personel.dao.RecruitmentEducationDao;
@@ -47,6 +48,8 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 			RecruitmentVO recruitmentVO = new RecruitmentVO();
 
 			BeanUtil.copyPropertie(recruitmentPO, recruitmentVO);
+			recruitmentVO.setIdentity(SensitiveDataHelper.decrypt(recruitmentVO.getIdentity()));
+			recruitmentVO.setPhone(SensitiveDataHelper.decrypt(recruitmentVO.getPhone()));
 
 			RecruitmentVOs.add(recruitmentVO);
 		}
@@ -57,11 +60,15 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void addRecruitment(RecruitmentVO recruitmentVO, List<RecruitmentEducationVO> recruitmentEducationVOs, List<RecruitmentOperationVO> recruitmentOperationVOs) throws FLException {
+	public void addRecruitment(RecruitmentVO recruitmentVO, List<RecruitmentEducationVO> recruitmentEducationVOs, List<RecruitmentOperationVO> recruitmentOperationVOs, String userId) throws FLException {
 
 		RecruitmentPO recruitmentPO = new RecruitmentPO();
 
 		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO);
+		recruitmentPO.setIdentity(SensitiveDataHelper.encrypt(recruitmentPO.getIdentity()));
+		recruitmentPO.setPhone(SensitiveDataHelper.encrypt(recruitmentPO.getPhone()));
+		recruitmentPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+		recruitmentPO.setCreateUser(userId);
 
 		recruitmentDao.save(recruitmentPO);
 
@@ -97,6 +104,8 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 		RecruitmentPO recruitmentPO = recruitmentDao.queryRecruitmentByRid(recruitmentVO.getRid());
 
 		BeanUtil.copyProperties(recruitmentPO, recruitmentVO);
+		recruitmentVO.setIdentity(SensitiveDataHelper.decrypt(recruitmentVO.getIdentity()));
+		recruitmentVO.setPhone(SensitiveDataHelper.decrypt(recruitmentVO.getPhone()));
 
 		return recruitmentVO;
 	}
@@ -111,6 +120,8 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 		}
 
 		BeanUtil.copyProperties(recruitmentPO, recruitmentVO);
+		recruitmentVO.setIdentity(SensitiveDataHelper.decrypt(recruitmentVO.getIdentity()));
+		recruitmentVO.setPhone(SensitiveDataHelper.decrypt(recruitmentVO.getPhone()));
 
 		return recruitmentVO;
 	}
@@ -122,6 +133,8 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 		RecruitmentPO recruitmentPO = recruitmentDao.get(recruitmentVO.getRid());
 
 		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO);
+		recruitmentPO.setIdentity(SensitiveDataHelper.encrypt(recruitmentPO.getIdentity()));
+		recruitmentPO.setPhone(SensitiveDataHelper.encrypt(recruitmentPO.getPhone()));
 
 		recruitmentDao.update(recruitmentPO);
 
@@ -129,13 +142,28 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void updateRecruitmentForAdvance(RecruitmentVO recruitmentVO) throws FLException {
+	public void updateRecruitmentForStatus(RecruitmentVO recruitmentVO) throws FLException {
 
 		RecruitmentPO recruitmentPO = recruitmentDao.get(recruitmentVO.getRid());
 
-		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO);
+		if (recruitmentPO == null) {
+			throw new FLException(190021, "招聘信息不存在");
+		}
 
-		recruitmentDao.update(recruitmentPO);
+		short from = recruitmentPO.getStatus();
+		short to = recruitmentVO.getStatus() == null ? from : recruitmentVO.getStatus();
+
+		// 流转白名单(终态1入职/2作废/6淘汰不可再流转): 0初始→{3,4,5,1,2,6} / 3待面试→{4,5,1,2,6} / 4待复试→{5,1,2,6} / 5待入职→{1,2,6}
+		boolean allowed = from == RecruitmentPO.STATUS_INIT_INT && (to == RecruitmentPO.STATUS_INTERVIEW_INT || to == RecruitmentPO.STATUS_RETAKE_INT || to == RecruitmentPO.STATUS_OFFER_INT || to == RecruitmentPO.STATUS_ENTRY_INT || to == RecruitmentPO.STATUS_CANCEL_INT || to == RecruitmentPO.STATUS_ELIMINATED_INT)
+				|| from == RecruitmentPO.STATUS_INTERVIEW_INT && (to == RecruitmentPO.STATUS_RETAKE_INT || to == RecruitmentPO.STATUS_OFFER_INT || to == RecruitmentPO.STATUS_ENTRY_INT || to == RecruitmentPO.STATUS_CANCEL_INT || to == RecruitmentPO.STATUS_ELIMINATED_INT)
+				|| from == RecruitmentPO.STATUS_RETAKE_INT && (to == RecruitmentPO.STATUS_OFFER_INT || to == RecruitmentPO.STATUS_ENTRY_INT || to == RecruitmentPO.STATUS_CANCEL_INT || to == RecruitmentPO.STATUS_ELIMINATED_INT)
+				|| from == RecruitmentPO.STATUS_OFFER_INT && (to == RecruitmentPO.STATUS_ENTRY_INT || to == RecruitmentPO.STATUS_CANCEL_INT || to == RecruitmentPO.STATUS_ELIMINATED_INT);
+
+		if (!allowed) {
+			throw new FLException(190022, "招聘信息状态不可操作");
+		}
+
+		recruitmentPO.setStatus(to);
 
 	}
 
@@ -149,7 +177,10 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 			throw new FLException(190021, "招聘信息不存在");
 		}
 
-		if (recruitmentPO.getStatus() != RecruitmentPO.STATUS_INIT_INT) {
+		short status = recruitmentPO.getStatus();
+
+		// 入职允许从任意活跃态直达(0初始/3待面试/4待复试/5待入职), 终态(1入职/2作废/6淘汰)拒绝
+		if (status != RecruitmentPO.STATUS_INIT_INT && status != RecruitmentPO.STATUS_INTERVIEW_INT && status != RecruitmentPO.STATUS_RETAKE_INT && status != RecruitmentPO.STATUS_OFFER_INT) {
 			throw new FLException(190022, "招聘信息状态不可操作");
 		}
 

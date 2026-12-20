@@ -114,6 +114,21 @@ Condition.addupRule("personel", {
         }
     },
 
+    "recruitment-employway": {
+        label: "应聘方式",
+        type: "select",
+        submitConfig: {
+            name: "employWay",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            listPath: constant.personel().recruitment.employWay.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+
     "info-level": {
         label: "职级",
         type: "select",

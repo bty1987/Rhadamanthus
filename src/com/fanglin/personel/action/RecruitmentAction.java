@@ -59,7 +59,7 @@ public class RecruitmentAction extends BaseListAction {
 	@Action(value = "addRecruitment", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String addRecruitment() throws FLException {
 
-		recruitmentService.addRecruitment(recruitment, recruitmentEducations, recruitmentOperations);
+		recruitmentService.addRecruitment(recruitment, recruitmentEducations, recruitmentOperations, queryUserId());
 
 		return SUCCESS;
 	}
@@ -72,10 +72,10 @@ public class RecruitmentAction extends BaseListAction {
 		return SUCCESS;
 	}
 
-	@Action(value = "updateRecruitmentForAdvance", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String updateRecruitmentForAdvance() throws FLException {
+	@Action(value = "updateRecruitmentForStatus", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String updateRecruitmentForStatus() throws FLException {
 
-		recruitmentService.updateRecruitmentForAdvance(recruitment);
+		recruitmentService.updateRecruitmentForStatus(recruitment);
 
 		return SUCCESS;
 	}
