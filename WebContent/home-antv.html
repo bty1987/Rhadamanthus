@@ -404,19 +404,9 @@
     #homePage .homemain-row > .col-sm-4 > div { margin-bottom: 16px; }
     #homePage .homemain-row > .col-sm-4 > div:last-child { margin-bottom: 0; }
 
-    /* 待办: 3 个 infobox 用 flex 横向排列,避免第三个换行把待办卡撑高 */
-    #homePage .infobox-container { display: flex; flex-wrap: nowrap; }
-    #homePage .infobox-container .infobox { flex: 1 1 0; min-width: 0; margin: 2px; }
-
-    /* 横排下每卡仅约110px宽, main.css .infobox.homeindex 的"图标|数字|名称"同行布局会把名称挤成一字一行;
-       卡内改纵向居中堆叠(图标/数字/名称), 任意卡宽都完整可读; html:not(.theme-arco) 前缀防与 arco 主题互扰 */
-    html:not(.theme-arco) #homePage .infobox.homeindex { flex-direction: column; justify-content: center; text-align: center; padding: 8px 6px; background-color: #f6f8fa; border-radius: 6px; }
-    html:not(.theme-arco) #homePage .infobox.homeindex > .infobox-icon { width: auto; }
-    html:not(.theme-arco) #homePage .infobox.homeindex > .infobox-icon > [class*="icon-"] { width: auto; height: 26px; padding: 0; }
-    html:not(.theme-arco) #homePage .infobox.homeindex > .infobox-icon > [class*="icon-"]:before { font-size: 22px; line-height: 26px; width: auto; padding: 0; }
-    html:not(.theme-arco) #homePage .infobox.homeindex > .infobox-data { flex-direction: column; align-items: center; margin: 4px 0 0 0; padding: 0; }
-    html:not(.theme-arco) #homePage .infobox.homeindex .infobox-data-number { min-width: 0; font-size: 20px; line-height: 24px; }
-    html:not(.theme-arco) #homePage .infobox.homeindex .infobox-content { display: block; font-size: 12px; line-height: 16px; margin-top: 2px; }
+    /* 待办三卡用 main.css .infobox.homeindex 纵向行卡(整宽一行一张: 图标|数字|名称);
+       🔴勿在此加"三卡横排"类覆盖——2026-12-20 曾加横排(infobox-container flex+每卡flex:1 1 0)致每卡仅约110px宽,
+       行内布局下名称被挤一字一行, 后改纵向瓷砖观感又被否, 最终撤横排恢复整宽行卡(此两者均废弃勿复活) */
     /* 快捷区: 补 clearfix,修复 #linklist 高度塌陷(h=0)无法正确包裹浮动按钮 */
     #homePage #linklist { overflow: hidden; }
     /* 装修小贴士: 内容为空时去掉 blockquote 顶部 30px 留白 */
