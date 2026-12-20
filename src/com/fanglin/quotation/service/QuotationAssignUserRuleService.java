@@ -14,6 +14,7 @@ import java.util.List;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
+import com.fanglin.quotation.vo.QuotationAssignRequestVO;
 import com.fanglin.quotation.vo.QuotationAssignUserRuleVO;
 import com.fanglin.utils.Paging;
 
@@ -47,7 +48,7 @@ public interface QuotationAssignUserRuleService {
 	 * @param company 公司ID
      * @throws FLException 业务异常
      */
-    void pageQuotationAssignUserRule(Paging paging, List<Filter> filters, int company) throws FLException;
+    void pageQuotationAssignUserRule(Paging paging, List<Filter> filters, Integer company) throws FLException;
 
 	/**
 	 * 根据ID查询预算员规则（含明细列表，用于编辑回显）
@@ -61,13 +62,12 @@ public interface QuotationAssignUserRuleService {
 	/**
 	 * 查询所有可分配的预算员（status=1，按公司/部门/类型匹配）
 	 * 
+	 * @param quotationAssignRequestVO 待分配请求条件(department.did、decorationType 可选)
 	 * @param company 公司ID
-	 * @param department 部门ID（可选）
-	 * @param decorationType 装修类型（可选）
 	 * @return 预算员规则VO列表
 	 * @throws FLException 业务异常
 	 */
-	List<QuotationAssignUserRuleVO> queryQuotationAssignUserRuleForAvailable(int company, Integer department, Short decorationType) throws FLException;
+	List<QuotationAssignUserRuleVO> queryQuotationAssignUserRuleForAvailable(QuotationAssignRequestVO quotationAssignRequestVO, int company) throws FLException;
 
 	/**
 	 * 新增预算员规则（同时创建明细项）
@@ -117,7 +117,7 @@ public interface QuotationAssignUserRuleService {
 	 * @param filters 过滤条件（支持 status、userName）
 	 * @throws FLException 业务异常
 	 */
-	void pageQuotationAssignUserRuleSummary(Paging paging, List<Filter> filters) throws FLException;
+	void pageQuotationAssignUserRuleForSummary(Paging paging, List<Filter> filters) throws FLException;
 
 	/**
 	 * 同步所有预算员的任务数和状态（根据分配队列实时数据）

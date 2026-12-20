@@ -52,13 +52,8 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 
 	@Override
 	public List<QuotationAssignUserRuleItemVO> queryQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItem) throws FLException {
-		return queryQuotationAssignUserRuleItemByRuleId(quotationAssignUserRuleItem.getQaurid());
-	}
 
-	@Override
-	public List<QuotationAssignUserRuleItemVO> queryQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException {
-
-		List<QuotationAssignUserRuleItemPO> itemPOs = quotationAssignUserRuleItemDao.queryQuotationAssignUserRuleItemByRuleId(qaurid);
+		List<QuotationAssignUserRuleItemPO> itemPOs = quotationAssignUserRuleItemDao.queryQuotationAssignUserRuleItemByQaurid(quotationAssignUserRuleItem.getQaurid());
 		List<QuotationAssignUserRuleItemVO> itemVOs = new ArrayList<QuotationAssignUserRuleItemVO>();
 
 		for (QuotationAssignUserRuleItemPO itemPO : itemPOs) {
@@ -69,7 +64,10 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 	}
 
 	@Override
-	public void pageQuotationAssignUserRuleItem(Paging paging, List<Filter> filters, Long qaurid) throws FLException {
+	public void pageQuotationAssignUserRuleItem(Paging paging, List<Filter> filters, QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException {
+
+		// 子页面模式(由"项目"按钮进入)带 qaurid 固定该规则下的明细; 独立页面模式不带, 查全部
+		Long qaurid = quotationAssignUserRuleItemVO != null ? quotationAssignUserRuleItemVO.getQaurid() : null;
 
 		List<QuotationAssignUserRuleItemPO> itemPOs = quotationAssignUserRuleItemDao.pageQuotationAssignUserRuleItem(paging, filters, qaurid);
 		List<QuotationAssignUserRuleItemVO> itemVOs = new ArrayList<QuotationAssignUserRuleItemVO>();
@@ -189,11 +187,20 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void addQuotationAssignUserRuleItem(QuotationAssignUserRulePO rulePO, List<QuotationAssignUserRuleItemVO> items, Timestamp currentTime) throws FLException {
+	public void addQuotationAssignUserRuleItem(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
+
+		List<QuotationAssignUserRuleItemVO> items = quotationAssignUserRuleVO.getItems();
 
 		if (items == null || items.isEmpty()) {
 			return; // 允许先创建人员规则，后续再添加 items
 		}
+
+		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRuleVO.getQaurid());
+		if (rulePO == null) {
+			throw new FLException(0, "预算员规则不存在");
+		}
+
+		Timestamp currentTime = DateUtil.getDateToTimestamp(new Date());
 
 		for (QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO : items) {
 
@@ -221,8 +228,8 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void deleteQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException {
-		quotationAssignUserRuleItemDao.deleteQuotationAssignUserRuleItemByRuleId(qaurid);
+	public void deleteQuotationAssignUserRuleItem(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
+		quotationAssignUserRuleItemDao.deleteQuotationAssignUserRuleItemByQaurid(quotationAssignUserRuleVO.getQaurid());
 	}
 
 	@Override

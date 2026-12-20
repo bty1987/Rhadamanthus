@@ -33,7 +33,7 @@ public interface QuotationAssignUserRuleItemDao extends Dao<QuotationAssignUserR
 	 * @return 明细列表
 	 * @throws FLException 业务异常
 	 */
-	List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
+	List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByQaurid(long qaurid) throws FLException;
 
 	/**
 	 * 查询匹配指定公司+部门+装修类型的可用预算员（通过Item关联）
@@ -71,5 +71,5 @@ public interface QuotationAssignUserRuleItemDao extends Dao<QuotationAssignUserR
 	 * @param qaurid 规则ID
 	 * @throws FLException 业务异常
 	 */
-	void deleteQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
+	void deleteQuotationAssignUserRuleItemByQaurid(long qaurid) throws FLException;
 }

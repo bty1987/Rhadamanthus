@@ -23,6 +23,7 @@ import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.quotation.service.QuotationAssignUserRuleItemService;
 import com.fanglin.quotation.service.QuotationAssignUserRuleService;
+import com.fanglin.quotation.vo.QuotationAssignRequestVO;
 import com.fanglin.quotation.vo.QuotationAssignUserRuleItemVO;
 import com.fanglin.quotation.vo.QuotationAssignUserRuleVO;
 
@@ -71,14 +72,8 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	/** 可分配预算员规则列表（用于返回反向查询结果） */
 	private List<QuotationAssignUserRuleVO> quotationAssignUserRules;
 
-	/** 查询参数：公司ID */
-	private int company;
-
-	/** 查询参数：部门ID（可选） */
-	private Integer department;
-
-	/** 查询参数：装修类型（可选） */
-	private Short decorationType;
+	/** 可分配预算员查询条件（department.did、decorationType 可选；公司取当前登录公司） */
+	private QuotationAssignRequestVO quotationAssignRequest;
 
 	/**
 	 * 根据规则ID查询明细列表
@@ -160,10 +155,10 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	/**
 	 * 全集团预算员汇总查询（含实时任务数和状态）
 	 */
-	@Action(value = "pageQuotationAssignUserRuleSummary", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String pageQuotationAssignUserRuleSummary() throws FLException {
+	@Action(value = "pageQuotationAssignUserRuleForSummary", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String pageQuotationAssignUserRuleForSummary() throws FLException {
 
-		quotationAssignUserRuleService.pageQuotationAssignUserRuleSummary(getPaging(), getFilters());
+		quotationAssignUserRuleService.pageQuotationAssignUserRuleForSummary(getPaging(), getFilters());
 
 		return SUCCESS;
 	}
@@ -185,7 +180,7 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	@Action(value = "queryQuotationAssignUserRuleForAvailable", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryQuotationAssignUserRuleForAvailable() throws FLException {
 
-		quotationAssignUserRules = quotationAssignUserRuleService.queryQuotationAssignUserRuleForAvailable(company, department, decorationType);
+		quotationAssignUserRules = quotationAssignUserRuleService.queryQuotationAssignUserRuleForAvailable(quotationAssignRequest, queryCompany());
 
 		return SUCCESS;
 	}
@@ -198,11 +193,7 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	@Action(value = "pageQuotationAssignUserRuleItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String pageQuotationAssignUserRuleItem() throws FLException {
 
-		// 子页面模式（由"项目"按钮进入）传入 qaurid，固定查询该预算员规则下的明细；
-		// 独立页面模式（由菜单进入）不传 qaurid，查询全部数据。
-		Long qaurid = quotationAssignUserRuleItem != null ? quotationAssignUserRuleItem.getQaurid() : null;
-
-		quotationAssignUserRuleItemService.pageQuotationAssignUserRuleItem(getPaging(), getFilters(), qaurid);
+		quotationAssignUserRuleItemService.pageQuotationAssignUserRuleItem(getPaging(), getFilters(), quotationAssignUserRuleItem);
 
 		return SUCCESS;
 	}
@@ -283,27 +274,11 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 		this.quotationAssignUserRules = quotationAssignUserRules;
 	}
 
-	public int getCompany() {
-		return company;
+	public QuotationAssignRequestVO getQuotationAssignRequest() {
+		return quotationAssignRequest;
 	}
 
-	public void setCompany(int company) {
-		this.company = company;
-	}
-
-	public Integer getDepartment() {
-		return department;
-	}
-
-	public void setDepartment(Integer department) {
-		this.department = department;
-	}
-
-	public Short getDecorationType() {
-		return decorationType;
-	}
-
-	public void setDecorationType(Short decorationType) {
-		this.decorationType = decorationType;
+	public void setQuotationAssignRequest(QuotationAssignRequestVO quotationAssignRequest) {
+		this.quotationAssignRequest = quotationAssignRequest;
 	}
 }

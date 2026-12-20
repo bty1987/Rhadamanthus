@@ -1,12 +1,11 @@
 package com.fanglin.quotation.service;
 
-import java.sql.Timestamp;
 import java.util.List;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
-import com.fanglin.quotation.po.QuotationAssignUserRulePO;
 import com.fanglin.quotation.vo.QuotationAssignUserRuleItemVO;
+import com.fanglin.quotation.vo.QuotationAssignUserRuleVO;
 import com.fanglin.utils.Paging;
 
 /**
@@ -21,19 +20,15 @@ public interface QuotationAssignUserRuleItemService {
 	 */
 	List<QuotationAssignUserRuleItemVO> queryQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItem) throws FLException;
 
-	/**
-	 * 根据规则ID查询明细列表（内部调用，不含 qaurid 填充）
-	 */
-	List<QuotationAssignUserRuleItemVO> queryQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
 
 	/**
 	 * 分页查询预算规则明细列表（含预算员姓名）
 	 *
 	 * @param paging 分页对象
 	 * @param filters 过滤条件（支持 company、supportedType、userName）
-	 * @param qaurid 所属预算员规则ID（子页面模式固定该规则明细；为 null 时查全部，用于独立页面模式）
+	 * @param quotationAssignUserRuleItemVO 明细参数(qaurid: 子页面模式固定该规则明细; 为空时查全部, 用于独立页面模式)
 	 */
-	void pageQuotationAssignUserRuleItem(Paging paging, List<Filter> filters, Long qaurid) throws FLException;
+	void pageQuotationAssignUserRuleItem(Paging paging, List<Filter> filters, QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException;
 
 	/**
 	 * 新增预算规则明细
@@ -51,14 +46,18 @@ public interface QuotationAssignUserRuleItemService {
 	int deleteQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException;
 
 	/**
-	 * 批量保存规则明细（Rule 创建/更新时调用）
+	 * 批量新增规则下的明细（Rule 创建/更新时调用）
+	 *
+	 * @param quotationAssignUserRuleVO 规则(qaurid + items)
 	 */
-	void addQuotationAssignUserRuleItem(QuotationAssignUserRulePO rulePO, List<QuotationAssignUserRuleItemVO> items, Timestamp currentTime) throws FLException;
+	void addQuotationAssignUserRuleItem(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException;
 
 	/**
-	 * 根据规则ID删除全部明细（Rule 删除时调用）
+	 * 删除规则下的全部明细（Rule 删除/整体替换时调用）
+	 *
+	 * @param quotationAssignUserRuleVO 规则(qaurid)
 	 */
-	void deleteQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
+	void deleteQuotationAssignUserRuleItem(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException;
 
 	/**
 	 * 独立页面创建规则明细（自动查找或创建 UserRule）

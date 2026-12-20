@@ -44,7 +44,7 @@ public class QuotationAssignTalkDaoImpl extends DaoImpl<QuotationAssignTalkPO> i
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<QuotationAssignTalkPO> queryQuotationAssignTalkByOrderIdAndUserId(String orderId, int uid) {
+	public List<QuotationAssignTalkPO> queryQuotationAssignTalkByOrderId(String orderId, int uid) {
 		return createCriteria(QuotationAssignTalkPO.class)
 			.add(Restrictions.eq("orderId", orderId))
 			.add(Restrictions.or(

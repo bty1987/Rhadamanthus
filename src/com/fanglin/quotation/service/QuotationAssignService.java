@@ -68,11 +68,11 @@ public interface QuotationAssignService {
 	 * <li>同 orderId 已存在活跃请求（PENDING/ASSIGNED）则幂等返回，不重复创建</li>
 	 * </ul>
 	 *
-	 * @param orderId 装修单号
+	 * @param quotationAssignVO 分配参数(orderId)
 	 * @return 1=成功
 	 * @throws FLException 业务异常
 	 */
-	int addQuotationAssignRequestForAuto(String orderId) throws FLException;
+	int addQuotationAssignRequestForAuto(QuotationAssignVO quotationAssignVO) throws FLException;
 
 	/**
 	 * 手动分配报价员（预算经理派单）
@@ -128,12 +128,12 @@ public interface QuotationAssignService {
 	/**
 	 * 装修单废单/终止时自动取消分配(无进行中请求静默跳过)
 	 *
-	 * @param orderId 装修单号
+	 * @param quotationAssignVO 分配参数(orderId)
 	 * @param userId 操作人
 	 * @return 1=已取消, 0=无需处理
 	 * @throws FLException 业务异常
 	 */
-	int cancelQuotationAssignForDecoration(String orderId, String userId) throws FLException;
+	int cancelQuotationAssignForDecoration(QuotationAssignVO quotationAssignVO, String userId) throws FLException;
 
 	/**
 	 * 待分配队列派单: 按 优先级 → 请求时间 先到先得, 仅消费启用且为自动模式的公司/部门请求, 一次派完所有可派的单

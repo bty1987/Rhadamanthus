@@ -71,7 +71,7 @@ public class QuotationAssignTalkAction extends BaseListAction {
 	@Action(value = "queryQuotationAssignTalkByOrderId", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false", "excludeNullProperties", "true" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryQuotationAssignTalkByOrderId() throws FLException {
 
-		quotationAssignTalks = quotationAssignTalkService.queryQuotationAssignTalkByOrderId(quotationAssignTalk.getOrderId(), queryUserId(), queryRoleId());
+		quotationAssignTalks = quotationAssignTalkService.queryQuotationAssignTalkByOrderId(quotationAssignTalk, queryUserId(), queryRoleId());
 
 		return SUCCESS;
 	}

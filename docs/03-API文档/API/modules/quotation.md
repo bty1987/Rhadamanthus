@@ -8106,10 +8106,10 @@
 |------|------|------|
 | `quotationAssignUserRule` | QuotationAssignUserRuleVO |  |
 
-##### `查询` pageQuotationAssignUserRuleSummary
+##### `查询` pageQuotationAssignUserRuleForSummary
 
-- **接口**: `pageQuotationAssignUserRuleSummary.do`
-- **方法**: `pageQuotationAssignUserRuleSummary()`
+- **接口**: `pageQuotationAssignUserRuleForSummary.do`
+- **方法**: `pageQuotationAssignUserRuleForSummary()`
 - **说明**: 全集团预算员汇总查询（含实时任务数和状态）
 
 **入参:**
@@ -8128,15 +8128,13 @@
 
 - **接口**: `queryQuotationAssignUserRuleForAvailable.do`
 - **方法**: `queryQuotationAssignUserRuleForAvailable()`
-- **说明**: 根据公司/部门/装修类型查询可分配的预算员规则列表（反向查询）
+- **说明**: 根据部门/装修类型查询当前登录公司可分配的预算员规则列表（反向查询）
 
 **入参:**
 
 | 参数 | 类型 | 说明 |
 |------|------|------|
-| `company` | int |  |
-| `department` | Integer |  |
-| `decorationType` | Short |  |
+| `quotationAssignRequest` | QuotationAssignRequestVO | 可选: `department.did` 部门, `decorationType` 装修类型; 公司取当前登录公司 |
 
 **出参:**
 

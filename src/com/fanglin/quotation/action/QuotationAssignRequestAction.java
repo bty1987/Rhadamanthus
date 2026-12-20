@@ -57,10 +57,6 @@ public class QuotationAssignRequestAction extends BaseListAction {
 	 */
 	private QuotationAssignRequestVO quotationAssignRequest;
 
-	/**
-	 * 公司ID（可选，null时使用当前用户公司）
-	 */
-	private Integer company;
 
 	/**
 	 * 分页查询分配请求列表
@@ -156,11 +152,4 @@ public class QuotationAssignRequestAction extends BaseListAction {
 		this.quotationAssignRequest = quotationAssignRequest;
 	}
 
-	public Integer getCompany() {
-		return company;
-	}
-
-	public void setCompany(Integer company) {
-		this.company = company;
-	}
 }

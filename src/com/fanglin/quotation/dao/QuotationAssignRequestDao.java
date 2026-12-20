@@ -107,7 +107,7 @@ public interface QuotationAssignRequestDao extends Dao<QuotationAssignRequestPO>
 	 * @param uid 预算员用户ID
 	 * @return 当前任务数量
 	 */
-	int countQuotationAssignRequest(int uid);
+	int countQuotationAssignRequestByUid(int uid);
 
 	/**
 	 * 批量统计所有预算员当前进行中任务数量（按 uid 分组）
@@ -122,6 +122,6 @@ public interface QuotationAssignRequestDao extends Dao<QuotationAssignRequestPO>
 	 * 
 	 * @return 分组统计结果列表，每行 [uid, count]
 	 */
-	List<Object[]> countQuotationAssignRequest();
+	List<Object[]> countQuotationAssignRequestForUser();
 
 }

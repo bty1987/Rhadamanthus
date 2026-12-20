@@ -98,6 +98,7 @@ import com.fanglin.quotation.po.QuotationPO;
 import com.fanglin.quotation.po.RuotationPO;
 import com.fanglin.quotation.service.QuotationAssignService;
 import com.fanglin.quotation.service.RuotationService;
+import com.fanglin.quotation.vo.QuotationAssignVO;
 import com.fanglin.quotation.vo.RuotationVO;
 import com.fanglin.right.dao.DecorationDesignDepartmentRightDao;
 import com.fanglin.right.dao.DecorationSalesmanDepartmentRightDao;
@@ -1547,7 +1548,9 @@ public class DecorationServiceImpl implements DecorationService {
 		decorationDao.update(decorationPO);
 
 		// 预算员分配跟随: 废单自动取消分配(释放预算员), 无分配请求静默跳过
-		quotationAssignService.cancelQuotationAssignForDecoration(decorationPO.getOrderId(), userId);
+		QuotationAssignVO quotationAssignVO = new QuotationAssignVO();
+		quotationAssignVO.setOrderId(decorationPO.getOrderId());
+		quotationAssignService.cancelQuotationAssignForDecoration(quotationAssignVO, userId);
 
 		UserPO operater = userDao.queryUserByUserId(userId);
 
@@ -1689,7 +1692,9 @@ public class DecorationServiceImpl implements DecorationService {
 		decorationDao.update(decorationPO);
 
 		// 预算员分配跟随: 终止自动取消分配(释放预算员), 无分配请求静默跳过
-		quotationAssignService.cancelQuotationAssignForDecoration(decorationPO.getOrderId(), userId);
+		QuotationAssignVO quotationAssignVO = new QuotationAssignVO();
+		quotationAssignVO.setOrderId(decorationPO.getOrderId());
+		quotationAssignService.cancelQuotationAssignForDecoration(quotationAssignVO, userId);
 
 		// 退报单弱关联跟随: 终止落地即生效锁定, 无退报单静默跳过(先软后硬口径)
 		RuotationPO ruotationPO = ruotationDao.queryRuotationByOrderId(orderId, Arrays.asList(RuotationPO.STATUS_INIT_INT, RuotationPO.STATUS_SUBMIT_INT));

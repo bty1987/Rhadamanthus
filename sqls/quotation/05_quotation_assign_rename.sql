@@ -10,6 +10,7 @@
 --   createQuotationAssignUserRuleItem         → addQuotationAssignUserRuleItem
 --   createQuotationAssignUserRuleItemWithRule → addQuotationAssignUserRuleItemForRule
 --   queryQuotationAssignUserRuleForAvaile     → queryQuotationAssignUserRuleForAvailable
+--   pageQuotationAssignUserRuleSummary        → pageQuotationAssignUserRuleForSummary(条件后缀统一 ForXxx)
 -- 依据: 项目新增动词惯例 add(361) vs create(18); 无 With 后缀先例(用 For); Availe 拼写错误
 --
 -- 执行时机: 与 jar 同一发布窗口, 紧挨重启前执行。
@@ -32,6 +33,7 @@ JOIN communion.operation o ON o.operation = CASE n.operation
         WHEN 'addQuotationAssignUserRuleItem' THEN 'createQuotationAssignUserRuleItem'
         WHEN 'addQuotationAssignUserRuleItemForRule' THEN 'createQuotationAssignUserRuleItemWithRule'
         WHEN 'queryQuotationAssignUserRuleForAvailable' THEN 'queryQuotationAssignUserRuleForAvaile'
+        WHEN 'pageQuotationAssignUserRuleForSummary' THEN 'pageQuotationAssignUserRuleSummary'
     END
 WHERE n.through = 1;
 
@@ -56,6 +58,9 @@ SET o.operation = 'addQuotationAssignUserRuleItemForRule' WHERE o.operation = 'c
 
 UPDATE communion.operation o LEFT JOIN communion.operation n ON n.operation = 'queryQuotationAssignUserRuleForAvailable'
 SET o.operation = 'queryQuotationAssignUserRuleForAvailable' WHERE o.operation = 'queryQuotationAssignUserRuleForAvaile' AND n.oid IS NULL;
+
+UPDATE communion.operation o LEFT JOIN communion.operation n ON n.operation = 'pageQuotationAssignUserRuleForSummary'
+SET o.operation = 'pageQuotationAssignUserRuleForSummary' WHERE o.operation = 'pageQuotationAssignUserRuleSummary' AND n.oid IS NULL;
 
 -- -----------------------------------------------------------------------------
 -- §2 communion.serviceapp 白名单: 含旧名的应用追加新名(旧名保留无害, 不做串内替换以免误伤)
@@ -82,6 +87,9 @@ WHERE FIND_IN_SET('createQuotationAssignUserRuleItemWithRule', operations) > 0 A
 
 UPDATE communion.serviceapp SET operations = CONCAT(operations, ',queryQuotationAssignUserRuleForAvailable')
 WHERE FIND_IN_SET('queryQuotationAssignUserRuleForAvaile', operations) > 0 AND FIND_IN_SET('queryQuotationAssignUserRuleForAvailable', operations) = 0;
+
+UPDATE communion.serviceapp SET operations = CONCAT(operations, ',pageQuotationAssignUserRuleForSummary')
+WHERE FIND_IN_SET('pageQuotationAssignUserRuleSummary', operations) > 0 AND FIND_IN_SET('pageQuotationAssignUserRuleForSummary', operations) = 0;
 
 UPDATE communion.serviceapp SET operations = CONCAT(operations, ',cancelQuotationAssign')
 WHERE FIND_IN_SET('finishQuotationAssign', operations) > 0 AND FIND_IN_SET('cancelQuotationAssign', operations) = 0;

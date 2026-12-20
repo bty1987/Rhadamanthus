@@ -71,7 +71,9 @@ public class QuotationAssignTalkServiceImpl implements QuotationAssignTalkServic
 	private static final String DING_MESSAGE_TEMPLATE_STR = "【报价分配沟通】%s 发来消息：\n装修单号：%s\n内容：%s";
 
 	@Override
-	public List<QuotationAssignTalkVO> queryQuotationAssignTalkByOrderId(String orderId, String userId, Integer roleId) throws FLException {
+	public List<QuotationAssignTalkVO> queryQuotationAssignTalkByOrderId(QuotationAssignTalkVO quotationAssignTalkVO, String userId, Integer roleId) throws FLException {
+
+		String orderId = quotationAssignTalkVO.getOrderId();
 
 		// 判断是否高级权限（level <= ADVANCED_ROLE_LEVEL_INT 或角色编号为 root）
 		boolean isAdvanced = false;
@@ -93,7 +95,7 @@ public class QuotationAssignTalkServiceImpl implements QuotationAssignTalkServic
 			if (currentUser == null) {
 				talkPOs = quotationAssignTalkDao.queryQuotationAssignTalkByOrderId(orderId);
 			} else {
-				talkPOs = quotationAssignTalkDao.queryQuotationAssignTalkByOrderIdAndUserId(orderId, currentUser.getUid());
+				talkPOs = quotationAssignTalkDao.queryQuotationAssignTalkByOrderId(orderId, currentUser.getUid());
 			}
 		}
 

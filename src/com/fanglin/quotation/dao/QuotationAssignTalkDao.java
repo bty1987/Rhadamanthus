@@ -38,5 +38,5 @@ public interface QuotationAssignTalkDao extends Dao<QuotationAssignTalkPO> {
 	 * @param uid 当前用户uid
 	 * @return 消息列表
 	 */
-	List<QuotationAssignTalkPO> queryQuotationAssignTalkByOrderIdAndUserId(String orderId, int uid);
+	List<QuotationAssignTalkPO> queryQuotationAssignTalkByOrderId(String orderId, int uid);
 }

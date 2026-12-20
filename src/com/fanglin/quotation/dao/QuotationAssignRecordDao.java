@@ -43,11 +43,4 @@ public interface QuotationAssignRecordDao extends Dao<QuotationAssignRecordPO> {
 	 */
 	List<QuotationAssignRecordPO> queryQuotationAssignRecordByOrderId(String orderId);
 
-	/**
-	 * 统计预算员的工作量（成功分配数量）
-	 * 
-	 * @param uid 预算员用户ID
-	 * @return 成功分配数量
-	 */
-	int countQuotationAssignRecordByUid(int uid);
 }

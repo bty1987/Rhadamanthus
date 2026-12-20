@@ -2340,8 +2340,8 @@ $.extend(api, {
             url: "updateQuotationAssignUserRuleForStatus.do"
         },
 
-        pageQuotationAssignUserRuleSummary: {
-            url: "pageQuotationAssignUserRuleSummary.do"
+        pageQuotationAssignUserRuleForSummary: {
+            url: "pageQuotationAssignUserRuleForSummary.do"
         },
 
         syncQuotationAssignUserRuleStatus: {

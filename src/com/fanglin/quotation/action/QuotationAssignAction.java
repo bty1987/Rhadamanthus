@@ -64,7 +64,7 @@ public class QuotationAssignAction extends BaseListAction {
 	@Action(value = "addQuotationAssignRequestForAuto", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String addQuotationAssignRequestForAuto() throws FLException {
 
-		quotationAssignService.addQuotationAssignRequestForAuto(quotationAssign.getOrderId());
+		quotationAssignService.addQuotationAssignRequestForAuto(quotationAssign);
 
 		return SUCCESS;
 	}

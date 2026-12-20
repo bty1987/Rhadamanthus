@@ -87,15 +87,6 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 		return quotationAssignRequestPO.ptv(new QuotationAssignRequestVO(new CompanyVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO()));
 	}
 
-	@Override
-	public QuotationAssignRequestVO queryQuotationAssignRequestForPending(String orderId) throws FLException {
-
-		QuotationAssignRequestPO quotationAssignRequestPO = quotationAssignRequestDao.queryQuotationAssignRequestForPending(orderId);
-
-		if (quotationAssignRequestPO == null) return null;
-
-		return quotationAssignRequestPO.ptv(new QuotationAssignRequestVO(new CompanyVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO()));
-	}
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)

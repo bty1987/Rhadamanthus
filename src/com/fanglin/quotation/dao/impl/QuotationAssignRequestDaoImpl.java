@@ -113,7 +113,7 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 	}
 
 	@Override
-	public int countQuotationAssignRequest(int uid) {
+	public int countQuotationAssignRequestByUid(int uid) {
 		// 统计该预算员已分配且未完成的任务数量
 		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_ASSIGNED_INT)).createAlias("user", "u").add(Restrictions.eq("u.uid", uid));
 
@@ -123,7 +123,7 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> countQuotationAssignRequest() {
+	public List<Object[]> countQuotationAssignRequestForUser() {
 
 		// 批量统计所有预算员已分配且未完成的任务数（status = 2），按 uid 分组
 		// 一次查询替代循环内逐个 count，消除 N+1

@@ -49,7 +49,7 @@ public class QuotationAssignUserRuleItemDaoImpl extends DaoImpl<QuotationAssignU
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException {
+	public List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByQaurid(long qaurid) throws FLException {
 		return createCriteria(QuotationAssignUserRuleItemPO.class).createAlias("userRule", "userRule").add(Restrictions.eq("userRule.qaurid", qaurid)).list();
 	}
 
@@ -127,9 +127,9 @@ public class QuotationAssignUserRuleItemDaoImpl extends DaoImpl<QuotationAssignU
 	}
 
 	@Override
-	public void deleteQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException {
+	public void deleteQuotationAssignUserRuleItemByQaurid(long qaurid) throws FLException {
 
-		List<QuotationAssignUserRuleItemPO> items = queryQuotationAssignUserRuleItemByRuleId(qaurid);
+		List<QuotationAssignUserRuleItemPO> items = queryQuotationAssignUserRuleItemByQaurid(qaurid);
 
 		for (QuotationAssignUserRuleItemPO item : items) {
 			delete(item);
