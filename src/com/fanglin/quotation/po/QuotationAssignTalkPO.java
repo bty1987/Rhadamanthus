@@ -12,6 +12,7 @@ package com.fanglin.quotation.po;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Arrays;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -22,8 +23,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.springframework.beans.BeanUtils;
 
+import com.fanglin.utils.BeanUtil;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.quotation.vo.QuotationAssignTalkVO;
 
@@ -208,19 +209,16 @@ public class QuotationAssignTalkPO implements Serializable {
 	/**
 	 * PO 转 VO
 	 *
-	 * @param vo VO对象
+	 * @param quotationAssignTalkVO VO对象
 	 * @return 转换后的VO对象
 	 */
-	public QuotationAssignTalkVO ptv(QuotationAssignTalkVO vo) {
-		BeanUtils.copyProperties(this, vo, "sender", "receiver");
+	public QuotationAssignTalkVO ptv(QuotationAssignTalkVO quotationAssignTalkVO) {
 
-		if (vo.getSender() != null && getSender() != null) {
-			vo.getSender().setBaseInfo(getSender());
-		}
-		if (vo.getReceiver() != null && getReceiver() != null) {
-			vo.getReceiver().setBaseInfo(getReceiver());
-		}
+		BeanUtil.copyProperties(this, quotationAssignTalkVO, Arrays.asList("sender", "receiver"));
 
-		return vo;
+		if (quotationAssignTalkVO.getSender() != null && getSender() != null) quotationAssignTalkVO.getSender().setBaseInfo(getSender());
+		if (quotationAssignTalkVO.getReceiver() != null && getReceiver() != null) quotationAssignTalkVO.getReceiver().setBaseInfo(getReceiver());
+
+		return quotationAssignTalkVO;
 	}
 }

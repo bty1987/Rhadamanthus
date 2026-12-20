@@ -106,7 +106,21 @@ public class QuotationAssignAction extends BaseListAction {
 	@Action(value = "finishQuotationAssign", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String finishQuotationAssign() throws FLException {
 
-		quotationAssignService.finishQuotationAssign(quotationAssign);
+		quotationAssignService.finishQuotationAssign(quotationAssign, queryUserId());
+
+		return SUCCESS;
+	}
+
+	/**
+	 * 取消分配（待分配/已分配 → 已取消, 释放预算员并清空装修单报价员）
+	 * 
+	 * @return JSON 响应
+	 * @throws FLException 业务异常
+	 */
+	@Action(value = "cancelQuotationAssign", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String cancelQuotationAssign() throws FLException {
+
+		quotationAssignService.cancelQuotationAssign(quotationAssign, queryUserId());
 
 		return SUCCESS;
 	}

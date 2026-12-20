@@ -2191,49 +2191,6 @@ $.extend(api, {
 
         // -------- 预算分配管理 -------------------------
         // 预算员规则管理
-        pageQuotationAssignUserRuleByCondition: {
-            url: "pageQuotationAssignUserRuleByCondition.do"
-        },
-        queryQuotationAssignUserRuleForOption: {
-            url: "queryQuotationAssignUserRuleForOption.do"
-        },
-        queryQuotationAssignUserRule: {
-            url: "queryQuotationAssignUserRule.do"
-        },
-        queryQuotationAssignUserRuleByUid: {
-            url: "queryQuotationAssignUserRuleByUid.do"
-        },
-        queryQuotationAssignUserRuleByCompany: {
-            url: "queryQuotationAssignUserRuleByCompany.do"
-        },
-        queryQuotationAssignUserRuleByDid: {
-            url: "queryQuotationAssignUserRuleByDid.do"
-        },
-        pullQuotationAssignUserRuleForPending: {
-            url: "pullQuotationAssignUserRuleForPending.do"
-        },
-        addQuotationAssignUserRule: {
-            url: "addQuotationAssignUserRule.do",
-            validate: {
-                "quotationAssignUserRule.user.uid": { required: true },
-                "quotationAssignUserRule.company.cid": { required: true }
-            }
-        },
-        updateQuotationAssignUserRule: {
-            url: "updateQuotationAssignUserRule.do"
-        },
-        updateQuotationAssignUserRuleForStatus: {
-            url: "updateQuotationAssignUserRuleForStatus.do"
-        },
-        disableQuotationAssignUserRuleByQaurid: {
-            url: "disableQuotationAssignUserRuleByQaurid.do"
-        },
-        queryQuotationAssignUserRuleTypeByQaurid: {
-            url: "queryQuotationAssignUserRuleTypeByQaurid.do"
-        },
-        updateQuotationAssignUserRuleType: {
-            url: "updateQuotationAssignUserRuleType.do"
-        },
 
         // 预算员规则明细
         queryQuotationAssignUserRuleItem: {
@@ -2246,8 +2203,8 @@ $.extend(api, {
         },
 
         // 根据公司/部门/装修类型查询可分配预算员
-        queryQuotationAssignUserRuleForAvaile: {
-            url: "queryQuotationAssignUserRuleForAvaile.do",
+        queryQuotationAssignUserRuleForAvailable: {
+            url: "queryQuotationAssignUserRuleForAvailable.do",
             type: "query",
             tranargs: [{
                 result: "quotationAssignUserRules",
@@ -2256,12 +2213,6 @@ $.extend(api, {
         },
 
         // 待分配队列管理
-        pageQuotationAssignRequestByCondition: {
-            url: "pageQuotationAssignRequestByCondition.do"
-        },
-        queryQuotationAssignRequestForPending: {
-            url: "queryQuotationAssignRequestForPending.do"
-        },
 
         // ==================== 分配请求管理接口 ====================
 
@@ -2281,8 +2232,8 @@ $.extend(api, {
             type: "query"
         },
 
-        createQuotationAssignRequest: {
-            url: "createQuotationAssignRequest.do",
+        addQuotationAssignRequest: {
+            url: "addQuotationAssignRequest.do",
             validate: {
                 "quotationAssignRequest.orderId": { required: true },
                 "quotationAssignRequest.company.cid": { required: true }
@@ -2342,8 +2293,8 @@ $.extend(api, {
             type: "query"
         },
 
-        createQuotationAssignConfig: {
-            url: "createQuotationAssignConfig.do"
+        addQuotationAssignConfig: {
+            url: "addQuotationAssignConfig.do"
         },
 
         updateQuotationAssignConfig: {
@@ -2373,8 +2324,8 @@ $.extend(api, {
             type: "query"
         },
 
-        createQuotationAssignUserRule: {
-            url: "createQuotationAssignUserRule.do"
+        addQuotationAssignUserRule: {
+            url: "addQuotationAssignUserRule.do"
         },
 
         updateQuotationAssignUserRule: {
@@ -2403,8 +2354,8 @@ $.extend(api, {
             url: "pageQuotationAssignUserRuleItem.do",
         },
 
-        createQuotationAssignUserRuleItem: {
-            url: "createQuotationAssignUserRuleItem.do"
+        addQuotationAssignUserRuleItem: {
+            url: "addQuotationAssignUserRuleItem.do"
         },
 
         updateQuotationAssignUserRuleItem: {
@@ -2415,17 +2366,11 @@ $.extend(api, {
             url: "deleteQuotationAssignUserRuleItem.do"
         },
 
-        createQuotationAssignUserRuleItemWithRule: {
-            url: "createQuotationAssignUserRuleItemWithRule.do"
+        addQuotationAssignUserRuleItemForRule: {
+            url: "addQuotationAssignUserRuleItemForRule.do"
         },
 
         // 分配操作
-        assignQuotationAssign: {
-            url: "assignQuotationAssign.do",
-            validate: {
-                "quotationAssign.orderId": { required: true }
-            }
-        },
 
         // 入待分配队列（按 orderId 自动补全维度，写 PENDING 记录，独立事务）
         addQuotationAssignRequestForAuto: {
@@ -2458,6 +2403,12 @@ $.extend(api, {
             validate: {
                 "quotationAssign.orderId": { required: true },
                 "quotationAssign.quoter.userId": { required: true }
+            }
+        },
+        cancelQuotationAssign: {
+            url: "cancelQuotationAssign.do",
+            validate: {
+                "quotationAssign.orderId": { required: true }
             }
         },
         transferQuotationAssign: {

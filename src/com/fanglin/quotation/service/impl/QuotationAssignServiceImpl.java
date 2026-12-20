@@ -11,7 +11,9 @@
 package com.fanglin.quotation.service.impl;
 
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -130,23 +132,24 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 			throw new FLException(140013, "装修单不存在");
 		}
 
+		verifyDecorationOpen(decoration);
+
 		// 2. 消费前置校验：必须先入待分配队列（由 addQuotationAssignRequestForAuto 写入 PENDING 记录）
-		// 入队与消费已拆分为两个独立接口/事务，此处不再内部入队
 		QuotationAssignRequestPO activeRequest = quotationAssignRequestDao.queryQuotationAssignRequestForActive(orderId);
 		if (activeRequest == null) {
 			throw new FLException(200115, "分配请求不存在,请先加入待分配队列");
 		}
 
 		// 3. 检查是否已分配报价员
-		String quoterUid = getQuoteterUid(decoration);
-		if (quoterUid != null) {
+		if (getQuoteterUid(decoration) != null) {
 			throw new FLException(200097, "该装修单已分配报价员，无需重复分配");
 		}
 
 		// 4. 获取装修单类型和公司部门信息
-		Short decorationType = decoration.getType();
 		Integer company = decoration.getCompany();
 		Integer department = getDesignDeptId(decoration);
+
+		Short decorationType = decoration.getType();
 
 		if (decorationType == null) {
 			throw new FLException(200092, "装修单类型不能为空");
@@ -162,27 +165,19 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 			throw new FLException(200101, "该公司/部门未启用预算员自动分配功能");
 		}
 
-		// 6. 手动模式不属于自动分配范畴,抛清晰异常,不在此处进队列
-		// (进队列是独立业务动作,由 createQuotationAssignRequest 接口显式触发)
+		// 6. 手动模式不属于自动分配范畴
 		if (config.getAutoAssign() != QuotationAssignConfigPO.AUTO_ASSIGN_AUTO_INT) {
 			throw new FLException(200113, "该部门为手动分配模式,请通知预算经理手动派单");
 		}
 
-		// 7. 查找可分配预算员
-		// 新模型：DAO 通过 UserRuleItem 子查询匹配 company+department+decorationType
-		// 跨公司验证：排除在其他公司有非待分配状态的预算员
-		List<QuotationAssignUserRuleItemPO> availableItems = quotationAssignUserRuleItemDao.queryQuotationAssignUserRuleItemForCross(company, department, decorationType);
+		// 7. 不插队: 统一走队列派单(优先级 → 请求时间, 先到先得), 本单排在前面的单之后则继续排队
+		dispatch(orderId);
 
-		if (availableItems == null || availableItems.isEmpty()) {
-			throw new FLException(200114, "暂无可用预算员,请稍后重试或联系管理员");
-		}
+		QuotationAssignRequestPO request = quotationAssignRequestDao.queryQuotationAssignRequestForActive(orderId);
 
-		// 8. DAO 已通过 item 查询完成类型匹配和排序（按 lastFinishTime ASC）
-		// 第一个即为最优选择，通过 item.getUserRule() 获取对应的预算员规则
-		QuotationAssignUserRulePO selectedUser = availableItems.get(0).getUserRule();
+		quotationAssignVO.setAssigned(request != null && request.getStatus() == QuotationAssignRequestPO.STATUS_ASSIGNED_INT);
 
-		// 9. 执行分配
-		return assignToUser(orderId, decoration, selectedUser, QuotationAssignRecordPO.ASSIGN_TYPE_FORWARD_AUTO_INT, null);
+		return 1;
 	}
 
 	// ==================== 入待分配队列(独立事务,与 autoQuotationAssign 解耦) ====================
@@ -201,6 +196,8 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 		if (decoration == null) {
 			throw new FLException(140013, "装修单不存在");
 		}
+
+		verifyDecorationOpen(decoration);
 
 		if (decorationPictureDao.countDecorationPictureForValid(orderId, DecorationPicturePO.TYPE_CAD_INT) == 0) {
 			throw new FLException(110038, "工程文件CAD不能为空");
@@ -277,6 +274,13 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 			throw new FLException(140013, "装修单不存在");
 		}
 
+		verifyDecorationOpen(decoration);
+
+		// 已有报价员: 转重新分配(释放原预算员), 避免直接覆盖导致原预算员任务数/状态残留
+		if (getQuoteterUid(decoration) != null) {
+			return reassignQuotationAssign(quotationAssignVO, userId);
+		}
+
 		if (decorationPictureDao.countDecorationPictureForValid(orderId, DecorationPicturePO.TYPE_CAD_INT) == 0) {
 			throw new FLException(110038, "工程文件CAD不能为空");
 		}
@@ -325,6 +329,8 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 			throw new FLException(140013, "装修单不存在");
 		}
 
+		verifyDecorationOpen(decoration);
+
 		// 2. 检查是否已分配报价员
 		String oldBudgetUid = getQuoteterUid(decoration);
 		if (oldBudgetUid == null) {
@@ -347,144 +353,211 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 			throw new FLException(200105, "新预算员不支持该公司");
 		}
 
-		// 6. 释放旧预算员状态（新模型：按 userId 查询唯一规则）
 		QuotationAssignUserRulePO oldUserRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(oldBudgetUid);
-		if (oldUserRule != null) {
-			// 当前 request 仍归属旧预算员且 status=ASSIGNED，count 结果包含这一条，故需 -1 表示即将转出
-			int oldTaskCount = quotationAssignRequestDao.countQuotationAssignRequest(oldUserRule.getUser().getUid()) - 1;
-			if (oldTaskCount < QuotationAssignUserRulePO.TASK_COUNT_NONE_INT) {
-				oldTaskCount = QuotationAssignUserRulePO.TASK_COUNT_NONE_INT;
-			}
-			oldUserRule.setCurrentTaskCount(oldTaskCount);
-			if (oldTaskCount == QuotationAssignUserRulePO.TASK_COUNT_NONE_INT) {
-				oldUserRule.setStatus(QuotationAssignUserRulePO.STATUS_AVAILABLE_INT);
-			}
-			quotationAssignUserRuleDao.update(oldUserRule);
-		}
 
-		// 7. 执行重新分配
-		return assignToUser(orderId, decoration, userRule, QuotationAssignRecordPO.ASSIGN_TYPE_MANUAL_INT, assigner.getUid());
+		// 6. 执行重新分配(request 归属已改为新预算员并 flush)
+		assignToUser(orderId, decoration, userRule, QuotationAssignRecordPO.ASSIGN_TYPE_MANUAL_INT, assigner.getUid());
+
+		// 7. 释放旧预算员: 归属已转出, count 天然不含本单
+		if (oldUserRule != null) refreshUserRule(oldUserRule);
+
+		// 8. 旧预算员可能空出, 队列派单
+		dispatch(null);
+
+		return 1;
 	}
 
-	// ==================== 完成报价后反向分配 ====================
+	// ==================== 交付(完成报价 + 释放预算员 + 队列派单) ====================
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int finishQuotationAssign(QuotationAssignVO quotationAssignVO) throws FLException {
+	public int finishQuotationAssign(QuotationAssignVO quotationAssignVO, String userId) throws FLException {
 
-		// ========== 参数校验 ==========
+		String orderId = quotationAssignVO.getOrderId();
+
+		if (quotationAssignVO.getQid() != null) {
+
+			// 报价页"完成报价"入口: 完成指定报价
+			QuotationVO quotationVO = new QuotationVO();
+			quotationVO.setQid(quotationAssignVO.getQid());
+
+			quotationService.finishQuotation(quotationVO, userId);
+
+			orderId = quotationVO.getOrderId();
+
+		} else {
+
+			// 分配页"交付"入口: 完成订单默认报价(未完成时)
+			if (orderId == null || orderId.trim().isEmpty()) {
+				throw new FLException(140093, "装修单号不能为空");
+			}
+
+			if (decorationDao.queryDecorationByOrderId(orderId) == null) {
+				throw new FLException(140013, "装修单不存在");
+			}
+
+			QuotationPO quotationPO = quotationDao.queryQuotationForDefaultByOrderId(orderId);
+
+			if (quotationPO != null && quotationPO.getAttstatus() != QuotationPO.ATTSTATUS_FINISH_INT) {
+
+				QuotationVO quotationVO = new QuotationVO();
+				quotationVO.setQid(quotationPO.getQid());
+
+				quotationService.finishQuotation(quotationVO, userId);
+			}
+		}
+
+		// 未走分配流程的订单: 仅完成报价
+		QuotationAssignRequestPO currentRequest = quotationAssignRequestDao.queryQuotationAssignRequestForAssigned(orderId);
+
+		if (currentRequest == null) return 1;
+
+		UserPO budgeter = currentRequest.getUser();
+
+		// 先落库已完成, count 才不会多算这一条(规则缺失也必须关闭请求, 否则永远停在已分配)
+		currentRequest.setStatus(QuotationAssignRequestPO.STATUS_COMPLETED_INT);
+		currentRequest.setFinishTime(new Timestamp(System.currentTimeMillis()));
+		quotationAssignRequestDao.update(currentRequest);
+		quotationAssignRequestDao.flush();
+
+		if (budgeter != null) {
+
+			QuotationAssignUserRulePO userRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(budgeter.getUserId());
+
+			if (userRule != null) {
+				userRule.setLastFinishTime(new Timestamp(System.currentTimeMillis()));
+				refreshUserRule(userRule);
+			}
+		}
+
+		dispatch(null);
+
+		return 1;
+	}
+
+	// ==================== 取消 ====================
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int cancelQuotationAssign(QuotationAssignVO quotationAssignVO, String userId) throws FLException {
+
 		String orderId = quotationAssignVO.getOrderId();
 		if (orderId == null || orderId.trim().isEmpty()) {
 			throw new FLException(140093, "装修单号不能为空");
 		}
 
-		// ========== 业务逻辑开始 ==========
-
-		// 1. 查询装修单，获取释放的预算员信息
-		DecorationPO decoration = decorationDao.queryDecorationByOrderId(orderId);
-		if (decoration == null) {
-			throw new FLException(140013, "装修单不存在");
+		UserPO operator = userDao.queryUserByUserId(userId);
+		if (operator == null) {
+			throw new FLException(200096, "操作人不存在");
 		}
 
-		QuotationAssignRequestPO currentRequest = quotationAssignRequestDao.queryQuotationAssignRequestForAssigned(orderId);
-
-		if (currentRequest == null) {
-			return 1;
+		QuotationAssignRequestPO request = quotationAssignRequestDao.queryQuotationAssignRequestForActive(orderId);
+		if (request == null) {
+			throw new FLException(200157, "无进行中的分配请求,不能取消");
 		}
 
-		if (currentRequest.getUser() == null) {
-			throw new FLException(200098, "该装修单未分配报价员");
-		}
+		cancelRequest(request, operator.getUid());
 
-		String budgetUid = currentRequest.getUser().getUserId();
-
-		// 2. 根据预算员ID查询其规则（新模型：按 userId 查询唯一规则）
-		QuotationAssignUserRulePO userRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(budgetUid);
-
-		if (userRule == null) {
-			return 1;
-		}
-
-		// 3.5 先将当前装修单的分配请求状态更新为"已完成"（必须先落库，count 才不会多算这一条）
-		currentRequest.setStatus(QuotationAssignRequestPO.STATUS_COMPLETED_INT);
-		currentRequest.setFinishTime(new Timestamp(System.currentTimeMillis()));
-		quotationAssignRequestDao.update(currentRequest);
-		// 强制 flush，保证后续 count 查询能感知状态变更（避免一级缓存未同步导致漏算）
-		quotationAssignRequestDao.flush();
-
-		// 3. 更新预算员的最后完成时间和任务数
-		userRule.setLastFinishTime(new Timestamp(System.currentTimeMillis()));
-
-		// count 在 request 状态置为已完成之后执行，自然不再包含当前这条，无需 -1
-		int currentTaskCount = quotationAssignRequestDao.countQuotationAssignRequest(userRule.getUser().getUid());
-		userRule.setCurrentTaskCount(currentTaskCount);
-
-		// 更新状态：currentTaskCount > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT 制作中，否则待分配
-		short newStatus = currentTaskCount > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT ? QuotationAssignUserRulePO.STATUS_BUSY_INT : QuotationAssignUserRulePO.STATUS_AVAILABLE_INT;
-		userRule.setStatus(newStatus);
-
-		quotationAssignUserRuleDao.update(userRule);
-
-		// ========== 反向分配：全局匹配 ==========
-		triggerReverseAssign();
+		dispatch(null);
 
 		return 1;
 	}
 
-	// ==================== 私有辅助方法 ====================
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int cancelQuotationAssignForDecoration(String orderId, String userId) throws FLException {
 
-	/**
-	 * 反向分配：全局匹配
-	 * 
-	 * <p>
-	 * 查出所有待分配请求（status=PENDING），对每个请求查找所有可用预算员中最优人选进行分配。 适用于交付完成、转交等场景——预算员释放后触发待分配队列的消费。 每次调用最多分配一个任务即返回。
-	 * </p>
-	 */
-	private void triggerReverseAssign() throws FLException {
+		QuotationAssignRequestPO request = quotationAssignRequestDao.queryQuotationAssignRequestForActive(orderId);
 
-		// 1. 查出所有待分配请求（status=PENDING），不过滤公司（全局扫描）
-		List<QuotationAssignRequestPO> pendingQueue = quotationAssignRequestDao.queryQuotationAssignRequestForQueueAll();
+		if (request == null) return 0;
 
-		if (pendingQueue == null || pendingQueue.isEmpty()) {
-			return;
-		}
+		UserPO operator = userId != null ? userDao.queryUserByUserId(userId) : null;
 
-		// 2. 遍历待分配队列，对每个请求查找所有可用预算员
-		for (QuotationAssignRequestPO request : pendingQueue) {
-			int requestCompany = request.getCompany() != null ? request.getCompany().getCid() : -1;
-			Integer requestDept = request.getDepartment() != null ? request.getDepartment().getDid() : null;
-			Short requestType = request.getDecorationType();
+		// 不在此派单: 废单/终止事务不与其他订单的派单(含自动建报价)耦合; 空出的预算员由下一次入队/交付/规则变更派单接走
+		cancelRequest(request, operator != null ? operator.getUid() : null);
 
-			// 用 queryAvailableItemsForCrossCompanyAssign 查找所有状态为 AVAILABLE 且匹配该请求维度的预算员
-			// 该方法已内置：status=AVAILABLE、currentTaskCount=0、company匹配、department匹配、supportedType匹配、跨公司排除
-			// 结果按 lastFinishTime ASC 排序，第一个即为空闲最久的最优人选
-			List<QuotationAssignUserRuleItemPO> availableItems = quotationAssignUserRuleItemDao.queryQuotationAssignUserRuleItemForCross(requestCompany, requestDept, requestType);
-
-			if (availableItems == null || availableItems.isEmpty()) {
-				continue; // 该请求暂无可用预算员，跳过，继续处理下一个请求
-			}
-
-			// 取第一个匹配的可用预算员（lastFinishTime 最早，即空闲最久的）
-			QuotationAssignUserRulePO bestMatch = availableItems.get(0).getUserRule();
-
-			DecorationPO pendingDecoration = decorationDao.queryDecorationByOrderId(request.getOrderId());
-
-			if (pendingDecoration != null) {
-				assignToUser(request.getOrderId(), pendingDecoration, bestMatch, QuotationAssignRecordPO.ASSIGN_TYPE_REVERSE_AUTO_INT, null);
-				return; // 每次只分配一个任务，立即返回
-			} else {
-				// 装修单不存在，标记该请求为已分配（脏数据清理）
-				request.setStatus(QuotationAssignRequestPO.STATUS_ASSIGNED_INT);
-				quotationAssignRequestDao.update(request);
-				continue;
-			}
-		}
+		return 1;
 	}
 
-	// 注:进待分配队列有两条独立路径:
-	//   ① addQuotationAssignRequestForAuto —— 自动分配前置入队(按 orderId 补全维度,写 PENDING)
-	//   ② QuotationAssignRequestService.createQuotationAssignRequest —— 预算经理手动加单(完整表单)
-	// autoQuotationAssign 只负责"尝试消费队列",与入队彻底解耦,各自独立事务。
+	// ==================== 队列派单 ====================
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int dispatchQuotationAssignQueue() throws FLException {
+		return dispatch(null);
+	}
+
+	/**
+	 * 队列派单: 按 优先级 → 请求时间 先到先得遍历待分配请求, 能派则派, 一次派完
+	 *
+	 * <ul>
+	 * <li>装修单不存在/废单/终止: 自动取消该请求</li>
+	 * <li>装修单已有报价员(数据不一致): 跳过, 留待人工处理</li>
+	 * <li>仅消费配置启用且为自动模式的公司/部门请求(手动模式部门由预算经理派单)</li>
+	 * </ul>
+	 *
+	 * @param forwardOrderId 触发本次派单的正向自动分配订单号(该单派出时记为正向自动), 其余记为反向自动
+	 * @return 本次派出单数
+	 */
+	private int dispatch(String forwardOrderId) throws FLException {
+
+		List<QuotationAssignRequestPO> pendingQueue = quotationAssignRequestDao.queryQuotationAssignRequestForQueue();
+
+		if (pendingQueue == null || pendingQueue.isEmpty()) return 0;
+
+		Map<String, Boolean> autoConfigs = new HashMap<String, Boolean>();
+
+		int dispatched = 0;
+
+		for (QuotationAssignRequestPO request : pendingQueue) {
+
+			if (request.getStatus() != QuotationAssignRequestPO.STATUS_PENDING_INT) continue;
+
+			DecorationPO decoration = decorationDao.queryDecorationByOrderId(request.getOrderId());
+
+			if (decoration == null || isDecorationClosed(decoration)) {
+				cancelRequest(request, null);
+				continue;
+			}
+
+			if (decoration.getQuoter() != null) continue;
+
+			if (request.getCompany() == null) continue;
+
+			int company = request.getCompany().getCid();
+			Integer department = request.getDepartment() != null ? request.getDepartment().getDid() : null;
+
+			String configKey = company + "-" + department;
+
+			Boolean auto = autoConfigs.get(configKey);
+
+			if (auto == null) {
+
+				QuotationAssignConfigPO config = quotationAssignConfigDao.queryQuotationAssignConfig(company, department);
+
+				auto = config != null && config.getEnabled() == QuotationAssignConfigPO.ENABLED_ENABLED_INT && config.getAutoAssign() == QuotationAssignConfigPO.AUTO_ASSIGN_AUTO_INT;
+
+				autoConfigs.put(configKey, auto);
+			}
+
+			if (!auto) continue;
+
+			// 已内置: 预算员空闲且无任务、公司/部门/类型匹配、跨公司排除; 按 lastFinishTime 升序(空闲最久优先)
+			List<QuotationAssignUserRuleItemPO> availableItems = quotationAssignUserRuleItemDao.queryQuotationAssignUserRuleItemForCross(company, department, request.getDecorationType());
+
+			if (availableItems == null || availableItems.isEmpty()) continue;
+
+			short assignType = request.getOrderId().equals(forwardOrderId) ? QuotationAssignRecordPO.ASSIGN_TYPE_FORWARD_AUTO_INT : QuotationAssignRecordPO.ASSIGN_TYPE_REVERSE_AUTO_INT;
+
+			assignToUser(request.getOrderId(), decoration, availableItems.get(0).getUserRule(), assignType, null);
+
+			dispatched++;
+		}
+
+		return dispatched;
+	}
+
+	// ==================== 私有辅助方法 ====================
 
 	/**
 	 * 分配给指定预算员
@@ -521,24 +594,11 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 		// flush 保证后续 count 查询能命中刚写入的归属关系（避免新预算员 count 漏算、状态误判为 AVAILABLE）
 		quotationAssignRequestDao.flush();
 
-		// 3. 更新预算员状态（基于 request 统计 currentTaskCount）
-		int currentTaskCount = quotationAssignRequestDao.countQuotationAssignRequest(userRule.getUser().getUid());
-
-		userRule.setCurrentTaskCount(currentTaskCount);
-
-		short newStatus = currentTaskCount > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT ? QuotationAssignUserRulePO.STATUS_BUSY_INT : QuotationAssignUserRulePO.STATUS_AVAILABLE_INT;
-		userRule.setStatus(newStatus);
+		// 3. 更新预算员任务数与状态（保留"停止"）
+		refreshUserRule(userRule);
 
 		// 4. 创建分配记录（成功）
-		QuotationAssignRecordPO record = new QuotationAssignRecordPO();
-		record.setOrderId(orderId);
-		record.setUid(userRule.getUser().getUid());
-		record.setAssignType(assignType);
-		record.setAssignResult(QuotationAssignRecordPO.ASSIGN_RESULT_SUCCESS_INT);
-		record.setAssignUid(assignUid);
-		record.setAssignTime(new Timestamp(System.currentTimeMillis()));
-		record.setDecorationType(decoration.getType());
-		quotationAssignRecordDao.save(record);
+		saveRecord(orderId, userRule.getUser().getUid(), assignType, assignUid, decoration.getType());
 
 		QuotationPO quotationPO = quotationDao.queryQuotationForDefaultByOrderId(orderId);
 
@@ -553,6 +613,82 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 		quotationService.addQuotation(quotationVO, userRule.getUser().getUserId(), decoration.getCompany());
 
 		return 1;
+	}
+
+	/**
+	 * 取消请求: 置已取消; 已分配时清空装修单报价员(仍为该预算员时)并释放预算员; 写取消记录
+	 */
+	private void cancelRequest(QuotationAssignRequestPO request, Integer assignUid) throws FLException {
+
+		UserPO budgeter = request.getStatus() == QuotationAssignRequestPO.STATUS_ASSIGNED_INT ? request.getUser() : null;
+
+		request.setStatus(QuotationAssignRequestPO.STATUS_CANCELED_INT);
+		request.setFinishTime(new Timestamp(System.currentTimeMillis()));
+		quotationAssignRequestDao.update(request);
+		quotationAssignRequestDao.flush();
+
+		if (budgeter != null) {
+
+			DecorationPO decoration = decorationDao.queryDecorationByOrderId(request.getOrderId());
+
+			if (decoration != null && decoration.getQuoter() != null && decoration.getQuoter().getUid() == budgeter.getUid()) {
+				decoration.setQuoter(null);
+				decorationDao.update(decoration);
+			}
+
+			QuotationAssignUserRulePO userRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(budgeter.getUserId());
+
+			if (userRule != null) refreshUserRule(userRule);
+		}
+
+		saveRecord(request.getOrderId(), budgeter != null ? budgeter.getUid() : null, QuotationAssignRecordPO.ASSIGN_TYPE_CANCEL_INT, assignUid, request.getDecorationType());
+	}
+
+	/**
+	 * 按已分配请求重算预算员任务数; 状态随任务数(制作中/空闲), "停止"保留不覆盖
+	 * <p>
+	 * 调用前须已 flush 请求归属变更
+	 * </p>
+	 */
+	private void refreshUserRule(QuotationAssignUserRulePO userRule) {
+
+		int currentTaskCount = quotationAssignRequestDao.countQuotationAssignRequest(userRule.getUser().getUid());
+
+		userRule.setCurrentTaskCount(currentTaskCount);
+
+		if (userRule.getStatus() != QuotationAssignUserRulePO.STATUS_STOPPED_INT) {
+			userRule.setStatus(currentTaskCount > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT ? QuotationAssignUserRulePO.STATUS_BUSY_INT : QuotationAssignUserRulePO.STATUS_AVAILABLE_INT);
+		}
+
+		quotationAssignUserRuleDao.update(userRule);
+
+		// 派单循环内下一次空闲预算员查询须看到本次状态
+		quotationAssignUserRuleDao.flush();
+	}
+
+	private void saveRecord(String orderId, Integer uid, short assignType, Integer assignUid, Short decorationType) {
+
+		QuotationAssignRecordPO record = new QuotationAssignRecordPO();
+		record.setOrderId(orderId);
+		record.setUid(uid);
+		record.setAssignType(assignType);
+		record.setAssignResult(QuotationAssignRecordPO.ASSIGN_RESULT_SUCCESS_INT);
+		record.setAssignUid(assignUid);
+		record.setAssignTime(new Timestamp(System.currentTimeMillis()));
+		record.setDecorationType(decorationType);
+		quotationAssignRecordDao.save(record);
+	}
+
+	private boolean isDecorationClosed(DecorationPO decoration) {
+		Short status = decoration.getStatus();
+
+		return status != null && (status == DecorationPO.STATUS_WASTE_INT || status == DecorationPO.STATUS_TERMINATION_INT);
+	}
+
+	private void verifyDecorationOpen(DecorationPO decoration) throws FLException {
+		if (isDecorationClosed(decoration)) {
+			throw new FLException(200161, "装修单已废单或终止,不能分配预算员");
+		}
 	}
 
 	// ==================== 转交 ====================
@@ -585,78 +721,48 @@ public class QuotationAssignServiceImpl implements QuotationAssignService {
 			throw new FLException(200107, "该装修单未分配报价员，无法转交");
 		}
 
-		// 3. 验证转出人是否为当前预算员（可选，根据业务需要决定是否强制）
 		UserPO transferUser = userDao.queryUserByUserId(userId);
 		if (transferUser == null) {
 			throw new FLException(200096, "操作人不存在");
 		}
 
-		// 4. 不能转交给自己
-		if (request.getUser() != null && transferUser.getUid() == request.getUser().getUid()) {
-			throw new FLException(200108, "不能转交给自己");
-		}
-
-		// 5. 查询目标预算员规则
+		// 3. 查询目标预算员规则
 		QuotationAssignUserRulePO targetUserRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(quotationAssignVO.getQuoter().getUserId());
 		if (targetUserRule == null) {
 			throw new FLException(200109, "目标预算员规则不存在");
 		}
 
-		// 6. 验证目标预算员是否支持该公司（通过 items 检查）
+		// 4. 目标不能是当前预算员(原实现比较的是操作人, 导致当前预算员无法转交自己的单)
+		UserPO oldUser = request.getUser();
+		if (oldUser != null && oldUser.getUid() == targetUserRule.getUser().getUid()) {
+			throw new FLException(200108, "不能转交给自己");
+		}
+
+		// 5. 验证目标预算员是否支持该公司（通过 items 检查）
 		if (!hasMatchingItem(targetUserRule, decoration.getCompany())) {
 			throw new FLException(200110, "目标预算员不支持该公司");
 		}
 
-		// 7. 查询原预算员规则，更新任务数
-		UserPO oldUser = request.getUser();
-		QuotationAssignUserRulePO oldUserRule = null;
-		if (oldUser != null) {
-			oldUserRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(oldUser.getUserId());
-		}
+		QuotationAssignUserRulePO oldUserRule = oldUser != null ? quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(oldUser.getUserId()) : null;
 
-		// 8. 更新分配队列中的预算员
+		// 6. 更新分配队列中的预算员, flush 保证新旧预算员的 count 都基于已落库的归属
 		request.setUser(targetUserRule.getUser());
 		quotationAssignRequestDao.update(request);
-		// flush 保证新旧预算员的 count 都基于已落库的 user 归属
 		quotationAssignRequestDao.flush();
 
-		// 9. 更新装修单中的预算员
+		// 7. 更新装修单中的预算员
 		decoration.setQuoter(targetUserRule.getUser());
 		decorationDao.update(decoration);
 
-		// 10. 更新旧预算员任务数
-		// 注意：第 8 步已把 request.user 改为新预算员并落库，
-		// 因此这里 count 旧预算员的结果天然已排除当前这条请求，不能再 -1（否则会多扣）
-		if (oldUserRule != null) {
-			int oldTaskCount = quotationAssignRequestDao.countQuotationAssignRequest(oldUserRule.getUser().getUid());
-			oldUserRule.setCurrentTaskCount(oldTaskCount);
-			if (oldTaskCount == QuotationAssignUserRulePO.TASK_COUNT_NONE_INT) {
-				oldUserRule.setStatus(QuotationAssignUserRulePO.STATUS_AVAILABLE_INT);
-			}
-			quotationAssignUserRuleDao.update(oldUserRule);
-		}
+		// 8. 重算新旧预算员(保留"停止")
+		if (oldUserRule != null) refreshUserRule(oldUserRule);
+		refreshUserRule(targetUserRule);
 
-		// 11. 更新新预算员任务数
-		int newTaskCount = quotationAssignRequestDao.countQuotationAssignRequest(targetUserRule.getUser().getUid());
-		targetUserRule.setCurrentTaskCount(newTaskCount);
-		if (newTaskCount > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT) {
-			targetUserRule.setStatus(QuotationAssignUserRulePO.STATUS_BUSY_INT);
-		}
-		quotationAssignUserRuleDao.update(targetUserRule);
+		// 9. 记录转交操作日志
+		saveRecord(orderId, targetUserRule.getUser().getUid(), QuotationAssignRecordPO.ASSIGN_TYPE_TRANSFER_INT, transferUser.getUid(), decoration.getType());
 
-		// 12. 记录转交操作日志
-		QuotationAssignRecordPO record = new QuotationAssignRecordPO();
-		record.setOrderId(orderId);
-		record.setUid(targetUserRule.getUser().getUid());
-		record.setAssignType(QuotationAssignRecordPO.ASSIGN_TYPE_TRANSFER_INT);
-		record.setAssignResult(QuotationAssignRecordPO.ASSIGN_RESULT_SUCCESS_INT);
-		record.setAssignUid(transferUser.getUid());
-		record.setAssignTime(new Timestamp(System.currentTimeMillis()));
-		record.setDecorationType(decoration.getType());
-		quotationAssignRecordDao.save(record);
-
-		// ========== 反向分配：全局匹配 ==========
-		triggerReverseAssign();
+		// 10. 旧预算员可能空出, 队列派单
+		dispatch(null);
 
 		return 1;
 	}

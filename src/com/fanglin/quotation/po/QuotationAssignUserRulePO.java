@@ -12,6 +12,7 @@ package com.fanglin.quotation.po;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Arrays;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -22,8 +23,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.springframework.beans.BeanUtils;
 
+import com.fanglin.utils.BeanUtil;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.personel.po.UserPO;
@@ -190,12 +191,13 @@ public class QuotationAssignUserRulePO implements Serializable {
 
 	// ==================== PO/VO 转换方法 ====================
 
-	public QuotationAssignUserRuleVO ptv(QuotationAssignUserRuleVO vo) throws FLException {
+	public QuotationAssignUserRuleVO ptv(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
 
-		BeanUtils.copyProperties(this, vo, "user");
+		// items 由 Service 按需填充(列表不带明细)
+		BeanUtil.copyProperties(this, quotationAssignUserRuleVO, Arrays.asList("user", "items"));
 
-		if (vo.getUser() != null && getUser() != null) vo.getUser().setBaseInfo(getUser());
+		if (quotationAssignUserRuleVO.getUser() != null && getUser() != null) quotationAssignUserRuleVO.getUser().setBaseInfo(getUser());
 
-		return vo;
+		return quotationAssignUserRuleVO;
 	}
 }

@@ -1,8 +1,8 @@
 /** app/js/quotation/quotationAssignRequest.js —— 预算分配请求
  *  模式：url ?mode=self（自助 pageQuotationAssignRequestByUserId）/ 默认（pageQuotationAssignRequest）。
- *  新建 createQuotationAssignRequest；自动分配 addQuotationAssignRequestForAuto + autoQuotationAssign；
+ *  新建 addQuotationAssignRequest；自动分配 addQuotationAssignRequestForAuto + autoQuotationAssign；
  *  手动分配 manualQuotationAssign；替换 transferQuotationAssign / reassignQuotationAssign；交付 finishQuotationAssign；
- *  取消/删除 deleteQuotationAssignRequest；沟通（quotationAssignTalk 弹窗）；编辑 updateQuotationAssignRequest。 */
+ *  取消 cancelQuotationAssign；删除 deleteQuotationAssignRequest(已分配不可删)；沟通（quotationAssignTalk 弹窗）；编辑 updateQuotationAssignRequest。 */
 app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
@@ -52,7 +52,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
 
     // —— 可用预算员 ——
     function loadBudgeters($sel, cb) {
-        app.post(api.quotation.queryQuotationAssignUserRuleForAvaile, {}, function (res) {
+        app.post(api.quotation.queryQuotationAssignUserRuleForAvailable, {}, function (res) {
             var list = res.quotationAssignUserRules || [];
             var html = '<option value="">请选择</option>';
             $.each(list, function (i, v) {
@@ -91,7 +91,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
                         layer.close(idx); query(state.page);
                     });
                 } else {
-                    app.post(api.quotation.createQuotationAssignRequest, {
+                    app.post(api.quotation.addQuotationAssignRequest, {
                         'quotationAssignRequest.orderId': $.trim($('#orderId').val()),
                         'quotationAssignRequest.company.cid': $('#companySel').val(),
                         'quotationAssignRequest.decorationType': $('#decorationType').val(),
@@ -109,8 +109,9 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     function autoAssign(orderId) {
         app.showConfirm('确认自动分配该装修单吗？系统将自动查找可用' + userLabel + '进行分配。', function () {
             app.post(api.quotation.addQuotationAssignRequestForAuto, { 'quotationAssign.orderId': orderId }, function () {
-                app.post(api.quotation.autoQuotationAssign, { 'quotationAssign.orderId': orderId }, function () {
-                    app.showAlert(app.info, '分配成功！已自动分配给' + userLabel);
+                app.post(api.quotation.autoQuotationAssign, { 'quotationAssign.orderId': orderId }, function (res) {
+                    if (res && res.quotationAssign && res.quotationAssign.assigned) app.showAlert(app.info, '分配成功！已自动分配给' + userLabel);
+                    else app.showAlert(app.warning, '已在待分配队列中排队（先到先得），' + userLabel + '空出后将自动分配');
                     query(state.page);
                 }, function (err) {
                     app.showAlert(app.warning, ((err && err.errorMsg) || '分配失败') + '，已加入待分配队列，' + userLabel + '释放后将自动分配');
@@ -169,8 +170,15 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         } else if (obj.event === 'talk') {
             app.params.quotationAssignTalk = { orderId: v.orderId };
             app.popup(api.index.quotationAssignTalkIndex.url, '分配沟通: ' + v.orderId, null, { area: ['60%', '70%'] });
-        } else if (obj.event === 'cancel' || obj.event === 'del') {
-            app.showConfirm(obj.event === 'cancel' ? '确认取消该分配请求?' : '确认删除该分配请求?', function () {
+        } else if (obj.event === 'cancel') {
+            // 取消分配: 待分配/已分配 → 已取消, 已分配时释放预算员并清空报价员
+            app.showConfirm('确认取消该装修单的分配?', function () {
+                app.post(api.quotation.cancelQuotationAssign, { 'quotationAssign.orderId': v.orderId }, function () {
+                    app.showAlert(app.info, '操作成功'); query(state.page);
+                });
+            });
+        } else if (obj.event === 'del') {
+            app.showConfirm('确认删除该分配请求?', function () {
                 app.post(api.quotation.deleteQuotationAssignRequest, { 'quotationAssignRequest.qarid': v.qarid }, function () {
                     app.showAlert(app.info, '操作成功'); query(state.page);
                 });

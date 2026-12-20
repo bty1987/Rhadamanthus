@@ -281,7 +281,11 @@ jQuery(function($) {
                             com.post(api.quotation.autoQuotationAssign, {
                                 "quotationAssign.orderId": orderId
                             }, function(data2) {
-                                com.showAlert(com.info, '报价配置提交成功，预算员已自动分配');
+                                if (data2.quotationAssign && data2.quotationAssign.assigned) {
+                                    com.showAlert(com.info, '报价配置提交成功，预算员已自动分配');
+                                } else {
+                                    com.showAlert(com.warning, '报价配置提交成功，已在待分配队列中排队，预算员空出后将自动分配');
+                                }
                             }, function(error) {
                                 // 无可用预算员(200114)等：已入队，等待反向分配消费
                                 com.showAlert(com.warning, '报价配置提交成功，' + (error.errorMsg || '暂无可用预算员') + '，已加入待分配队列');

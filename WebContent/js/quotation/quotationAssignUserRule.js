@@ -281,7 +281,7 @@ $(function() {
             "quotationAssignUserRule.lastFinishTime": config.items.lastFinishTime.val() || null
         };
 
-        var apiMethod = isNew ? api.quotation.createQuotationAssignUserRule : api.quotation.updateQuotationAssignUserRule;
+        var apiMethod = isNew ? api.quotation.addQuotationAssignUserRule : api.quotation.updateQuotationAssignUserRule;
 
         com.post(apiMethod, params, function(res) {
 

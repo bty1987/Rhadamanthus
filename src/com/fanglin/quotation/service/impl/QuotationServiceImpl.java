@@ -753,7 +753,8 @@ public class QuotationServiceImpl implements QuotationService {
 
 		String content = String.format("装修单号：%s,报价单:%s,已完成", decorationPO.getOrderId(), quotationPO.getName());
 
-		messageService.sendMessage(designer.getUserId(), null, content, MessagePO.TYPE_SEND_PERSONEL_INT, designer.getCompany());
+		// 无设计师的订单不发消息, 避免 NPE 阻断交付
+		if (designer != null) messageService.sendMessage(designer.getUserId(), null, content, MessagePO.TYPE_SEND_PERSONEL_INT, designer.getCompany());
 
 		return 0;
 	}

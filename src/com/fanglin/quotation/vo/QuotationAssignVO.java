@@ -34,6 +34,16 @@ public class QuotationAssignVO {
 	 */
 	private UserBaseVO quoter;
 
+	/**
+	 * 报价单ID（完成报价入口传入; 分配页交付不传, 取订单默认报价）
+	 */
+	private Long qid;
+
+	/**
+	 * 自动分配结果回传: true=本单已分配, false=已在队列中排队
+	 */
+	private Boolean assigned;
+
 	public QuotationAssignVO() {
 		this.quoter = new UserBaseVO();
 	}
@@ -52,5 +62,21 @@ public class QuotationAssignVO {
 
 	public void setQuoter(UserBaseVO quoter) {
 		this.quoter = quoter;
+	}
+
+	public Long getQid() {
+		return qid;
+	}
+
+	public void setQid(Long qid) {
+		this.qid = qid;
+	}
+
+	public Boolean getAssigned() {
+		return assigned;
+	}
+
+	public void setAssigned(Boolean assigned) {
+		this.assigned = assigned;
 	}
 }

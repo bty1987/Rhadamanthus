@@ -24,7 +24,7 @@ public interface QuotationAssignUserRuleItemService {
 	/**
 	 * 根据规则ID查询明细列表（内部调用，不含 qaurid 填充）
 	 */
-	List<QuotationAssignUserRuleItemVO> queryItemsByRuleId(long qaurid) throws FLException;
+	List<QuotationAssignUserRuleItemVO> queryQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
 
 	/**
 	 * 分页查询预算规则明细列表（含预算员姓名）
@@ -38,27 +38,27 @@ public interface QuotationAssignUserRuleItemService {
 	/**
 	 * 新增预算规则明细
 	 */
-	int createQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO itemVO) throws FLException;
+	int addQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException;
 
 	/**
 	 * 更新预算规则明细
 	 */
-	int updateQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO itemVO) throws FLException;
+	int updateQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException;
 
 	/**
 	 * 删除预算规则明细
 	 */
-	int deleteQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO itemVO) throws FLException;
+	int deleteQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException;
 
 	/**
 	 * 批量保存规则明细（Rule 创建/更新时调用）
 	 */
-	void saveItems(QuotationAssignUserRulePO rulePO, List<QuotationAssignUserRuleItemVO> items, Timestamp currentTime) throws FLException;
+	void addQuotationAssignUserRuleItem(QuotationAssignUserRulePO rulePO, List<QuotationAssignUserRuleItemVO> items, Timestamp currentTime) throws FLException;
 
 	/**
 	 * 根据规则ID删除全部明细（Rule 删除时调用）
 	 */
-	void deleteItemsByRuleId(long qaurid) throws FLException;
+	void deleteQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
 
 	/**
 	 * 独立页面创建规则明细（自动查找或创建 UserRule）
@@ -67,9 +67,9 @@ public interface QuotationAssignUserRuleItemService {
 	 * 根据用户ID查找已有的 UserRule，不存在则自动创建，然后在其下创建 Item 公司使用操作公司（前端传入），不需要前端选公司
 	 * </p>
 	 * 
-	 * @param itemVO 明细信息（含 user.userId、department、supportedType、company.cid）
+	 * @param quotationAssignUserRuleItemVO 明细信息（含 user.userId、department、supportedType、company.cid）
 	 * @return 0 表示成功
 	 * @throws FLException 业务异常
 	 */
-	int createQuotationAssignUserRuleItemWithRule(QuotationAssignUserRuleItemVO itemVO) throws FLException;
+	int addQuotationAssignUserRuleItemForRule(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException;
 }

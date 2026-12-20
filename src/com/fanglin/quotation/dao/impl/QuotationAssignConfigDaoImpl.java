@@ -15,7 +15,7 @@ import java.util.List;
 
 import org.hibernate.Criteria;
 import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.Projections;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
@@ -101,6 +101,9 @@ public class QuotationAssignConfigDaoImpl extends DaoImpl<QuotationAssignConfigP
 			criteria.add(Restrictions.isNull("department"));
 		}
 
+		// 部门级与公司级同时命中时部门级优先(MySQL 降序 NULL 排最后), 原无排序时命中哪条不确定
+		criteria.addOrder(Order.desc("department.did"));
+
 		return (QuotationAssignConfigPO) criteria.setMaxResults(1).uniqueResult();
 	}
 
@@ -122,13 +125,5 @@ public class QuotationAssignConfigDaoImpl extends DaoImpl<QuotationAssignConfigP
 		}
 
 		return criteria.list();
-	}
-
-	@Override
-	public boolean queryQuotationAssignConfigForEnable(int company) {
-
-		Number count = (Number) createCriteria(QuotationAssignConfigPO.class).createAlias("company", "company").add(Restrictions.eq("company.cid", company)).add(Restrictions.eq("enabled", QuotationAssignConfigPO.ENABLED_ENABLED_INT)).add(Restrictions.eq("autoAssign", QuotationAssignConfigPO.AUTO_ASSIGN_AUTO_INT)).setProjection(Projections.rowCount()).uniqueResult();
-
-		return count != null && count.intValue() > 0;
 	}
 }

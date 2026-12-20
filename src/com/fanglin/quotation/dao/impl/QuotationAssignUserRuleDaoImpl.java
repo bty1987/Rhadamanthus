@@ -54,7 +54,7 @@ public class QuotationAssignUserRuleDaoImpl extends DaoImpl<QuotationAssignUserR
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<QuotationAssignUserRulePO> queryAllQuotationAssignUserRule() throws FLException {
+	public List<QuotationAssignUserRulePO> queryQuotationAssignUserRule() throws FLException {
 		return createCriteria(QuotationAssignUserRulePO.class).createAlias("user", "user").addOrder(Order.asc("status")).addOrder(Order.desc("currentTaskCount")).addOrder(Order.asc("user.currentName")).list();
 	}
 

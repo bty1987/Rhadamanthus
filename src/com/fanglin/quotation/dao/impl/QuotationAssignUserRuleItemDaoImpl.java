@@ -55,18 +55,6 @@ public class QuotationAssignUserRuleItemDaoImpl extends DaoImpl<QuotationAssignU
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByUserId(String userId) throws FLException {
-		return createCriteria(QuotationAssignUserRuleItemPO.class).createAlias("userRule", "userRule").createAlias("userRule.user", "user").add(Restrictions.eq("user.userId", userId)).list();
-	}
-
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByUserId(String userId, int company) throws FLException {
-		return createCriteria(QuotationAssignUserRuleItemPO.class).createAlias("userRule", "userRule").createAlias("userRule.user", "user").createAlias("company", "company").add(Restrictions.eq("user.userId", userId)).add(Restrictions.eq("company.cid", company)).list();
-	}
-
-	@Override
-	@SuppressWarnings("unchecked")
 	public List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemForAssign(int company, Integer department, Short decorationType) throws FLException {
 
 		Criteria criteria = createCriteria(QuotationAssignUserRuleItemPO.class);

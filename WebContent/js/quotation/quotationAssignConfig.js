@@ -240,7 +240,7 @@ config.items.enabled.val(constant.quotation().quotationAssignConfig.ENABLED_ENAB
             "quotationAssignConfig.autoAssign": parseInt(config.items.autoAssign.val())
         };
 
-        com.post(api.quotation.createQuotationAssignConfig, params, function(res) {
+        com.post(api.quotation.addQuotationAssignConfig, params, function(res) {
 
             config.modals.configModal.modal('hide');
 

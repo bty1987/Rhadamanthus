@@ -12,6 +12,7 @@ package com.fanglin.quotation.po;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Arrays;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -22,8 +23,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.springframework.beans.BeanUtils;
 
+import com.fanglin.utils.BeanUtil;
 import com.fanglin.communion.po.DepartmentPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.quotation.vo.QuotationAssignUserRuleItemVO;
@@ -176,13 +177,28 @@ public class QuotationAssignUserRuleItemPO implements Serializable {
 
 	// ==================== PO/VO 转换方法 ====================
 
-	public QuotationAssignUserRuleItemVO ptv(QuotationAssignUserRuleItemVO vo) throws FLException {
+	/**
+	 * 规则关联转扁平: qaurid 恒填; VO 预置 userRule / user 时填所属规则(主键+状态)与预算员基本信息
+	 */
+	public QuotationAssignUserRuleItemVO ptv(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException {
 
-		BeanUtils.copyProperties(this, vo, "userRule", "company", "department");
+		BeanUtil.copyProperties(this, quotationAssignUserRuleItemVO, Arrays.asList("userRule", "company", "department", "user"));
 
-		if (vo.getCompany() != null && getCompany() != null) getCompany().ptv(vo.getCompany());
-		if (vo.getDepartment() != null && getDepartment() != null) getDepartment().ptv(vo.getDepartment());
+		if (quotationAssignUserRuleItemVO.getCompany() != null && getCompany() != null) getCompany().ptv(quotationAssignUserRuleItemVO.getCompany());
+		if (quotationAssignUserRuleItemVO.getDepartment() != null && getDepartment() != null) getDepartment().ptv(quotationAssignUserRuleItemVO.getDepartment());
 
-		return vo;
+		if (getUserRule() != null) {
+
+			quotationAssignUserRuleItemVO.setQaurid(getUserRule().getQaurid());
+
+			if (quotationAssignUserRuleItemVO.getUserRule() != null) {
+				quotationAssignUserRuleItemVO.getUserRule().setQaurid(getUserRule().getQaurid());
+				quotationAssignUserRuleItemVO.getUserRule().setStatus(getUserRule().getStatus());
+			}
+
+			if (quotationAssignUserRuleItemVO.getUser() != null && getUserRule().getUser() != null) quotationAssignUserRuleItemVO.getUser().setBaseInfo(getUserRule().getUser());
+		}
+
+		return quotationAssignUserRuleItemVO;
 	}
 }

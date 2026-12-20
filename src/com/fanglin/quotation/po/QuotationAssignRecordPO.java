@@ -19,8 +19,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-import org.springframework.beans.BeanUtils;
 
+import com.fanglin.utils.BeanUtil;
 import com.fanglin.quotation.vo.QuotationAssignRecordVO;
 
 /**
@@ -74,6 +74,11 @@ public class QuotationAssignRecordPO implements Serializable {
 	 * 分配类型：转交（预算员转交给其他预算员）
 	 */
 	public static final Short ASSIGN_TYPE_TRANSFER_INT = 4;
+
+	/**
+	 * 分配类型：取消（释放预算员、清空装修单报价员）
+	 */
+	public static final Short ASSIGN_TYPE_CANCEL_INT = 5;
 
 	/**
 	 * 分配结果：失败（无预算员/类型不匹配/其他原因）
@@ -333,25 +338,17 @@ public class QuotationAssignRecordPO implements Serializable {
 
 	// ==================== PO/VO 转换方法 ====================
 
-	/**
-	 * PO 转 VO
-	 *
-	 * @param vo VO对象
-	 * @return 转换后的VO对象
-	 */
-	public QuotationAssignRecordVO ptv(QuotationAssignRecordVO vo) {
-		BeanUtils.copyProperties(this, vo);
-		return vo;
+	public QuotationAssignRecordVO ptv(QuotationAssignRecordVO quotationAssignRecordVO) {
+
+		BeanUtil.copyProperties(this, quotationAssignRecordVO);
+
+		return quotationAssignRecordVO;
 	}
 
-	/**
-	 * VO 转 PO
-	 *
-	 * @param vo VO对象
-	 * @return 转换后的PO对象
-	 */
-	public QuotationAssignRecordPO vtp(QuotationAssignRecordVO vo) {
-		BeanUtils.copyProperties(vo, this);
+	public QuotationAssignRecordPO vtp(QuotationAssignRecordVO quotationAssignRecordVO) {
+
+		BeanUtil.copyProperties(quotationAssignRecordVO, this);
+
 		return this;
 	}
 }

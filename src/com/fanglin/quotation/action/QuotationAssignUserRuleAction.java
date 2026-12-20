@@ -116,10 +116,10 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	/**
 	 * 新增预算员规则（同时创建明细项）
 	 */
-	@Action(value = "createQuotationAssignUserRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String createQuotationAssignUserRule() throws FLException {
+	@Action(value = "addQuotationAssignUserRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String addQuotationAssignUserRule() throws FLException {
 
-		quotationAssignUserRuleService.createQuotationAssignUserRule(quotationAssignUserRule);
+		quotationAssignUserRuleService.addQuotationAssignUserRule(quotationAssignUserRule);
 
 		return SUCCESS;
 	}
@@ -182,10 +182,10 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	/**
 	 * 根据公司/部门/装修类型查询可分配的预算员规则列表（反向查询）
 	 */
-	@Action(value = "queryQuotationAssignUserRuleForAvaile", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String queryQuotationAssignUserRuleForAvaile() throws FLException {
+	@Action(value = "queryQuotationAssignUserRuleForAvailable", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryQuotationAssignUserRuleForAvailable() throws FLException {
 
-		quotationAssignUserRules = quotationAssignUserRuleService.queryQuotationAssignUserRuleForAvaile(company, department, decorationType);
+		quotationAssignUserRules = quotationAssignUserRuleService.queryQuotationAssignUserRuleForAvailable(company, department, decorationType);
 
 		return SUCCESS;
 	}
@@ -210,10 +210,10 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	/**
 	 * 新增预算员规则明细
 	 */
-	@Action(value = "createQuotationAssignUserRuleItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String createQuotationAssignUserRuleItem() throws FLException {
+	@Action(value = "addQuotationAssignUserRuleItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String addQuotationAssignUserRuleItem() throws FLException {
 
-		quotationAssignUserRuleItemService.createQuotationAssignUserRuleItem(quotationAssignUserRuleItem);
+		quotationAssignUserRuleItemService.addQuotationAssignUserRuleItem(quotationAssignUserRuleItem);
 
 		return SUCCESS;
 	}
@@ -243,10 +243,10 @@ public class QuotationAssignUserRuleAction extends BaseListAction {
 	/**
 	 * 独立页面新增预算员规则明细（自动查找/创建UserRule）
 	 */
-	@Action(value = "createQuotationAssignUserRuleItemWithRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String createQuotationAssignUserRuleItemWithRule() throws FLException {
+	@Action(value = "addQuotationAssignUserRuleItemForRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String addQuotationAssignUserRuleItemForRule() throws FLException {
 
-		quotationAssignUserRuleItemService.createQuotationAssignUserRuleItemWithRule(quotationAssignUserRuleItem);
+		quotationAssignUserRuleItemService.addQuotationAssignUserRuleItemForRule(quotationAssignUserRuleItem);
 
 		return SUCCESS;
 	}

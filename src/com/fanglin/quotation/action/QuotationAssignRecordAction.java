@@ -98,10 +98,10 @@ public class QuotationAssignRecordAction extends BaseListAction {
 	 * @return JSON 响应
 	 * @throws FLException 业务异常
 	 */
-	@Action(value = "createQuotationAssignRecord", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String createQuotationAssignRecord() throws FLException {
+	@Action(value = "addQuotationAssignRecord", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }), @Result(name = "error", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String addQuotationAssignRecord() throws FLException {
 
-		quotationAssignRecordService.createQuotationAssignRecord(quotationAssignRecord);
+		quotationAssignRecordService.addQuotationAssignRecord(quotationAssignRecord);
 
 		return SUCCESS;
 	}

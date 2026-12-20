@@ -28,6 +28,7 @@ import com.fanglin.quotation.dao.QuotationAssignUserRuleDao;
 import com.fanglin.quotation.dao.QuotationAssignUserRuleItemDao;
 import com.fanglin.quotation.po.QuotationAssignUserRuleItemPO;
 import com.fanglin.quotation.po.QuotationAssignUserRulePO;
+import com.fanglin.quotation.service.QuotationAssignService;
 import com.fanglin.quotation.service.QuotationAssignUserRuleItemService;
 import com.fanglin.quotation.service.QuotationAssignUserRuleService;
 import com.fanglin.quotation.vo.QuotationAssignUserRuleVO;
@@ -64,11 +65,14 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 	@Autowired
 	private UserDao userDao;
 
+	@Autowired
+	private QuotationAssignService quotationAssignService;
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void pageQuotationAssignUserRule(Paging paging, List<Filter> filters, int company) throws FLException {
 
-		syncQuotationAssignUserRuleStatus();
+		syncStatus();
 
 		List<QuotationAssignUserRulePO> rulePOs = quotationAssignUserRuleDao.pageQuotationAssignUserRule(paging, filters, company);
 		List<QuotationAssignUserRuleVO> ruleVOs = new ArrayList<QuotationAssignUserRuleVO>();
@@ -89,14 +93,14 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		if (rulePO == null) return null;
 
 		QuotationAssignUserRuleVO vo = rulePO.ptv(new QuotationAssignUserRuleVO(new UserBaseVO()));
-		vo.setItems(quotationAssignUserRuleItemService.queryItemsByRuleId(rulePO.getQaurid()));
+		vo.setItems(quotationAssignUserRuleItemService.queryQuotationAssignUserRuleItemByRuleId(rulePO.getQaurid()));
 
 		return vo;
 	}
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public List<QuotationAssignUserRuleVO> queryQuotationAssignUserRuleForAvaile(int company, Integer department, Short decorationType) throws FLException {
+	public List<QuotationAssignUserRuleVO> queryQuotationAssignUserRuleForAvailable(int company, Integer department, Short decorationType) throws FLException {
 
 		List<QuotationAssignUserRuleItemPO> itemPOs = quotationAssignUserRuleItemDao.queryQuotationAssignUserRuleItemForAssign(company, department, decorationType);
 		List<QuotationAssignUserRuleVO> ruleVOs = new ArrayList<QuotationAssignUserRuleVO>();
@@ -110,7 +114,7 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int createQuotationAssignUserRule(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
+	public int addQuotationAssignUserRule(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
 
 		// 空值检查
 		if (quotationAssignUserRuleVO.getUser() == null) {
@@ -132,7 +136,7 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 
 		// 创建 UserRule PO 对象
 		QuotationAssignUserRulePO rulePO = new QuotationAssignUserRulePO();
-		BeanUtil.copyProperties(quotationAssignUserRuleVO, rulePO, "user", "qaurid", "createTime", "updateTime");
+		BeanUtil.copyProperties(quotationAssignUserRuleVO, rulePO, "user", "qaurid", "createTime", "updateTime", "currentTaskCount"); // 任务数只由已分配请求统计得出
 
 		rulePO.setUser(userPO);
 
@@ -140,6 +144,8 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		if (rulePO.getStatus() == QuotationAssignUserRulePO.STATUS_UNSET_INT) {
 			rulePO.setStatus(QuotationAssignUserRulePO.STATUS_AVAILABLE_INT);
 		}
+
+		normalizeStatus(rulePO);
 
 		Timestamp currentTime = DateUtil.getDateToTimestamp(new Date());
 		rulePO.setCreateTime(currentTime);
@@ -149,10 +155,13 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		quotationAssignUserRuleDao.save(rulePO);
 
 		// 创建 Items（委托给 ItemService）
-		quotationAssignUserRuleItemService.saveItems(rulePO, quotationAssignUserRuleVO.getItems(), currentTime);
+		quotationAssignUserRuleItemService.addQuotationAssignUserRuleItem(rulePO, quotationAssignUserRuleVO.getItems(), currentTime);
 
 		// 设置返回的ID
 		quotationAssignUserRuleVO.setQaurid(rulePO.getQaurid());
+
+		// 可接单的预算员/匹配条件可能增加, 队列派单
+		quotationAssignService.dispatchQuotationAssignQueue();
 
 		return 0;
 	}
@@ -172,7 +181,9 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		}
 
 		// 复制基本属性
-		BeanUtil.copyProperties(quotationAssignUserRuleVO, rulePO, "user", "qaurid", "createTime", "updateTime");
+		BeanUtil.copyProperties(quotationAssignUserRuleVO, rulePO, "user", "qaurid", "createTime", "updateTime", "currentTaskCount"); // 任务数只由已分配请求统计得出
+
+		normalizeStatus(rulePO);
 
 		Timestamp currentTime = DateUtil.getDateToTimestamp(new Date());
 		rulePO.setUpdateTime(currentTime);
@@ -181,8 +192,11 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		quotationAssignUserRuleDao.update(rulePO);
 
 		// 更新 Items：先删后增（委托给 ItemService）
-		quotationAssignUserRuleItemService.deleteItemsByRuleId(rulePO.getQaurid());
-		quotationAssignUserRuleItemService.saveItems(rulePO, quotationAssignUserRuleVO.getItems(), currentTime);
+		quotationAssignUserRuleItemService.deleteQuotationAssignUserRuleItemByRuleId(rulePO.getQaurid());
+		quotationAssignUserRuleItemService.addQuotationAssignUserRuleItem(rulePO, quotationAssignUserRuleVO.getItems(), currentTime);
+
+		// 可接单的预算员/匹配条件可能增加, 队列派单
+		quotationAssignService.dispatchQuotationAssignQueue();
 
 		return 0;
 	}
@@ -201,38 +215,13 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		}
 
 		rulePO.setStatus(quotationAssignUserRuleVO.getStatus());
+		normalizeStatus(rulePO);
 		rulePO.setUpdateTime(DateUtil.getDateToTimestamp(new Date()));
 
 		quotationAssignUserRuleDao.update(rulePO);
 
-		return 0;
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public int updateLastFinishTime(QuotationAssignUserRuleVO quotationAssignUserRule) throws FLException {
-
-		if (quotationAssignUserRule.getQaurid() == null || quotationAssignUserRule.getQaurid() <= 0) {
-			throw new FLException(0, "规则ID不能为空");
-		}
-
-		Timestamp lastFinishTime;
-		if (quotationAssignUserRule.getLastFinishTime() == null) {
-			lastFinishTime = new Timestamp(System.currentTimeMillis());
-		} else {
-			lastFinishTime = quotationAssignUserRule.getLastFinishTime();
-		}
-
-		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRule.getQaurid());
-		if (rulePO == null) {
-			throw new FLException(0, "规则不存在");
-		}
-
-		rulePO.setStatus(quotationAssignUserRule.getStatus());
-		rulePO.setLastFinishTime(lastFinishTime);
-		rulePO.setUpdateTime(DateUtil.getDateToTimestamp(new Date()));
-
-		quotationAssignUserRuleDao.update(rulePO);
+		// 可接单的预算员/匹配条件可能增加, 队列派单
+		quotationAssignService.dispatchQuotationAssignQueue();
 
 		return 0;
 	}
@@ -245,8 +234,15 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 			throw new FLException(0, "规则ID不能为空");
 		}
 
+		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRule.getQaurid());
+
+		// 手上仍有已分配的单不能删, 否则交付时找不到规则、预算员状态无从回收
+		if (rulePO != null && rulePO.getUser() != null && quotationAssignRequestDao.countQuotationAssignRequest(rulePO.getUser().getUid()) > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT) {
+			throw new FLException(200160, "预算员仍有未完成任务,不能删除规则,请先转交或取消");
+		}
+
 		// 先删除 Items（委托给 ItemService）
-		quotationAssignUserRuleItemService.deleteItemsByRuleId(quotationAssignUserRule.getQaurid());
+		quotationAssignUserRuleItemService.deleteQuotationAssignUserRuleItemByRuleId(quotationAssignUserRule.getQaurid());
 
 		// 再删除 UserRule
 		quotationAssignUserRuleDao.deleteById(quotationAssignUserRule.getQaurid());
@@ -261,10 +257,10 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 	public void pageQuotationAssignUserRuleSummary(Paging paging, List<Filter> filters) throws FLException {
 
 		// 1. 先同步一次所有预算员的状态
-		syncQuotationAssignUserRuleStatus();
+		syncStatus();
 
 		// 2. 查询所有预算员规则（已按状态升序、任务数降序排列）
-		List<QuotationAssignUserRulePO> allRules = quotationAssignUserRuleDao.queryAllQuotationAssignUserRule();
+		List<QuotationAssignUserRulePO> allRules = quotationAssignUserRuleDao.queryQuotationAssignUserRule();
 
 		// 3. 内存过滤（支持 status 和 userName）
 		List<QuotationAssignUserRulePO> filtered = new ArrayList<QuotationAssignUserRulePO>();
@@ -316,11 +312,37 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		paging.setTotalRecords(totalCount);
 	}
 
+	/**
+	 * 非"停止"状态由实际任务数决定(有任务=制作中, 无任务=空闲), 防止手工改成空闲而手上仍有单
+	 */
+	private void normalizeStatus(QuotationAssignUserRulePO rulePO) {
+
+		if (rulePO.getUser() == null) return;
+
+		int taskCount = quotationAssignRequestDao.countQuotationAssignRequest(rulePO.getUser().getUid());
+
+		rulePO.setCurrentTaskCount(taskCount);
+
+		if (rulePO.getStatus() != QuotationAssignUserRulePO.STATUS_STOPPED_INT) {
+			rulePO.setStatus(taskCount > QuotationAssignUserRulePO.TASK_COUNT_NONE_INT ? QuotationAssignUserRulePO.STATUS_BUSY_INT : QuotationAssignUserRulePO.STATUS_AVAILABLE_INT);
+		}
+	}
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int syncQuotationAssignUserRuleStatus() throws FLException {
 
-		List<QuotationAssignUserRulePO> allRules = quotationAssignUserRuleDao.queryAllQuotationAssignUserRule();
+		int updateCount = syncStatus();
+
+		// 手动同步入口: 修正后可能有预算员空出, 队列派单(分页查询内的自动同步不派单, 避免读页面产生派单副作用)
+		quotationAssignService.dispatchQuotationAssignQueue();
+
+		return updateCount;
+	}
+
+	private int syncStatus() throws FLException {
+
+		List<QuotationAssignUserRulePO> allRules = quotationAssignUserRuleDao.queryQuotationAssignUserRule();
 		int updateCount = QuotationAssignUserRulePO.TASK_COUNT_NONE_INT;
 
 		// 一次性查出所有预算员的活跃任务数（按 uid 分组），避免循环内逐个 count 造成 N+1

@@ -240,7 +240,7 @@ public interface QuotationAssignConfigService {
      * @return 成功返回1，失败返回0
      * @throws FLException 业务异常
      */
-    int createQuotationAssignConfig(
+    int addQuotationAssignConfig(
         QuotationAssignConfigVO quotationAssignConfig  // ✅ 参数使用 VO 对象
     ) throws FLException;
 
@@ -263,7 +263,7 @@ public interface QuotationAssignConfigService {
 // ❌ 错误：参数类型不统一（有的用 VO，有的用基本类型）
 QuotationAssignConfigVO queryQuotationAssignConfigById(long qacid) throws FLException;
 
-int createQuotationAssignConfig(QuotationAssignConfigVO config) throws FLException;
+int addQuotationAssignConfig(QuotationAssignConfigVO config) throws FLException;
 
 int deleteQuotationAssignConfig(long qacid) throws FLException;  // ❌ 应该用 VO
 
@@ -334,7 +334,7 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public int createQuotationAssignConfig(
+    public int addQuotationAssignConfig(
         QuotationAssignConfigVO quotationAssignConfigVO
     ) throws FLException {
         // ✅ 业务校验：公司部门组合唯一性

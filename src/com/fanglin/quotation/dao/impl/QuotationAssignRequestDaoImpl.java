@@ -34,9 +34,7 @@ import com.fanglin.utils.Paging;
 @Repository("quotationAssignRequestDao")
 public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignRequestPO> implements QuotationAssignRequestDao {
 
-	private static final int QUEUE_MAX_RESULTS_INT = 50;
-
-	private static final int QUEUE_ALL_MAX_RESULTS_INT = 100;
+	private static final int QUEUE_MAX_RESULTS_INT = 500;
 
 	/**
 	 * 构造函数
@@ -75,8 +73,8 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 		// 嵌套属性路径必须先建 alias(同上); queryFilterExcute 动态过滤(user.uid/user.currentName/company.cid)同依赖
 		query.alias("user", "user").alias("company", "company");
 
-		// 直接按userId过滤（user关联对象的userId字段）
-		query.add(query.getCriterion("user.userId", userId, "eq")).add(query.getCriterion("status", QuotationAssignRequestPO.STATUS_ASSIGNED_INT, "ne"));
+		// 直接按userId过滤（user关联对象的userId字段）; 不再排除已分配, 否则预算员看不到手上在做的单
+		query.add(query.getCriterion("user.userId", userId, "eq"));
 
 		// 处理动态过滤条件
 		queryFilterExcute(query, filters);
@@ -104,44 +102,12 @@ public class QuotationAssignRequestDaoImpl extends DaoImpl<QuotationAssignReques
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue(int company, Integer department, Short decorationType) {
-
-		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).createAlias("company", "company").add(Restrictions.eq("company.cid", company)).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
-
-		// 如果指定了部门，则匹配该部门或部门为NULL的请求
-		if (department != null) {
-			criteria.add(Restrictions.or(Restrictions.eq("department.did", department), Restrictions.isNull("department")));
-		}
-
-		// 如果指定了装修类型，则匹配该类型或类型为NULL的请求
-		if (decorationType != null) {
-			criteria.add(Restrictions.or(Restrictions.eq("decorationType", decorationType.shortValue()), Restrictions.isNull("decorationType")));
-		}
-
-		// 按主键倒序
-		criteria.addOrder(Order.desc("qarid")).setMaxResults(QUEUE_MAX_RESULTS_INT);
-
-		return criteria.list();
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue(List<Integer> companies) {
-
-		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).createAlias("company", "company").add(Restrictions.in("company.cid", companies)).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
-
-		criteria.addOrder(Order.desc("qarid")).setMaxResults(QUEUE_MAX_RESULTS_INT);
-
-		return criteria.list();
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueueAll() {
+	public List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue() {
 
 		Criteria criteria = createCriteria(QuotationAssignRequestPO.class).add(Restrictions.eq("status", QuotationAssignRequestPO.STATUS_PENDING_INT));
 
-		criteria.addOrder(Order.desc("qarid")).setMaxResults(QUEUE_ALL_MAX_RESULTS_INT);
+		// 队列顺序: 优先级(1最高) → 请求时间 → 主键, 先到先得(原按主键倒序为后进先出, 早入队的单反而饿死)
+		criteria.addOrder(Order.asc("priority")).addOrder(Order.asc("requestTime")).addOrder(Order.asc("qarid")).setMaxResults(QUEUE_MAX_RESULTS_INT);
 
 		return criteria.list();
 	}

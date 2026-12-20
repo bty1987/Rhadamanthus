@@ -50,7 +50,7 @@ public interface QuotationAssignRecordService {
 	 * @param quotationAssignRecordVO 分配记录VO
 	 * @return 创建的记录数
 	 */
-	int createQuotationAssignRecord(QuotationAssignRecordVO quotationAssignRecordVO) throws FLException;
+	int addQuotationAssignRecord(QuotationAssignRecordVO quotationAssignRecordVO) throws FLException;
 
 	/**
 	 * 根据装修单号查询分配记录列表
@@ -59,12 +59,4 @@ public interface QuotationAssignRecordService {
 	 * @return 分配记录列表
 	 */
 	List<QuotationAssignRecordVO> queryQuotationAssignRecordByOrderId(QuotationAssignRecordVO quotationAssignRecordVO) throws FLException;
-
-	/**
-	 * 统计预算员的工作量（成功分配数量）
-	 * 
-	 * @param uid 预算员用户ID
-	 * @return 成功分配数量
-	 */
-	int countSuccessAssignByUid(int uid) throws FLException;
 }

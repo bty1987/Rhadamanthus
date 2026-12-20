@@ -12,6 +12,7 @@
 package com.fanglin.quotation.po;
 
 import java.io.Serializable;
+import java.util.Arrays;
 import java.sql.Timestamp;
 
 import javax.persistence.Column;
@@ -23,8 +24,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.springframework.beans.BeanUtils;
 
+import com.fanglin.utils.BeanUtil;
 import com.fanglin.communion.po.DepartmentPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.quotation.vo.QuotationAssignConfigVO;
@@ -255,10 +256,10 @@ public class QuotationAssignConfigPO implements Serializable {
 
 	public QuotationAssignConfigVO ptv(QuotationAssignConfigVO quotationAssignConfigVO) throws FLException {
 
-		BeanUtils.copyProperties(this, quotationAssignConfigVO, "department", "company");
+		BeanUtil.copyProperties(this, quotationAssignConfigVO, Arrays.asList("company", "department"));
 
-		if (quotationAssignConfigVO.getDepartment() != null && getDepartment() != null) getDepartment().ptv(quotationAssignConfigVO.getDepartment());
 		if (quotationAssignConfigVO.getCompany() != null && getCompany() != null) getCompany().ptv(quotationAssignConfigVO.getCompany());
+		if (quotationAssignConfigVO.getDepartment() != null && getDepartment() != null) getDepartment().ptv(quotationAssignConfigVO.getDepartment());
 
 		return quotationAssignConfigVO;
 	}

@@ -67,7 +67,7 @@ public class QuotationAssignRecordServiceImpl implements QuotationAssignRecordSe
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int createQuotationAssignRecord(QuotationAssignRecordVO quotationAssignRecordVO) throws FLException {
+	public int addQuotationAssignRecord(QuotationAssignRecordVO quotationAssignRecordVO) throws FLException {
 
 		// 参数校验
 		if (quotationAssignRecordVO == null) {
@@ -94,11 +94,5 @@ public class QuotationAssignRecordServiceImpl implements QuotationAssignRecordSe
 		}
 
 		return quotationAssignRecordVOs;
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public int countSuccessAssignByUid(int uid) throws FLException {
-		return quotationAssignRecordDao.countQuotationAssignRecordByUid(uid);
 	}
 }

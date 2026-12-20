@@ -212,11 +212,10 @@ public class QuotationAction extends BaseListAction {
 	@Action(value = "finishQuotation", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String finishQuotation() throws FLException {
 
-		quotationService.finishQuotation(quotation, queryUserId());
-
+		// 完成报价与释放预算员/队列派单同一事务(原分两个事务, 后者失败时报价已完成而预算员未释放)
 		QuotationAssignVO quotationAssign = new QuotationAssignVO();
-		quotationAssign.setOrderId(quotation.getOrderId());
-		quotationAssignService.finishQuotationAssign(quotationAssign);
+		quotationAssign.setQid(quotation.getQid());
+		quotationAssignService.finishQuotationAssign(quotationAssign, queryUserId());
 
 		return SUCCESS;
 	}

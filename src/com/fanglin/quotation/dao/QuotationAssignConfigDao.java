@@ -73,16 +73,4 @@ public interface QuotationAssignConfigDao extends Dao<QuotationAssignConfigPO> {
 	 */
 	List<QuotationAssignConfigPO> queryQuotationAssignConfig(int company);
 
-	/**
-	 * 查询公司是否有启用自动分配的配置
-	 * 
-	 * <p>
-	 * 用于反向自动分配前检查是否启用
-	 * </p>
-	 * 
-	 * @param company 公司ID
-	 * @return true-至少有一个启用配置，false-无启用配置
-	 */
-	boolean queryQuotationAssignConfigForEnable(int company);
-
 }

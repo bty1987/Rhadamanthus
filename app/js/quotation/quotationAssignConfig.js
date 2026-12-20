@@ -1,5 +1,5 @@
 /** app/js/quotation/quotationAssignConfig.js —— 预算分配配置
- *  列表：pageQuotationAssignConfig（公司/状态）；新增 createQuotationAssignConfig（公司/部门/自动分配/启用）；
+ *  列表：pageQuotationAssignConfig（公司/状态）；新增 addQuotationAssignConfig（公司/部门/自动分配/启用）；
  *  启停 updateQuotationAssignConfigForStatus；删除 deleteQuotationAssignConfig。 */
 app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
@@ -47,7 +47,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
                     'quotationAssignConfig.enabled': $('#enabled').val()
                 };
                 if ($('#departmentSel').val()) options['quotationAssignConfig.department.deptId'] = $('#departmentSel').val();
-                app.post(api.quotation.createQuotationAssignConfig, options, function () {
+                app.post(api.quotation.addQuotationAssignConfig, options, function () {
                     app.showAlert(app.success, '新增成功');
                     layer.close(idx); query(1);
                 });

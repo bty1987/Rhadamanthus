@@ -188,7 +188,7 @@ $(function() {
             return;
         }
         com.post(api.communion.queryDepartment, {
-            "department.company.cid": companyId,
+            "company": companyId,
             "dept.type.dtid": DEPT_TYPE_DESIGN_INT
         }, function(res) {
             if (res.deptList && res.deptList.length > 0) {
@@ -305,7 +305,7 @@ $(function() {
         var qauriid = config.items.qauriid.val();
         var isNew = !qauriid;
 
-        // 独立页面模式 + 新增：使用 createQuotationAssignUserRuleItemWithRule 接口
+        // 独立页面模式 + 新增：使用 addQuotationAssignUserRuleItemForRule 接口
         if (config.data.isStandalone && isNew) {
 
             // 使用 com.typeahead 获取选中的 userId
@@ -322,7 +322,7 @@ $(function() {
                 "quotationAssignUserRuleItem.supportedType": parseInt(config.items.supportedType.filter(':checked').val())
             };
 
-            com.post(api.quotation.createQuotationAssignUserRuleItemWithRule, data, function(res) {
+            com.post(api.quotation.addQuotationAssignUserRuleItemForRule, data, function(res) {
                 config.modals.itemModal.modal('hide');
                 com.showAlert(com.info, '新增成功');
                 searcher.doSearch();
@@ -339,7 +339,7 @@ $(function() {
             "quotationAssignUserRuleItem.supportedType": parseInt(config.items.supportedType.filter(':checked').val())
         };
 
-        var apiMethod = isNew ? api.quotation.createQuotationAssignUserRuleItem : api.quotation.updateQuotationAssignUserRuleItem;
+        var apiMethod = isNew ? api.quotation.addQuotationAssignUserRuleItem : api.quotation.updateQuotationAssignUserRuleItem;
 
         com.post(apiMethod, data, function(res) {
             config.modals.itemModal.modal('hide');

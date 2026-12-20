@@ -194,6 +194,9 @@ $(function() {
         handle: function(v) {
             editRequest(v);
             return false;
+        },
+        show: function(v) {
+            return v.status == constant.quotation().quotationAssignRequest.STATUS_PENDING_INT;
         }
     }, {
         name: "删除",
@@ -201,16 +204,20 @@ $(function() {
         handle: function(v) {
             deleteRequest(v);
             return false;
+        },
+        show: function(v) {
+            // 已分配须先取消(释放预算员), 不可直接删除
+            return v.status != constant.quotation().quotationAssignRequest.STATUS_ASSIGNED_INT;
         }
     }, {
-        name: "取消请求",
+        name: "取消分配",
         clazz: "btn-warning",
         handle: function(v) {
             cancelRequest(v);
             return false;
         },
         show: function(v) {
-            return v.status == constant.quotation().quotationAssignRequest.STATUS_PENDING_INT;
+            return v.status == constant.quotation().quotationAssignRequest.STATUS_PENDING_INT || v.status == constant.quotation().quotationAssignRequest.STATUS_ASSIGNED_INT;
         }
     }, {
         name: "替换",
@@ -475,7 +482,7 @@ $(function() {
             params["quotationAssignRequest.requestUser.uid"] = config.data.selectedRequestUid;
         }
 
-        var apiMethod = isNew ? api.quotation.createQuotationAssignRequest : api.quotation.updateQuotationAssignRequest;
+        var apiMethod = isNew ? api.quotation.addQuotationAssignRequest : api.quotation.updateQuotationAssignRequest;
 
         com.post(apiMethod, params, function(res) {
             config.modals.requestModal.modal('hide');
@@ -495,11 +502,11 @@ $(function() {
         });
     }
 
-    // 取消请求
+    // 取消分配：待分配/已分配 → 已取消, 已分配时释放预算员并清空装修单报价员
     function cancelRequest(row) {
-        com.showConfirm('确认取消该分配请求吗？', function() {
-            com.post(api.quotation.deleteQuotationAssignRequest, {
-                "quotationAssignRequest.qarid": row.qarid
+        com.showConfirm('确认取消该装修单的分配吗？已分配的将释放' + modeLabels.userLabel + '并清空报价员。', function() {
+            com.post(api.quotation.cancelQuotationAssign, {
+                "quotationAssign.orderId": row.orderId
             }, function(res) {
                 com.showAlert(com.info, '取消成功');
                 searcher.doSearch();
@@ -522,7 +529,11 @@ $(function() {
                 com.post(api.quotation.autoQuotationAssign, {
                     "quotationAssign.orderId": row.orderId
                 }, function(res2) {
-                    com.showAlert(com.info, '分配成功！已自动分配给' + modeLabels.userLabel);
+                    if (res2.quotationAssign && res2.quotationAssign.assigned) {
+                        com.showAlert(com.info, '分配成功！已自动分配给' + modeLabels.userLabel);
+                    } else {
+                        com.showAlert(com.warning, '已在待分配队列中排队（先到先得），' + modeLabels.userLabel + '空出后将自动分配');
+                    }
                     searcher.doSearch();
                 }, function(err) {
                     // 无可用预算员(200114)等：已入队，等待反向分配消费
@@ -671,7 +682,11 @@ $(function() {
                 "quotationAssign.orderId": orderId.trim()
             }, function(res2) {
                 com.hideLoading();
-                com.showAlert(com.info, '分配成功！已自动分配给' + modeLabels.userLabel);
+                if (res2.quotationAssign && res2.quotationAssign.assigned) {
+                    com.showAlert(com.info, '分配成功！已自动分配给' + modeLabels.userLabel);
+                } else {
+                    com.showAlert(com.warning, '已在待分配队列中排队（先到先得），' + modeLabels.userLabel + '空出后将自动分配');
+                }
                 config.modals.autoAssignModal.modal('hide');
                 searcher.doSearch();
             }, function(err) {
@@ -690,7 +705,7 @@ $(function() {
 
     // 行内交付：直接用当前行的装修单号触发完成并反向自动分配，无需弹窗输入
     function finishRequest(row) {
-        com.showConfirm('确认交付装修单 <strong>' + row.orderId + '</strong> 吗？<br/>系统将更新' + modeLabels.userLabel + '完成时间，并自动分配下一个待分配任务。', function() {
+        com.showConfirm('确认交付装修单 <strong>' + row.orderId + '</strong> 吗？<br/>系统将完成该单默认报价、更新' + modeLabels.userLabel + '完成时间，并按队列顺序自动分配待分配任务。', function() {
             com.showLoading('正在处理...');
 
             com.post(api.quotation.finishQuotationAssign, {

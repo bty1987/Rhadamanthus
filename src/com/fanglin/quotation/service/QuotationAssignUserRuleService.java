@@ -67,7 +67,7 @@ public interface QuotationAssignUserRuleService {
 	 * @return 预算员规则VO列表
 	 * @throws FLException 业务异常
 	 */
-	List<QuotationAssignUserRuleVO> queryQuotationAssignUserRuleForAvaile(int company, Integer department, Short decorationType) throws FLException;
+	List<QuotationAssignUserRuleVO> queryQuotationAssignUserRuleForAvailable(int company, Integer department, Short decorationType) throws FLException;
 
 	/**
 	 * 新增预算员规则（同时创建明细项）
@@ -76,7 +76,7 @@ public interface QuotationAssignUserRuleService {
 	 * @return 成功返回0，失败返回-1
 	 * @throws FLException 业务异常（如：用户已存在规则）
 	 */
-	int createQuotationAssignUserRule(QuotationAssignUserRuleVO quotationAssignUserRule) throws FLException;
+	int addQuotationAssignUserRule(QuotationAssignUserRuleVO quotationAssignUserRule) throws FLException;
 
 	/**
 	 * 更新预算员规则（同时更新明细项：先删后增）
@@ -95,15 +95,6 @@ public interface QuotationAssignUserRuleService {
 	 * @throws FLException 业务异常
 	 */
 	int updateQuotationAssignUserRuleForStatus(QuotationAssignUserRuleVO quotationAssignUserRule) throws FLException;
-
-	/**
-	 * 更新最后完成时间（内部方法，用于自动分配完成后更新）
-	 * 
-	 * @param quotationAssignUserRule 预算员规则VO对象（包含 qaurid 和 lastFinishTime）
-	 * @return 成功返回0，失败返回-1
-	 * @throws FLException 业务异常
-	 */
-	int updateLastFinishTime(QuotationAssignUserRuleVO quotationAssignUserRule) throws FLException;
 
 	/**
 	 * 删除预算员规则（同时删除明细项）

@@ -52,5 +52,5 @@ public interface QuotationAssignUserRuleDao extends Dao<QuotationAssignUserRuleP
 	 * @return 所有预算员规则列表（按状态升序、任务数降序排列）
 	 * @throws FLException 异常
 	 */
-	List<QuotationAssignUserRulePO> queryAllQuotationAssignUserRule() throws FLException;
+	List<QuotationAssignUserRulePO> queryQuotationAssignUserRule() throws FLException;
 }

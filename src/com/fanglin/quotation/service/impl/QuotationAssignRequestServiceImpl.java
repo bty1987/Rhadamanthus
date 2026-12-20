@@ -29,6 +29,7 @@ import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.quotation.dao.QuotationAssignRequestDao;
 import com.fanglin.quotation.po.QuotationAssignRequestPO;
 import com.fanglin.quotation.service.QuotationAssignRequestService;
+import com.fanglin.quotation.service.QuotationAssignService;
 import com.fanglin.quotation.vo.QuotationAssignRequestVO;
 import com.fanglin.system.po.CompanyPO;
 import com.fanglin.system.service.impl.CompanyServiceImpl;
@@ -46,6 +47,9 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 	@Autowired
 	private DecorationPictureDao decorationPictureDao;
+
+	@Autowired
+	private QuotationAssignService quotationAssignService;
 
 	@Override
 	public void pageQuotationAssignRequest(Paging paging, List<Filter> filters, Integer company) throws FLException {
@@ -95,21 +99,7 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public List<QuotationAssignRequestVO> queryQuotationAssignRequestForQueue(int company, Integer department, short decorationType) throws FLException {
-
-		List<QuotationAssignRequestPO> quotationAssignRequestPOs = quotationAssignRequestDao.queryQuotationAssignRequestForQueue(company, department, decorationType);
-		List<QuotationAssignRequestVO> quotationAssignRequestVOs = new ArrayList<QuotationAssignRequestVO>();
-
-		for (QuotationAssignRequestPO quotationAssignRequestPO : quotationAssignRequestPOs) {
-			quotationAssignRequestVOs.add(quotationAssignRequestPO.ptv(new QuotationAssignRequestVO(new CompanyVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO())));
-		}
-
-		return quotationAssignRequestVOs;
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public int createQuotationAssignRequest(QuotationAssignRequestVO quotationAssignRequestVO) throws FLException {
+	public int addQuotationAssignRequest(QuotationAssignRequestVO quotationAssignRequestVO) throws FLException {
 
 		// 空值检查
 		if (quotationAssignRequestVO.getOrderId() == null || quotationAssignRequestVO.getOrderId().trim().isEmpty()) {
@@ -165,7 +155,7 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 		QuotationAssignRequestPO quotationAssignRequestPO = new QuotationAssignRequestPO();
 
 		// 使用 BeanUtil 复制基本属性（会跳过关联对象）
-		BeanUtil.copyProperties(quotationAssignRequestVO, quotationAssignRequestPO, "company", "department", "requestUser");
+		BeanUtil.copyProperties(quotationAssignRequestVO, quotationAssignRequestPO, "company", "department", "requestUser", "user", "status", "assignTime", "finishTime");
 
 		// 手动设置关联对象（使用ID构造引用PO）
 		quotationAssignRequestPO.setCompany(new CompanyPO(company));
@@ -186,9 +176,8 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 		if (quotationAssignRequestPO.getPriority() == QuotationAssignRequestPO.PRIORITY_UNSET_INT) {
 			quotationAssignRequestPO.setPriority(QuotationAssignRequestPO.PRIORITY_NORMAL_INT);
 		}
-		if (quotationAssignRequestPO.getStatus() == QuotationAssignRequestPO.STATUS_UNSET_INT) {
-			quotationAssignRequestPO.setStatus(QuotationAssignRequestPO.STATUS_PENDING_INT);
-		}
+		// 新建一律待分配, 状态只能经分配/交付/取消流转
+		quotationAssignRequestPO.setStatus(QuotationAssignRequestPO.STATUS_PENDING_INT);
 
 		// 设置时间戳
 		Timestamp currentTime = DateUtil.getDateToTimestamp(new Date());
@@ -200,6 +189,9 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 		// 设置返回的ID
 		quotationAssignRequestVO.setQarid(quotationAssignRequestPO.getQarid());
+
+		// 自动模式部门的新请求可立即被空闲预算员接走(手动模式部门派单时跳过)
+		quotationAssignService.dispatchQuotationAssignQueue();
 
 		return 1;
 	}
@@ -219,8 +211,13 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 			throw new FLException(0, "分配请求不存在");
 		}
 
-		// 使用 BeanUtil 复制基本属性（会跳过关联对象）
-		BeanUtil.copyProperties(quotationAssignRequestVO, quotationAssignRequestPO, "company", "department", "requestUser", "qarid", "orderId", "requestTime", "createTime");
+		// 公司/部门/类型决定匹配, 仅待分配可改; 已分配走替换/转交/取消
+		if (quotationAssignRequestPO.getStatus() != QuotationAssignRequestPO.STATUS_PENDING_INT) {
+			throw new FLException(200159, "仅待分配的请求可以编辑");
+		}
+
+		// 使用 BeanUtil 复制基本属性（会跳过关联对象）; 状态/预算员/时间不接受编辑, 只能经分配/交付/取消流转
+		BeanUtil.copyProperties(quotationAssignRequestVO, quotationAssignRequestPO, "company", "department", "requestUser", "qarid", "orderId", "requestTime", "createTime", "user", "status", "assignTime", "finishTime");
 
 		// 如果 VO 中包含公司对象，更新公司
 		if (quotationAssignRequestVO.getCompany() != null) {
@@ -243,13 +240,11 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 			quotationAssignRequestPO.setRequestUser(requestUserPO);
 		}
 
-		// 如果状态更新为已分配，设置分配时间
-		if (quotationAssignRequestVO.getStatus() != null && quotationAssignRequestVO.getStatus() == QuotationAssignRequestPO.STATUS_ASSIGNED_INT && quotationAssignRequestPO.getStatus() != QuotationAssignRequestPO.STATUS_ASSIGNED_INT) {
-			quotationAssignRequestPO.setAssignTime(DateUtil.getDateToTimestamp(new Date()));
-		}
-
 		// 更新数据库
 		quotationAssignRequestDao.update(quotationAssignRequestPO);
+
+		// 优先级/维度变更后可能可派
+		quotationAssignService.dispatchQuotationAssignQueue();
 
 		return 1;
 	}
@@ -261,6 +256,13 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 		// 空值检查
 		if (quotationAssignRequestVO.getQarid() == null || quotationAssignRequestVO.getQarid() <= 0) {
 			throw new FLException(0, "请求ID不能为空");
+		}
+
+		QuotationAssignRequestPO quotationAssignRequestPO = quotationAssignRequestDao.get(quotationAssignRequestVO.getQarid());
+
+		// 已分配直接删会残留装修单报价员与预算员任务数, 必须走取消
+		if (quotationAssignRequestPO != null && quotationAssignRequestPO.getStatus() == QuotationAssignRequestPO.STATUS_ASSIGNED_INT) {
+			throw new FLException(200158, "已分配的请求不能删除,请先取消分配");
 		}
 
 		quotationAssignRequestDao.deleteById(quotationAssignRequestVO.getQarid());

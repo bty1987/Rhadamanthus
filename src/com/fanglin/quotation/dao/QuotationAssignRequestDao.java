@@ -59,28 +59,6 @@ public interface QuotationAssignRequestDao extends Dao<QuotationAssignRequestPO>
 	List<QuotationAssignRequestPO> pageQuotationAssignRequestByUserId(Paging paging, List<Filter> filters, String userId);
 
 	/**
-	 * 查询待分配队列（按优先级和请求时间排序）
-	 * 
-	 * @param company 公司ID
-	 * @param department 部门ID（可选，NULL表示所有部门）
-	 * @param decorationType 装修类型（可选，NULL表示所有类型）
-	 * @return 待分配请求列表（status=1）
-	 */
-	List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue(int company, Integer department, Short decorationType);
-
-	/**
-	 * 查询待分配队列（按多公司筛选）
-	 * 
-	 * <p>
-	 * 用于反向分配场景：根据预算员适配的多个公司，一次性查出所有待分配请求，避免多次 DB 查询
-	 * </p>
-	 * 
-	 * @param companies 公司ID列表
-	 * @return 待分配请求列表（status=1），按优先级和请求时间排序
-	 */
-	List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue(List<Integer> companies);
-
-	/**
 	 * 查询全部待分配队列（不过滤公司，全局扫描）
 	 * 
 	 * <p>
@@ -89,7 +67,7 @@ public interface QuotationAssignRequestDao extends Dao<QuotationAssignRequestPO>
 	 * 
 	 * @return 待分配请求列表（status=1），按优先级和请求时间排序
 	 */
-	List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueueAll();
+	List<QuotationAssignRequestPO> queryQuotationAssignRequestForQueue();
 
 	/**
 	 * 根据装修单号查询活跃请求（非已完成状态，装修单唯一）

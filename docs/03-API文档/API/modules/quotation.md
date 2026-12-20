@@ -7784,10 +7784,10 @@
 |------|------|
 | `quotationAssignConfig` | QuotationAssignConfigVO |
 
-##### `新增` createQuotationAssignConfig
+##### `新增` addQuotationAssignConfig
 
-- **接口**: `createQuotationAssignConfig.do`
-- **方法**: `createQuotationAssignConfig()`
+- **接口**: `addQuotationAssignConfig.do`
+- **方法**: `addQuotationAssignConfig()`
 - **说明**: 新增配置
 
 **入参:**
@@ -7872,10 +7872,10 @@
 |------|------|
 | `quotationAssignRecord` | QuotationAssignRecordVO |
 
-##### `新增` createQuotationAssignRecord
+##### `新增` addQuotationAssignRecord
 
-- **接口**: `createQuotationAssignRecord.do`
-- **方法**: `createQuotationAssignRecord()`
+- **接口**: `addQuotationAssignRecord.do`
+- **方法**: `addQuotationAssignRecord()`
 - **说明**: 创建分配记录（通常由系统自动调用，不对外开放）
 
 **入参:**
@@ -7942,10 +7942,10 @@
 |------|------|
 | `quotationAssignRequest` | QuotationAssignRequestVO |
 
-##### `新增` createQuotationAssignRequest
+##### `新增` addQuotationAssignRequest
 
-- **接口**: `createQuotationAssignRequest.do`
-- **方法**: `createQuotationAssignRequest()`
+- **接口**: `addQuotationAssignRequest.do`
+- **方法**: `addQuotationAssignRequest()`
 - **说明**: 新增分配请求
 
 **入参:**
@@ -8058,10 +8058,10 @@
 |------|------|
 | `quotationAssignUserRule` | QuotationAssignUserRuleVO |
 
-##### `新增` createQuotationAssignUserRule
+##### `新增` addQuotationAssignUserRule
 
-- **接口**: `createQuotationAssignUserRule.do`
-- **方法**: `createQuotationAssignUserRule()`
+- **接口**: `addQuotationAssignUserRule.do`
+- **方法**: `addQuotationAssignUserRule()`
 - **说明**: 新增预算员规则（同时创建明细项）
 
 **入参:**
@@ -8124,10 +8124,10 @@
 - **方法**: `syncQuotationAssignUserRuleStatus()`
 - **说明**: 同步所有预算员的任务数和状态
 
-##### `查询` queryQuotationAssignUserRuleForAvaile
+##### `查询` queryQuotationAssignUserRuleForAvailable
 
-- **接口**: `queryQuotationAssignUserRuleForAvaile.do`
-- **方法**: `queryQuotationAssignUserRuleForAvaile()`
+- **接口**: `queryQuotationAssignUserRuleForAvailable.do`
+- **方法**: `queryQuotationAssignUserRuleForAvailable()`
 - **说明**: 根据公司/部门/装修类型查询可分配的预算员规则列表（反向查询）
 
 **入参:**
@@ -8157,10 +8157,10 @@
 | `paging` | Paging | 分页参数 , 参照 [paging](../check_rule.html#page) |
 | `quotationAssignUserRuleItem` | QuotationAssignUserRuleItemVO |  |
 
-##### `新增` createQuotationAssignUserRuleItem
+##### `新增` addQuotationAssignUserRuleItem
 
-- **接口**: `createQuotationAssignUserRuleItem.do`
-- **方法**: `createQuotationAssignUserRuleItem()`
+- **接口**: `addQuotationAssignUserRuleItem.do`
+- **方法**: `addQuotationAssignUserRuleItem()`
 - **说明**: 新增预算员规则明细
 
 **入参:**
@@ -8193,10 +8193,10 @@
 |------|------|------|
 | `quotationAssignUserRuleItem` | QuotationAssignUserRuleItemVO |  |
 
-##### `新增` createQuotationAssignUserRuleItemWithRule
+##### `新增` addQuotationAssignUserRuleItemForRule
 
-- **接口**: `createQuotationAssignUserRuleItemWithRule.do`
-- **方法**: `createQuotationAssignUserRuleItemWithRule()`
+- **接口**: `addQuotationAssignUserRuleItemForRule.do`
+- **方法**: `addQuotationAssignUserRuleItemForRule()`
 - **说明**: 独立页面新增预算员规则明细（自动查找/创建UserRule）
 
 **入参:**

@@ -36,25 +36,6 @@ public interface QuotationAssignUserRuleItemDao extends Dao<QuotationAssignUserR
 	List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByRuleId(long qaurid) throws FLException;
 
 	/**
-	 * 根据用户ID查询该预算员在所有公司的明细
-	 * 
-	 * @param userId 用户ID
-	 * @return 明细列表
-	 * @throws FLException 业务异常
-	 */
-	List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByUserId(String userId) throws FLException;
-
-	/**
-	 * 根据用户ID和公司ID查询该预算员在指定公司的明细
-	 * 
-	 * @param userId 用户ID
-	 * @param company 公司ID
-	 * @return 明细列表
-	 * @throws FLException 业务异常
-	 */
-	List<QuotationAssignUserRuleItemPO> queryQuotationAssignUserRuleItemByUserId(String userId, int company) throws FLException;
-
-	/**
 	 * 查询匹配指定公司+部门+装修类型的可用预算员（通过Item关联）
 	 * 
 	 * <p>

@@ -45,8 +45,8 @@ public interface QuotationAssignService {
 	 * <li>检查装修单是否已分配报价员</li>
 	 * <li>查找状态为"待分配"的预算员（按lastFinishTime升序、currentTaskCount升序）</li>
 	 * <li>验证预算员是否支持该装修类型（supportedType字段）</li>
-	 * <li>如果找到：更新装修单报价员、更新request状态、生成分配记录</li>
-	 * <li>如果未找到：创建待分配请求</li>
+	 * <li>不插队: 统一走队列派单(先到先得), 本单排在前面的单之后则继续排队</li>
+	 * <li>结果回写 quotationAssignVO.assigned: true=本单已分配, false=排队中</li>
 	 * </ol>
 	 * 
 	 * @param quotationAssignVO 分配参数VO（包含orderId）
@@ -104,11 +104,44 @@ public interface QuotationAssignService {
 	 * <li>如果找到：自动分配给该预算员</li>
 	 * </ol>
 	 * 
-	 * @param quotationAssignVO 分配参数VO（包含orderId）
+	 * <p>
+	 * 两个入口统一走此方法(同一事务): 报价页"完成报价"传 qid; 分配页"交付"只传 orderId(取订单默认报价, 未完成则一并完成)。
+	 * </p>
+	 *
+	 * @param quotationAssignVO 分配参数VO（orderId, 可选 qid）
+	 * @param userId 操作人
 	 * @return 影响行数
 	 * @throws FLException 业务异常
 	 */
-	int finishQuotationAssign(QuotationAssignVO quotationAssignVO) throws FLException;
+	int finishQuotationAssign(QuotationAssignVO quotationAssignVO, String userId) throws FLException;
+
+	/**
+	 * 取消分配: 待分配/已分配请求置为已取消; 已分配时释放预算员、清空装修单报价员; 写取消记录; 触发队列派单
+	 *
+	 * @param quotationAssignVO 包含 orderId
+	 * @param userId 操作人
+	 * @return 1=成功
+	 * @throws FLException 200157 无进行中的分配请求
+	 */
+	int cancelQuotationAssign(QuotationAssignVO quotationAssignVO, String userId) throws FLException;
+
+	/**
+	 * 装修单废单/终止时自动取消分配(无进行中请求静默跳过)
+	 *
+	 * @param orderId 装修单号
+	 * @param userId 操作人
+	 * @return 1=已取消, 0=无需处理
+	 * @throws FLException 业务异常
+	 */
+	int cancelQuotationAssignForDecoration(String orderId, String userId) throws FLException;
+
+	/**
+	 * 待分配队列派单: 按 优先级 → 请求时间 先到先得, 仅消费启用且为自动模式的公司/部门请求, 一次派完所有可派的单
+	 *
+	 * @return 本次派出单数
+	 * @throws FLException 业务异常
+	 */
+	int dispatchQuotationAssignQueue() throws FLException;
 
 	/**
 	 * 转交报价员（预算员将任务转交给其他预算员）

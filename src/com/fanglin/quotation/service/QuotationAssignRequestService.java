@@ -60,22 +60,12 @@ public interface QuotationAssignRequestService {
 	QuotationAssignRequestVO queryQuotationAssignRequestForPending(String orderId) throws FLException;
 
 	/**
-	 * 查询待分配队列（用于自动分配）
-	 * 
-	 * @param company 公司ID
-	 * @param department 部门ID
-	 * @param decorationType 装修类型
-	 * @return 待分配请求列表
-	 */
-	java.util.List<QuotationAssignRequestVO> queryQuotationAssignRequestForQueue(int company, Integer department, short decorationType) throws FLException;
-
-	/**
 	 * 创建分配请求
 	 * 
 	 * @param quotationAssignRequestVO 分配请求VO
 	 * @return 创建的记录数
 	 */
-	int createQuotationAssignRequest(QuotationAssignRequestVO quotationAssignRequestVO) throws FLException;
+	int addQuotationAssignRequest(QuotationAssignRequestVO quotationAssignRequestVO) throws FLException;
 
 	/**
 	 * 更新分配请求

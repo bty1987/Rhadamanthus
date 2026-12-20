@@ -86,7 +86,7 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int createQuotationAssignConfig(QuotationAssignConfigVO quotationAssignConfigVO) throws FLException {
+	public int addQuotationAssignConfig(QuotationAssignConfigVO quotationAssignConfigVO) throws FLException {
 
 		int company = CompanyServiceImpl.decode(quotationAssignConfigVO.getCompany().getCid());
 		Integer department = quotationAssignConfigVO.getDepartment() != null ? quotationAssignConfigVO.getDepartment().getDid() : null;

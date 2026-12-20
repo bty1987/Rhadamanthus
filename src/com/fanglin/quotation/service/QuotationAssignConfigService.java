@@ -65,7 +65,7 @@ public interface QuotationAssignConfigService {
 	 * @return 成功返回1，失败返回0
 	 * @throws FLException 业务异常（如：公司部门组合重复）
 	 */
-	int createQuotationAssignConfig(QuotationAssignConfigVO quotationAssignConfigVO) throws FLException;
+	int addQuotationAssignConfig(QuotationAssignConfigVO quotationAssignConfigVO) throws FLException;
 
 	/**
 	 * 更新配置

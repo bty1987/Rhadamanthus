@@ -12,6 +12,7 @@ package com.fanglin.quotation.po;
 
 import java.io.Serializable;
 import java.sql.Timestamp;
+import java.util.Arrays;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -22,8 +23,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-import org.springframework.beans.BeanUtils;
 
+import com.fanglin.utils.BeanUtil;
 import com.fanglin.communion.po.DepartmentPO;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.personel.po.UserPO;
@@ -82,6 +83,11 @@ public class QuotationAssignRequestPO implements Serializable {
 	 * 状态：已完成（报价已交付）
 	 */
 	public static final Short STATUS_COMPLETED_INT = 3;
+
+	/**
+	 * 状态：已取消（人工取消 / 装修单废单或终止自动取消）
+	 */
+	public static final Short STATUS_CANCELED_INT = 4;
 
 	/**
 	 * 优先级：未设置
@@ -526,12 +532,17 @@ public class QuotationAssignRequestPO implements Serializable {
 	 */
 	public QuotationAssignRequestVO ptv(QuotationAssignRequestVO quotationAssignRequestVO) {
 
-		BeanUtils.copyProperties(this, quotationAssignRequestVO, "company", "department", "requestUser", "user", "decoration");
+		BeanUtil.copyProperties(this, quotationAssignRequestVO, Arrays.asList("company", "department", "requestUser", "user", "decoration"));
 
 		if (quotationAssignRequestVO.getCompany() != null && getCompany() != null) getCompany().ptv(quotationAssignRequestVO.getCompany());
 		if (quotationAssignRequestVO.getDepartment() != null && getDepartment() != null) getDepartment().ptv(quotationAssignRequestVO.getDepartment());
-		if (quotationAssignRequestVO.getRequestUser() != null && getRequestUser() != null) quotationAssignRequestVO.getRequestUser().setBaseInfo(getRequestUser());
-		if (quotationAssignRequestVO.getRequestUser() != null && getRequestUser() == null && getDecoration() != null && getDecoration().getDesigner() != null) quotationAssignRequestVO.getRequestUser().setBaseInfo(getDecoration().getDesigner());
+
+		// 请求人缺省取装修单设计师; 人员只下发基本信息(setBaseInfo 不含手机号)
+		if (quotationAssignRequestVO.getRequestUser() != null) {
+			UserPO requestUserPO = getRequestUser() != null ? getRequestUser() : (getDecoration() != null ? getDecoration().getDesigner() : null);
+			if (requestUserPO != null) quotationAssignRequestVO.getRequestUser().setBaseInfo(requestUserPO);
+		}
+
 		if (quotationAssignRequestVO.getUser() != null && getUser() != null) quotationAssignRequestVO.getUser().setBaseInfo(getUser());
 
 		return quotationAssignRequestVO;
