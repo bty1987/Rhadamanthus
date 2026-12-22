@@ -699,10 +699,8 @@ public class NormtionServiceImpl implements NormtionService {
 
 		for (AddReducePO addReducePO : addReducePOs) {
 
-			// 已提交, 或已到工费阶段(未提交先开工费/无需收款)的增减单参与重算: 上方已整单禁用, 跳过即被尾部自清理删除;
+			// 全部增减单参与重算: 材料创建即生成(不看提交状态, 未提交草稿也生成);
 			// 工费/工时深度由 makeNormtion(arId) 内部按付款/开工费口径自查
-			if (!isAddReduceNormableMaterial(addReducePO) && !isAddReduceNormableSalary(addReducePO)) continue;
-
 			makeNormtion(normtionVO, new AddReduceVO(addReducePO.getArId()), null, userId);
 		}
 
@@ -803,12 +801,6 @@ public class NormtionServiceImpl implements NormtionService {
 		}
 
 		return addReducePO.getPaytype() != AddReducePO.PAYTYPE_PAY_INT;
-	}
-
-	// 增减单材料定额准入: 已提交(含已付款/已确认)即生成; 未提交草稿不生成 —— 提交生成材料不生成工费, 付款(或开工费)后再补生成工费
-	private static boolean isAddReduceNormableMaterial(AddReducePO addReducePO) {
-
-		return addReducePO.getStatus() >= AddReducePO.STATUS_SUBMIT_INT;
 	}
 
 	// 增减单工费/工时定额准入: 付款口径(已付款/已确认/无需收款) 或 已开工费
@@ -1236,11 +1228,8 @@ public class NormtionServiceImpl implements NormtionService {
 			throw new FLException(200060, "增减单不存在");
 		}
 
-		// 分段生成: 提交即生成材料; 付款(或开工费 isSalary=1)后补生成工费/工时
+		// 分段生成: 材料创建即生成(不看提交状态); 付款(或开工费 isSalary=1)后补生成工费/工时
 		boolean salaryStage = isAddReduceNormableSalary(addReducePO);
-
-		// 材料准入: 提交才计入材料定额; 未提交不生成且禁用既有行(防"定额"按钮等触点绕过提交误生成)
-		boolean materialStage = isAddReduceNormableMaterial(addReducePO);
 
 		// 拆单锁: 已拆单时跳过材料重算(保护手改数量); 但付款/开工费到达且工费尚未生成的, 单独补生成工费/工时段(不动材料)
 		boolean salaryBackfill = false;
@@ -1256,10 +1245,8 @@ public class NormtionServiceImpl implements NormtionService {
 			}
 		}
 
-		if (materialStage && !salaryBackfill) {
+		if (!salaryBackfill) {
 			normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
-		} else if (!materialStage) {
-			logger.info("makeNormtion material stage skip: addReduce unsubmit, qid={}, arId={}", normtionPO.getQid(), addReduceVO.getArId());
 		}
 
 		// 工费/工时未到付款(或开工费)阶段: 不 disable 不生成, 保留既有行(驳回开工费回退场景不误删已生成数据)
@@ -1268,7 +1255,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
 		}
 
-		if (materialStage && !salaryBackfill) {
+		if (!salaryBackfill) {
 
 		normoodItemDao.flush();
 
