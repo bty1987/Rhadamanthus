@@ -69,6 +69,9 @@ public class NormtionDaoImpl extends DaoImpl<NormtionPO> implements NormtionDao 
 			if ("orderId".equals(field)) {
 				query.alias("decoration", "decoration");
 				query.add(query.getCriterion("decoration.orderId", data, op));
+			} else if ("issplite".equals(field)) {
+				// 默认参数(2026-12-22): 只查需要拆单的定额单(split=1拆单锁定, 版本拆单口径同步落锁), 客户端传 normtion.issplite=1
+				query.add(query.getCriterion("split", Short.valueOf(data), "eq"));
 			} else if ("villageId".equals(field)) {
 				query.alias("decoration.house", "house");
 				query.alias("house.village", "village");
