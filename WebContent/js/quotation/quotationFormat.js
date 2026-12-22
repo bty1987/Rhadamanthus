@@ -142,6 +142,15 @@
 
         // 独立模式无弹窗来源, 返回按钮无意义隐藏
         quotationFormat.btns.quotationFormatBackBtn.hide();
+
+        // 导出跟随当前查询条件; 条件历史供导出复用
+        searcher.history("quotationFormatPostData");
+        searcher.button([{
+            id: "exportQuotationFormatPage",
+            name: "导出",
+            clazz: "btn-success",
+            icon: "icon-download-alt"
+        }]);
     }
 
     var lineprops = [];
@@ -215,6 +224,34 @@
     });
 
     searcher.line("format", lineprops, linebtns).render();
+
+    // 导出(仅独立模式, 弹窗模式按钮不渲染绑定空集合无害): 跟随当前查询条件 noPage 全量拉取
+    // type 字典复用页面已加载的 quotationFormat.quotationTypes, 金额走 pageQuotationFormat tranargs 已折算
+    com.focusPage('#exportQuotationFormatPage', '#quotationFormatPagenation').on("click", function() {
+
+        if (com.focusPage('span[name="totalRecords"]').text() == 0) {
+            com.showAlert(com.warning, "请通过条件进行查询");
+            return false;
+        }
+
+        if (com.focusPage('span[name="totalRecords"]').text() > 2000) {
+            com.showAlert(com.warning, "查询结果大于阀值 , 不能完成导出动作");
+            return false;
+        }
+
+        com.post(api.quotation.pageQuotationFormat, $.extend({}, params.quotationFormatPostData, {
+            "paging.noPage": 1
+        }), function(res) {
+
+            $.exceler({
+                column: [['项目', 'quotationCtem.name'], ['规格', 'format'], ['名称', 'name'], ['别名', 'alias'], ['类型', 'type'], ['工种', 'workType.name'], ['单位', 'unit.name'], ['单价', 'price'], ['增补价', 'addPrice'], ['退减价', 'subPrice'], ['业绩额', 'achePrice'], ['信息', 'comment']],
+                list: res.paging.data
+            }, function(v) {
+
+                v.type = quotationFormat.quotationTypes[v.type];
+            });
+        });
+    });
 
     quotationFormat.btns.quotationFormatBackBtn.click(function() {
 
