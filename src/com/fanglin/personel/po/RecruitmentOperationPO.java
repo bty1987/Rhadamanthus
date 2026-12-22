@@ -16,6 +16,12 @@ public class RecruitmentOperationPO implements Serializable {
 
 	private static final long serialVersionUID = 5513596955101087689L;
 
+	public static final short TYPE_WORK_INT = 0;// 工作经历
+
+	public static final short TYPE_INTERVIEW_INT = 1;// 面试记录
+
+	public static final short TYPE_FLOW_INT = 2;// 流转备注
+
 	private long roid;
 
 	private long rid;

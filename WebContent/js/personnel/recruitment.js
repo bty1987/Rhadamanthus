@@ -151,39 +151,29 @@ jQuery(function($) {
     function flowSave() {
 
         var status = Number(recruitment.items.flowStatus.val() || -1);
-        var reason = recruitment.items.flowReason.val().trim();
+        // 原因输入框仅"已淘汰"时显示, 其余目标态不带(避免切换目标后隐藏的残留文字被提交)
+        var reason = status == 6 ? recruitment.items.flowReason.val().trim() : "";
 
         if (status < 0) {
             return false;
         }
 
-        var doFlow = function() {
-
-            com.post(api.personel.updateRecruitmentForStatus, {
-                "recruitment.rid": recruitment.rid,
-                "recruitment.status": status
-            }, function(res) {
-
-                com.showAlert(com.info, "流转成功");
-                recruitment.modals.flowModal.modal("hide");
-                searcher.doSearch();
-            });
-        };
-
-        if ("" != reason) {
-
-            com.post(api.personel.addRecruitmentOperation, {
-                "recruitmentOperation.rid": recruitment.rid,
-                "recruitmentOperation.type": 2,
-                "recruitmentOperation.comment": reason
-            }, function(res) {
-
-                doFlow();
-            });
-
-        } else {
-            doFlow();
+        if (status == 6 && "" == reason) {
+            com.showAlert(com.warning, "请填写淘汰原因");
+            return false;
         }
+
+        // 流转与流转备注由后端同一事务处理(recruitmentoperation.type=2), 流转被拒时不留孤立备注
+        com.post(api.personel.updateRecruitmentForStatus, {
+            "recruitment.rid": recruitment.rid,
+            "recruitment.status": status,
+            "recruitmentOperation.comment": reason
+        }, function(res) {
+
+            com.showAlert(com.info, "流转成功");
+            recruitment.modals.flowModal.modal("hide");
+            searcher.doSearch();
+        });
     }
 
     com.focusPage("#flowSaveBtn").on("click", flowSave);

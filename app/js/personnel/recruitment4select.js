@@ -5,7 +5,7 @@ layui.use(['jquery'], function () {
     function getUrlParam(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? m[1] : ''; }
     var rid = getUrlParam('rid');
     var employWayMap = { 0: '校园招聘', 1: '网络招聘', 2: '内部推荐', 3: '主动应聘', 4: '猎头' };
-    var householdMap = { 0: '城镇', 1: '农村' };
+    var householdMap = { 0: '农村', 1: '城镇' };
     var politicalMap = { 0: '群众', 1: '团员', 2: '党员' };
     var educationMap = { 0: '小学及以下', 1: '初中', 2: '中专', 3: '高中', 4: '大专', 5: '本科', 6: '研究生及以上' };
     function nv(v, def) { return (v == null || v === '') ? (def || '无') : v; }

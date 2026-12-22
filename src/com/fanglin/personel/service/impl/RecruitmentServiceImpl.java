@@ -64,7 +64,9 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 
 		RecruitmentPO recruitmentPO = new RecruitmentPO();
 
-		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO);
+		// 状态/登记人/登记时间由服务端决定, 不采信客户端传值(状态流转只走 updateRecruitmentForStatus/entryRecruitment/cancelRecruitment)
+		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO, "rid", "status", "createTime", "createUser");
+		recruitmentPO.setStatus(RecruitmentPO.STATUS_INIT_INT);
 		recruitmentPO.setIdentity(SensitiveDataHelper.encrypt(recruitmentPO.getIdentity()));
 		recruitmentPO.setPhone(SensitiveDataHelper.encrypt(recruitmentPO.getPhone()));
 		recruitmentPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
@@ -132,7 +134,17 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 
 		RecruitmentPO recruitmentPO = recruitmentDao.get(recruitmentVO.getRid());
 
-		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO);
+		if (recruitmentPO == null) {
+			throw new FLException(190021, "招聘信息不存在");
+		}
+
+		// 终态(1入职/2作废/6淘汰)不可编辑, 与前端按钮显隐口径一致(仅活跃态 0/3/4/5 显示编辑/图片)
+		if (!isActiveStatus(recruitmentPO.getStatus())) {
+			throw new FLException(190022, "招聘信息状态不可操作");
+		}
+
+		// 状态/登记人/登记时间不随编辑修改: 状态流转只走 updateRecruitmentForStatus 白名单
+		BeanUtil.copyPropertie(recruitmentVO, recruitmentPO, "rid", "status", "createTime", "createUser");
 		recruitmentPO.setIdentity(SensitiveDataHelper.encrypt(recruitmentPO.getIdentity()));
 		recruitmentPO.setPhone(SensitiveDataHelper.encrypt(recruitmentPO.getPhone()));
 
@@ -142,7 +154,7 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void updateRecruitmentForStatus(RecruitmentVO recruitmentVO) throws FLException {
+	public void updateRecruitmentForStatus(RecruitmentVO recruitmentVO, RecruitmentOperationVO recruitmentOperationVO) throws FLException {
 
 		RecruitmentPO recruitmentPO = recruitmentDao.get(recruitmentVO.getRid());
 
@@ -163,7 +175,27 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 			throw new FLException(190022, "招聘信息状态不可操作");
 		}
 
+		String reason = recruitmentOperationVO == null || recruitmentOperationVO.getComment() == null ? "" : recruitmentOperationVO.getComment().trim();
+
+		// 淘汰必须填写原因
+		if (to == RecruitmentPO.STATUS_ELIMINATED_INT && reason.isEmpty()) {
+			throw new FLException(190042, "淘汰原因不能为空");
+		}
+
 		recruitmentPO.setStatus(to);
+
+		// 流转备注与状态变更同一事务落库(recruitmentoperation.type=2), 流转被拒时不留孤立备注
+		if (!reason.isEmpty()) {
+
+			RecruitmentOperationPO recruitmentOperationPO = new RecruitmentOperationPO();
+
+			recruitmentOperationPO.setRid(recruitmentPO.getRid());
+			recruitmentOperationPO.setType(RecruitmentOperationPO.TYPE_FLOW_INT);
+			recruitmentOperationPO.setComment(reason);
+			recruitmentOperationPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+
+			recruitmentOperationDao.save(recruitmentOperationPO);
+		}
 
 	}
 
@@ -206,5 +238,11 @@ public class RecruitmentServiceImpl implements RecruitmentService {
 		recruitmentPO.setStatus(RecruitmentPO.STATUS_CANCEL_INT);
 
 		return 0;
+	}
+
+	// 活跃态(0初始/3待面试/4待复试/5待入职)可编辑/流转/入职; 终态(1入职/2作废/6淘汰)不可操作
+	private static boolean isActiveStatus(short status) {
+
+		return status == RecruitmentPO.STATUS_INIT_INT || status == RecruitmentPO.STATUS_INTERVIEW_INT || status == RecruitmentPO.STATUS_RETAKE_INT || status == RecruitmentPO.STATUS_OFFER_INT;
 	}
 }

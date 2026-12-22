@@ -1,4 +1,4 @@
-/** recruitment.js —— 招聘管理（pageRecruitment / addRecruitment / entryRecruitment / cancelRecruitment / updateRecruitmentForAdvance） */
+/** recruitment.js —— 招聘管理（pageRecruitment / addRecruitment / entryRecruitment / cancelRecruitment / updateRecruitment） */
 app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
@@ -12,8 +12,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>';
     }
 
-    app.bindData($('#editForm [name="employWay"]'), [{ key: 0, value: '网络' }, { key: 1, value: '推荐' }, { key: 2, value: '招聘会' }, { key: 3, value: '其他' }], 'key', 'value', true, function () { form.render('select'); });
-    app.bindData($('#editForm [name="education"]'), [{ key: 0, value: '博士' }, { key: 1, value: '硕士' }, { key: 2, value: '本科' }, { key: 3, value: '大专' }, { key: 4, value: '高中' }, { key: 5, value: '其他' }], 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="employWay"]'), [{ key: 0, value: '校园招聘' }, { key: 1, value: '网络招聘' }, { key: 2, value: '内部推荐' }, { key: 3, value: '主动应聘' }, { key: 4, value: '猎头' }], 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="education"]'), [{ key: 0, value: '小学及以下' }, { key: 1, value: '初中' }, { key: 2, value: '中专' }, { key: 3, value: '高中' }, { key: 4, value: '大专' }, { key: 5, value: '本科' }, { key: 6, value: '研究生及以上' }], 'key', 'value', true, function () { form.render('select'); });
 
     loadDeptType();
     initTable(); query(1);
@@ -185,7 +185,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             });
         }
         function saveDb() {
-            app.post(api.personel.updateRecruitmentForAdvance, {
+            app.post(api.personel.updateRecruitment, {
                 'recruitment.rid': state.rid,
                 'recruitment.photoPath': photoPath,
                 'recruitment.identityPathF': idFPath,

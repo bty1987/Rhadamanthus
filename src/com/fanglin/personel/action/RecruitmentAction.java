@@ -29,6 +29,8 @@ public class RecruitmentAction extends BaseListAction {
 
 	private List<RecruitmentOperationVO> recruitmentOperations;
 
+	private RecruitmentOperationVO recruitmentOperation;
+
 	@Autowired
 	private RecruitmentService recruitmentService;
 
@@ -75,7 +77,7 @@ public class RecruitmentAction extends BaseListAction {
 	@Action(value = "updateRecruitmentForStatus", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String updateRecruitmentForStatus() throws FLException {
 
-		recruitmentService.updateRecruitmentForStatus(recruitment);
+		recruitmentService.updateRecruitmentForStatus(recruitment, recruitmentOperation);
 
 		return SUCCESS;
 	}
@@ -118,5 +120,13 @@ public class RecruitmentAction extends BaseListAction {
 
 	public void setRecruitmentOperations(List<RecruitmentOperationVO> recruitmentOperations) {
 		this.recruitmentOperations = recruitmentOperations;
+	}
+
+	public RecruitmentOperationVO getRecruitmentOperation() {
+		return recruitmentOperation;
+	}
+
+	public void setRecruitmentOperation(RecruitmentOperationVO recruitmentOperation) {
+		this.recruitmentOperation = recruitmentOperation;
 	}
 }

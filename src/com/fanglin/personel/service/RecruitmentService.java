@@ -21,7 +21,7 @@ public interface RecruitmentService {
 
 	public void updateRecruitment(RecruitmentVO recruitmentVO) throws FLException;
 
-	public void updateRecruitmentForStatus(RecruitmentVO recruitmentVO) throws FLException;
+	public void updateRecruitmentForStatus(RecruitmentVO recruitmentVO, RecruitmentOperationVO recruitmentOperationVO) throws FLException;
 
 	public int entryRecruitment(RecruitmentVO recruitmentVO) throws FLException;
 

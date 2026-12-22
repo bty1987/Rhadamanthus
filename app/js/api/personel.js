@@ -258,7 +258,7 @@ $.extend(api, {
         queryRecruitmentByRid:     { url: 'queryRecruitmentByRid.do' },
         checkRecruitment:          { url: 'checkRecruitment.do' },
         updateRecruitment:         { url: 'updateRecruitment.do' },
-        updateRecruitmentForAdvance:{ url: 'updateRecruitmentForAdvance.do' },
+        updateRecruitmentForStatus:{ url: 'updateRecruitmentForStatus.do' },
         entryRecruitment:          { url: 'entryRecruitment.do' },
         cancelRecruitment:         { url: 'cancelRecruitment.do' },
         addRecruitmentEducation:   { url: 'addRecruitmentEducation.do' },
