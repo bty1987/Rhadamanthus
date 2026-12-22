@@ -11,6 +11,9 @@
  */
 var NormtionSplit = (function () {
 
+    // 行内"添加定额"预锁归属(rowAddOwn 非空时提交优先于下拉): 行按钮置值, 附加区入口清空
+    var rowAddOwn = null;
+
     var split = {
         quotationId: null,
         orderid: null,
@@ -135,6 +138,18 @@ var NormtionSplit = (function () {
             $.each(norms.rice, function (i, v) { $right.append(painter.riceLine(v)); });
             $.each(norms.ood, function (i, v) { $right.append(painter.oodLine(v)); });
             $.each(norms.time, function (i, v) { $right.append(painter.timeLine(v)); });
+
+            // 行尾"添加定额"入口(2026-12-22): 报价/扩展/增减来源行就地添加, 点击预锁归属打开弹窗(免手选归属); 附加行(quota)不加
+            if (source.src != 'quota') {
+
+                var _ownVal = (source.src == 'extAdd' || source.src == 'extMinus') ? "E_" + source.key.split('-')[1]
+                            : ((source.src == 'arAdd' || source.src == 'arMinus') ? "R_" + source.key.split('-')[1]
+                            : "A_" + source.areaId);
+
+                var $add = $('<div></div>').addClass('ns-line ns-add-line').appendTo($right);
+
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 添加定额').attr({ 'data-own': _ownVal }).css({ "padding": "0 8px" }).appendTo($add);
+            }
 
             return $row;
         },
@@ -876,9 +891,23 @@ var NormtionSplit = (function () {
                 });
             });
 
-            // 添加材料弹窗打开
+            // 来源行"添加定额"入口: data-own 归属预锁, 按类型选材料弹窗打开(归属下拉隐藏, 提交直接用锁定值)
+            com.focusPage('#normSplitBox').on('click', '.btn-row-add', function () {
+
+                rowAddOwn = parseOwn($(this).attr('data-own'));
+
+                com.focusPage('#quotaOodOwnType').closest('.form-group').addClass('hide');
+                com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
+                com.focusPage('#quotaOodOwnType').val('');
+                com.focusPage('#addQuotaOodModal').modal("show");
+            });
+
+            // 附加项区入口: 归属下拉恢复可见(手选归属), 清 rowAddOwn 防残留
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-ood', function () {
 
+                rowAddOwn = null;
+
+                com.focusPage('#quotaOodOwnType').closest('.form-group').removeClass('hide');
                 com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
                 com.focusPage('#addQuotaOodModal').modal("show");
             });
@@ -896,7 +925,7 @@ var NormtionSplit = (function () {
                     return false;
                 }
 
-                var _own = parseOwn(com.focusPage('#quotaOodOwnType').val());
+                var _own = rowAddOwn || parseOwn(com.focusPage('#quotaOodOwnType').val());
 
                 var _oodOpt = {
                     "quotation.qid": split.quotationId,
@@ -923,9 +952,10 @@ var NormtionSplit = (function () {
                 });
             });
 
-            // 添加工费弹窗打开
+            // 添加工费弹窗打开(附加区入口, 归属手选; 行内入口只出材料弹窗)
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-rice', function () {
 
+                com.focusPage('#quotaRiceOwnType').closest('.form-group').removeClass('hide');
                 com.cleanItems([com.focusPage('#quotaRiceName'), com.focusPage('#quotaRiceNode'), com.focusPage('#quotaRiceSalary'), com.focusPage('#quotaRiceNum'), com.focusPage('#quotaRiceOwnType')]);
                 com.focusPage('#addQuotaRiceModal').modal("show");
             });
@@ -969,9 +999,10 @@ var NormtionSplit = (function () {
                 });
             });
 
-            // 添加工时弹窗打开
+            // 添加工时弹窗打开(附加区入口, 归属手选)
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-time', function () {
 
+                com.focusPage('#quotaTimeOwnType').closest('.form-group').removeClass('hide');
                 com.cleanItems([com.focusPage('#quotaTimeNode'), com.focusPage('#quotaTimeWorkdays'), com.focusPage('#quotaTimeNum'), com.focusPage('#quotaTimeOwnType')]);
                 com.focusPage('#addQuotaTimeModal').modal("show");
             });
