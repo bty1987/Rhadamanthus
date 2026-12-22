@@ -146,6 +146,11 @@
         // 导出跟随当前查询条件; 条件历史供导出复用
         searcher.history("quotationFormatPostData");
         searcher.button([{
+            id: "addQuotationFormatPage",
+            name: "添加",
+            clazz: "btn-primary",
+            icon: "icon-plus"
+        }, {
             id: "exportQuotationFormatPage",
             name: "导出",
             clazz: "btn-success",
@@ -225,6 +230,9 @@
 
     searcher.line("format", lineprops, linebtns).render();
 
+    // 添加(仅独立模式渲染): 与导出并列在分页栏
+    com.focusPage('#addQuotationFormatPage', '#quotationFormatPagenation').on("click", openAddQuotationFormat);
+
     // 导出(仅独立模式, 弹窗模式按钮不渲染绑定空集合无害): 跟随当前查询条件 noPage 全量拉取
     // type 字典复用页面已加载的 quotationFormat.quotationTypes, 金额走 pageQuotationFormat tranargs 已折算
     com.focusPage('#exportQuotationFormatPage', '#quotationFormatPagenation').on("click", function() {
@@ -258,7 +266,8 @@
         com.closePopup();
     });
 
-    quotationFormat.btns.addQuotationFormatBtn.click(function() {
+    // 打开添加弹窗(独立模式searcher按钮与弹窗模式HTML按钮共用入口)
+    function openAddQuotationFormat() {
 
         quotationFormat.qfid = null;
 
@@ -282,7 +291,14 @@
         quotationFormat.items.comment.val("");
 
         quotationFormat.modals.addQuotationFormatModal.modal("show");
-    });
+    }
+
+    quotationFormat.btns.addQuotationFormatBtn.click(openAddQuotationFormat);
+
+    // 独立模式: 添加走searcher按钮, HTML静态按钮隐藏(避免双入口); 弹窗模式保留HTML按钮为唯一入口
+    if (!popupMode) {
+        quotationFormat.btns.addQuotationFormatBtn.addClass("hide");
+    }
 
     quotationFormat.btns.quotationFormatBtn.click(function() {
 
