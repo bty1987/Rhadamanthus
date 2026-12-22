@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 
 import org.apache.struts2.json.annotations.JSON;
 
+import com.fanglin.core.security.SensitiveDataHelper;
 import com.fanglin.decoration.po.DecorationPO;
 
 public class MemberVO implements Serializable {
@@ -127,6 +128,11 @@ public class MemberVO implements Serializable {
 	 */
 	private Timestamp recommendTime;
 
+	/**
+	 * 客户身份证号(脱敏: 前4后4, 未登记为空)
+	 */
+	private String identity;
+
 	public String getOrderId() {
 		return orderId;
 	}
@@ -141,6 +147,14 @@ public class MemberVO implements Serializable {
 
 	public void setPhone(String phone) {
 		this.phone = phone;
+	}
+
+	public String getIdentity() {
+		return identity;
+	}
+
+	public void setIdentity(String identity) {
+		this.identity = identity;
 	}
 
 	public String getDesignerPhone() {
@@ -386,6 +400,8 @@ public class MemberVO implements Serializable {
 
 		if (decorationPO.getCustomer() != null) {
 			setCustomerId(String.valueOf(decorationPO.getCustomer().getCid()));
+			// 身份证脱敏输出(前4后4): decrypt兼容密文/存量明文, 未登记自然为空
+			setIdentity(SensitiveDataHelper.maskIdentity(SensitiveDataHelper.decrypt(decorationPO.getCustomer().getIdentity()), 4, 4));
 		}
 
 		setCompany(companyName);
