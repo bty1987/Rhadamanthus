@@ -31,13 +31,12 @@ jQuery(function($) {
 
     var searcher = new Searcher();
 
-    searcher.init(["data-model-righter"], "condList", api.personel.pageUser, function(data) {
+    searcher.init(["data-model-righter"], "condList", api.personel.pageInstorer, function(data) {
 
-    }, "pagenation", "brandUserRightPostData", {
-        "user.duty.name": "驻店导购"
-    });
+    }, "pagenation", "brandUserRightPostData", {});
 
-    searcher.base("condList", "pagenation", "resultList", api.personel.pageUser);
+    // pageInstorer 自带 type=4(驻店池)+company 过滤, 原固定参数 user.duty.name=驻店导购 不再需要(2026-12-22 统一驻店走 instorer 接口)
+    searcher.base("condList", "pagenation", "resultList", api.personel.pageInstorer);
     searcher.condition(["data-model-righter"]);
 
     var lineprops = [{
