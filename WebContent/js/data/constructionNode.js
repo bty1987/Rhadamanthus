@@ -113,6 +113,11 @@ jQuery(function($) {
         name: "创建",
         clazz: "btn-success",
         icon: "icon-plus"
+    }, {
+        id: "exportConstructionNode",
+        name: "导出",
+        clazz: "btn-warning",
+        icon: "icon-download-alt"
     }]);
 
     // 数据
@@ -287,6 +292,36 @@ jQuery(function($) {
         com.focusPage("#groupNodeSelGroup").toggle(constructionNode.isGroupView !== true);
 
         constructionNode.modals.updateModal.modal("show");
+    });
+
+    com.focusPage('#exportConstructionNode', '#pagenation').on("click", function() {
+
+        if (com.focusPage('span[name="totalRecords"]').text() == 0) {
+            com.showAlert(com.warning, "请通过条件进行查询");
+            return false;
+        }
+
+        if (com.focusPage('span[name="totalRecords"]').text() > 2000) {
+            com.showAlert(com.warning, "查询结果大于阀值 , 不能完成导出动作");
+            return false;
+        }
+
+        com.post(api.data.pageConstructionNode, $.extend({}, params.constructionNodePostData, {
+            "paging.noPage": 1
+        }), function(res) {
+
+            $.exceler({
+                column: [['节点名称', 'name'], ['ID', 'cnid'], ['关联cnid', 'pcnid'], ['上级节点', 'parentName'], ['开工款项比', 'precheck'], ['完工款项比', 'postcheck'], ['开工销售比例', 'stacheck'], ['完工销售比例', 'fincheck'], ['辅料总额限制', 'accessoryLimit'], ['工费总额限制', 'salaryLimit'], ['工费保底额', 'salaryFloor'], ['开工话术', 'startalk'], ['完工话术', 'endtalk'], ['开工调研模版', 'startSurvey.name'], ['完工调研模版', 'endSurvey.name'], ['进度', 'process'], ['预派', 'proset'], ['工期', 'timeLimit'], ['状态', 'status'], ['工程标识', 'mark'], ['决算标识', 'account'], ['金蝶编号', 'kino'], ['金蝶名称', 'kiname'], ['排序', 'sort']],
+                list: res.paging.data
+            }, function(v) {
+
+                v.process = constant.data().constructionNode.process.keys[v.process];
+                v.proset = constant.data().constructionNode.proset.keys[v.proset];
+                v.mark = constant.data().constructionNode.mark.keys[v.mark];
+                v.status = constructionNode.status[v.status];
+                v.account = constructionNode.account[v.account];
+            });
+        });
     });
 
     function save() {

@@ -251,8 +251,11 @@ $(function() {
         }), function(res) {
 
             $.exceler({
-                column: [['ID', 'nid'], ['名称', 'name']],
+                column: [['ID', 'nid'], ['编码', 'no'], ['名称', 'name'], ['来源编码', 'parentNo'], ['上级定材', 'parentName'], ['售价', 'selling'], ['结算价', 'balance'], ['浮动量', 'surplus'], ['计算标识', 'calc']],
                 list: res.paging.data,
+            }, function(v) {
+
+                v.calc = constant.data().noods.calc.keys[v.calc];
             });
         });
     });
