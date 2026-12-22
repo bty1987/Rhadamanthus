@@ -184,13 +184,16 @@ public class InstorerServiceImpl implements InstorerService {
 		UserPO instorerPO = instorerDao.get(instorer.getUid());
 
 		if (instorerPO == null) {
-			throw new FLException(190012, "厂商不存在");
+			throw new FLException(190005, "人员不存在");
 		}
 
 		instorerPO.setUserName(instorer.getUserName());
 		instorerPO.setCurrentName(instorer.getCurrentName());
 		instorerPO.setPhone(instorer.getPhone());
 		instorerPO.setOldUserId(instorer.getOldUserId());
+
+		// 改名同步拼音(2026-12-22): 联想按 pinYin 匹配, 不更新则改名后须按旧拼音才能搜到
+		instorerPO.setPinYin(PinYin4Util.getPinyin(instorer.getCurrentName()).get(0));
 
 		instorerDao.update(instorerPO);
 	}
