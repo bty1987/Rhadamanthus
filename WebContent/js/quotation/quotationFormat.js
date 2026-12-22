@@ -237,7 +237,13 @@
     // type 字典复用页面已加载的 quotationFormat.quotationTypes, 金额走 pageQuotationFormat tranargs 已折算
     com.focusPage('#exportQuotationFormatPage', '#quotationFormatPagenation').on("click", function() {
 
-        if (com.focusPage('span[name="totalRecords"]').text() == 0) {
+        // 后端不分页查询无筛选条件时返回空(防整表导出, 保留该安全口径): 未带查询条件不导出, 避免静默导出空文件
+        var _hasFilter = false;
+        $.each(params.quotationFormatPostData || {}, function(k, v) {
+            if (k.indexOf("filters[") == 0 && /\.field$/.test(k) && v) _hasFilter = true;
+        });
+
+        if (!_hasFilter || com.focusPage('span[name="totalRecords"]').text() == 0) {
             com.showAlert(com.warning, "请通过条件进行查询");
             return false;
         }

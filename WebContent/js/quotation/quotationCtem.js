@@ -103,31 +103,11 @@ $(function() {
         quotationCtem.modals.updateQuotationCtemModal.modal("show");
     });
 
-    // 导出规格(quotationformat)数据: 量级小直接全量拉取; type字典现场加载, 金额走pageQuotationFormat tranargs已折算
+    // 导出规格: 后端不分页查询无筛选条件时返回空(防整表导出, 保留该安全口径), 本页无规格查询条件, 引导到规格库页面按条件导出
     com.focusPage('#exportQuotationFormat', '#pagenation').on("click", function() {
 
-        com.post(api.quotation.queryQuotationType, {}, function(res) {
-
-            var quotationTypes = {};
-
-            $.each(res.quotationTypes, function(i, v) {
-
-                quotationTypes[v.id] = v.name;
-            });
-
-            com.post(api.quotation.pageQuotationFormat, {
-                "paging.noPage": 1
-            }, function(res) {
-
-                $.exceler({
-                    column: [['项目', 'quotationCtem.name'], ['规格', 'format'], ['名称', 'name'], ['别名', 'alias'], ['类型', 'type'], ['工种', 'workType.name'], ['单位', 'unit.name'], ['单价', 'price'], ['增补价', 'addPrice'], ['退减价', 'subPrice'], ['业绩额', 'achePrice'], ['信息', 'comment']],
-                    list: res.paging.data
-                }, function(v) {
-
-                    v.type = quotationTypes[v.type];
-                });
-            });
-        });
+        com.showAlert(com.warning, "请到规格库页面通过条件查询后导出");
+        return false;
     });
 
     function saveData() {

@@ -236,7 +236,13 @@ $(function() {
 
     com.focusPage('#exNoods').on("click", function() {
 
-        if (com.focusPage('span[name="totalRecords"]').text() == 0) {
+        // 后端不分页查询无筛选条件时返回空(防整表导出, 保留该安全口径): 未带查询条件不导出, 避免静默导出空文件
+        var _hasFilter = false;
+        $.each(params.noodsPostData || {}, function(k, v) {
+            if (k.indexOf("filters[") == 0 && /\.field$/.test(k) && v) _hasFilter = true;
+        });
+
+        if (!_hasFilter || com.focusPage('span[name="totalRecords"]').text() == 0) {
             com.showAlert(com.warning, "请通过条件进行查询");
             return false;
         }
