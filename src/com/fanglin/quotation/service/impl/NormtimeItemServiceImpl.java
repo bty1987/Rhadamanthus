@@ -81,6 +81,10 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 		normtimeItemPO.setNormtype(NormtimeItemPO.NORMTYPE_WORKDAYS_INT);
 		normtimeItemPO.setAtttype(NormtimeItemPO.ATTTYPE_COLLECTION_INT);
 
+		// 归属(2026-12-22): 照addNormoodItem/addNormriceItem家法, 支持挂功能区(areald)或来源行(quoteld), 不传=附加项区
+		normtimeItemPO.setAreald(normtimeItemVO.getAreald() == null ? 0 : normtimeItemVO.getAreald());
+		normtimeItemPO.setQuoteld(normtimeItemVO.getQuoteld() == null ? 0 : normtimeItemVO.getQuoteld());
+
 		normtimeItemDao.save(normtimeItemPO);
 
 		normtimeItemVO.setConstructionNode(new ConstructionNodeVO());

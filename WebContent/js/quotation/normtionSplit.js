@@ -79,6 +79,7 @@ var NormtionSplit = (function () {
                 // 附加项区: 自定义附加材料/自定义工费添加(不关联报价项目, type=3 待确认)
                 $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-add-quota-rice').text('添加工费').css({ "margin-right": "4px" }).appendTo($dtoolbar);
                 $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-add-quota-ood').text('添加材料').css({ "margin-right": "4px" }).appendTo($dtoolbar);
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-add-quota-time').text('添加工时').css({ "margin-right": "4px" }).appendTo($dtoolbar);
             }
 
             var $btnFold = $('<a></a>').attr({ "href": "javascript:void(0)", "data-action": "collapse" }).css({ "padding-left": "5px" }).append('<i class="bigger-125 icon-chevron-up"></i>');
@@ -489,7 +490,7 @@ var NormtionSplit = (function () {
     // 归属下拉选项: 功能区(areald=qfaId)/扩展单(quoteld=eiid)/增减单(quoteld=ariId), render后按当前单据数据刷新
     function buildOwnOptions() {
 
-        var optOwns = ["quotaOodOwnType", "quotaRiceOwnType"];
+        var optOwns = ["quotaOodOwnType", "quotaRiceOwnType", "quotaTimeOwnType"];
 
         $.each(optOwns, function (i, ownId) {
 
@@ -524,15 +525,26 @@ var NormtionSplit = (function () {
 
     function refreshSummary() {
 
-        var normnumtotal = 0, storenumtotal = 0, ricetotal = 0, timetotal = 0;
+        // 汇总口径(2026-12-22 拍板): 仅已确认(status=2)计入主数, 待确认(status=0)括号内附注; 已驳回(3)不计
+        var normnumtotal = 0, normnumwait = 0, storenumtotal = 0, storenumwait = 0;
+        var ricetotal = 0, ricewait = 0, timetotal = 0, timewait = 0;
         var rulenodes = {};
+
+        var _dir = function (v) { return v.atttype == "0" ? 1 : -1; };
 
         $.each(split.oodItems, function (i, v) {
 
             if (v.status == 3) return; // 已驳回不计入
 
-            normnumtotal = utils.changeThrDecimal(utils.accAdd(normnumtotal, utils.accMul(v.normnum, v.atttype == "0" ? 1 : -1)));
-            storenumtotal = utils.changeThrDecimal(utils.accAdd(storenumtotal, utils.accMul(v.storenum, v.atttype == "0" ? 1 : -1)));
+            var bucket = v.status == 2 ? 'main' : 'wait';
+
+            if (bucket == 'main') {
+                normnumtotal = utils.changeThrDecimal(utils.accAdd(normnumtotal, utils.accMul(v.normnum, _dir(v))));
+                storenumtotal = utils.changeThrDecimal(utils.accAdd(storenumtotal, utils.accMul(v.storenum, _dir(v))));
+            } else {
+                normnumwait = utils.changeThrDecimal(utils.accAdd(normnumwait, utils.accMul(v.normnum, _dir(v))));
+                storenumwait = utils.changeThrDecimal(utils.accAdd(storenumwait, utils.accMul(v.storenum, _dir(v))));
+            }
         });
 
         $.each(split.riceItems, function (i, v) {
@@ -545,15 +557,21 @@ var NormtionSplit = (function () {
 
             var _total = utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), salary));
 
-            ricetotal = utils.changeThrDecimal(utils.accAdd(ricetotal, utils.accMul(_total, v.atttype == "0" ? 1 : -1)));
+            if (v.status == 2) {
+                ricetotal = utils.changeThrDecimal(utils.accAdd(ricetotal, utils.accMul(_total, _dir(v))));
 
-            if (v.constructionNode) {
-                var _sort = v.constructionNode.sort;
-                rulenodes["#rsn_" + _sort] = utils.changeThrDecimal(utils.accAdd(rulenodes["#rsn_" + _sort] || 0, utils.accMul(_total, v.atttype == "0" ? 1 : -1)));
+                if (v.constructionNode) {
+                    var _sort = v.constructionNode.sort;
+                    rulenodes["#rsn_" + _sort] = utils.changeThrDecimal(utils.accAdd(rulenodes["#rsn_" + _sort] || 0, utils.accMul(_total, _dir(v))));
+                }
+            } else {
+                ricewait = utils.changeThrDecimal(utils.accAdd(ricewait, utils.accMul(_total, _dir(v))));
             }
         });
 
         $.each(split.timeItems, function (i, v) {
+
+            if (v.status == 3) return; // 已驳回不计入
 
             var num = parseFloat(v.trannum == '0' ? 1 : v.num);
             var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
@@ -561,13 +579,20 @@ var NormtionSplit = (function () {
 
             var _total = utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), workdays));
 
-            timetotal = utils.changeThrDecimal(utils.accAdd(timetotal, utils.accMul(_total, v.atttype == "0" ? 1 : -1)));
+            if (v.status == 2) {
+                timetotal = utils.changeThrDecimal(utils.accAdd(timetotal, utils.accMul(_total, _dir(v))));
+            } else {
+                timewait = utils.changeThrDecimal(utils.accAdd(timewait, utils.accMul(_total, _dir(v))));
+            }
         });
 
-        com.focusPage('#splitNormnumTotal').text(normnumtotal);
-        com.focusPage('#splitStorenumTotal').text(storenumtotal);
-        com.focusPage('#splitRiceTotal').text(ricetotal);
-        com.focusPage('#splitTimeTotal').text(timetotal);
+        // 展示口径(拍板): 外面=已确认, 里面括号=待确认; 待确认=0时只显示已确认数
+        var _dual = function (ok, wait) { return wait == 0 ? utils.changeThrDecimal(ok) : utils.changeThrDecimal(ok) + '(' + utils.changeThrDecimal(wait) + ')'; };
+
+        com.focusPage('#splitNormnumTotal').text(_dual(normnumtotal, normnumwait));
+        com.focusPage('#splitStorenumTotal').text(_dual(storenumtotal, storenumwait));
+        com.focusPage('#splitRiceTotal').text(_dual(ricetotal, ricewait));
+        com.focusPage('#splitTimeTotal').text(_dual(timetotal, timewait));
 
         com.focusPage("#splitRiceNodeList").find(".rsn").each(function (i, e) {
             $(e).text(0);
@@ -886,6 +911,46 @@ var NormtionSplit = (function () {
                 com.post(api.quotation.addNormriceItem, _riceOpt, function (res) {
                     com.showAlert(com.info, "添加成功, 待确认");
                     com.focusPage('#addQuotaRiceModal').modal("hide");
+                    reload();
+                });
+            });
+
+            // 添加工时弹窗打开
+            com.focusPage('#normSplitBox').on('click', '.btn-add-quota-time', function () {
+
+                com.cleanItems([com.focusPage('#quotaTimeNode'), com.focusPage('#quotaTimeWorkdays'), com.focusPage('#quotaTimeNum'), com.focusPage('#quotaTimeOwnType')]);
+                com.focusPage('#addQuotaTimeModal').modal("show");
+            });
+
+            // 添加工时提交: type=3工时附加(节点/工时天数/数量, 节点必填=工时按节点计入)
+            com.focusPage('#saveQuotaTimeBtn').on('click', function () {
+
+                if (com.validate('addQuotaTimeModal'))
+                    return false;
+
+                var _cnid = com.focusPage('#quotaTimeNode').val();
+
+                if (!_cnid) {
+                    com.showAlert(com.warning, "请选择施工节点");
+                    return false;
+                }
+
+                var _own = parseOwn(com.focusPage('#quotaTimeOwnType').val());
+
+                var _timeOpt = {
+                    "normtion.qid": split.quotationId,
+                    "normtimeItem.constructionNode.cnid": _cnid,
+                    "normtimeItem.workdays": com.focusPage('#quotaTimeWorkdays').val(),
+                    "normtimeItem.num": com.focusPage('#quotaTimeNum').val(),
+                    "normtimeItem.trannum": 1 // 0=总额行约定(不乘数量), 此处按 工时天数×数量 计
+                };
+
+                if (_own.areald) _timeOpt["normtimeItem.areald"] = _own.areald;
+                if (_own.quoteld) _timeOpt["normtimeItem.quoteld"] = _own.quoteld;
+
+                com.post(api.quotation.addNormtimeItem, _timeOpt, function (res) {
+                    com.showAlert(com.info, "添加成功, 待确认");
+                    com.focusPage('#addQuotaTimeModal').modal("hide");
                     reload();
                 });
             });
