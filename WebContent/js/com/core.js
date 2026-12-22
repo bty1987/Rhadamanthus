@@ -148,6 +148,13 @@ var com = {
         }
 
         var opts = $.extend({}, options || {});
+
+        // 审计留痕(2026-12-22): 请求体统一携带登录人标识, 供 nginx request_body 日志直接归因
+        // 客户端自报值(可伪造), 定责取证以服务端登录态/后端留痕为准; 未登录或无 userId 时不注入
+        if (params.user && params.user.userId && opts["auditUserId"] === undefined) {
+            opts["auditUserId"] = params.user.userId;
+        }
+
         if (api.validate) {
 
             var $validate = true;
