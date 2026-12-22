@@ -111,9 +111,21 @@ var NormtionSplit = (function () {
             var $left = $('<div></div>').addClass('ns-left').appendTo($row);
             var src = SRC[source.src];
 
-            $('<div></div>').append($('<span></span>').addClass('ns-src ' + src.clazz).text(src.text)).append($('<span></span>').addClass('ns-name').text(source.name || '')).appendTo($left);
+            var $title = $('<div></div>').append($('<span></span>').addClass('ns-src ' + src.clazz).text(src.text)).append($('<span></span>').addClass('ns-name').text(source.name || '')).appendTo($left);
 
             if (source.src != 'quota') {
+
+                // 项目名旁"+材料/+工费/+工时"(2026-12-22 截图反馈: 从右栏尾挪到左侧项目附近), 归属预锁本行
+                var _ownVal = (source.src == 'extAdd' || source.src == 'extMinus') ? "E_" + source.key.split('-')[1]
+                            : ((source.src == 'arAdd' || source.src == 'arMinus') ? "R_" + source.key.split('-')[1]
+                            : "A_" + source.areaId);
+
+                var $addBtns = $('<span></span>').addClass('ns-addbtns').appendTo($title);
+
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+材料').attr({ 'data-own': _ownVal, 'data-kind': 'ood' }).appendTo($addBtns);
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+工费').attr({ 'data-own': _ownVal, 'data-kind': 'rice' }).appendTo($addBtns);
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+工时').attr({ 'data-own': _ownVal, 'data-kind': 'time' }).appendTo($addBtns);
+
                 var $sub = $('<div></div>').addClass('ns-sub').appendTo($left);
                 $('<span></span>').text('数量: ' + (source.num == null ? '-' : source.num) + ' ' + (source.unit || '')).appendTo($sub);
                 if (source.workType) $('<span></span>').text(source.workType).appendTo($sub);
@@ -138,21 +150,6 @@ var NormtionSplit = (function () {
             $.each(norms.rice, function (i, v) { $right.append(painter.riceLine(v)); });
             $.each(norms.ood, function (i, v) { $right.append(painter.oodLine(v)); });
             $.each(norms.time, function (i, v) { $right.append(painter.timeLine(v)); });
-
-            // 行尾"添加定额"入口(2026-12-22): 报价/扩展/增减来源行就地添加, 点击预锁归属打开弹窗(免手选归属); 附加行(quota)不加
-            if (source.src != 'quota') {
-
-                var _ownVal = (source.src == 'extAdd' || source.src == 'extMinus') ? "E_" + source.key.split('-')[1]
-                            : ((source.src == 'arAdd' || source.src == 'arMinus') ? "R_" + source.key.split('-')[1]
-                            : "A_" + source.areaId);
-
-                var $add = $('<div></div>').addClass('ns-line ns-add-line').appendTo($right);
-
-                // 三个按钮分列材料/工费/工时添加(data-kind 决定目标弹窗), 归属统一预锁本行
-                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 材料').attr({ 'data-own': _ownVal, 'data-kind': 'ood' }).css({ "padding": "0 6px" }).appendTo($add);
-                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 工费').attr({ 'data-own': _ownVal, 'data-kind': 'rice' }).css({ "padding": "0 6px", "margin-left": "4px" }).appendTo($add);
-                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 工时').attr({ 'data-own': _ownVal, 'data-kind': 'time' }).css({ "padding": "0 6px", "margin-left": "4px" }).appendTo($add);
-            }
 
             return $row;
         },
