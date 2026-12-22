@@ -1,3 +1,41 @@
+// 审计指纹(2026-12-22): 登录token的SHA-256前16位, 供nginx request_body日志归因(可对communion.authtoken.tokenHash前缀反查uid, 审计级不可伪造)
+// 惰性计算+token变更重算: 集中覆盖全部token更新点(登录/redirect/换发); token刚到手的首个请求指纹未算完不带, 后续请求即带
+// Web Crypto不可用场景(非https/老内核)不产出指纹, 由auditUserId兜底
+var auditTokenHashSrc = null;
+var auditTokenHashVal = null;
+
+function ensureAuditTokenHash() {
+
+    if (!params || !params.authentication) {
+        return null;
+    }
+
+    if (params.authentication !== auditTokenHashSrc) {
+        auditTokenHashSrc = params.authentication;
+        auditTokenHashVal = null;
+
+        if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+            var bytes = new Uint8Array(params.authentication.length);
+            for (var i = 0; i < params.authentication.length; i++) {
+                bytes[i] = params.authentication.charCodeAt(i) & 0xFF;
+            }
+
+            window.crypto.subtle.digest("SHA-256", bytes).then(function(buf) {
+                var arr = new Uint8Array(buf);
+                var hex = "";
+                for (var j = 0; j < arr.length; j++) {
+                    hex += ("0" + arr[j].toString(16)).slice(-2);
+                }
+                auditTokenHashVal = hex.substring(0, 16);
+            }).catch(function() {
+                auditTokenHashVal = null;
+            });
+        }
+    }
+
+    return auditTokenHashVal;
+}
+
 var com = {
     /**
      * 提醒信息弹窗等级
@@ -153,6 +191,12 @@ var com = {
         // 客户端自报值(可伪造), 定责取证以服务端登录态/后端留痕为准; 未登录或无 userId 时不注入
         if (params.user && params.user.userId && opts["auditUserId"] === undefined) {
             opts["auditUserId"] = params.user.userId;
+        }
+
+        // token指纹(2026-12-22): 与auditUserId并列的审计级归因, 排查时对authtoken.tokenHash做前缀匹配反查uid
+        var auditTokenHash = ensureAuditTokenHash();
+        if (auditTokenHash && opts["auditTokenHash"] === undefined) {
+            opts["auditTokenHash"] = auditTokenHash;
         }
 
         if (api.validate) {
