@@ -473,9 +473,7 @@ public abstract class GenericDaoImpl implements GenericDao {
 				paging.setTotalPage(totalCount / (paging.getRows()) + offset);
 			} else {
 
-				// noPage 客户端导出(2026-12-22): 空条件放行全量, 由 checkNoPageTotal 上限(noPageMax 缺省5000)兜底;
-				// 原判空返回空误伤"未筛选直接导出"(全站 $.exceler 导出均受影响); 仅非分页(notPaging)保持防裸全表语义
-				if (!pagingFlag && (criterions == null || criterions.size() == 0)) return results;
+				if (criterions == null || criterions.size() == 0) return results;
 
 				// 客户端 noPage=1 不分页: 先计数, 超总量上限拒绝(不截断, 防导出/打印静默少数)
 				if (pagingFlag) {
