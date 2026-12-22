@@ -523,6 +523,47 @@ var NormtionSplit = (function () {
         return p[0] == "A" ? { areald: p[1] } : { quoteld: p[1] };
     }
 
+    // 添加后的局部更新(2026-12-22): 不整页 reload, 新行追加到对应来源行/附加行末尾+内存数组同步+仅刷新汇总
+    // kind: rice/ood/time; v: 后端回传的行VO(含主键/status=0); own: parseOwn结果
+    function appendNormLine(kind, v, own) {
+
+        // 1. 内存数组同步(reload/汇总共用数据源)
+        if (kind == 'rice') split.riceItems.push(v);
+        else if (kind == 'ood') split.oodItems.push(v);
+        else split.timeItems.push(v);
+
+        // 2. 定位目标来源行: quoteld=来源行(type=3挂扩展1-/增减2-), 否则按areald落功能区"定额附加"行, 再兜底附加项区
+        var key = null;
+
+        if (own.quoteld) {
+            key = "1-" + own.quoteld;
+            if (com.focusPage('.ns-row[data-key="' + key + '"]').length == 0) key = "2-" + own.quoteld;
+        }
+
+        var $targetRow = key ? com.focusPage('.ns-row[data-key="' + key + '"]') : $();
+
+        if ($targetRow.length == 0) {
+
+            var areaId = own.areald || 0;
+            key = "quota-" + areaId;
+
+            $targetRow = com.focusPage('.ns-row[data-key="' + key + '"]');
+
+            // 功能区无"定额附加"行(该行仅在有未对应明细时渲染): 稀有路径(来源行都对应上了), 兜底整页重建
+            if ($targetRow.length == 0) {
+                render();
+                return;
+            }
+        }
+
+        // 3. 构建行DOM追加到该来源行的定额区
+        var $line = kind == 'rice' ? painter.riceLine(v) : (kind == 'ood' ? painter.oodLine(v) : painter.timeLine(v));
+        $targetRow.append($line);
+
+        // 4. 仅刷新汇总(不重建页面)
+        refreshSummary();
+    }
+
     function refreshSummary() {
 
         // 汇总口径(2026-12-22 拍板): 仅已确认(status=2)计入主数, 待确认(status=0)括号内附注; 已驳回(3)不计
@@ -868,9 +909,17 @@ var NormtionSplit = (function () {
                 if (_own.quoteld) _oodOpt["normoodItems[0].quoteld"] = _own.quoteld;
 
                 com.post(api.quotation.addNormoodItem, _oodOpt, function (res) {
+
                     com.showAlert(com.info, "添加成功, 待确认");
                     com.focusPage('#addQuotaOodModal').modal("hide");
-                    reload();
+
+                    // 局部更新: 回传行VO逐条追加(通常1条), 不整页reload
+                    var rows = res.normoodItems || [];
+                    if (rows.length == 0) { reload(); return; }
+
+                    $.each(rows, function (i, v) {
+                        appendNormLine('ood', v, _own);
+                    });
                 });
             });
 
@@ -909,9 +958,14 @@ var NormtionSplit = (function () {
                 if (_own.quoteld) _riceOpt["normriceItem.quoteld"] = _own.quoteld;
 
                 com.post(api.quotation.addNormriceItem, _riceOpt, function (res) {
+
                     com.showAlert(com.info, "添加成功, 待确认");
                     com.focusPage('#addQuotaRiceModal').modal("hide");
-                    reload();
+
+                    // 局部更新: addNormriceItem 回传经 VO 原对象填充(BeanUtil 回写含主键), 无回传时兜底 reload
+                    if (!res.normriceItem || !res.normriceItem.npiid) { reload(); return; }
+
+                    appendNormLine('rice', res.normriceItem, _own);
                 });
             });
 
@@ -949,9 +1003,14 @@ var NormtionSplit = (function () {
                 if (_own.quoteld) _timeOpt["normtimeItem.quoteld"] = _own.quoteld;
 
                 com.post(api.quotation.addNormtimeItem, _timeOpt, function (res) {
+
                     com.showAlert(com.info, "添加成功, 待确认");
                     com.focusPage('#addQuotaTimeModal').modal("hide");
-                    reload();
+
+                    // 局部更新: addNormtimeItem 回传经 VO 原对象填充, 无回传时兜底 reload
+                    if (!res.normtimeItem || !res.normtimeItem.ntiid) { reload(); return; }
+
+                    appendNormLine('time', res.normtimeItem, _own);
                 });
             });
         }
