@@ -163,6 +163,15 @@ $(function() {
             }
         };
 
+        btns.brandRight = {
+            name: "品牌权限",
+            clazz: "btn-yellow",
+            handle: function(v) {
+
+                openBrandRight(v.uid);
+            }
+        };
+
         return btns;
     })();
 
@@ -294,5 +303,78 @@ $(function() {
             });
         });
     }
+
+    // 品牌权限配置(2026-12-22): 照brand4right家法, BrandUserRight体系(uid维度整体保存), 与BrandInstorer无关联
+    var brandRight = {
+        userId: ""
+    };
+
+    com.focusPage('#instorerBrandRight').tag({
+        placeholder: com.focusPage('#instorerBrandRight').attr('placeholder'),
+        isStaticResource: false,
+        flsource: {
+            url: api.data.queryBrandByPinyin,
+            query: "brand.pinyin",
+            postData: {},
+            resultList: "brands",
+            keyPath: "bid",
+            valuePath: "name",
+            isResultTypeMap: true,
+        },
+    });
+
+    function openBrandRight(uid) {
+
+        brandRight.userId = uid;
+
+        com.post(api.right.queryBrandUserRightByUid, {
+            "brandUserRight.uid": uid
+        }, function(res) {
+
+            var _tag = com.focusPage('#instorerBrandRight').data('tag');
+
+            while (_tag.values.length > 0) {
+                _tag.remove(0);
+            }
+
+            if (res.brandUserRight.brands.length) {
+                $.each(res.brandUserRight.brands, function(i, v) {
+
+                    _tag.fladd(v.bid.toString(), v.name);
+                });
+            }
+        });
+
+        com.focusPage("#instorerBrandRightModal").modal("show");
+    }
+
+    function saveBrandRight() {
+
+        if (com.validate("instorerBrandRightModal"))
+            return false;
+
+        var brandIds = com.focusPage('#instorerBrandRight').val();
+
+        if (!brandIds)
+            return false;
+
+        var options = {};
+
+        options["brandUserRight.uid"] = brandRight.userId;
+
+        brandIds = brandIds.split(', ');
+
+        $.each(brandIds, function(i, v) {
+
+            options['bids[' + i + ']'] = v;
+        });
+
+        com.post(api.right.updateBrandUserRight, options, function(res) {
+
+            com.focusPage("#instorerBrandRightModal").modal("hide");
+        });
+    }
+
+    com.focusPage('#instorerBrandRightSaveBtn').on("click", saveBrandRight);
 
 });
