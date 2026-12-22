@@ -158,6 +158,11 @@ public class SelectionItemServiceImpl implements SelectionItemService {
 	@Override
 	public List<SelectionItemVO> querySelectionItemByOrderId(SelectionItemVO selectionItemVO) throws FLException {
 
+		// 零参数守卫: decoration 未传时直接 NPE(2026-12-22 生产 User=base 免检通道空参调用实锤), 前置校验转业务报错
+		if (selectionItemVO.getDecoration() == null || selectionItemVO.getDecoration().getOrderId() == null || selectionItemVO.getDecoration().getOrderId().isEmpty()) {
+			throw new FLException(140013, "装修单不存在");
+		}
+
 		QuotationPO quotationPO = quotationDao.queryQuotationForDefaultByOrderId(selectionItemVO.getDecoration().getOrderId());
 
 		if (quotationPO == null) {
