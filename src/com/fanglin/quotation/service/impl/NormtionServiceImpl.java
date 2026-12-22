@@ -1239,6 +1239,9 @@ public class NormtionServiceImpl implements NormtionService {
 		// 分段生成: 提交即生成材料; 付款(或开工费 isSalary=1)后补生成工费/工时
 		boolean salaryStage = isAddReduceNormableSalary(addReducePO);
 
+		// 材料准入: 提交才计入材料定额; 未提交不生成且禁用既有行(防"定额"按钮等触点绕过提交误生成)
+		boolean materialStage = isAddReduceNormableMaterial(addReducePO);
+
 		// 拆单锁: 已拆单时跳过材料重算(保护手改数量); 但付款/开工费到达且工费尚未生成的, 单独补生成工费/工时段(不动材料)
 		boolean salaryBackfill = false;
 
@@ -1253,8 +1256,10 @@ public class NormtionServiceImpl implements NormtionService {
 			}
 		}
 
-		if (!salaryBackfill) {
+		if (materialStage && !salaryBackfill) {
 			normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
+		} else if (!materialStage) {
+			logger.info("makeNormtion material stage skip: addReduce unsubmit, qid={}, arId={}", normtionPO.getQid(), addReduceVO.getArId());
 		}
 
 		// 工费/工时未到付款(或开工费)阶段: 不 disable 不生成, 保留既有行(驳回开工费回退场景不误删已生成数据)
@@ -1263,7 +1268,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
 		}
 
-		if (!salaryBackfill) {
+		if (materialStage && !salaryBackfill) {
 
 		normoodItemDao.flush();
 
