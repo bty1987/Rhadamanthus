@@ -148,7 +148,10 @@ var NormtionSplit = (function () {
 
                 var $add = $('<div></div>').addClass('ns-line ns-add-line').appendTo($right);
 
-                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 添加定额').attr({ 'data-own': _ownVal }).css({ "padding": "0 8px" }).appendTo($add);
+                // 三个按钮分列材料/工费/工时添加(data-kind 决定目标弹窗), 归属统一预锁本行
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 材料').attr({ 'data-own': _ownVal, 'data-kind': 'ood' }).css({ "padding": "0 6px" }).appendTo($add);
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 工费').attr({ 'data-own': _ownVal, 'data-kind': 'rice' }).css({ "padding": "0 6px", "margin-left": "4px" }).appendTo($add);
+                $('<button type="button"></button>').addClass('btn btn-minier btn-yellow btn-row-add').text('+ 工时').attr({ 'data-own': _ownVal, 'data-kind': 'time' }).css({ "padding": "0 6px", "margin-left": "4px" }).appendTo($add);
             }
 
             return $row;
@@ -891,15 +894,35 @@ var NormtionSplit = (function () {
                 });
             });
 
-            // 来源行"添加定额"入口: data-own 归属预锁, 按类型选材料弹窗打开(归属下拉隐藏, 提交直接用锁定值)
+            // 来源行"+材料/工费/工时"入口: data-own 归属预锁, data-kind 决定目标弹窗(归属下拉隐藏, 提交直接用锁定值)
             com.focusPage('#normSplitBox').on('click', '.btn-row-add', function () {
 
-                rowAddOwn = parseOwn($(this).attr('data-own'));
+                var $btn = $(this);
+                var kind = $btn.attr('data-kind');
 
-                com.focusPage('#quotaOodOwnType').closest('.form-group').addClass('hide');
-                com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
-                com.focusPage('#quotaOodOwnType').val('');
-                com.focusPage('#addQuotaOodModal').modal("show");
+                rowAddOwn = parseOwn($btn.attr('data-own'));
+
+                if (kind == 'rice') {
+
+                    com.focusPage('#quotaRiceOwnType').closest('.form-group').addClass('hide');
+                    com.cleanItems([com.focusPage('#quotaRiceName'), com.focusPage('#quotaRiceNode'), com.focusPage('#quotaRiceSalary'), com.focusPage('#quotaRiceNum'), com.focusPage('#quotaRiceOwnType')]);
+                    com.focusPage('#quotaRiceOwnType').val('');
+                    com.focusPage('#addQuotaRiceModal').modal("show");
+
+                } else if (kind == 'time') {
+
+                    com.focusPage('#quotaTimeOwnType').closest('.form-group').addClass('hide');
+                    com.cleanItems([com.focusPage('#quotaTimeNode'), com.focusPage('#quotaTimeWorkdays'), com.focusPage('#quotaTimeNum'), com.focusPage('#quotaTimeOwnType')]);
+                    com.focusPage('#quotaTimeOwnType').val('');
+                    com.focusPage('#addQuotaTimeModal').modal("show");
+
+                } else {
+
+                    com.focusPage('#quotaOodOwnType').closest('.form-group').addClass('hide');
+                    com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
+                    com.focusPage('#quotaOodOwnType').val('');
+                    com.focusPage('#addQuotaOodModal').modal("show");
+                }
             });
 
             // 附加项区入口: 归属下拉恢复可见(手选归属), 清 rowAddOwn 防残留
