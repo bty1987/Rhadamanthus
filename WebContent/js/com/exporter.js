@@ -101,6 +101,28 @@
             excelFile += "</body>";
             excelFile += "</html>";
             var base64data = "base64," + Base64.encode(excelFile);
+
+            // 下载方式(2026-12-22): 优先 Blob+download 属性(同源下载, 不受 Chrome 对顶层 data: URL 导航的拦截限制,
+            // 也不触发异步回调里的弹窗拦截); Blob 不可用的老内核回退原 data: URL 方式
+            try {
+                if (window.Blob && window.URL && URL.createObjectURL) {
+                    var blob = new Blob(["\ufeff" + excelFile], {type: "application/vnd.ms-excel"});
+                    var link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = "exportData.xls";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(function() {
+                        URL.revokeObjectURL(link.href);
+                    }, 30000);
+
+                    return;
+                }
+            } catch (e) {
+                // 忽略, 走下方回退
+            }
+
             window.open('data:application/vnd.ms-excel;filename=exportData.doc;' + base64data);
         },
         pnger: function(options) {
