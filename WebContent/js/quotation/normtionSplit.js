@@ -585,6 +585,11 @@ var NormtionSplit = (function () {
         var normnumtotal = 0, normnumwait = 0, storenumtotal = 0, storenumwait = 0;
         var ricetotal = 0, ricewait = 0, timetotal = 0, timewait = 0;
         var rulenodes = {};
+        var rulenodesWait = {};
+
+        // 附加项汇总(type=3)与定材聚合(2026-12-22): 定材行按 nid 聚合定额量, 确认/待确认分桶
+        var quotaOodNorm = 0, quotaOodNormWait = 0, quotaRice = 0, quotaRiceWait = 0, quotaTime = 0, quotaTimeWait = 0;
+        var noodsMap = {};
 
         var _dir = function (v) { return v.atttype == "0" ? 1 : -1; };
 
@@ -593,6 +598,22 @@ var NormtionSplit = (function () {
             if (v.status == 3) return; // 已驳回不计入
 
             var bucket = v.status == 2 ? 'main' : 'wait';
+
+            // 附加材料(type=3)单独计入附加项汇总
+            if (v.type == 3) {
+                if (bucket == 'main') {
+                    quotaOodNorm = utils.changeThrDecimal(utils.accAdd(quotaOodNorm, utils.accMul(v.normnum, _dir(v))));
+                } else {
+                    quotaOodNormWait = utils.changeThrDecimal(utils.accAdd(quotaOodNormWait, utils.accMul(v.normnum, _dir(v))));
+                }
+            }
+
+            // 定材角度聚合(全部材料行, 按 nid): 定额量确认/待确认分桶
+            var nid = v.noods ? v.noods.nid : null;
+            if (nid) {
+                var n = noodsMap[nid] = noodsMap[nid] || { name: v.noods.name, unit: v.normunit || '', ok: 0, wait: 0 };
+                n[bucket == 'main' ? 'ok' : 'wait'] = utils.changeThrDecimal(utils.accAdd(n[bucket == 'main' ? 'ok' : 'wait'], utils.accMul(v.normnum, _dir(v))));
+            }
 
             if (bucket == 'main') {
                 normnumtotal = utils.changeThrDecimal(utils.accAdd(normnumtotal, utils.accMul(v.normnum, _dir(v))));
@@ -613,6 +634,15 @@ var NormtionSplit = (function () {
 
             var _total = utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), salary));
 
+            // 附加工费(type=3)单独计入附加项汇总
+            if (v.type == 3) {
+                if (v.status == 2) {
+                    quotaRice = utils.changeThrDecimal(utils.accAdd(quotaRice, utils.accMul(_total, _dir(v))));
+                } else {
+                    quotaRiceWait = utils.changeThrDecimal(utils.accAdd(quotaRiceWait, utils.accMul(_total, _dir(v))));
+                }
+            }
+
             if (v.status == 2) {
                 ricetotal = utils.changeThrDecimal(utils.accAdd(ricetotal, utils.accMul(_total, _dir(v))));
 
@@ -622,6 +652,11 @@ var NormtionSplit = (function () {
                 }
             } else {
                 ricewait = utils.changeThrDecimal(utils.accAdd(ricewait, utils.accMul(_total, _dir(v))));
+
+                if (v.constructionNode) {
+                    var _sort = v.constructionNode.sort;
+                    rulenodesWait["#rsn_" + _sort] = utils.changeThrDecimal(utils.accAdd(rulenodesWait["#rsn_" + _sort] || 0, utils.accMul(_total, _dir(v))));
+                }
             }
         });
 
@@ -634,6 +669,15 @@ var NormtionSplit = (function () {
             var workdays = parseFloat(v.workdays);
 
             var _total = utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, num), workdays));
+
+            // 附加工时(type=3)单独计入附加项汇总
+            if (v.type == 3) {
+                if (v.status == 2) {
+                    quotaTime = utils.changeThrDecimal(utils.accAdd(quotaTime, utils.accMul(_total, _dir(v))));
+                } else {
+                    quotaTimeWait = utils.changeThrDecimal(utils.accAdd(quotaTimeWait, utils.accMul(_total, _dir(v))));
+                }
+            }
 
             if (v.status == 2) {
                 timetotal = utils.changeThrDecimal(utils.accAdd(timetotal, utils.accMul(_total, _dir(v))));
@@ -650,13 +694,35 @@ var NormtionSplit = (function () {
         com.focusPage('#splitRiceTotal').text(_dual(ricetotal, ricewait));
         com.focusPage('#splitTimeTotal').text(_dual(timetotal, timewait));
 
+        // 附加项三行(确认主数+待确认括号)
+        com.focusPage('#splitQuotaOodTotal').text(_dual(quotaOodNorm, quotaOodNormWait));
+        com.focusPage('#splitQuotaRiceTotal').text(_dual(quotaRice, quotaRiceWait));
+        com.focusPage('#splitQuotaTimeTotal').text(_dual(quotaTime, quotaTimeWait));
+
+        // 定材汇总列表: 按nid聚合行(确认+待确认括号), 无待确认只显主数
+        var $noods = com.focusPage("#splitNoodsList").html("");
+        var noodsKeys = Object.keys(noodsMap).sort(function (a, b) { return (noodsMap[b].ok + noodsMap[b].wait) - (noodsMap[a].ok + noodsMap[a].wait); });
+
+        $.each(noodsKeys, function (i, nid) {
+
+            var n = noodsMap[nid];
+
+            var $group = $('<div class="form-group"></div>').appendTo($noods);
+            $('<label class=" col-md-6 no-padding-right"></label>').attr('title', n.name).css({ "overflow": "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }).text(n.name).appendTo($group);
+            $('<label class=" col-md-6 no-padding-left"></label>').text(n.wait == 0 ? n.ok : n.ok + '(' + n.wait + ')').appendTo($group);
+        });
+
+        if (noodsKeys.length == 0) {
+            $('<div class="form-group"></div>').append($('<label class="col-md-12 no-padding-left ns-muted"></label>').text("无定材数据")).appendTo($noods);
+        }
+
         com.focusPage("#splitRiceNodeList").find(".rsn").each(function (i, e) {
             $(e).text(0);
         });
 
         $.each(rulenodes, function (k, v) {
             var $node = com.focusPage(k);
-            if ($node) $node.text(v);
+            if ($node) $node.text(rulenodesWait[k] ? v + '(' + rulenodesWait[k] + ')' : v);
         });
     }
 
