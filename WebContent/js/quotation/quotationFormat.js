@@ -252,7 +252,7 @@
         }), function(res) {
 
             $.exceler({
-                column: [['项目', 'quotationCtem.name'], ['规格', 'format'], ['名称', 'name'], ['别名', 'alias'], ['类型', 'type'], ['工种', 'workType.name'], ['单位', 'unit.name'], ['单价', 'price'], ['增补价', 'addPrice'], ['退减价', 'subPrice'], ['业绩额', 'achePrice'], ['信息', 'comment']],
+                column: [['规格ID', 'qfid'], ['项目ID', 'qcid'], ['项目', 'quotationCtem.name'], ['规格', 'format'], ['名称', 'name'], ['别名', 'alias'], ['类型', 'type'], ['工种', 'workType.name'], ['单位', 'unit.name'], ['单价', 'price'], ['增补价', 'addPrice'], ['退减价', 'subPrice'], ['业绩额', 'achePrice'], ['信息', 'comment']],
                 list: res.paging.data
             }, function(v) {
 
