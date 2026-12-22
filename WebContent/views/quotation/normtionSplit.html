@@ -279,6 +279,11 @@
     #normSplitBox .ns-line:first-child { border-top: none; }
     #normSplitBox .ns-line > span { flex: 0 0 auto; padding: 0 4px; }
     #normSplitBox .ns-line .ns-lname { flex: 1 1 160px; min-width: 120px; word-break: break-all; }
+    /* 确认徽标/操作区尽量一行并靠右: 确认区推到行尾, 不参与换行挤压, 行内控件横向收紧 */
+    #normSplitBox .ns-line .ns-confirm-item { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex: 0 0 auto; }
+    #normSplitBox .ns-line .ns-confirm-item .btn { margin: 0; padding: 0 6px; font-size: 12px; line-height: 20px; }
+    #normSplitBox .ns-line .ns-act { margin-left: 0; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    #normSplitBox .ns-line .ns-act .btn { margin: 0; padding: 0 6px; font-size: 12px; line-height: 20px; }
     #normSplitBox .ns-line input { width: 80px; height: 24px; }
     #normSplitBox .ns-kind { display: inline-block; width: 34px; text-align: center; font-size: 12px; border-radius: 2px; color: #fff; }
     #normSplitBox .ns-kind.rice { background: #f0a14a; }
@@ -292,8 +297,7 @@
     #normSplitBox .ns-badge.ns-wait { background: #f9edc9; color: #c0772a; border: 1px solid #f0d2a8; }
     #normSplitBox .ns-badge.ns-ok { background: #dff1df; color: #3a8f50; border: 1px solid #b7dfc0; }
     #normSplitBox .ns-badge.ns-reject { background: #f7dcd9; color: #d15b47; border: 1px solid #e8b5ae; }
-    #normSplitBox .ns-act { margin-left: 6px; }
-    #normSplitBox .ns-act .btn { margin-right: 4px; }
+
     #normSplitBox .ns-locked { color: #888; }
     #addQuotaOodModal .modal-title { font-weight: bold; }
 </style>
