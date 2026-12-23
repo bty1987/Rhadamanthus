@@ -68,13 +68,14 @@ public class OalesDaoImpl extends DaoImpl<OalesPO> implements OalesDao {
 	@Override
 	public Long amountOales(String orderId, Short isScale) {
 
-		StringBuffer sql = new StringBuffer("SELECT SUM(o.total) FROM sales.oales o where o.orderId = :orderId");
+		// 废单(status=6)不计入外销总额(2026-12-23: 2604190019实证, 废单外销单37000元被计入致总额74000元)
+		StringBuffer sql = new StringBuffer("SELECT SUM(o.total) FROM sales.oales o where o.orderId = :orderId and o.status != :invalid");
 
 		if (isScale != null) {
 			sql.append(" and o.isScale = :isScale");
 		}
 
-		Query query = session().createSQLQuery(sql.toString()).setString("orderId", orderId);
+		Query query = session().createSQLQuery(sql.toString()).setString("orderId", orderId).setShort("invalid", OalesPO.STATUS_INVALID_INI);
 
 		if (isScale != null) {
 			query.setShort("isScale", isScale);
