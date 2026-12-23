@@ -67,8 +67,14 @@ public class NoodsDaoImpl extends DaoImpl<NoodsPO> implements NoodsDao {
 
 			if ("nid".equals(field)) {
 				query.add(query.getCriterion("nid", data, op));
+			} else if ("no".equals(field)) {
+				query.add(query.getCriterion("no", data, op));
 			} else if (field.equals("name")) {
 				query.add(query.getCriterion("name", data, op));
+			} else if ("calc".equals(field)) {
+				query.add(query.getCriterion("calc", data, op));
+			} else if ("status".equals(field)) {
+				query.add(query.getCriterion("status", data, op));
 			}
 		}
 	}

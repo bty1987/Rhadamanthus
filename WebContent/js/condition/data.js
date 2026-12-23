@@ -321,6 +321,22 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "quotation-version-split": {
+        label: "拆单",
+        type: "select",
+        submitConfig: {
+            name: "split",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {// 字面量选项: 与 normtionIndex 拆单列同口径
+            url: null,
+            postData: null,
+            listPath: [{key: "0", value: "未拆单"}, {key: "1", value: "已拆单"}],
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "quotation-functionArea-name": {
         label: "名称",
         type: "text",
@@ -947,13 +963,57 @@ Condition.addupRule("data", {
         }
     },
 
+    "noods-no": {
+        label: "编码",
+        type: "text",
+        submitConfig: {
+            name: "no",
+            op: "eq",
+            validate: null
+        }
+    },
+
     "noods-name": {
         label: "名称",
         type: "text",
         submitConfig: {
             name: "name",
+            op: "cn",
+            validate: null
+        }
+    },
+
+    "noods-calc": {
+        label: "计算标识",
+        type: "select",
+        submitConfig: {
+            name: "calc",
             op: "eq",
             validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().noods.calc.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+
+    "noods-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().common.status.datas,
+            keyPath: "key",
+            valuePath: "value"
         }
     },
 

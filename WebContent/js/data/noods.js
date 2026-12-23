@@ -50,7 +50,7 @@ $(function() {
     var searcher = new Searcher();
 
     searcher.base("condList", "pagenation", "resultList", api.data.pageNoods);
-    searcher.condition(["data-noods-name"]);
+    searcher.condition(["data-noods-no", "data-noods-name", "data-noods-calc", "data-noods-status"]);
     searcher.history("noodsPostData");
 
     searcher.button([{

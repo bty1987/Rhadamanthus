@@ -82,11 +82,18 @@ public class NormtionDaoImpl extends DaoImpl<NormtionPO> implements NormtionDao 
 			} else if ("salesmanId".equals(field)) {
 				query.alias("decoration.salesman", "salesman");
 				query.add(query.getCriterion("salesman.userId", data, op));
+			} else if ("customerName".equals(field)) {
+				query.alias("decoration.customer", "customer");
+				query.add(query.getCriterion("customer.name", data, op));
 			} else if ("decorationOrderStatus".equals(field)) {
 				query.alias("decoration", "decoration");
 				query.add(query.getCriterion("decoration.status", Short.valueOf(data), op));
 			} else if ("createTime".equals(field)) {
 				query.timeranges("createTime", "createTime", data);
+			} else if ("status".equals(field)) {
+				query.add(query.getCriterion("status", Short.valueOf(data), op));
+			} else if ("split".equals(field)) {
+				query.add(query.getCriterion("split", Short.valueOf(data), op));
 			}
 		}
 	}

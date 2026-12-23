@@ -47,7 +47,7 @@ $(function() {
     var searcher = new Searcher();
 
     searcher.base("condList", "pagenation", "resultList", api.quotation.pageQuotationVersion);
-    searcher.condition(['data-quotation-version-no', 'data-quotation-version-name', 'data-quotation-version-type']);
+    searcher.condition(['data-quotation-version-no', 'data-quotation-version-name', 'data-quotation-version-type', 'data-quotation-version-split']);
     searcher.history("quotationVersionPostData");
 
     searcher.button(function() {
@@ -125,6 +125,12 @@ $(function() {
             return v.relateFlag == 1 ? "必须关联" : "自由";
         },
         clazz: "red"
+    }, {
+        field: "split",
+        name: "拆单",
+        prop: "split",
+        dataset: { 0: "未拆单", 1: "已拆单" },
+        clazz: "orange"
     }, {
         field: "offset",
         name: "偏移量",

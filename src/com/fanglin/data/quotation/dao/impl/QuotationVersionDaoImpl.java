@@ -102,6 +102,8 @@ public class QuotationVersionDaoImpl extends DaoImpl<QuotationVersionPO> impleme
 				query.add(query.getCriterion("type", Short.valueOf(data), "eq"));
 			} else if ("defaultFlag".equals(field)) {
 				query.add(query.getCriterion("defaultFlag", Short.valueOf(data), "eq"));
+			} else if ("split".equals(field)) {
+				query.add(query.getCriterion("split", Short.valueOf(data), "eq"));
 			}
 
 		}

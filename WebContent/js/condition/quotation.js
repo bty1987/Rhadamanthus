@@ -857,6 +857,47 @@ Condition.addupRule("quotation", {
             valuePath: "value"
         }
     },
+    "norm-customerName": {
+        label: "客户名",
+        type: "text",
+        submitConfig: {
+            name: "customerName",
+            op: "cn",
+            validate: null
+        }
+    },
+    "norm-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.quotation().normtion.status.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+    "norm-split": {
+        label: "拆单",
+        type: "select",
+        submitConfig: {
+            name: "split",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: [{key: "0", value: "未拆单"}, {key: "1", value: "已拆单"}],
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
 
     // 报价-增减单
     "addreduce-orderId": {
