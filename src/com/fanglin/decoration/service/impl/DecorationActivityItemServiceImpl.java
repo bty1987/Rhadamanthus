@@ -846,9 +846,11 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			}
 		}
 
-		// 预存主材净额 = 活动窗口内收款(type=1) − 提现(type=0) + 外销款(2026-12-11口径: 有窗口内收款记录的外销单, 按sales.oales.total应收总额计入, 非实收referMoney), 仅有效流水(DAO sum);
-		// 外销款在基数源头并入, 与主材预存合并参与每满/阶梯计算(独立基数已被需求否决), 无在窗活动时引擎在上方已返回, 不触达求和;
-		// 无场外标记行的公司 oalesNet 恒 0, 连外销款查询都不发生(与公司无在窗活动时跳过主材求和同构)
+		// 预存主材净额 = 活动窗口内收款(type=1) − 提现(type=0), 仅有效流水(DAO sum);
+		// 外销款(2026-12-23 口径二改: 主材与外销分开计算, 外销独立参与每满/阶梯, 不与主材净额合并——
+		// 原合并净额口径在"窗口内提现转外销"场景被提现扣减精确抵消致漏发, 2607100263实证: 提现-58500元与外销+58500元合并归零致0张;
+		// 有窗口内收款记录的外销单, 按sales.oales.total应收总额计入, 非实收referMoney, 仅有效流水(DAO sum);
+		// 无场外标记行(ruleType=4)的公司 oalesNet 恒 0, 连外销款查询都不发生)
 		long oalesNet = oalesEnabled ? oalesPaymentDao.amountOalesPaymentForLottery(orderId, activityPO.getStartTime(), activityPO.getEndTime()) : 0;
 
 		long net = paymentDao.amountPayment(orderId, PaymentPO.PAYMENT_PAYMENTTYPE_MATERIAL_INT, activityPO.getStartTime(), activityPO.getEndTime()) + oalesNet;
@@ -893,10 +895,29 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 					ruleSegments.add(segment);
 					activeSegments.add(segment.replace("(封顶" + rule.getMaxTickets() + "张)", ""));
 				}
+
+				// 外销款独立计奖(2026-12-23 拍板: 主材与外销分开计算, 不合并净额——提现转外销场景不再互相抵消);
+				// 门槛/张数/封顶沿用同一条每满规则行, 基数只取外销净额
+				if (oalesEnabled && rule.getPerAmount() != null && rule.getPerAmount() > 0 && oalesNet >= rule.getPerAmount()) {
+					long count = (oalesNet / rule.getPerAmount()) * rule.getTickets();
+					if (rule.getMaxTickets() > 0 && count > rule.getMaxTickets()) count = rule.getMaxTickets();
+					entitlement += (int) count;
+					String segment = "活动外销款每满" + (rule.getPerAmount() / 1000) + "元赠" + rule.getTickets() + "张";
+					ruleSegments.add(segment);
+					activeSegments.add(segment.replace("(封顶" + rule.getMaxTickets() + "张)", ""));
+				}
 			} else if (rule.getRuleType() == ActivityRulePO.RULETYPE_LADDER_INT) {
 				if (net >= rule.getThreshold()) {
 					entitlement += rule.getTickets();
 					String segment = "预存主材款满" + (rule.getThreshold() / 1000) + "元赠" + rule.getTickets() + "张";
+					ruleSegments.add(segment);
+					activeSegments.add(segment);
+				}
+
+				// 外销款独立计奖(同每满): 门槛取同规则行, 基数只取外销净额
+				if (oalesEnabled && oalesNet >= rule.getThreshold()) {
+					entitlement += rule.getTickets();
+					String segment = "活动外销款满" + (rule.getThreshold() / 1000) + "元赠" + rule.getTickets() + "张";
 					ruleSegments.add(segment);
 					activeSegments.add(segment);
 				}
@@ -920,11 +941,11 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 				issueContentBuilder.append(ruleSegments.get(i));
 			}
 
-			// 尾部摘要(非回收锚, 规则段措辞才是): 外销款参与合并基数时追加读数, 便于事后对账
+			// 尾部摘要(非回收锚, 规则段措辞才是): 主材与外销分开读数, 便于事后对账
 			issueContentBuilder.append("；活动期内主材预存净额").append(net / 1000).append("元");
 
-			if (oalesNet != 0) {
-				issueContentBuilder.append("(含外销款").append(oalesNet / 1000).append("元)");
+			if (oalesEnabled && oalesNet != 0) {
+				issueContentBuilder.append("；活动外销款").append(oalesNet / 1000).append("元");
 			}
 
 			String issueContent = issueContentBuilder.toString();
