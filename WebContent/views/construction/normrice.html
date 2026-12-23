@@ -1,12 +1,11 @@
 <style>
-    /* 定额工费 / 定额工时查看页(作用域限定 .normlabor-page; 视觉与定额材料对照页 normtion 保持一致) */
+    /* 定额工费查看页(作用域限定 .normlabor-page; 由 normlabor 工费工时页拆分, 视觉一致) */
     .normlabor-page { color: #393939; }
     .normlabor-page .nt-toolbar { display: flex; align-items: flex-end; justify-content: space-between; margin: 2px 0 14px; }
     .normlabor-page .nt-title { font-size: 17px; color: #2e6589; margin: 0; }
     .normlabor-page .nt-subtitle { color: #999; font-size: 12px; margin-top: 4px; }
     .normlabor-page .nt-warn { display: inline-block; margin-left: 8px; color: #c27806; background: #fff6e8; border: 1px solid #f6d59f; border-radius: 10px; padding: 0 8px; font-size: 11px; line-height: 16px; }
 
-    /* 汇总卡片 */
     .normlabor-page .nt-cards { display: flex; flex-wrap: wrap; margin: 0 -6px 16px; }
     .normlabor-page .nt-card { flex: 1 1 160px; margin: 0 6px 8px; background: #fff; border: 1px solid #e4e9ee; border-top: 3px solid #ccc; padding: 10px 14px 9px; }
     .normlabor-page .nt-card-label { color: #8a8a8a; font-size: 12px; }
@@ -15,14 +14,11 @@
     .normlabor-page .nt-card-note { color: #aaa; font-size: 11px; margin-top: 1px; min-height: 15px; }
     .normlabor-page .nt-card.rice { border-top-color: #438eb9; } .normlabor-page .nt-card.rice .nt-card-value { color: #2e6589; }
     .normlabor-page .nt-card.settle { border-top-color: #6fb3e0; } .normlabor-page .nt-card.settle .nt-card-value { color: #2e6589; }
-    .normlabor-page .nt-card.time { border-top-color: #87b87f; } .normlabor-page .nt-card.time .nt-card-value { color: #4e7c46; }
     .normlabor-page .nt-card.node { border-top-color: #a0a0a0; }
 
-    /* 区块 */
     .normlabor-page .nt-section { margin-bottom: 22px; }
     .normlabor-page .nt-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .normlabor-page .nt-section-head h5 { margin: 0; font-size: 14px; font-weight: 600; color: #333; padding-left: 8px; border-left: 3px solid #438eb9; line-height: 16px; }
-    .normlabor-page .nt-section-head h5 small { color: #aaa; font-weight: normal; margin-left: 6px; }
     .normlabor-page .nt-head-tools > * { margin-left: 10px; vertical-align: middle; }
     .normlabor-page .nt-filter .btn { margin-left: 4px; border-radius: 2px; }
     .normlabor-page .nt-filter .btn.active { background: #438eb9 !important; border-color: #438eb9 !important; color: #fff !important; }
@@ -30,17 +26,10 @@
     .normlabor-page .nt-chip { display: none; color: #2e6589; background: #edf4fa; border: 1px solid #bcd5e8; border-radius: 10px; padding: 0 4px 0 8px; font-size: 12px; line-height: 20px; cursor: pointer; }
     .normlabor-page .nt-chip i { margin-left: 4px; color: #8fb2cc; }
 
-    /* 工费 / 工时切换 */
-    .normlabor-page .nt-tabs .btn { border-radius: 2px; min-width: 84px; }
-    .normlabor-page .nt-tabs .btn.active { background: #438eb9 !important; border-color: #438eb9 !important; color: #fff !important; }
-
-    /* 表格 */
     .normlabor-page .nt-wrap { overflow-x: auto; border: 1px solid #dde3e8; }
     .normlabor-page table.nt-table { margin: 0; background: #fff; border: none; }
     .normlabor-page table.nt-table > thead > tr > th { background: #f6f8fa; background-image: none; color: #555; font-weight: 600; font-size: 12px; text-align: center; vertical-align: middle; border-color: #e3e8ec; padding: 7px 8px; white-space: nowrap; }
-    .normlabor-page table.nt-table > thead > tr.nt-group > th { font-size: 13px; letter-spacing: 1px; }
     .normlabor-page table.nt-table > thead > tr > th.g-rice { background: #edf4fa; color: #2e6589; }
-    .normlabor-page table.nt-table > thead > tr > th.g-time { background: #eef6ec; color: #4e7c46; }
     .normlabor-page table.nt-table > tbody > tr > td, .normlabor-page table.nt-table > tfoot > tr > td { border-color: #edf0f2; padding: 7px 10px; font-size: 12px; vertical-align: middle; white-space: nowrap; }
     .normlabor-page table.nt-table > tbody > tr:hover > td { background: #f5f9fc; }
     .normlabor-page table.nt-table .nt-idx { color: #aaa; text-align: center; width: 36px; }
@@ -53,12 +42,10 @@
     .normlabor-page table.nt-table .nt-empty { color: #d0d0d0; }
     .normlabor-page table.nt-table > tfoot > tr > td { background: #f6f8fa; font-weight: 600; border-top: 2px solid #dde3e8; }
 
-    /* 节点汇总: 可点击筛选明细 */
     .normlabor-page #nodeRows > tr { cursor: pointer; }
     .normlabor-page #nodeRows > tr.active > td { background: #e8f1f8 !important; }
     .normlabor-page #nodeRows > tr.active > td.nt-name { box-shadow: inset 3px 0 0 #438eb9; font-weight: 600; }
 
-    /* 明细: 节点分组行 */
     .normlabor-page table.nt-table > tbody > tr.nt-node > td { background: #f3f6f9; color: #2e6589; font-weight: 600; border-top: 1px solid #dde3e8; }
     .normlabor-page table.nt-table > tbody > tr.nt-node:hover > td { background: #f3f6f9; }
     .normlabor-page table.nt-table > tbody > tr.nt-neg-row > td { color: #c4432f; }
@@ -79,19 +66,21 @@
 
         <div class="nt-toolbar">
             <div>
-                <h4 class="nt-title"><i class="icon-wrench"></i> 定额工费工时</h4>
-                <div class="nt-subtitle">报价定额（含拓展 / 增减 / 附加项）的工费与工时，按施工节点汇总，可展开到项目明细<span class="nt-warn" id="lockWarn" style="display: none;">报价未锁定，数据可能变动</span></div>
+                <h4 class="nt-title"><i class="icon-wrench"></i> 定额工费</h4>
+                <div class="nt-subtitle">报价定额（含拓展 / 增减 / 附加项）的工费，按施工节点汇总，可展开到项目明细<span class="nt-warn" id="lockWarn" style="display: none;">报价未锁定，数据可能变动</span></div>
+            </div>
+            <div>
+                <button type="button" class="btn btn-sm btn-success" id="printRiceBtn"><i class="icon-print"></i> 打印工费</button>
             </div>
         </div>
 
         <div class="nt-cards">
             <div class="nt-card rice"><div class="nt-card-label">定额工费</div><div class="nt-card-value" id="sumRice">0.00</div><div class="nt-card-note" id="noteRice"></div></div>
             <div class="nt-card settle"><div class="nt-card-label">结算工费（含保底）</div><div class="nt-card-value" id="sumSettle">0.00</div><div class="nt-card-note" id="noteSettle"></div></div>
-            <div class="nt-card time"><div class="nt-card-label">定额工时</div><div class="nt-card-value"><span id="sumTime">0</span><small>天</small></div><div class="nt-card-note" id="noteTime"></div></div>
             <div class="nt-card node"><div class="nt-card-label">施工节点</div><div class="nt-card-value" id="cntNode">0</div><div class="nt-card-note">点击下方节点可筛选明细</div></div>
         </div>
 
-        <!-- 节点汇总: 同一施工节点(cnid)的工费与工时同一行 -->
+        <!-- 节点汇总 -->
         <div class="nt-section">
             <div class="nt-section-head">
                 <h5>施工节点汇总</h5>
@@ -99,19 +88,13 @@
             <div class="nt-wrap">
                 <table class="table table-bordered nt-table">
                     <thead>
-                        <tr class="nt-group">
-                            <th rowspan="2" class="nt-idx">#</th>
-                            <th rowspan="2" class="nt-name">施工节点</th>
-                            <th colspan="4" class="g-rice nt-sep">定额工费</th>
-                            <th colspan="2" class="g-time nt-sep">定额工时</th>
-                        </tr>
                         <tr>
+                            <th class="nt-idx">#</th>
+                            <th class="nt-name">施工节点</th>
                             <th class="g-rice nt-sep">项目数</th>
                             <th class="g-rice">定额工费</th>
                             <th class="g-rice">节点保底</th>
                             <th class="g-rice">结算工费</th>
-                            <th class="g-time nt-sep">项目数</th>
-                            <th class="g-time">定额工时（天）</th>
                         </tr>
                     </thead>
                     <tbody id="nodeRows"></tbody>
@@ -122,8 +105,6 @@
                             <td class="nt-num" id="footRice">0.00</td>
                             <td></td>
                             <td class="nt-num" id="footSettle">0.00</td>
-                            <td class="nt-num nt-sep" id="footTimeCnt">0</td>
-                            <td class="nt-num" id="footTime">0</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -131,16 +112,12 @@
             <div class="nt-legend">结算工费 = max(定额工费, 节点保底)，与"定额工费"监理打印的总额口径一致；增减项中减项为负数。</div>
         </div>
 
-        <!-- 项目明细: 工费 / 工时切换, 按节点分组 -->
+        <!-- 工费明细 -->
         <div class="nt-section">
             <div class="nt-section-head">
-                <h5>项目明细</h5>
+                <h5>工费明细</h5>
                 <div class="nt-head-tools">
                     <span class="nt-chip" id="nodeChip" title="取消节点筛选"><span id="nodeChipText"></span><i class="icon-remove"></i></span>
-                    <div class="nt-tabs btn-group" id="kindTabs">
-                        <button type="button" class="btn btn-xs btn-white active" data-kind="rice">工费明细</button>
-                        <button type="button" class="btn btn-xs btn-white" data-kind="time">工时明细</button>
-                    </div>
                     <div class="nt-filter btn-group" id="srcFilter">
                         <button type="button" class="btn btn-xs btn-white active" data-src="all">全部<span class="nt-count" data-cnt="all">0</span></button>
                         <button type="button" class="btn btn-xs btn-white" data-src="1">报价<span class="nt-count" data-cnt="1">0</span></button>
@@ -160,14 +137,14 @@
                             <th class="nt-name">项目名称</th>
                             <th class="nt-sep">工程量</th>
                             <th>定额量</th>
-                            <th id="priceHead">工费单价</th>
-                            <th id="subHead">定额工费</th>
+                            <th>工费单价</th>
+                            <th>定额工费</th>
                         </tr>
                     </thead>
                     <tbody id="itemRows"></tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="7" class="nt-center" id="footItemLabel">合计</td>
+                            <td colspan="7" class="nt-center">合计（元）</td>
                             <td class="nt-num" id="footItem">0.00</td>
                         </tr>
                     </tfoot>
@@ -179,6 +156,42 @@
     </div>
 </div>
 
+<!-- 打印选项弹窗: 照supervision原打印流程(节点/内容/监理打印/工人打印), 打开normriceOutput打印页 -->
+<div class="modal fade" id="printRiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span><span class="sr-only">Close</span></button>
+                <h4 class="modal-title">打印定额工费</h4>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange">施工节点</label>
+                        <div class="col-md-9">
+                            <select id="riceNodeSelect" class="col-xs-10 col-sm-5 v_required" style="min-width: 50%; width: 230px;"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange">内容</label>
+                        <div class="col-md-9">
+                            <label class="inline"><input type="checkbox" class="ace" value="1" name="riceType" checked="checked"><span class="lbl">报价</span></label>
+                            <label class="inline"><input type="checkbox" class="ace" value="2" name="riceType"><span class="lbl">拓展</span></label>
+                            <label class="inline"><input type="checkbox" class="ace" value="4" name="riceType"><span class="lbl">增减</span></label>
+                            <label class="inline"><input type="checkbox" class="ace" value="8" name="riceType"><span class="lbl">附加</span></label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="printRiceSBtn" class="btn btn-primary">监理打印</button>
+                <button type="button" id="printRiceWBtn" class="btn btn-primary">工人打印</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
-	$.loadScript(['js/construction/normlabor.js']);
+	$.loadScript(['js/construction/normrice.js']);
 </script>

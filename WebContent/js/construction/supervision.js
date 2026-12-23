@@ -220,43 +220,16 @@ $(function() {
                     return btnVisible("quota");
                 }
             },
-            normlabor: {
-                name: "工费工时",
-                clazz: "btn-primary",
-                handle: function(v) {
-                    params.quotation.orderId = v.orderId;
-                    params.quotation.pageType = constructionNodes.pageType;
-                    com.popup4page("#stockRecordPopUp", "/views/construction/normlabor.html", "定额工费工时");
-                },
-                show: function() {
-                    // 未单独配置时, 跟随 定额工费/定额工时 按钮的可见性
-                    return btnVisible("normlabor") || btnVisible("quopt") || btnVisible("normtime");
-                }
-            },
             quopt: {
                 name: "定额工费",
                 clazz: "btn-danger",
                 handle: function(v) {
-                    constructionNodes.quotationDetail = {};
-
-                    com.post(api.quotation.queryQuotationForDefaultByOrderId, {
-                        "quotation.orderId": v.orderId
-                    }, function(res) {
-                        constructionNodes.quotationDetail.quotation = res.quotation;
-                    }, null, false);
-
-                    var quotationId = constructionNodes.quotationDetail.quotation.qid;
-
                     params.quotation.orderId = v.orderId;
                     params.quotation.orderType = v.type;
-                    params.quotation.quotationId = quotationId;
-                    params.quotation.subtype = [1];
-                    params.quotation.showType = {
-                        itemtype: 4
-                    };
                     params.quotation.pageType = constructionNodes.pageType;
 
-                    constructionNodes.modals.printQuotationCNModal.modal("show");
+                    // 查看页先行(normlabor拆分), 页内含打印(节点/内容/监理/工人 → normriceOutput)
+                    com.popup4page("#stockRecordPopUp", "/views/construction/normrice.html", "定额工费");
                 },
                 show: function() {
                     return btnVisible("quopt");
@@ -266,26 +239,12 @@ $(function() {
                 name: "定额工时",
                 clazz: "btn-pink",
                 handle: function(v) {
-                    constructionNodes.quotationDetail = {};
-
-                    com.post(api.quotation.queryQuotationForDefaultByOrderId, {
-                        "quotation.orderId": v.orderId
-                    }, function(res) {
-                        constructionNodes.quotationDetail.quotation = res.quotation;
-                    }, null, false);
-
-                    var quotationId = constructionNodes.quotationDetail.quotation.qid;
-
                     params.quotation.orderId = v.orderId;
                     params.quotation.orderType = v.type;
-                    params.quotation.quotationId = quotationId;
-                    params.quotation.subtype = [1];
-                    params.quotation.showType = {
-                        itemtype: 5
-                    };
                     params.quotation.pageType = constructionNodes.pageType;
 
-                    constructionNodes.modals.printNormtimeCNModal.modal("show");
+                    // 查看页先行(normlabor拆分), 页内含打印(节点/内容/监理/工人 → normtimeOutput)
+                    com.popup4page("#stockRecordPopUp", "/views/construction/normtime.html", "定额工时");
                 },
                 show: function() {
                     return btnVisible("normtime");
