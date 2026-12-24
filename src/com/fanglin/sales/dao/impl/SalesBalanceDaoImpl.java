@@ -39,26 +39,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		query.setFetchMode("sales");
-		query.setFetchMode("sales.decoration");
-		query.setFetchMode("sales.decoration.designDept");
-		query.setFetchMode("sales.house");
-		query.setFetchMode("sales.house.village");
-		query.setFetchMode("sales.customer");
-		query.setFetchMode("sales.salesman");
-		query.setFetchMode("sales.salesman.dept");
-		query.setFetchMode("sales.dept");
-		query.setFetchMode("sales.instorer");
-		query.setFetchMode("sales.creater");
-		query.setFetchMode("sales.supplier");
-		query.setFetchMode("creater");
-		query.setFetchMode("poster");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("brand");
-		query.setFetchMode("voster");
-		query.setFetchMode("checker");
+		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -78,26 +59,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		query.setFetchMode("sales");
-		query.setFetchMode("sales.decoration");
-		query.setFetchMode("sales.decoration.designDept");
-		query.setFetchMode("sales.house");
-		query.setFetchMode("sales.house.village");
-		query.setFetchMode("sales.customer");
-		query.setFetchMode("sales.salesman");
-		query.setFetchMode("sales.salesman.dept");
-		query.setFetchMode("sales.dept");
-		query.setFetchMode("sales.instorer");
-		query.setFetchMode("sales.creater");
-		query.setFetchMode("sales.supplier");
-		query.setFetchMode("creater");
-		query.setFetchMode("poster");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("brand");
-		query.setFetchMode("voster");
-		query.setFetchMode("checker");
+		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -117,26 +79,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		query.setFetchMode("sales");
-		query.setFetchMode("sales.decoration");
-		query.setFetchMode("sales.decoration.designDept");
-		query.setFetchMode("sales.house");
-		query.setFetchMode("sales.house.village");
-		query.setFetchMode("sales.customer");
-		query.setFetchMode("sales.salesman");
-		query.setFetchMode("sales.salesman.dept");
-		query.setFetchMode("sales.dept");
-		query.setFetchMode("sales.instorer");
-		query.setFetchMode("sales.creater");
-		query.setFetchMode("sales.supplier");
-		query.setFetchMode("creater");
-		query.setFetchMode("poster");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("brand");
-		query.setFetchMode("voster");
-		query.setFetchMode("checker");
+		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -173,26 +116,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		query.setFetchMode("sales");
-		query.setFetchMode("sales.decoration");
-		query.setFetchMode("sales.decoration.designDept");
-		query.setFetchMode("sales.house");
-		query.setFetchMode("sales.house.village");
-		query.setFetchMode("sales.customer");
-		query.setFetchMode("sales.salesman");
-		query.setFetchMode("sales.salesman.dept");
-		query.setFetchMode("sales.dept");
-		query.setFetchMode("sales.instorer");
-		query.setFetchMode("sales.creater");
-		query.setFetchMode("sales.supplier");
-		query.setFetchMode("creater");
-		query.setFetchMode("poster");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("brand");
-		query.setFetchMode("voster");
-		query.setFetchMode("checker");
+		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -215,26 +139,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		query.setFetchMode("sales");
-		query.setFetchMode("sales.decoration");
-		query.setFetchMode("sales.decoration.designDept");
-		query.setFetchMode("sales.house");
-		query.setFetchMode("sales.house.village");
-		query.setFetchMode("sales.customer");
-		query.setFetchMode("sales.salesman");
-		query.setFetchMode("sales.salesman.dept");
-		query.setFetchMode("sales.dept");
-		query.setFetchMode("sales.instorer");
-		query.setFetchMode("sales.creater");
-		query.setFetchMode("sales.supplier");
-		query.setFetchMode("creater");
-		query.setFetchMode("poster");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("brand");
-		query.setFetchMode("voster");
-		query.setFetchMode("checker");
+		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -349,35 +254,28 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		}
 	}
 
-	private static void queryFilterExcute(PagingQuery<?> query, List<Filter> filters, String prefix) throws FLException {
+	// 分页列表关联预取(DO.ptv 装配所需的 LAZY 多对一, 防N+1), 各 pageSalesBalance* 共用
+	private void fetchAssociations(PagingQuery<SalesBalanceDO> query) {
 
-		if (filters == null) return;
-
-		SalesDaoImpl.queryFilterExcute(query, filters, "sales");
-
-		for (Filter filter : filters) {
-
-			String field = filter.getField();
-			String data = filter.getData();
-			String op = filter.getOp();
-
-			if (SalesBalancePO.COLUMN_STATUS_STR.equals(field)) {
-				query.add(query.getCriterion(SalesBalancePO.COLUMN_STATUS_STR, Short.valueOf(data), op));
-			} else if (SalesBalancePO.COLUMN_TYPE_STR.equals(field)) {
-				query.add(query.getCriterion(SalesBalancePO.COLUMN_TYPE_STR, Short.valueOf(data), op));
-			} else if (SalesBalancePO.COLUMN_DELIVERSTATUS_STR.equals(field)) {
-				query.add(query.getCriterion(SalesBalancePO.COLUMN_DELIVERSTATUS_STR, Short.valueOf(data), op));
-			} else if (SalesBalancePO.COLUMN_VERIFYSTATUS_STR.equals(field)) {
-				query.add(query.getCriterion(SalesBalancePO.COLUMN_VERIFYSTATUS_STR, Short.valueOf(data), op));
-			} else if (SalesBalancePO.COLUMN_CONFIRMSTATUS_STR.equals(field)) {
-				query.add(query.getCriterion(SalesBalancePO.COLUMN_CONFIRMSTATUS_STR, Short.valueOf(data), op));
-			} else if (SalesBalancePO.COLUMN_CREATETIME_STR.equals(field)) {
-				query.timeranges(SalesBalancePO.COLUMN_CREATETIME_STR, filter.getData());
-			} else if (SalesBalancePO.COLUMN_VENDERTIME_STR.equals(field)) {
-				query.timeranges(SalesBalancePO.COLUMN_VENDERTIME_STR, filter.getData());
-			} else if (SalesBalancePO.COLUMN_POSTTIME_STR.equals(field)) {
-				query.timeranges(SalesBalancePO.COLUMN_POSTTIME_STR, filter.getData());
-			}
-		}
+		query.setFetchMode("sales");
+		query.setFetchMode("sales.decoration");
+		query.setFetchMode("sales.decoration.designDept");
+		query.setFetchMode("sales.house");
+		query.setFetchMode("sales.house.village");
+		query.setFetchMode("sales.customer");
+		query.setFetchMode("sales.salesman");
+		query.setFetchMode("sales.salesman.dept");
+		query.setFetchMode("sales.dept");
+		query.setFetchMode("sales.instorer");
+		query.setFetchMode("sales.creater");
+		query.setFetchMode("sales.supplier");
+		query.setFetchMode("creater");
+		query.setFetchMode("poster");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("brand");
+		query.setFetchMode("voster");
+		query.setFetchMode("checker");
 	}
 }
