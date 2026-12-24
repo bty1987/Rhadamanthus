@@ -48,7 +48,7 @@ jQuery(function($) {
     var searcher = new Searcher();
 
     searcher.set("rtemCondList", "rtemPagenation", "rtemResultList", api.quotation.queryQuotationRtem, {
-        "quotationRtem.source.qiid": quotationRtem.quotationItem.qiid
+        "quotationRtem.source.qiid": parseInt(quotationRtem.quotationItem.qiid) || 0
     }, null, null, "quotationRtems", true);
 
     var rtemprops = [{
@@ -121,7 +121,7 @@ jQuery(function($) {
         }
 
         var options = {
-            "quotationRtem.source.qiid": quotationRtem.quotationItem.qiid,
+            "quotationRtem.source.qiid": parseInt(quotationRtem.quotationItem.qiid) || 0,
             "quotationRtem.target.qiid": quotationRtem.targetId,
             "quotationRtem.type": quotationRtem.items.type.val(),
             "quotationRtem.formula": formulaToParam(formula),

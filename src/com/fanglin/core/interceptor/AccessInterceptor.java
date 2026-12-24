@@ -116,7 +116,7 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 		ValueStack stack = invocation.getStack();
 
-		// 参数适配(2026-12-24): JS端undefined字面量免疫 — 调用方无法即时发版时(小程序payoff页漏传枚举参数),
+		// 参数适配(2026-12-24): JS端undefined/NaN字面量免疫 — 调用方无法即时发版时(小程序payoff页漏传枚举参数),
 		// wx/H5会把JS的undefined序列化成 paytran.type=undefined 这类字面量, XWork数值绑定失败路由input
 		// 抛"No result defined ... input"; 在Action绑定前从已打包参数中剔除值恰为"undefined"的参数,
 		// VO字段保持null由DAO空过滤容忍(queryPaytran等退化按pid/orderId查空列表), 其余任何值不触碰,
@@ -131,7 +131,7 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 				for (String value : entry.getValue().getMultipleValues()) {
 
-					if ("undefined".equals(value)) {
+					if ("undefined".equals(value) || "NaN".equals(value)) {
 						undefinedParams.add(entry.getKey());
 						break;
 					}
