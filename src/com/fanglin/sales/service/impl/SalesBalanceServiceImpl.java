@@ -41,7 +41,10 @@ import com.fanglin.sales.dao.SalesItemDao;
 import com.fanglin.sales.dao.SalesRefundsDao;
 import com.fanglin.sales.dao.SalesRefundsItemDao;
 import com.fanglin.sales.po.SalesBalanceItemPO;
+import com.fanglin.sales.po.SalesBalanceDO;
 import com.fanglin.sales.po.SalesBalancePO;
+import com.fanglin.sales.po.SalesDO;
+import com.fanglin.sales.po.SalesPO;
 import com.fanglin.sales.po.SalesItemPO;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.sales.po.SalesRefundsItemPO;
@@ -106,7 +109,35 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 	@Autowired
 	private DecorationAdditionService decorationAdditionService;
 
-	public List<SalesBalanceVO> pageSalesBalance(List<SalesBalancePO> salesBalancePOs) {
+	public List<SalesBalanceVO> pageSalesBalance(List<SalesBalanceDO> salesBalanceDOs) {
+
+		List<SalesBalanceVO> salesBalanceVOs = new ArrayList<SalesBalanceVO>();
+
+		for (SalesBalanceDO salesBalanceDO : salesBalanceDOs) {
+
+			SalesBalanceVO salesBalanceVO = new SalesBalanceVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new UserBaseVO(), new BrandVO()), new SalesRefundsVO(), new BrandVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO());
+
+			// decoration不预置: SalesDO.ptv的ptvcascade段跳过(整树ptv会连带house/customer/busitype等关联链加载),
+			// 装修单归属(设计部门)从DO join fetch带出的decoration对象轻量装配(仅orderId+设计部门)
+			if (salesBalanceDO.getSales() != null && salesBalanceDO.getSales().getDecoration() != null) {
+
+				DecorationVO decorationVO = new DecorationVO();
+				decorationVO.setOrderId(salesBalanceDO.getSales().getDecoration().getOrderId());
+				decorationVO.setDesignDept(new DepartmentVO());
+
+				if (salesBalanceDO.getSales().getDecoration().getDesignDept() != null) salesBalanceDO.getSales().getDecoration().getDesignDept().ptv(decorationVO.getDesignDept());
+
+				salesBalanceVO.getSales().setDecoration(decorationVO);
+			}
+
+			salesBalanceVOs.add(salesBalanceDO.ptv(salesBalanceVO));
+		}
+
+		return salesBalanceVOs;
+	}
+
+	// PO版转换(querySalesBalance*查询族专用): SalesBalancePO.sales为SalesPO, 不含装修单归属
+	private List<SalesBalanceVO> querySalesBalanceVOs(List<SalesBalancePO> salesBalancePOs) {
 
 		List<SalesBalanceVO> salesBalanceVOs = new ArrayList<SalesBalanceVO>();
 
@@ -126,8 +157,8 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		if (salesBalanceVO != null && salesBalanceVO.getSales() != null && salesBalanceVO.getSales().getType() != null) type = salesBalanceVO.getSales().getType();
 
-		List<SalesBalancePO> salesBalancePOs = salesBalanceDao.pageSalesBalance(paging, filters, type, company);
-		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalancePOs);
+		List<SalesBalanceDO> salesBalanceDOs = salesBalanceDao.pageSalesBalance(paging, filters, type, company);
+		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalanceDOs);
 
 		paging.setData(salesBalanceVOs);
 	}
@@ -141,8 +172,8 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		if (salesBalanceVO != null && salesBalanceVO.getSales() != null && salesBalanceVO.getSales().getType() != null) type = salesBalanceVO.getSales().getType();
 
-		List<SalesBalancePO> salesBalancePOs = salesBalanceDao.pageSalesBalanceForDompany(paging, filters, type, dompany);
-		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalancePOs);
+		List<SalesBalanceDO> salesBalanceDOs = salesBalanceDao.pageSalesBalanceForDompany(paging, filters, type, dompany);
+		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalanceDOs);
 
 		paging.setData(salesBalanceVOs);
 	}
@@ -156,9 +187,9 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		if (salesBalanceVO != null && salesBalanceVO.getSales() != null && salesBalanceVO.getSales().getType() != null) type = salesBalanceVO.getSales().getType();
 
-		List<SalesBalancePO> salesBalancePOs = salesBalanceDao.pageSalesBalanceForPompany(paging, filters, type, pompany);
+		List<SalesBalanceDO> salesBalanceDOs = salesBalanceDao.pageSalesBalanceForPompany(paging, filters, type, pompany);
 
-		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalancePOs);
+		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalanceDOs);
 
 		paging.setData(salesBalanceVOs);
 
@@ -185,9 +216,9 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 			uid = partnerPO.getUid();
 		}
 
-		List<SalesBalancePO> salesBalancePOs = salesBalanceDao.pageSalesBalanceForSupplier(paging, filters, pompany, uid);
+		List<SalesBalanceDO> salesBalanceDOs = salesBalanceDao.pageSalesBalanceForSupplier(paging, filters, pompany, uid);
 
-		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalancePOs);
+		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalanceDOs);
 
 		paging.setData(salesBalanceVOs);
 	}
@@ -201,9 +232,9 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		if (salesBalanceVO != null && salesBalanceVO.getSales() != null && salesBalanceVO.getSales().getType() != null) type = salesBalanceVO.getSales().getType();
 
-		List<SalesBalancePO> salesBalancePOs = salesBalanceDao.pageSalesBalanceForCheck(paging, filters, type, pompany);
+		List<SalesBalanceDO> salesBalanceDOs = salesBalanceDao.pageSalesBalanceForCheck(paging, filters, type, pompany);
 
-		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalancePOs);
+		List<SalesBalanceVO> salesBalanceVOs = pageSalesBalance(salesBalanceDOs);
 
 		paging.setData(salesBalanceVOs);
 	}
@@ -213,7 +244,7 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		if (salesBalanceVO == null || salesBalanceVO.getSales() == null || salesBalanceVO.getSales().getSid() == null) return new ArrayList<SalesBalanceVO>();
 
-		return pageSalesBalance(salesBalanceDao.querySalesBalanceBySid(salesBalanceVO.getSales().getSid()));
+		return querySalesBalanceVOs(salesBalanceDao.querySalesBalanceBySid(salesBalanceVO.getSales().getSid()));
 	}
 
 	@Override
@@ -227,7 +258,7 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 		if (salesBalanceVO.getType() != null) type = salesBalanceVO.getType();
 		if (salesBalanceVO.getOnetype() != null) onetype = salesBalanceVO.getOnetype();
 
-		return pageSalesBalance(salesBalanceDao.querySalesBalanceByOrderId(salesBalanceVO.getSales().getOrderId(), sids, type, onetype));
+		return querySalesBalanceVOs(salesBalanceDao.querySalesBalanceByOrderId(salesBalanceVO.getSales().getOrderId(), sids, type, onetype));
 	}
 
 	@Override

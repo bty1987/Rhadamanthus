@@ -14,6 +14,7 @@ import com.fanglin.core.vo.Filter;
 import com.fanglin.communion.po.CustomerPO;
 import com.fanglin.communion.po.HousePO;
 import com.fanglin.sales.dao.SalesDao;
+import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
 
@@ -25,19 +26,110 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
+	public List<SalesDO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		// DO即sales同表映射实体, 直接作criteria根: decoration(+设计部门)等关联join fetch, 单条SQL带出三归属数据
+		// (SalesPaymentDaoImpl.pageSalesPayment同款家法); 页内DO白名单orderId走decoration.orderId(SalesDO无平铺orderId)
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
-		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
 
-		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesPO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesPO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesPO.COLUMN_SALESMANID_STR, uid, "eq")));
+		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesDO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesDO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesDO.COLUMN_SALESMANID_STR, uid, "eq")));
 
-		queryFilterExcute(query, filters);
+		pageSalesFilterExcute(query, filters);
 
 		query.desc("sid");
 
+		query.setFetchMode("decoration");
+		query.setFetchMode("decoration.designDept");
+		query.setFetchMode("house");
+		query.setFetchMode("customer");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("guider");
+		query.setFetchMode("guideDept");
+		query.setFetchMode("instorer");
+		query.setFetchMode("creater");
+		query.setFetchMode("supplier");
+		query.setFetchMode("finisher");
+		query.setFetchMode("brand");
+
 		return query.list();
+	}
+
+	/**
+	 * pageSales(DO)页内白名单: 与共享queryFilterExcute分支一致, 唯sales.orderId走decoration.orderId
+	 * (SalesDO无平铺orderId, 共享静态该分支在DO宿主必炸——queryDecorationPayment同族前车)
+	 */
+	private void pageSalesFilterExcute(PagingQuery<SalesDO> query, List<Filter> filters) {
+
+		if (filters == null) return;
+
+		for (Filter filter : filters) {
+
+			String field = filter.getField();
+			String data = filter.getData();
+			String op = filter.getOp();
+
+			if (field.contains("village")) {
+				query.alias("house.village", "village");
+			} else if (field.contains("house")) {
+				query.alias("house", "house");
+			} else if (field.contains("brand")) {
+				query.alias("brand", "brand");
+			}
+
+			if ("sales.no".equals(field)) {
+				query.add(query.getCriterion("no", data, op));
+			} else if ("sales.orderId".equals(field)) {
+				query.add(query.getCriterion("decoration.orderId", data, op));
+			} else if ("sales.house.houseNumber".equals(field)) {
+				query.add(query.getCriterion("house.houseNumber", data, op));
+			} else if ("sales.village.no".equals(field)) {
+				query.add(query.getCriterion("village.no", data, op));
+			} else if ("sales.grade".equals(field)) {
+				query.add(query.getCriterion("grade", data, op));
+			} else if ("sales.brand.name".equals(field)) {
+				query.add(query.getCriterion("brand.name", data, op));
+			} else if ("sales.category".equals(field)) {
+				query.add(query.getCriterion("category", data, op));
+			} else if ("brand.bid".equals(field)) {
+				query.add(query.getCriterion("brand.bid", Long.valueOf(data), op));
+			} else if ("sales.status".equals(field)) {
+				query.add(query.getCriterion("status", Short.valueOf(data), op));
+			} else if ("sales.type".equals(field)) {
+				query.add(query.getCriterion("type", Short.valueOf(data), op));
+			} else if ("sales.fullpayStatus".equals(field)) {
+				query.add(query.getCriterion("fullpayStatus", Short.valueOf(data), op));
+			} else if ("sales.isAffirm".equals(field)) {
+				query.add(query.getCriterion("isAffirm", Short.valueOf(data), op));
+			} else if ("sales.balanceStatus".equals(field)) {
+				query.add(query.getCriterion("balanceStatus", Short.valueOf(data), op));
+			} else if ("sales.instorer.userId".equals(field)) {
+				query.add(query.getCriterion("instorer.userId", data, op));
+			} else if ("sales.salesman.userId".equals(field)) {
+				query.add(query.getCriterion("salesman.userId", data, op));
+			} else if ("sales.guider.userId".equals(field)) {
+				query.add(query.getCriterion("guider.userId", data, op));
+			} else if ("sales.department.name".equals(field)) {
+				query.add(query.getCriterion("dept.name", data, op));
+			} else if ("sales.region.name".equals(field)) {
+				query.add(query.getCriterion("region.name", data, op));
+			} else if ("sales.fullpayTime.range".equals(field)) {
+				query.timeranges("fullpayTime", filter.getData());
+			} else if ("sales.affirmTime.range".equals(field)) {
+				query.timeranges("affirmTime", filter.getData());
+			} else if ("sales.createTime.range".equals(field)) {
+				query.timeranges("createTime", filter.getData());
+			} else if ("sales.dompany".equals(field)) {
+				query.add(query.getCriterion(field, Integer.valueOf(data), op));
+			} else if ("sales.company".equals(field)) {
+				query.add(query.getCriterion(field, Integer.valueOf(data), op));
+			} else if ("sales.pompany".equals(field)) {
+				query.add(query.getCriterion(field, Integer.valueOf(data), op));
+			}
+		}
 	}
 
 	@Override

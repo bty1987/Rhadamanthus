@@ -13,6 +13,7 @@ import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.sales.dao.SalesBalanceDao;
+import com.fanglin.sales.po.SalesBalanceDO;
 import com.fanglin.sales.po.SalesBalancePO;
 import com.fanglin.utils.Paging;
 
@@ -24,9 +25,9 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 	}
 
 	@Override
-	public List<SalesBalancePO> pageSalesBalance(Paging paging, List<Filter> filters, Short type, int company) throws FLException {
+	public List<SalesBalanceDO> pageSalesBalance(Paging paging, List<Filter> filters, Short type, int company) throws FLException {
 
-		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);
+		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESCOMPANY_STR, company, "eq"));
 
@@ -38,13 +39,34 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
+		query.setFetchMode("sales");
+		query.setFetchMode("sales.decoration");
+		query.setFetchMode("sales.decoration.designDept");
+		query.setFetchMode("sales.house");
+		query.setFetchMode("sales.house.village");
+		query.setFetchMode("sales.customer");
+		query.setFetchMode("sales.salesman");
+		query.setFetchMode("sales.salesman.dept");
+		query.setFetchMode("sales.dept");
+		query.setFetchMode("sales.instorer");
+		query.setFetchMode("sales.creater");
+		query.setFetchMode("sales.supplier");
+		query.setFetchMode("creater");
+		query.setFetchMode("poster");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("brand");
+		query.setFetchMode("voster");
+		query.setFetchMode("checker");
+
 		return query.list();
 	}
 
 	@Override
-	public List<SalesBalancePO> pageSalesBalanceForDompany(Paging paging, List<Filter> filters, Short type, int dompany) throws FLException {
+	public List<SalesBalanceDO> pageSalesBalanceForDompany(Paging paging, List<Filter> filters, Short type, int dompany) throws FLException {
 
-		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);
+		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESDOMPANY_STR, dompany, "eq"));
 
@@ -56,13 +78,34 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
+		query.setFetchMode("sales");
+		query.setFetchMode("sales.decoration");
+		query.setFetchMode("sales.decoration.designDept");
+		query.setFetchMode("sales.house");
+		query.setFetchMode("sales.house.village");
+		query.setFetchMode("sales.customer");
+		query.setFetchMode("sales.salesman");
+		query.setFetchMode("sales.salesman.dept");
+		query.setFetchMode("sales.dept");
+		query.setFetchMode("sales.instorer");
+		query.setFetchMode("sales.creater");
+		query.setFetchMode("sales.supplier");
+		query.setFetchMode("creater");
+		query.setFetchMode("poster");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("brand");
+		query.setFetchMode("voster");
+		query.setFetchMode("checker");
+
 		return query.list();
 	}
 
 	@Override
-	public List<SalesBalancePO> pageSalesBalanceForPompany(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
+	public List<SalesBalanceDO> pageSalesBalanceForPompany(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
 
-		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);
+		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESPOMPANY_STR, pompany, "eq"));
 
@@ -74,11 +117,32 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
+		query.setFetchMode("sales");
+		query.setFetchMode("sales.decoration");
+		query.setFetchMode("sales.decoration.designDept");
+		query.setFetchMode("sales.house");
+		query.setFetchMode("sales.house.village");
+		query.setFetchMode("sales.customer");
+		query.setFetchMode("sales.salesman");
+		query.setFetchMode("sales.salesman.dept");
+		query.setFetchMode("sales.dept");
+		query.setFetchMode("sales.instorer");
+		query.setFetchMode("sales.creater");
+		query.setFetchMode("sales.supplier");
+		query.setFetchMode("creater");
+		query.setFetchMode("poster");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("brand");
+		query.setFetchMode("voster");
+		query.setFetchMode("checker");
+
 		return query.list();
 	}
 
 	@Override
-	public List<SalesBalancePO> pageSalesBalanceForSupplier(Paging paging, List<Filter> filters, int pompany, int uid) throws FLException {
+	public List<SalesBalanceDO> pageSalesBalanceForSupplier(Paging paging, List<Filter> filters, int pompany, int uid) throws FLException {
 
 		// 同 pageSalesDeliveryItemForSupplier 慢因(跨表 OR 三路 JOIN 全表扫, 慢日志实锤 5~8秒/次):
 		// 改三腿 sid 闭包 + 主查询单腿 sid IN(闭包 SQL 详注见 SalesDeliveryItemDaoImpl 同名改造)
@@ -93,7 +157,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		if (sidNums == null || sidNums.isEmpty()) {
 			paging.setTotalRecords(0);
-			return new ArrayList<SalesBalancePO>();
+			return new ArrayList<SalesBalanceDO>();
 		}
 
 		List<Long> sids = new ArrayList<Long>(sidNums.size());
@@ -101,7 +165,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 			sids.add(sidNum.longValue());
 		}
 
-		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);
+		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion("sales.sid", sids, "in"));
 
@@ -109,13 +173,34 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
+		query.setFetchMode("sales");
+		query.setFetchMode("sales.decoration");
+		query.setFetchMode("sales.decoration.designDept");
+		query.setFetchMode("sales.house");
+		query.setFetchMode("sales.house.village");
+		query.setFetchMode("sales.customer");
+		query.setFetchMode("sales.salesman");
+		query.setFetchMode("sales.salesman.dept");
+		query.setFetchMode("sales.dept");
+		query.setFetchMode("sales.instorer");
+		query.setFetchMode("sales.creater");
+		query.setFetchMode("sales.supplier");
+		query.setFetchMode("creater");
+		query.setFetchMode("poster");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("brand");
+		query.setFetchMode("voster");
+		query.setFetchMode("checker");
+
 		return query.list();
 	}
 
 	@Override
-	public List<SalesBalancePO> pageSalesBalanceForCheck(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
+	public List<SalesBalanceDO> pageSalesBalanceForCheck(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
 
-		PagingQuery<SalesBalancePO> query = pagingQuery(paging, SalesBalancePO.class);
+		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESPOMPANY_STR, pompany, "eq"));
 
@@ -129,6 +214,27 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		queryFilterExcute(query, filters);
 
 		query.desc("sbid");
+
+		query.setFetchMode("sales");
+		query.setFetchMode("sales.decoration");
+		query.setFetchMode("sales.decoration.designDept");
+		query.setFetchMode("sales.house");
+		query.setFetchMode("sales.house.village");
+		query.setFetchMode("sales.customer");
+		query.setFetchMode("sales.salesman");
+		query.setFetchMode("sales.salesman.dept");
+		query.setFetchMode("sales.dept");
+		query.setFetchMode("sales.instorer");
+		query.setFetchMode("sales.creater");
+		query.setFetchMode("sales.supplier");
+		query.setFetchMode("creater");
+		query.setFetchMode("poster");
+		query.setFetchMode("salesman");
+		query.setFetchMode("dept");
+		query.setFetchMode("region");
+		query.setFetchMode("brand");
+		query.setFetchMode("voster");
+		query.setFetchMode("checker");
 
 		return query.list();
 	}
@@ -197,8 +303,50 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		return 0;
 	}
 
-	private void queryFilterExcute(PagingQuery<?> query, List<Filter> filters) throws FLException {
-		queryFilterExcute(query, filters, "");
+	private void queryFilterExcute(PagingQuery<SalesBalanceDO> query, List<Filter> filters) throws FLException {
+
+		if (filters == null) return;
+
+		// sales.orderId旁路: DO宿主的sales为SalesDO(无平铺orderId, 路径=decoration.orderId), 共享静态该分支必炸
+		// (queryDecorationPayment同族前车), 拦截后自消费, 其余过滤器照旧委托共享静态
+		List<Filter> rest = new ArrayList<Filter>();
+
+		for (Filter filter : filters) {
+
+			if ("sales.orderId".equals(filter.getField())) {
+				query.alias("sales.decoration", "salesDecoration");
+				query.add(query.getCriterion("salesDecoration.orderId", filter.getData(), filter.getOp()));
+			} else {
+				rest.add(filter);
+			}
+		}
+
+		SalesDaoImpl.queryFilterExcute(query, rest, "sales");
+
+		for (Filter filter : rest) {
+
+			String field = filter.getField();
+			String data = filter.getData();
+			String op = filter.getOp();
+
+			if (SalesBalancePO.COLUMN_STATUS_STR.equals(field)) {
+				query.add(query.getCriterion(SalesBalancePO.COLUMN_STATUS_STR, Short.valueOf(data), op));
+			} else if (SalesBalancePO.COLUMN_TYPE_STR.equals(field)) {
+				query.add(query.getCriterion(SalesBalancePO.COLUMN_TYPE_STR, Short.valueOf(data), op));
+			} else if (SalesBalancePO.COLUMN_DELIVERSTATUS_STR.equals(field)) {
+				query.add(query.getCriterion(SalesBalancePO.COLUMN_DELIVERSTATUS_STR, Short.valueOf(data), op));
+			} else if (SalesBalancePO.COLUMN_VERIFYSTATUS_STR.equals(field)) {
+				query.add(query.getCriterion(SalesBalancePO.COLUMN_VERIFYSTATUS_STR, Short.valueOf(data), op));
+			} else if (SalesBalancePO.COLUMN_CONFIRMSTATUS_STR.equals(field)) {
+				query.add(query.getCriterion(SalesBalancePO.COLUMN_CONFIRMSTATUS_STR, Short.valueOf(data), op));
+			} else if (SalesBalancePO.COLUMN_CREATETIME_STR.equals(field)) {
+				query.timeranges(SalesBalancePO.COLUMN_CREATETIME_STR, filter.getData());
+			} else if (SalesBalancePO.COLUMN_VENDERTIME_STR.equals(field)) {
+				query.timeranges(SalesBalancePO.COLUMN_VENDERTIME_STR, filter.getData());
+			} else if (SalesBalancePO.COLUMN_POSTTIME_STR.equals(field)) {
+				query.timeranges(SalesBalancePO.COLUMN_POSTTIME_STR, filter.getData());
+			}
+		}
 	}
 
 	private static void queryFilterExcute(PagingQuery<?> query, List<Filter> filters, String prefix) throws FLException {

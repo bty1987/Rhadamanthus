@@ -17,6 +17,7 @@ import java.util.Arrays;
 
 import org.apache.struts2.json.annotations.JSON;
 
+import com.fanglin.communion.vo.DepartmentVO;
 import com.fanglin.communion.vo.CustomerVO;
 import com.fanglin.communion.vo.HouseVO;
 import com.fanglin.data.quotation.vo.QuotationVersionVO;
@@ -145,6 +146,8 @@ public class DecorationVO implements Serializable {
 	private String conpany;
 
 	private String bompany;
+
+	private DepartmentVO designDept; // 设计部门: 装修单归属部门(sales.decoration.designDept.name 三归属显示)
 
 	public DecorationVO() {
 		super();
@@ -665,6 +668,14 @@ public class DecorationVO implements Serializable {
 
 	public void setBompany(String bompany) {
 		this.bompany = bompany;
+	}
+
+	public DepartmentVO getDesignDept() {
+		return designDept;
+	}
+
+	public void setDesignDept(DepartmentVO designDept) {
+		this.designDept = designDept;
 	}
 
 	public DecorationVO refer(short referType) {

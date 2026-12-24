@@ -456,12 +456,38 @@ $(function() {
             },
             dept: {
                 field: "dept",
-                name: "部门",
-                prop: "salesman.dept.name",
+                name: "销售单归属",
+                prop: "dept.name",
                 clazz: "grey",
                 click: function($this, v) {
 
                     tools.department.info($this, v.dept.did);
+                }
+            },
+            salesmanDept: {
+                field: "salesmanDept",
+                name: "渠道归属",
+                prop: function(v) {
+
+                    return v.salesman && v.salesman.dept ? v.salesman.dept.name : "";
+                },
+                clazz: "grey",
+                click: function($this, v) {
+
+                    v.salesman && v.salesman.dept && tools.department.info($this, v.salesman.dept.did);
+                }
+            },
+            decorationDept: {
+                field: "decorationDept",
+                name: "装修单归属",
+                prop: function(v) {
+
+                    return v.decoration && v.decoration.designDept ? v.decoration.designDept.name : "";
+                },
+                clazz: "grey",
+                click: function($this, v) {
+
+                    v.decoration && v.decoration.designDept && tools.department.info($this, v.decoration.designDept.did);
                 }
             },
             region: {

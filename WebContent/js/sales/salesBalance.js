@@ -430,6 +430,32 @@ $(function() {
                     tools.department.info($this, v.dept.did);
                 }
             },
+            salesDept: {
+                field: "salesDept",
+                name: "销售单归属",
+                prop: function(v) {
+
+                    return v.sales && v.sales.dept ? v.sales.dept.name : "";
+                },
+                clazz: "grey",
+                click: function($this, v) {
+
+                    v.sales && v.sales.dept && tools.department.info($this, v.sales.dept.did);
+                }
+            },
+            decorationDept: {
+                field: "decorationDept",
+                name: "装修单归属",
+                prop: function(v) {
+
+                    return v.sales && v.sales.decoration && v.sales.decoration.designDept ? v.sales.decoration.designDept.name : "";
+                },
+                clazz: "grey",
+                click: function($this, v) {
+
+                    v.sales && v.sales.decoration && v.sales.decoration.designDept && tools.department.info($this, v.sales.decoration.designDept.did);
+                }
+            },
             instorer: {
                 field: "instorer",
                 name: "驻店",

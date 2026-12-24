@@ -1274,15 +1274,47 @@ var paymentUtils = {
             },
             salesDept: {
                 field: "salesDept",
-                name: "渠道部门",
+                name: "销售单归属",
                 prop: function(v) {
 
-                    return deco(v).dept.name;
+                    var obj = deco(v);
+                    return obj && obj.dept ? obj.dept.name : "";
                 },
                 clazz: "grey",
                 click: function($this, v) {
 
-                    tools.department.info($this, deco(v).dept.did);
+                    var obj = deco(v);
+                    obj && obj.dept && tools.department.info($this, obj.dept.did);
+                }
+            },
+            salesmanDept: {
+                field: "salesmanDept",
+                name: "渠道归属",
+                prop: function(v) {
+
+                    var obj = deco(v);
+                    return obj && obj.salesman && obj.salesman.dept ? obj.salesman.dept.name : "";
+                },
+                clazz: "grey",
+                click: function($this, v) {
+
+                    var obj = deco(v);
+                    obj && obj.salesman && obj.salesman.dept && tools.department.info($this, obj.salesman.dept.did);
+                }
+            },
+            decorationDept: {
+                field: "decorationDept",
+                name: "装修单归属",
+                prop: function(v) {
+
+                    var decoration = payment.htmlName == "sales" ? deco(v).decoration : deco(v);
+                    return decoration && decoration.designDept ? decoration.designDept.name : "";
+                },
+                clazz: "grey",
+                click: function($this, v) {
+
+                    var decoration = payment.htmlName == "sales" ? deco(v).decoration : deco(v);
+                    decoration && decoration.designDept && tools.department.info($this, decoration.designDept.did);
                 }
             },
             title: {

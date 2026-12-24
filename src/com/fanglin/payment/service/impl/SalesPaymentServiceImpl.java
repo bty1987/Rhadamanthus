@@ -154,10 +154,10 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 		for (SalesPaymentDO salesPaymentDO : salesPaymentDOs) {
 
-			SalesPaymentVO salesPaymentVO = new SalesPaymentVO(new UserBaseVO(), new SalesVO(new HouseVO(new VillageVO(new CityProperVO(new CityVO()))), new CustomerVO(), new UserBaseVO(), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new BrandVO()), new SalesReceiptVO(new UserBaseVO(), new UserBaseVO()));
-
-			// 装修等级载体: SalesVO构造不初始化decoration, DO.dtv按VO端decoration非null经ptvcascade填充grade
+			SalesPaymentVO salesPaymentVO = new SalesPaymentVO(new UserBaseVO(), new SalesVO(new HouseVO(new VillageVO(new CityProperVO(new CityVO()))), new CustomerVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new BrandVO()), new SalesReceiptVO(new UserBaseVO(), new UserBaseVO()));
+			// 装修等级载体: SalesVO构造不初始化decoration, DO.dtv按VO端decoration非null经ptvcascade填充grade; designDept预置=装修单归属经ptvcascade填充
 			salesPaymentVO.getSales().setDecoration(new DecorationVO());
+			salesPaymentVO.getSales().getDecoration().setDesignDept(new DepartmentVO());
 
 			salesPaymentVOs.add(salesPaymentDO.dtv(salesPaymentVO));
 		}
@@ -172,7 +172,7 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 		List<SalesPaymentVO> salesPaymentVOs = new ArrayList<SalesPaymentVO>();
 
 		for (SalesPaymentPO salesPaymentPO : salesPaymentPOs) {
-			salesPaymentVOs.add(salesPaymentPO.ptv(new SalesPaymentVO(new UserBaseVO(), new SalesVO(new HouseVO(new VillageVO(new CityProperVO(new CityVO()))), new CustomerVO(), new UserBaseVO(), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new BrandVO()), new SalesReceiptVO(new UserBaseVO(), new UserBaseVO()))));
+			salesPaymentVOs.add(salesPaymentPO.ptv(new SalesPaymentVO(new UserBaseVO(), new SalesVO(new HouseVO(new VillageVO(new CityProperVO(new CityVO()))), new CustomerVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new BrandVO()), new SalesReceiptVO(new UserBaseVO(), new UserBaseVO()))));
 		}
 
 		return salesPaymentVOs;

@@ -791,6 +791,9 @@ public class DecorationPO implements Serializable {
 		if (decorationVO.getEscorter() != null && this.getEscorter() != null) decorationVO.getEscorter().setBaseInfo(getEscorter());
 		if (decorationVO.getMaterialer() != null && this.getMaterialer() != null) decorationVO.getMaterialer().setBaseInfo(getMaterialer());
 
+		// 设计部门(装修单归属): VO端预置designDept才填充, 不预置的调用方零影响(照本方法人员字段同款守卫口径)
+		if (decorationVO.getDesignDept() != null && getDesignDept() != null) getDesignDept().ptv(decorationVO.getDesignDept());
+
 		if (getAddition() != null) {
 			decorationVO.setIssueTime(getAddition().getIssueTime());
 			decorationVO.setMeetTime(getAddition().getMeetTime());
