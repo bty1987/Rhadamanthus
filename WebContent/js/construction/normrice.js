@@ -210,13 +210,27 @@ $(function() {
         }, null, false);
     }
 
-    // 节点工费保底(只查有工费的节点)
+    // 节点工费保底: 先批量取本公司启用节点, 未覆盖的(停用/非本公司节点)再逐个查
     function loadFloor() {
+
+        var floors = {};
+
+        com.post(api.data.queryConstructionNode, {}, function(res) {
+
+            $.each(res.constructionNodes || [], function(i, v) {
+                floors[v.cnid] = num(v.salaryFloor);
+            });
+        }, null, false);
 
         $.each(nodeMap, function(cnid, node) {
 
             if (cnid == "0" || node.rice.cnt == 0)
                 return true;
+
+            if (floors[cnid] != null) {
+                node.floor = floors[cnid];
+                return true;
+            }
 
             com.post(api.data.queryConstructionNodeByCnid, {
                 "constructionNode.cnid": cnid

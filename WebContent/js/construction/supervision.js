@@ -4,16 +4,10 @@ $(function() {
 
         modals: {
             constructionInfoModal: com.focusPage("#constructionInfoModal"),
-            printQuotationCNModal: com.focusPage("#printQuotationCNModal"),
-            printNormtimeCNModal: com.focusPage("#printNormtimeCNModal"),
         },
 
         btns: {
             saveBtn: com.focusPage("#saveBtn"),
-            printNormriceSBtn: com.focusPage("#printNormriceSBtn"),
-            printNormriceWBtn: com.focusPage("#printNormriceWBtn"),
-            printNormtimeSBtn: com.focusPage("#printNormtimeSBtn"),
-            printNormtimeWBtn: com.focusPage("#printNormtimeWBtn"),
         },
 
         items: {
@@ -28,19 +22,11 @@ $(function() {
             isCeremony: com.focusPage("#isCeremony"),
             comment: com.focusPage("#comment")
         },
-        constructionNode: com.focusPage("#constructionNode"),
-        normtimeConstructionNode: com.focusPage("#normtimeConstructionNode"),
-        quotationDetail: {},
         pageType: params.urlLoadParams.type,
 
     };
 
     constructionNodes.btns.saveBtn.bindClick(saveData);
-
-    constructionNodes.btns.printNormriceSBtn.bindClick(printNormriceS);
-    constructionNodes.btns.printNormriceWBtn.bindClick(printNormriceW);
-    constructionNodes.btns.printNormtimeSBtn.bindClick(printNormtimeS);
-    constructionNodes.btns.printNormtimeWBtn.bindClick(printNormtimeW);
 
     constructionNodes.modals.constructionInfoModal.on("hide.bs.modal", function() {
 
@@ -52,9 +38,6 @@ $(function() {
     com.datetime(constructionNodes.items.keyTime);
     com.datetime(constructionNodes.items.drawlineTime);
     com.datetime(constructionNodes.items.designTime);
-
-    constructionNodes.constructionNode.bindData(constant.data().construction.node.datas, "key", "value", false);
-    constructionNodes.normtimeConstructionNode.bindData(constant.data().construction.node.datas, "key", "value", false);
 
     constructionNodes.items.ishovel.bindData(constant.construction().constructionInfo.isHovel.datas, "key", "value");
     constructionNodes.items.iskey.bindData(constant.construction().constructionInfo.isKey.datas, "key", "value");
@@ -344,78 +327,6 @@ $(function() {
 
             constructionNodes.modals.constructionInfoModal.modal("hide");
         });
-    }
-
-    function printNormriceS() {
-
-        params.quotation.type = 1;
-        params.quotation.subtype = 0;
-        params.quotation.workType = constructionNodes.constructionNode.val();
-
-        var $subtypes = com.focusPage('input[name="type"]:checked', '#subtype');
-
-        $.each($subtypes, function(i, v) {
-
-            params.quotation.subtype = parseInt(params.quotation.subtype) + parseInt($(v).attr('value'));
-        });
-
-        com.popup("打印报价", "/views/quotation/normriceOutput.html", null, null, true);
-
-        constructionNodes.modals.printQuotationCNModal.modal("hide");
-    }
-
-    function printNormriceW() {
-
-        params.quotation.type = 2;
-        params.quotation.subtype = 0;
-        params.quotation.workType = constructionNodes.constructionNode.val();
-
-        var $subtypes = com.focusPage('input[name="type"]:checked', '#subtype');
-
-        $.each($subtypes, function(i, v) {
-
-            params.quotation.subtype = parseInt(params.quotation.subtype) + parseInt($(v).attr('value'));
-        });
-
-        com.popup("打印报价", "/views/quotation/normriceOutput.html", null, null, true);
-
-        constructionNodes.modals.printQuotationCNModal.modal("hide");
-    }
-
-    function printNormtimeS() {
-
-        params.quotation.type = 1;
-        params.quotation.subtype = 0;
-        params.quotation.workType = constructionNodes.normtimeConstructionNode.val();
-
-        var $subtypes = com.focusPage('input[name="normtimeType"]:checked', '#normtimeSubtype');
-
-        $.each($subtypes, function(i, v) {
-
-            params.quotation.subtype = parseInt(params.quotation.subtype) + parseInt($(v).attr('value'));
-        });
-
-        com.popup("打印定额工时", "/views/quotation/normtimeOutput.html", null, null, true);
-
-        constructionNodes.modals.printNormtimeCNModal.modal("hide");
-    }
-
-    function printNormtimeW() {
-
-        params.quotation.type = 2;
-        params.quotation.subtype = 0;
-        params.quotation.workType = constructionNodes.normtimeConstructionNode.val();
-
-        var $subtypes = com.focusPage('input[name="normtimeType"]:checked', '#normtimeSubtype');
-
-        $.each($subtypes, function(i, v) {
-
-            params.quotation.subtype = parseInt(params.quotation.subtype) + parseInt($(v).attr('value'));
-        });
-
-        com.popup("打印定额工时", "/views/quotation/normtimeOutput.html", null, null, true);
-
-        constructionNodes.modals.printNormtimeCNModal.modal("hide");
     }
 
 });
