@@ -1038,8 +1038,10 @@ var NormtionSplit = (function () {
                 });
             });
 
-            // 添加工费弹窗打开(附加区入口, 归属手选; 行内入口只出材料弹窗)
+            // 添加工费弹窗打开(附加区入口, 归属手选)
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-rice', function () {
+
+                rowAddOwn = null;
 
                 com.focusPage('#quotaRiceOwnType').closest('.form-group').removeClass('hide');
                 com.cleanItems([com.focusPage('#quotaRiceName'), com.focusPage('#quotaRiceNode'), com.focusPage('#quotaRiceSalary'), com.focusPage('#quotaRiceNum'), com.focusPage('#quotaRiceOwnType')]);
@@ -1059,7 +1061,7 @@ var NormtionSplit = (function () {
                     return false;
                 }
 
-                var _own = parseOwn(com.focusPage('#quotaRiceOwnType').val());
+                var _own = rowAddOwn || parseOwn(com.focusPage('#quotaRiceOwnType').val());
 
                 var _riceOpt = {
                     "normtion.qid": split.quotationId,
@@ -1088,6 +1090,8 @@ var NormtionSplit = (function () {
             // 添加工时弹窗打开(附加区入口, 归属手选)
             com.focusPage('#normSplitBox').on('click', '.btn-add-quota-time', function () {
 
+                rowAddOwn = null;
+
                 com.focusPage('#quotaTimeOwnType').closest('.form-group').removeClass('hide');
                 com.cleanItems([com.focusPage('#quotaTimeNode'), com.focusPage('#quotaTimeWorkdays'), com.focusPage('#quotaTimeNum'), com.focusPage('#quotaTimeOwnType')]);
                 com.focusPage('#addQuotaTimeModal').modal("show");
@@ -1106,7 +1110,7 @@ var NormtionSplit = (function () {
                     return false;
                 }
 
-                var _own = parseOwn(com.focusPage('#quotaTimeOwnType').val());
+                var _own = rowAddOwn || parseOwn(com.focusPage('#quotaTimeOwnType').val());
 
                 var _timeOpt = {
                     "normtion.qid": split.quotationId,
