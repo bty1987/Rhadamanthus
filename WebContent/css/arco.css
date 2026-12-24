@@ -1593,7 +1593,7 @@ html.theme-arco .ace + .lbl { color: var(--fl-text-1); }
  * 18. 开关（input.ace.ace-switch[-5] + span.lbl，164 处）
  *   完全按 Arco Switch 重画：
  *     轨道 24px 高、全圆角；关 #C9CDD4 / 开 主色；滑块 16px 白色圆，距边 4px；
- *     带文字（是/否、启/禁、男/女…，main.css 9 种 *-lbl）宽 46px：开 → 文字在左、关 → 文字在右，12px 白字；
+ *     带文字（是/否、启/禁、男/女…，main.css 10 种 *-lbl）宽 46px：开 → 文字在左、关 → 文字在右，12px 白字；
  *     不带自定义文字的（Ace 默认 YES/NO、ON/OFF）按新系统改为无文字 40px。
  *   文字定位不再依赖 Ace 的"nbsp 串 + text-indent"（与字体宽度强绑定），改为：
  *     关：direction:rtl + 右内边距 8px → 串尾的"否"贴右；开：ltr + 左内边距 → 串首的"是"贴左；溢出部分裁掉。
@@ -1615,10 +1615,10 @@ html.theme-arco input[type=checkbox].ace.ace-switch + .lbl {
     padding: 0;
 }
 /* 无自定义文字的开关：40px 纯开关 */
-html.theme-arco input[type=checkbox].ace.ace-switch + .lbl:not(.isOrNot):not(.gender):not(.report_view):not(.calcType):not(.status-lbl):not(.discount-lbl):not(.default-lbl):not(.display-lbl):not(.send-lbl) {
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl:not(.isOrNot):not(.gender):not(.report_view):not(.calcType):not(.status-lbl):not(.calc-lbl):not(.discount-lbl):not(.default-lbl):not(.display-lbl):not(.send-lbl) {
     --fl-sw-w: 40px;
 }
-html.theme-arco input[type=checkbox].ace.ace-switch + .lbl:not(.isOrNot):not(.gender):not(.report_view):not(.calcType):not(.status-lbl):not(.discount-lbl):not(.default-lbl):not(.display-lbl):not(.send-lbl)::before {
+html.theme-arco input[type=checkbox].ace.ace-switch + .lbl:not(.isOrNot):not(.gender):not(.report_view):not(.calcType):not(.status-lbl):not(.calc-lbl):not(.discount-lbl):not(.default-lbl):not(.display-lbl):not(.send-lbl)::before {
     content: "";
 }
 

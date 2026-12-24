@@ -118,6 +118,7 @@ $(function() {
         name: "状态",
         type: "switch",
         clazz: "status-lbl",
+        label: "状态",
         handle: function(v, check) {
 
             com.post(api.data.updateNoodsForStatus, {
@@ -134,7 +135,8 @@ $(function() {
     }, {
         name: "计算标识",
         type: "switch",
-        clazz: "status-lbl",
+        clazz: "calc-lbl",
+        label: "计算标识",
         handle: function(v, check) {
 
             com.post(api.data.updateNoodsForCalc, {

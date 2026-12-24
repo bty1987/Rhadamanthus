@@ -1249,7 +1249,9 @@ var Searcher = function() {
 
                         if (button.type == "switch") {
 
-                            var $btn = $('<div></div>').addClass('pull-right').appendTo($divBtnWrap);
+                            // 前置字段名: name 作悬浮提示(全站生效); label 为可选前置标签, 不传不渲染(既有页面零变化)
+                            var $btn = $('<div></div>').addClass('pull-right').prop("title", button.name || "").appendTo($divBtnWrap);
+                            if (button.label) $('<span></span>').addClass('switch-lbl-name').text(button.label).appendTo($btn);
                             var $switch = $('<input/>').addClass('ace ace-switch ace-switch-5').prop({
                                 "type": "checkbox"
                             }).appendTo($btn);
@@ -1427,7 +1429,9 @@ var Searcher = function() {
 
                         if (button.type == "switch") {
 
-                            var $btn = $('<div></div>').addClass('pull-right').appendTo($btntools);
+                            // 前置字段名: name 作悬浮提示(全站生效); label 为可选前置标签, 不传不渲染(既有页面零变化)
+                            var $btn = $('<div></div>').addClass('pull-right').prop("title", button.name || "").appendTo($btntools);
+                            if (button.label) $('<span></span>').addClass('switch-lbl-name').text(button.label).appendTo($btn);
                             var $switch = $('<input/>').addClass('ace ace-switch ace-switch-5').prop({
                                 "type": "checkbox"
                             }).appendTo($btn);

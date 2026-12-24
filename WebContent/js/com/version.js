@@ -1,3 +1,3 @@
 $(function(){
-    config.versionCode = '8.3.032.026';
+    config.versionCode = '8.3.032.027';
 });
