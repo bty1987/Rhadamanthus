@@ -54,7 +54,7 @@ public class KeyManager {
         if ("V1".equals(version)) {
             return getCurrentKey();
         }
-        throw new FLException(110022, "不支持的密钥版本: " + version);
+        throw new FLException(110051, "不支持的密钥版本: " + version);
     }
 
     /**
@@ -64,7 +64,7 @@ public class KeyManager {
         if ("V1".equals(version)) {
             return getCurrentIv();
         }
-        throw new FLException(110022, "不支持的密钥版本: " + version);
+        throw new FLException(110051, "不支持的密钥版本: " + version);
     }
 
     /**

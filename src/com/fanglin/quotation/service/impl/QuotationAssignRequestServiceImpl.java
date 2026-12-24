@@ -94,10 +94,10 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 		// 空值检查
 		if (quotationAssignRequestVO.getOrderId() == null || quotationAssignRequestVO.getOrderId().trim().isEmpty()) {
-			throw new FLException(0, "装修单号不能为空");
+			throw new FLException(140093, "装修单号不能为空");
 		}
 		if (quotationAssignRequestVO.getCompany() == null) {
-			throw new FLException(0, "公司信息不能为空");
+			throw new FLException(200093, "装修单公司信息不能为空");
 		}
 
 		if (decorationPictureDao.countDecorationPictureForValid(quotationAssignRequestVO.getOrderId(), DecorationPicturePO.TYPE_CAD_INT) == 0) {
@@ -112,7 +112,7 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 		if (existRequest != null) {
 			// 已分配状态，不可操作
 			if (existRequest.getStatus() == QuotationAssignRequestPO.STATUS_ASSIGNED_INT) {
-				throw new FLException(0, "该装修单已分配报价员，请勿重复创建");
+				throw new FLException(200097, "该装修单已分配报价员，无需重复分配");
 			}
 
 			// 待分配状态：判断设计师（requestUser）是否相同
@@ -121,7 +121,7 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 			if (existUid != null && existUid.equals(newUid)) {
 				// 同一个设计师重复提交，拒绝
-				throw new FLException(0, "该装修单已存在待分配请求，请勿重复创建");
+				throw new FLException(200162, "该装修单已存在待分配请求，请勿重复创建");
 			}
 
 			// 设计师不同，直接替换 requestUser
@@ -193,13 +193,13 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 		// 空值检查
 		if (quotationAssignRequestVO.getQarid() == null || quotationAssignRequestVO.getQarid() <= 0) {
-			throw new FLException(0, "请求ID不能为空");
+			throw new FLException(200163, "分配请求ID不能为空");
 		}
 
 		// 查询现有记录
 		QuotationAssignRequestPO quotationAssignRequestPO = quotationAssignRequestDao.get(quotationAssignRequestVO.getQarid());
 		if (quotationAssignRequestPO == null) {
-			throw new FLException(0, "分配请求不存在");
+			throw new FLException(200164, "分配请求不存在");
 		}
 
 		// 公司/部门/类型决定匹配, 仅待分配可改; 已分配走替换/转交/取消
@@ -246,7 +246,7 @@ public class QuotationAssignRequestServiceImpl implements QuotationAssignRequest
 
 		// 空值检查
 		if (quotationAssignRequestVO.getQarid() == null || quotationAssignRequestVO.getQarid() <= 0) {
-			throw new FLException(0, "请求ID不能为空");
+			throw new FLException(200163, "分配请求ID不能为空");
 		}
 
 		QuotationAssignRequestPO quotationAssignRequestPO = quotationAssignRequestDao.get(quotationAssignRequestVO.getQarid());

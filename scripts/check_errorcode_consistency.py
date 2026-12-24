@@ -3,245 +3,254 @@
 """
 错误码一致性校验
 
-对比 error.md(权威文档) 与 Java 代码(实际 throw/setCode)的错误码使用情况,
-输出三类差异报告:
-  1. 代码用了但文档没有的码(未登记码 / 可能是 magic number 笔误)
-  2. 文档有但代码完全没用的码(死码 / 待回收)
-  3. 同一码在代码里出现多种消息文本(消息漂移)
-  4. 同一码文档消息与代码消息不符(文档滞后)
+对比 error.md(权威文档)、Java 代码(实际抛出)、error-cn.json(前端映射表, 由 generate_error_json.py 派生), 输出:
+  1. 未登记码: 代码在用, 文档没有(或标了 deprecated/reserved)
+  2. 死码:     文档有, 代码未用
+  3. 漂移:     同一码有多种/拼接消息, 文档又没声明 动态/兜底
+  4. 文档滞后: 文档消息与代码消息不符
+  5. 成功码误用: 抛 FLException(0, ...), 前端会按成功处理
+  6. 重复登记: 同一码在文档出现多行
+  7. 映射表过期: error-cn.json 与 error.md 派生结果不一致
+
+error.md 消息列约定(<br> 分隔, 首段=给用户看的文案, 须与代码一致):
+  消息                    普通码, 进映射表
+  消息<br>说明: xxx       附注, 不展示给用户
+  消息<br>动态: xxx       一码多消息/带参数, 不进映射表, 前端直接展示后端 errorMsg
+  消息<br>兜底: xxx       代码消息不一, 但前端统一展示本文案(进映射表)
+  deprecated:消息 / reserved / reserved:消息   废弃 / 预留, 代码不可使用
 
 用法:
   python scripts/check_errorcode_consistency.py
-  python scripts/check_errorcode_consistency.py --detail   # 显示每个码的明细位置
-  python scripts/check_errorcode_consistency.py --csv out.csv  # 导出CSV
-
-退出码:
-  0  正常(差异数量不影响构建,脚本仅为诊断)
+  python scripts/check_errorcode_consistency.py --detail   # 显示每个码的抛出位置
+  python scripts/check_errorcode_consistency.py --csv out.csv
+  python scripts/check_errorcode_consistency.py --strict   # 有问题时退出码为 1
 """
 
 import os
 import re
 import sys
 import csv
+import json
 import argparse
 from collections import defaultdict
 
-# ============================================================================
-# 配置
-# ============================================================================
-
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ERROR_MD = os.path.join(PROJECT_ROOT, "docs", "03-API文档", "API", "error.md")
+ERROR_JSON = os.path.join(PROJECT_ROOT, "WebContent", "js", "i18n", "error-cn.json")
 SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 
-# 匹配 error.md 的错误码行: | 150043 | 转换款不存在 |
-# 码可为负数;消息列允许任意字符(含占位符、逗号)
-RE_MD_ROW = re.compile(r"^\|\s*(-?\d+)\s*\|\s*(.+?)\s*\|\s*$")
+# 特殊语义码(成功/无权限/数据冲突/上传失败), 不进映射表, 不参与死码与消息比对
+SPECIAL_CODES = {"0", "-1", "-2", "-3"}
 
-# 匹配代码里的错误码使用。覆盖两种写法:
-#   throw new FLException(150043, "...")     —— 构造方法,带消息
-#   throw new FLException(150043)            —— 构造方法,无消息
-#   setErrorCode(150043)                     —— Action 里直接 set
-#   xxx.setCode(110007)                      —— PO 设置码
-RE_CODE_FL = re.compile(
-    r'FLException\s*\(\s*(\d{4,7})\s*(?:,\s*"([^"]*)")?\s*\)'
-)
-RE_CODE_SET = re.compile(r'set(?:Error)?Code\s*\(\s*(\d{4,7})\s*\)')
+RE_MD_ROW = re.compile(r"^\|\s*(-?\d+)\s*\|\s*(.*?)\s*\|\s*$")
+RE_THROW = re.compile(r"new\s+FLException\s*\(")
+RE_CODE_ONLY = re.compile(r"set(?:Error)?Code\s*\(\s*(\d{4,7})\s*\)|return\s+(\d{6})\s*;")
+RE_LITERAL = re.compile(r'(?:String\.format\(\s*)?"((?:[^"\\]|\\.)*)"(?:\s*\))?', re.S)
 
-# 只扫 Java 源码,排除 test
-def iter_java_files():
-    for root, dirs, files in os.walk(SRC_DIR):
-        # 跳过测试目录
-        dirs[:] = [d for d in dirs if d.lower() != "test"]
-        for f in files:
-            if f.endswith(".java"):
-                yield os.path.join(root, f)
 
-# ============================================================================
-# 解析 error.md
-# ============================================================================
+# ---------------------------------------------------------------- error.md
+
+def parse_rows():
+    """返回 [(行号, 码, 原始消息)]"""
+    rows = []
+    with open(ERROR_MD, encoding="utf-8") as f:
+        for lineno, line in enumerate(f, 1):
+            m = RE_MD_ROW.match(line)
+            if m:
+                rows.append((lineno, m.group(1), m.group(2)))
+    return rows
+
 
 def parse_error_md():
-    """返回 dict: code(str) -> message(str)。空位标 reserved 的不计入。"""
+    """返回 {码: (用户文案, 类型)}, 类型 = static/dynamic/fallback; 跳过空/reserved/deprecated"""
     doc = {}
-    with open(ERROR_MD, encoding="utf-8") as f:
-        for line in f:
-            m = RE_MD_ROW.match(line)
-            if not m:
-                continue
-            code, msg = m.group(1), m.group(2).strip()
-            # 跳过表头行、模块分隔行(如 | Construction |  |)、reserved/deprecated 空位
-            if not re.match(r"^-?\d+$", code):
-                continue
-            if msg == "reserved" or msg == "":
-                continue
-            if msg.startswith("deprecated:"):
-                continue
-            # 跳过模块名分隔行(码列是英文单词)
-            if re.match(r"^[A-Za-z]+$", code):
-                continue
-            doc[code] = msg
+    for _, code, raw in parse_rows():
+        if raw == "" or raw.startswith("reserved") or raw.startswith("deprecated:"):
+            continue
+        parts = [p.strip() for p in raw.split("<br>")]
+        kind = "static"
+        if any(p.startswith("动态:") for p in parts[1:]):
+            kind = "dynamic"
+        elif any(p.startswith("兜底:") for p in parts[1:]):
+            kind = "fallback"
+        doc[code] = (parts[0], kind)
     return doc
 
-# ============================================================================
-# 扫描代码
-# ============================================================================
+
+def build_error_map(doc):
+    """error-cn.json 内容: 普通码 + 兜底码"""
+    codes = [c for c, (_, kind) in doc.items() if kind != "dynamic" and c not in SPECIAL_CODES]
+    return dict((c, doc[c][0]) for c in sorted(codes, key=int))
+
+
+# ---------------------------------------------------------------- Java
+
+def blank_comments(src):
+    """注释替换为空格(保留换行), 字符串原样保留"""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if src.startswith("//", i):
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            i = j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("\n" * src.count("\n", i, j))
+            i = j
+        elif c in "\"'":
+            j = i + 1
+            while j < n and src[j] != c and src[j] != "\n":
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def split_args(src, start):
+    """从左括号之后切出顶层实参"""
+    depth, quoted, cur, res, i = 1, False, start, [], start
+    while i < len(src):
+        c = src[i]
+        if quoted:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                quoted = False
+        elif c == '"':
+            quoted = True
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                res.append(src[cur:i].strip())
+                return res
+        elif c == "," and depth == 1:
+            res.append(src[cur:i].strip())
+            cur = i + 1
+        i += 1
+    return res
+
+
+def read_message(expr):
+    """返回 (消息, 是否动态)"""
+    m = RE_LITERAL.fullmatch(expr)
+    if m and not re.search(r"%[\d$]*[sd]", m.group(1)):
+        return m.group(1), False
+    return re.sub(r"\s+", " ", expr), True
+
 
 def scan_code():
-    """
-    返回:
-      code_usage: code(str) -> list of (file_relpath, lineno, message_or_None)
-    """
-    code_usage = defaultdict(list)
+    """返回 {码: [(文件, 行号, 消息或None, 是否动态)]}"""
+    usage = defaultdict(list)
+    for root, dirs, files in os.walk(SRC_DIR):
+        dirs[:] = [d for d in dirs if d.lower() != "test"]
+        for name in files:
+            if not name.endswith(".java"):
+                continue
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, PROJECT_ROOT).replace("\\", "/")
+            with open(path, encoding="utf-8", errors="replace") as f:
+                src = blank_comments(f.read())
+            for m in RE_THROW.finditer(src):
+                args = split_args(src, m.end())
+                if not args or not re.match(r"^-?\d+$", args[0]):
+                    continue
+                msg, dynamic = read_message(args[1]) if len(args) > 1 else (None, False)
+                usage[args[0]].append((rel, src.count("\n", 0, m.start()) + 1, msg, dynamic))
+            for m in RE_CODE_ONLY.finditer(src):
+                usage[m.group(1) or m.group(2)].append((rel, src.count("\n", 0, m.start()) + 1, None, False))
+    return usage
 
-    for filepath in iter_java_files():
-        relpath = os.path.relpath(filepath, PROJECT_ROOT).replace("\\", "/")
-        try:
-            with open(filepath, encoding="utf-8") as f:
-                for lineno, line in enumerate(f, 1):
-                    # FLException 构造(带或不带消息)
-                    for m in RE_CODE_FL.finditer(line):
-                        code = m.group(1)
-                        msg = m.group(2)  # 可能为 None
-                        code_usage[code].append((relpath, lineno, msg))
-                    # setErrorCode / setCode
-                    for m in RE_CODE_SET.finditer(line):
-                        code = m.group(1)
-                        code_usage[code].append((relpath, lineno, None))
-        except (UnicodeDecodeError, OSError):
-            # 跳过无法读取的文件
+
+# ---------------------------------------------------------------- 比对
+
+TITLES = [
+    ("unregistered", "未登记码(代码在用/文档无)"),
+    ("dead", "死码(文档有/代码无)"),
+    ("drift", "漂移(多种或拼接消息, 文档未声明 动态/兜底)"),
+    ("lag", "文档滞后(文档消息≠代码消息)"),
+    ("zero", "成功码误用(抛 FLException(0))"),
+    ("duplicate", "重复登记"),
+    ("json", "映射表过期(请运行 generate_error_json.py)"),
+]
+
+
+def analyze(doc, usage):
+    diff = dict((key, []) for key, _ in TITLES)
+
+    for code in sorted(usage, key=int):
+        if code in SPECIAL_CODES:
             continue
+        msgs = sorted(set(u[2] for u in usage[code] if u[2]))
+        if code not in doc:
+            diff["unregistered"].append((code, " | ".join(msgs[:3])))
+            continue
+        text, kind = doc[code]
+        if kind != "static":
+            continue
+        if len(msgs) > 1 or any(u[3] for u in usage[code]):
+            diff["drift"].append((code, " | ".join(msgs)))
+        elif msgs and msgs[0] != text:
+            diff["lag"].append((code, "文档: %s | 代码: %s" % (text, msgs[0])))
 
-    return code_usage
+    for code in sorted(doc, key=int):
+        if code not in usage and code not in SPECIAL_CODES:
+            diff["dead"].append((code, doc[code][0]))
 
-# ============================================================================
-# 差异分析
-# ============================================================================
+    for rel, lineno, msg, _ in usage.get("0", []):
+        diff["zero"].append(("0", "%s:%d %s" % (rel, lineno, msg)))
 
-def analyze(doc, code_usage):
-    """返回四类差异 + 统计。"""
+    seen = {}
+    for lineno, code, _ in parse_rows():
+        if code in seen:
+            diff["duplicate"].append((code, "第 %d、%d 行" % (seen[code], lineno)))
+        seen.setdefault(code, lineno)
 
-    doc_codes = set(doc.keys())
-    used_codes = set(code_usage.keys())
+    expected = build_error_map(doc)
+    actual = {}
+    if os.path.exists(ERROR_JSON):
+        with open(ERROR_JSON, encoding="utf-8") as f:
+            actual = json.load(f)
+    for code in sorted(set(expected) | set(actual), key=int):
+        if expected.get(code) != actual.get(code):
+            diff["json"].append((code, "应为: %s | 现为: %s" % (expected.get(code), actual.get(code))))
 
-    # 1. 代码用了但文档没有
-    unregistered = sorted(used_codes - doc_codes, key=lambda x: int(x))
+    return diff
 
-    # 2. 文档有但代码完全没用(死码)
-    dead = sorted(doc_codes - used_codes, key=lambda x: int(x))
 
-    # 3. 同一码在代码里有多种非空消息(漂移)
-    drift_code = {}
-    for code, usages in code_usage.items():
-        msgs = set(m for _, _, m in usages if m)  # 去 None
-        if len(msgs) > 1:
-            drift_code[code] = sorted(msgs)
-
-    # 4. 文档消息 vs 代码消息不符(文档滞后)
-    #    规则:代码里若所有非空消息一致(无漂移),则与文档比对
-    doc_lag = {}
-    for code in sorted(used_codes & doc_codes, key=lambda x: int(x)):
-        msgs = set(m for _, _, m in code_usage[code] if m)
-        if len(msgs) == 1:
-            code_msg = next(iter(msgs))
-            doc_msg = doc[code]
-            # 占位符归一化后比对([0-9] 占位符不影响语义判断)
-            norm_code = re.sub(r"\{[0-9]+\}", "{}", code_msg)
-            norm_doc = re.sub(r"\{[0-9]+\}", "{}", doc_msg)
-            if norm_code != norm_doc:
-                doc_lag[code] = (doc_msg, code_msg)
-
-    return {
-        "unregistered": unregistered,      # 代码有/文档无
-        "dead": dead,                      # 文档有/代码无
-        "drift_code": drift_code,          # 代码内多种消息
-        "doc_lag": doc_lag,                # 文档与代码不符
-    }
-
-# ============================================================================
-# 输出
-# ============================================================================
-
-def print_report(diff, doc, code_usage, detail=False):
+def print_report(diff, doc, usage, detail):
     print("=" * 72)
-    print("  错误码一致性校验报告")
-    print("  error.md 文档码数: %d | 代码实际使用码数: %d"
-          % (len(doc), len(code_usage)))
+    print("  错误码一致性校验: 文档有效码 %d | 代码在用码 %d" % (len(doc), len(usage)))
     print("=" * 72)
+    for key, title in TITLES:
+        items = diff[key]
+        if not items:
+            continue
+        print("\n【%s】%d 个" % (title, len(items)))
+        for code, note in items if detail else items[:30]:
+            print("    %s  %s" % (code, note))
+            if detail and key != "zero":
+                for u in usage.get(code, []):
+                    print("        %s:%d" % (u[0], u[1]))
+        if not detail and len(items) > 30:
+            print("    ... 还有 %d 个, 详见 --detail 或 --csv" % (len(items) - 30))
+    print("\n" + "-" * 72)
+    for key, title in TITLES:
+        print("  %4d  %s" % (len(diff[key]), title))
+    print("  %4d  问题总数" % sum(len(v) for v in diff.values()))
 
-    # --- 1. 未登记码 ---
-    print("\n【1】代码使用但文档未登记的码: %d 个" % len(diff["unregistered"]))
-    print("    (可能是 magic number 笔误,或文档遗漏)")
-    if diff["unregistered"]:
-        for code in diff["unregistered"][:30]:
-            sample = code_usage[code][0]
-            print("    %s  首次: %s:%d" % (code, sample[0], sample[1]))
-        if len(diff["unregistered"]) > 30:
-            print("    ... 还有 %d 个,详见 --detail 或 --csv" %
-                  (len(diff["unregistered"]) - 30))
-
-    # --- 2. 死码 ---
-    print("\n【2】文档有但代码完全未用的码(疑似死码): %d 个" % len(diff["dead"]))
-    if diff["dead"]:
-        for code in diff["dead"][:30]:
-            print("    %s  文档: %s" % (code, doc[code]))
-        if len(diff["dead"]) > 30:
-            print("    ... 还有 %d 个" % (len(diff["dead"]) - 30))
-
-    # --- 3. 代码内消息漂移 ---
-    print("\n【3】同一码在代码里出现多种消息(漂移): %d 个" % len(diff["drift_code"]))
-    for code, msgs in sorted(diff["drift_code"].items(), key=lambda x: int(x[0])):
-        print("    %s:" % code)
-        for m in msgs:
-            print("        - %s" % m)
-
-    # --- 4. 文档滞后 ---
-    print("\n【4】文档消息与代码消息不符(文档滞后): %d 个" % len(diff["doc_lag"]))
-    for code, (doc_msg, code_msg) in sorted(diff["doc_lag"].items(),
-                                            key=lambda x: int(x[0])):
-        print("    %s:" % code)
-        print("        文档: %s" % doc_msg)
-        print("        代码: %s" % code_msg)
-
-    # --- 汇总 ---
-    print("\n" + "=" * 72)
-    print("  汇总")
-    print("=" * 72)
-    print("  未登记码(代码有/文档无): %d" % len(diff["unregistered"]))
-    print("  死码(文档有/代码无):     %d" % len(diff["dead"]))
-    print("  代码内漂移:               %d" % len(diff["drift_code"]))
-    print("  文档滞后:                 %d" % len(diff["doc_lag"]))
-    total_issue = (len(diff["unregistered"]) + len(diff["dead"])
-                   + len(diff["drift_code"]) + len(diff["doc_lag"]))
-    print("  问题总数:                 %d" % total_issue)
-
-# ============================================================================
-
-def export_csv(diff, doc, code_usage, path):
-    with open(path, "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f)
-        w.writerow(["类型", "错误码", "文档消息", "代码消息/说明", "位置"])
-        for code in diff["unregistered"]:
-            usages = code_usage[code]
-            locs = "; ".join("%s:%d" % (u[0], u[1]) for u in usages[:3])
-            w.writerow(["未登记", code, "(无)", "", locs])
-        for code in diff["dead"]:
-            w.writerow(["死码", code, doc[code], "(代码未使用)", ""])
-        for code, msgs in diff["drift_code"].items():
-            w.writerow(["代码内漂移", code, doc.get(code, "(无)"),
-                        " | ".join(msgs), ""])
-        for code, (doc_msg, code_msg) in diff["doc_lag"].items():
-            w.writerow(["文档滞后", code, doc_msg, code_msg, ""])
-    print("CSV 已导出: %s" % path)
-
-# ============================================================================
 
 def main():
     parser = argparse.ArgumentParser(description="错误码一致性校验")
-    parser.add_argument("--detail", action="store_true",
-                        help="显示每个码的完整明细位置")
-    parser.add_argument("--csv", metavar="PATH",
-                        help="导出差异到 CSV 文件")
+    parser.add_argument("--detail", action="store_true", help="显示全部条目与抛出位置")
+    parser.add_argument("--csv", metavar="PATH", help="导出差异到 CSV 文件")
+    parser.add_argument("--strict", action="store_true", help="有问题时退出码为 1")
     args = parser.parse_args()
 
     if not os.path.exists(ERROR_MD):
@@ -249,13 +258,22 @@ def main():
         sys.exit(1)
 
     doc = parse_error_md()
-    code_usage = scan_code()
-    diff = analyze(doc, code_usage)
-
-    print_report(diff, doc, code_usage, detail=args.detail)
+    usage = scan_code()
+    diff = analyze(doc, usage)
+    print_report(diff, doc, usage, args.detail)
 
     if args.csv:
-        export_csv(diff, doc, code_usage, args.csv)
+        with open(args.csv, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f)
+            w.writerow(["类型", "错误码", "说明", "位置"])
+            for key, title in TITLES:
+                for code, note in diff[key]:
+                    w.writerow([title, code, note, "; ".join("%s:%d" % u[:2] for u in usage.get(code, [])[:3])])
+        print("CSV 已导出: %s" % args.csv)
+
+    if args.strict and any(diff.values()):
+        sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

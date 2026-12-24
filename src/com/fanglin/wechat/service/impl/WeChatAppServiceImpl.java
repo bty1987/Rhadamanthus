@@ -189,7 +189,7 @@ public class WeChatAppServiceImpl implements WeChatAppService {
 		// 前置校验(2026-12-04): 微信配置缺失时明确报错, 不再 NPE 进 110000 吞栈
 		if (wapi == null || appid == null || appsecret == null || appid.getValue() == null || appsecret.getValue() == null) {
 			log.error("wechat session config missing: company={} hasAppid={} hasSecret={}", $company, appid != null, appsecret != null);
-			throw new FLException(110000, "小程序配置缺失,请检查 WECHAT_APPID_1/WECHAT_SECRET_1");
+			throw new FLException(910142, "小程序配置缺失,请检查 WECHAT_APPID_1/WECHAT_SECRET_1");
 		}
 
 		String url = String.format(WeChatApi.WAAPI_GET_SESSION_STR, wapi.getValue(), appid.getValue(), appsecret.getValue(), code);

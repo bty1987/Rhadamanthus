@@ -94,7 +94,7 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 		QuotationAssignConfigPO quotationAssignConfigPO = quotationAssignConfigDao.queryQuotationAssignConfig(company, department);
 
 		if (quotationAssignConfigPO != null) {
-			throw new FLException(0, "该公司和部门的配置已存在");
+			throw new FLException(200167, "该公司和部门的配置已存在");
 		}
 
 		CompanyPO companyPO = companyDao.get(company);
@@ -127,10 +127,10 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 
 		// 空值检查
 		if (quotationAssignConfigVO.getQacid() == null || quotationAssignConfigVO.getQacid() <= 0) {
-			throw new FLException(0, "配置ID不能为空");
+			throw new FLException(200165, "分配配置ID不能为空");
 		}
 		if (quotationAssignConfigVO.getCompany() == null) {
-			throw new FLException(0, "公司信息不能为空");
+			throw new FLException(200170, "公司信息不能为空");
 		}
 
 		int company = CompanyServiceImpl.decode(quotationAssignConfigVO.getCompany().getCid());
@@ -141,14 +141,14 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 		QuotationAssignConfigPO quotationAssignConfigPO = quotationAssignConfigDao.get(qacid);
 
 		if (quotationAssignConfigPO == null) {
-			throw new FLException(0, "配置不存在");
+			throw new FLException(200166, "分配配置不存在");
 		}
 
 		// 检查公司+部门组合唯一性（排除当前记录）
 		QuotationAssignConfigPO existPO = quotationAssignConfigDao.queryQuotationAssignConfig(company, department);
 
 		if (existPO != null && existPO.getQacid() != qacid.longValue()) {
-			throw new FLException(0, "该公司和部门的配置已存在");
+			throw new FLException(200167, "该公司和部门的配置已存在");
 		}
 
 		// 使用 BeanUtil 复制基本属性（排除关联对象和只读字段）
@@ -180,20 +180,20 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 
 		// 空值检查
 		if (quotationAssignConfigVO.getQacid() == null || quotationAssignConfigVO.getQacid() <= 0) {
-			throw new FLException(0, "配置ID不能为空");
+			throw new FLException(200165, "分配配置ID不能为空");
 		}
 
 		// 查询现有记录
 		QuotationAssignConfigPO quotationAssignConfigPO = quotationAssignConfigDao.get(quotationAssignConfigVO.getQacid());
 
 		if (quotationAssignConfigPO == null) {
-			throw new FLException(0, "配置不存在");
+			throw new FLException(200166, "分配配置不存在");
 		}
 
 		// 更新状态
 		if (quotationAssignConfigVO.getEnabled() != QuotationAssignConfigPO.ENABLED_DISABLED_INT
 				&& quotationAssignConfigVO.getEnabled() != QuotationAssignConfigPO.ENABLED_ENABLED_INT) {
-			throw new FLException(0, "状态值不合法");
+			throw new FLException(200168, "状态值不合法");
 		}
 		quotationAssignConfigPO.setEnabled(quotationAssignConfigVO.getEnabled());
 
@@ -212,20 +212,20 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 
 		// 空值检查
 		if (quotationAssignConfigVO.getQacid() == null || quotationAssignConfigVO.getQacid() <= 0) {
-			throw new FLException(0, "配置ID不能为空");
+			throw new FLException(200165, "分配配置ID不能为空");
 		}
 
 		// 查询现有记录
 		QuotationAssignConfigPO quotationAssignConfigPO = quotationAssignConfigDao.get(quotationAssignConfigVO.getQacid());
 
 		if (quotationAssignConfigPO == null) {
-			throw new FLException(0, "配置不存在");
+			throw new FLException(200166, "分配配置不存在");
 		}
 
 		// 更新分配方式
 		if (quotationAssignConfigVO.getAutoAssign() != QuotationAssignConfigPO.AUTO_ASSIGN_MANUAL_INT
 				&& quotationAssignConfigVO.getAutoAssign() != QuotationAssignConfigPO.AUTO_ASSIGN_AUTO_INT) {
-			throw new FLException(0, "分配方式值不合法");
+			throw new FLException(200169, "分配方式值不合法");
 		}
 		quotationAssignConfigPO.setAutoAssign(quotationAssignConfigVO.getAutoAssign());
 
@@ -244,7 +244,7 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 
 		// 空值检查
 		if (quotationAssignConfigVO.getQacid() == null || quotationAssignConfigVO.getQacid() <= 0) {
-			throw new FLException(0, "配置ID不能为空");
+			throw new FLException(200165, "分配配置ID不能为空");
 		}
 
 		long qacid = quotationAssignConfigVO.getQacid();
@@ -252,7 +252,7 @@ public class QuotationAssignConfigServiceImpl implements QuotationAssignConfigSe
 		// 关联性检查：确保配置存在
 		QuotationAssignConfigPO quotationAssignConfigPO = quotationAssignConfigDao.get(qacid);
 		if (quotationAssignConfigPO == null) {
-			throw new FLException(0, "配置不存在");
+			throw new FLException(200166, "分配配置不存在");
 		}
 
 		quotationAssignConfigDao.deleteById(qacid);

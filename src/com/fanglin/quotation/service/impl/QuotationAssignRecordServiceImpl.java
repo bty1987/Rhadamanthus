@@ -71,10 +71,10 @@ public class QuotationAssignRecordServiceImpl implements QuotationAssignRecordSe
 
 		// 参数校验
 		if (quotationAssignRecordVO == null) {
-			throw new FLException(0, "分配记录信息不能为空");
+			throw new FLException(200179, "分配记录信息不能为空");
 		}
 		if (quotationAssignRecordVO.getOrderId() == null || quotationAssignRecordVO.getOrderId().trim().isEmpty()) {
-			throw new FLException(0, "装修单号不能为空");
+			throw new FLException(140093, "装修单号不能为空");
 		}
 
 		QuotationAssignRecordPO quotationAssignRecordPO = new QuotationAssignRecordPO();

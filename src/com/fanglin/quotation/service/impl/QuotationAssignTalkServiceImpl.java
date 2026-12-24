@@ -117,19 +117,19 @@ public class QuotationAssignTalkServiceImpl implements QuotationAssignTalkServic
 
 		// 空值检查
 		if (quotationAssignTalkVO.getOrderId() == null || quotationAssignTalkVO.getOrderId().trim().isEmpty()) {
-			throw new FLException(0, "装修单号不能为空");
+			throw new FLException(140093, "装修单号不能为空");
 		}
 		if (quotationAssignTalkVO.getContent() == null || quotationAssignTalkVO.getContent().trim().isEmpty()) {
-			throw new FLException(0, "消息内容不能为空");
+			throw new FLException(200177, "消息内容不能为空");
 		}
 		if (senderUserId == null || senderUserId.trim().isEmpty()) {
-			throw new FLException(0, "发送人不能为空");
+			throw new FLException(200178, "发送人不能为空");
 		}
 
 		// 查询发送人信息
 		UserPO senderPO = userDao.queryUserByUserId(senderUserId);
 		if (senderPO == null) {
-			throw new FLException(0, "发送人信息不存在");
+			throw new FLException(340009, "用户不存在");
 		}
 
 		// 查询该装修单的分配请求，获取设计师和预算员信息

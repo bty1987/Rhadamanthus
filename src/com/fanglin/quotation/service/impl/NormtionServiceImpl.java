@@ -1522,7 +1522,7 @@ public class NormtionServiceImpl implements NormtionService {
 		NormtionPO normtionPO = normtionDao.get(normtionVO.getNid());
 
 		if (normtionPO == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		short oldStatus = normtionPO.getStatus();
@@ -1545,13 +1545,13 @@ public class NormtionServiceImpl implements NormtionService {
 	public int splitNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
 		if (normtionVO == null || normtionVO.getQid() == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
 
 		if (normtionPO == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
@@ -1573,13 +1573,13 @@ public class NormtionServiceImpl implements NormtionService {
 	public int unsplitNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
 		if (normtionVO == null || normtionVO.getNid() == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		NormtionPO normtionPO = normtionDao.get(normtionVO.getNid());
 
 		if (normtionPO == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
@@ -1603,7 +1603,7 @@ public class NormtionServiceImpl implements NormtionService {
 		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
 
 		if (normtionPO == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		// 拆单状态才允许项目确认: 未拆单单据由 makeNormtion 整单覆盖生成, 逐项确认无意义
@@ -1641,7 +1641,7 @@ public class NormtionServiceImpl implements NormtionService {
 		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
 
 		if (normtionPO == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		// 版本拆单标识同步(在拆单闸判定前落锁): 配了版本拆单标识的报价, 行确认即带入拆单口径
@@ -1682,7 +1682,7 @@ public class NormtionServiceImpl implements NormtionService {
 		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
 
 		if (normtionPO == null) {
-			throw new FLException(200013, "定额单不存在");
+			throw new FLException(200180, "定额单不存在");
 		}
 
 		// 拆单状态才允许功能区确认(同项目确认口径)

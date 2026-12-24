@@ -157,7 +157,7 @@ public class CustomerServiceImpl implements CustomerService {
 		}
 
 		if (customerPO.getStatus() < CustomerPO.STATUS_AUTH_INT) {
-			throw new FLException(130189, "客户实名认证未完成");
+			throw new FLException(130189, "客户实名认证未完成, 请先发起实名认证");
 		}
 
 		CustomerVO customerVO = customerPO.ptv(new CustomerVO(), CustomerPO.PRIVACY_OPENESS_INT);
@@ -198,7 +198,7 @@ public class CustomerServiceImpl implements CustomerService {
 		}
 
 		if (customerPO.getStatus() < CustomerPO.STATUS_AUTH_INT) {
-			throw new FLException(130189, "客户实名认证未完成");
+			throw new FLException(130189, "客户实名认证未完成, 请先发起实名认证");
 		}
 
 		CustomerVO customerVO = customerPO.ptv(new CustomerVO(), CustomerPO.PRIVACY_OPENESS_INT);

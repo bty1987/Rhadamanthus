@@ -125,7 +125,7 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 
 		// 空值检查
 		if (quotationAssignUserRuleVO.getUser() == null) {
-			throw new FLException(0, "用户信息不能为空");
+			throw new FLException(200176, "请选择预算员");
 		}
 
 		String userId = quotationAssignUserRuleVO.getUser().getUserId();
@@ -133,12 +133,12 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 		// 校验：用户唯一性（新模型下每人只有一条 UserRule）
 		QuotationAssignUserRulePO existRule = quotationAssignUserRuleDao.queryQuotationAssignUserRuleByUserId(userId);
 		if (existRule != null) {
-			throw new FLException(0, "该用户的规则已存在，请使用编辑功能");
+			throw new FLException(200172, "该用户的规则已存在，请使用编辑功能");
 		}
 
 		UserPO userPO = userDao.queryUserByUserId(userId);
 		if (userPO == null) {
-			throw new FLException(0, "用户不存在");
+			throw new FLException(340009, "用户不存在");
 		}
 
 		// 创建 UserRule PO 对象
@@ -179,13 +179,13 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 	public int updateQuotationAssignUserRule(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
 
 		if (quotationAssignUserRuleVO.getQaurid() == null) {
-			throw new FLException(0, "规则ID不能为空");
+			throw new FLException(200171, "规则ID不能为空");
 		}
 
 		// 查询现有记录
 		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRuleVO.getQaurid());
 		if (rulePO == null) {
-			throw new FLException(0, "规则不存在");
+			throw new FLException(200111, "预算员规则不存在");
 		}
 
 		// 复制基本属性
@@ -217,12 +217,12 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 	public int updateQuotationAssignUserRuleForStatus(QuotationAssignUserRuleVO quotationAssignUserRuleVO) throws FLException {
 
 		if (quotationAssignUserRuleVO.getQaurid() == null || quotationAssignUserRuleVO.getQaurid() <= 0) {
-			throw new FLException(0, "规则ID不能为空");
+			throw new FLException(200171, "规则ID不能为空");
 		}
 
 		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRuleVO.getQaurid());
 		if (rulePO == null) {
-			throw new FLException(0, "规则不存在");
+			throw new FLException(200111, "预算员规则不存在");
 		}
 
 		rulePO.setStatus(quotationAssignUserRuleVO.getStatus());
@@ -242,7 +242,7 @@ public class QuotationAssignUserRuleServiceImpl implements QuotationAssignUserRu
 	public int deleteQuotationAssignUserRule(QuotationAssignUserRuleVO quotationAssignUserRule) throws FLException {
 
 		if (quotationAssignUserRule.getQaurid() == null || quotationAssignUserRule.getQaurid() <= 0) {
-			throw new FLException(0, "规则ID不能为空");
+			throw new FLException(200171, "规则ID不能为空");
 		}
 
 		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRule.getQaurid());

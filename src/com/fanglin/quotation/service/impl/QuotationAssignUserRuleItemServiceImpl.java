@@ -89,12 +89,12 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 	@Transactional(rollbackFor = Exception.class)
 	public int addQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException {
 		if (quotationAssignUserRuleItemVO == null || quotationAssignUserRuleItemVO.getUserRule() == null || quotationAssignUserRuleItemVO.getUserRule().getQaurid() == null) {
-			throw new FLException(0, "请选择预算员规则");
+			throw new FLException(200175, "请选择预算员规则");
 		}
 
 		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRuleItemVO.getUserRule().getQaurid());
 		if (rulePO == null) {
-			throw new FLException(0, "预算员规则不存在");
+			throw new FLException(200111, "预算员规则不存在");
 		}
 
 		Timestamp now = DateUtil.getDateToTimestamp(new Date());
@@ -132,12 +132,12 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 	@Transactional(rollbackFor = Exception.class)
 	public int updateQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException {
 		if (quotationAssignUserRuleItemVO == null || quotationAssignUserRuleItemVO.getQauriid() == null) {
-			throw new FLException(0, "规则明细ID不能为空");
+			throw new FLException(200173, "规则明细ID不能为空");
 		}
 
 		QuotationAssignUserRuleItemPO itemPO = quotationAssignUserRuleItemDao.get(quotationAssignUserRuleItemVO.getQauriid());
 		if (itemPO == null) {
-			throw new FLException(0, "规则明细不存在");
+			throw new FLException(200174, "规则明细不存在");
 		}
 
 		Timestamp now = DateUtil.getDateToTimestamp(new Date());
@@ -173,12 +173,12 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteQuotationAssignUserRuleItem(QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO) throws FLException {
 		if (quotationAssignUserRuleItemVO == null || quotationAssignUserRuleItemVO.getQauriid() == null) {
-			throw new FLException(0, "规则明细ID不能为空");
+			throw new FLException(200173, "规则明细ID不能为空");
 		}
 
 		QuotationAssignUserRuleItemPO itemPO = quotationAssignUserRuleItemDao.get(quotationAssignUserRuleItemVO.getQauriid());
 		if (itemPO == null) {
-			throw new FLException(0, "规则明细不存在");
+			throw new FLException(200174, "规则明细不存在");
 		}
 
 		quotationAssignUserRuleItemDao.delete(itemPO);
@@ -197,7 +197,7 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 
 		QuotationAssignUserRulePO rulePO = quotationAssignUserRuleDao.get(quotationAssignUserRuleVO.getQaurid());
 		if (rulePO == null) {
-			throw new FLException(0, "预算员规则不存在");
+			throw new FLException(200111, "预算员规则不存在");
 		}
 
 		Timestamp currentTime = DateUtil.getDateToTimestamp(new Date());
@@ -205,7 +205,7 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 		for (QuotationAssignUserRuleItemVO quotationAssignUserRuleItemVO : items) {
 
 			if (quotationAssignUserRuleItemVO.getCompany() == null || quotationAssignUserRuleItemVO.getCompany().getCid() == null) {
-				throw new FLException(0, "明细中公司信息不能为空");
+				throw new FLException(200170, "公司信息不能为空");
 			}
 
 			QuotationAssignUserRuleItemPO itemPO = new QuotationAssignUserRuleItemPO();
@@ -238,12 +238,12 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 
 		// 校验：必须指定预算员
 		if (quotationAssignUserRuleItemVO.getUser() == null || quotationAssignUserRuleItemVO.getUser().getUserId() == null || quotationAssignUserRuleItemVO.getUser().getUserId().trim().isEmpty()) {
-			throw new FLException(0, "请选择预算员");
+			throw new FLException(200176, "请选择预算员");
 		}
 
 		// 校验：必须指定公司
 		if (quotationAssignUserRuleItemVO.getCompany() == null || quotationAssignUserRuleItemVO.getCompany().getCid() == null) {
-			throw new FLException(0, "公司信息不能为空");
+			throw new FLException(200170, "公司信息不能为空");
 		}
 
 		String userId = quotationAssignUserRuleItemVO.getUser().getUserId().trim();
@@ -257,7 +257,7 @@ public class QuotationAssignUserRuleItemServiceImpl implements QuotationAssignUs
 			// 自动创建 UserRule
 			UserPO userPO = userDao.queryUserByUserId(userId);
 			if (userPO == null) {
-				throw new FLException(0, "用户不存在: " + userId);
+				throw new FLException(340009, "用户不存在");
 			}
 
 			rulePO = new QuotationAssignUserRulePO();
