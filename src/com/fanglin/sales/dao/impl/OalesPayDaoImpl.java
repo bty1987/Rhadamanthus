@@ -66,9 +66,10 @@ public class OalesPayDaoImpl extends DaoImpl<OalesPayPO> implements OalesPayDao 
 		for (Filter filter : filters) {
 
 			if ("decoration.orderId".equals(filter.getField())) {
+				// 单跳alias即可: OalesPO.decoration(ManyToOne)即DecorationPO, orderId在其上;
+				// 原多跳一级oalesDecoration.decoration在DecorationPO上无法解析致QueryException(12-24 16:56生产实证)
 				query.alias("oales.decoration", "oalesDecoration");
-				query.alias("oalesDecoration.decoration", "oalesDecorationDec");
-				query.add(query.getCriterion("oalesDecorationDec.orderId", filter.getData(), filter.getOp()));
+				query.add(query.getCriterion("oalesDecoration.orderId", filter.getData(), filter.getOp()));
 			} else {
 				rest.add(filter);
 			}
