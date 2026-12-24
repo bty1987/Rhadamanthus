@@ -102,6 +102,11 @@ public class OalesPayServiceImpl implements OalesPayService {
 			throw new FLException(370021, "外销单不存在");
 		}
 
+		// 废单不可新增款项
+		if (oales.getStatus() == OalesPO.STATUS_INVALID_INI) {
+			throw new FLException(370022, "外销单状态不可操作");
+		}
+
 		if (oalesPayVO.getMoney() < 0) {
 			throw new FLException(150025, "款项金额不正确");
 		}
