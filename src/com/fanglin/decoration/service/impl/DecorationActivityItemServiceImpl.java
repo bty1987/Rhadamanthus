@@ -853,7 +853,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		// 无场外标记行(ruleType=4)的公司 oalesNet 恒 0, 连外销款查询都不发生)
 		long oalesNet = oalesEnabled ? oalesPaymentDao.amountOalesPaymentForLottery(orderId, activityPO.getStartTime(), activityPO.getEndTime()) : 0;
 
-		long net = paymentDao.amountPayment(orderId, PaymentPO.PAYMENT_PAYMENTTYPE_MATERIAL_INT, activityPO.getStartTime(), activityPO.getEndTime()) + oalesNet;
+		long net = paymentDao.amountPayment(orderId, PaymentPO.PAYMENT_PAYMENTTYPE_MATERIAL_INT, activityPO.getStartTime(), activityPO.getEndTime());
 
 		// 签约判定: 合同签约时间落在活动窗口内(重签单 contractTime 为原签约时间, 同样命中);
 		// 预签适配(2026-12-01): 预签时间(precontractTime, presignDecorationContract 写入)落窗同样视同签约触发——

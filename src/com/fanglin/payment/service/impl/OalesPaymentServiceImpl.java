@@ -203,6 +203,11 @@ public class OalesPaymentServiceImpl implements OalesPaymentService {
 			throw new FLException(370021, "外销单不存在");
 		}
 
+		// 废单不可收款: 下方收款会将外销单状态置为复核, 不拦截则废单被重新激活
+		if (oales.getStatus() == OalesPO.STATUS_INVALID_INI) {
+			throw new FLException(370022, "外销单状态不可操作");
+		}
+
 		UserPO collecter = userDao.queryUserByUserId(userId);
 
 		if (collecter == null) {

@@ -14,6 +14,7 @@ import com.fanglin.core.vo.Filter;
 import com.fanglin.payment.dao.OalesPaymentDao;
 import com.fanglin.payment.po.OalesPaymentPO;
 import com.fanglin.sales.dao.impl.OalesDaoImpl;
+import com.fanglin.sales.po.OalesPO;
 import com.fanglin.utils.Paging;
 
 @Repository("oalesPaymentDao")
@@ -88,10 +89,11 @@ public class OalesPaymentDaoImpl extends DaoImpl<OalesPaymentPO> implements Oale
 
 		// 活动窗口外销款(2026-12-11 口径调整): oalespayment 作判断——装修单名下有窗口内已付/已确认(1,2)收款记录的外销单即参与,
 		// 计入金额=sales.oales.total(外销单应收总额, 非实收 referMoney); 一张外销单多笔收款按 EXISTS 天然去重只计一次 total;
+		// 废单(status=6)外销单不计入, 与OalesDaoImpl.amountOales同口径;
 		// 归因=oalespayment.orderId(装修单号), 窗口锚=收款时间; 急停/退款场景由 serviceapp 同款 status 治理覆盖
-		String sql = "SELECT SUM(o.total) FROM sales.oales o WHERE o.orderId = :orderId AND EXISTS (SELECT 1 FROM payment.oalespayment op, payment.oalesreceipt r WHERE op.oid = o.oid AND op.status IN (1, 2) AND op.orid = r.orid AND r.collectTime >= :startTime AND r.collectTime <= :endTime)";
+		String sql = "SELECT SUM(o.total) FROM sales.oales o WHERE o.orderId = :orderId AND o.status != :invalid AND EXISTS (SELECT 1 FROM payment.oalespayment op, payment.oalesreceipt r WHERE op.oid = o.oid AND op.status IN (1, 2) AND op.orid = r.orid AND r.collectTime >= :startTime AND r.collectTime <= :endTime)";
 
-		BigDecimal sqlQuery = (BigDecimal) session().createSQLQuery(sql).setString("orderId", orderId).setTimestamp("startTime", startTime).setTimestamp("endTime", endTime).uniqueResult();
+		BigDecimal sqlQuery = (BigDecimal) session().createSQLQuery(sql).setString("orderId", orderId).setShort("invalid", OalesPO.STATUS_INVALID_INI).setTimestamp("startTime", startTime).setTimestamp("endTime", endTime).uniqueResult();
 
 		return sqlQuery == null ? 0L : sqlQuery.longValue();
 	}

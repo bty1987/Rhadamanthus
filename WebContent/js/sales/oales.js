@@ -973,11 +973,15 @@ jQuery(function($) {
         var options = {
             "oales.oid": oid,
         };
-        com.post(api.sales.abateOales, options, function(res) {
 
-            com.showAlert(com.info, "操作成功");
+        com.showConfirm("是否确认废单?", function() {
 
-            searcher.doSearch();
+            com.post(api.sales.abateOales, options, function(res) {
+
+                com.showAlert(com.info, "操作成功");
+
+                searcher.doSearch();
+            });
         });
     }
 
