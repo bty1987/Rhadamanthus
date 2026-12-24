@@ -10,8 +10,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.struts2.StrutsStatics;
-import org.apache.struts2.dispatcher.HttpParameters;
-import org.apache.struts2.dispatcher.Parameter;
 import org.hibernate.exception.LockAcquisitionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,33 +114,12 @@ public class AccessInterceptor extends AbstractInterceptor {
 
 		ValueStack stack = invocation.getStack();
 
-		// 参数适配(2026-12-24): JS端undefined/NaN字面量免疫 — 调用方无法即时发版时(小程序payoff页漏传枚举参数),
-		// wx/H5会把JS的undefined序列化成 paytran.type=undefined 这类字面量, XWork数值绑定失败路由input
-		// 抛"No result defined ... input"; 在Action绑定前从已打包参数中剔除值恰为"undefined"的参数,
-		// VO字段保持null由DAO空过滤容忍(queryPaytran等退化按pid/orderId查空列表), 其余任何值不触碰,
-		// 真脏数据照常走转换失败链路留给global input兜底; 只删参数不记转换错, 全站接口一次免疫
-		HttpParameters packedParameters = ctx.getParameters();
+		// 参数适配(2026-12-24): JS端undefined/NaN序列化产物免疫 — 调用方无法即时发版的脏参数在Action绑定前剔除,
+		// 数值绑定不再失败路由input; 机制/字面量清单/扩展方式见ParamSanitizer
+		Set<String> droppedParams = ParamSanitizer.dropArtifactParams(ctx.getParameters());
 
-		if (packedParameters != null) {
-
-			Set<String> undefinedParams = new HashSet<String>();
-
-			for (Map.Entry<String, Parameter> entry : packedParameters.entrySet()) {
-
-				for (String value : entry.getValue().getMultipleValues()) {
-
-					if ("undefined".equals(value) || "NaN".equals(value)) {
-						undefinedParams.add(entry.getKey());
-						break;
-					}
-				}
-			}
-
-			if (!undefinedParams.isEmpty()) {
-
-				packedParameters.remove(undefinedParams);
-				logger.info("param sanitize drop undefined action={} params={}", actionName, undefinedParams);
-			}
+		if (droppedParams != null) {
+			logger.info("param sanitize drop action={} params={}", actionName, droppedParams);
 		}
 
 		// P2a(2026-12-03): query 串携带凭证审计 — 灰度观察面, 60s 聚合一条日志; P4 收口时据此强拒
