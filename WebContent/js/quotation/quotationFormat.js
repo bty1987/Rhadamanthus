@@ -56,7 +56,7 @@
             quotationFormat.items.addPrice.val(v.addPrice);
             quotationFormat.items.subPrice.val(v.subPrice);
             quotationFormat.items.achePrice.val(v.achePrice);
-            quotationFormat.items.formula.val(paramToFormula(v.formula));
+            quotationFormat.items.formula.val(v.formula != null ? paramToFormula(v.formula) : "");
             quotationFormat.items.comment.val(v.comment);
 
             quotationFormat.modals.addQuotationFormatModal.modal("show");
