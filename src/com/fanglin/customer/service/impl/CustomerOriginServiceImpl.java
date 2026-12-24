@@ -165,15 +165,25 @@ public class CustomerOriginServiceImpl implements CustomerOriginService {
 
 		customerOriginVO = customerOriginPO.ptv(new CustomerOriginVO(new VillageVO(new CityProperVO()), new UserBaseVO(), new UserBaseVO(), new DepartmentVO(), new DepartmentVO(), new CustomerVO(), new HouseVO(), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentTypeVO(), new DepartmentVO(), new UserBaseVO())), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentTypeVO(), new DepartmentVO(), new UserBaseVO())), new DecorationBusitypeVO()));
 
-		customerOriginVO.setPhone(SensitiveDataHelper.decrypt(customerOriginPO.getCustomer().getPhone()));
+		// 查无守卫(2026-12-24): 客源cid/buid列均可空, 未建档客源customer为null直接getPhone()NPE(Exception Message: null),
+		// 照queryCusDecorationPayment家族口径转既有码330003; belonger(buid可空)同族防护(公司名留空不拦截)
+		CustomerPO customerPO = customerOriginPO.getCustomer();
+
+		if (customerPO == null) {
+			throw new FLException(330003, "客户信息不存在");
+		}
+
+		customerOriginVO.setPhone(SensitiveDataHelper.decrypt(customerPO.getPhone()));
 
 		// 客源详情明文客户电话查询留痕(双写: customerrecord + log.customerlog)
-		customerRecordDao.save(new CustomerRecordPO(customerOriginPO.getCustomer().getCid(), 0l, CustomerRecordPO.TYPE_QUERY_INT, userDao.queryUserByUserId(userId), DateUtil.getDateToTimestamp(new Date())));
+		customerRecordDao.save(new CustomerRecordPO(customerPO.getCid(), 0l, CustomerRecordPO.TYPE_QUERY_INT, userDao.queryUserByUserId(userId), DateUtil.getDateToTimestamp(new Date())));
 
 		// Phase 7: 同步写入 log 模块的统一客户电话查询日志表(双写过渡期)
-		customerLogService.addCustomerLog(customerOriginPO.getCustomer().getCid(), 0l, userId, null);
+		customerLogService.addCustomerLog(customerPO.getCid(), 0l, userId, null);
 
-		CompanyPO companyPO = companyDao.get(customerOriginPO.getBelonger().getCompany());
+		UserPO belongerPO = customerOriginPO.getBelonger();
+
+		CompanyPO companyPO = belongerPO == null ? null : companyDao.get(belongerPO.getCompany());
 
 		if (companyPO != null) {
 			customerOriginVO.setCompanyName(companyPO.getName());
