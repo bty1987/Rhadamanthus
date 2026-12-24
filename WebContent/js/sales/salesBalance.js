@@ -427,7 +427,7 @@ $(function() {
                 clazz: "grey",
                 click: function($this, v) {
 
-                    tools.department.info($this, v.dept.did);
+                    v.dept && tools.department.info($this, v.dept.did);
                 }
             },
             salesDept: {

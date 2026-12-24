@@ -72,10 +72,21 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 			String data = filter.getData();
 			String op = filter.getOp();
 
-			if (field.contains("village")) {
-				query.alias("house.village", "village");
-			} else if (field.contains("house")) {
+			if (field.contains("house")) {
 				query.alias("house", "house");
+			} else if (field.contains("village")) {
+				query.alias("house", "house");
+				query.alias("house.village", "village");
+			} else if (field.contains("instorer")) {
+				query.alias("instorer", "instorer");
+			} else if (field.contains("salesman")) {
+				query.alias("salesman", "salesman");
+			} else if (field.contains("guider")) {
+				query.alias("guider", "guider");
+			} else if (field.contains("region")) {
+				query.alias("region", "region");
+			} else if (field.contains("dept") || field.contains("department")) {
+				query.alias("dept", "dept");
 			} else if (field.contains("brand")) {
 				query.alias("brand", "brand");
 			}
