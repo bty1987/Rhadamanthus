@@ -175,7 +175,7 @@ if (filters != null) {
 - 🔴 **白名单制是安全边界**：field/op 来自请求，只允许显式映射的字段通过；新条件 = 前端规则 + 白名单一个分支，两边字段串必须一致
 - 匹配分支内的属性路径用**实体属性名**（可含一级 ManyToOne 点路径：`workType.id`、`quotationVersion.no`，框架内部自动 alias）
 - 🔴 深层嵌套路径有炸点：criteria criterion 只认首段 alias，跨两级以上的路径先 `createAlias` 或改由关联表查询（实录见 OALES_PAYMENT_ORDERID_COND_SWAP.sql 一役）
-- 数值列 eq 传 String data 是全库惯例（MySQL 隐式转换），两种写法并存均可：裸传 `getCriterion("status", data, op)` 或显式 `Short.parseShort(data)`（DrawLineDaoImpl 风格更严谨）
+- 🔴 **Criteria 路径数值列必须显式转换**：`getCriterion(field, data, op)` 的 eq/ne/lt/le/gt/ge 原样透传值，属性是 short/int/long 时裸传 String data 会在 `criteria.list()` 绑定阶段抛 `String cannot be cast to Short/Long`——必须写 `Short.valueOf(data)` / `Long.valueOf(data)`（DrawLineDaoImpl 风格；2026-12-24 pageNoods calc/status 分支裸传生产实录）。"裸传 String"仅适用于 SQL/HQL 参数化路径（MySQL 隐式转换），两者不可混用
 - 非分页查询可直接用裸 `Criteria` + `getCriterion`（quotationFormat 先例）；分页查询用 `PagingQuery` + 私有 `queryFilterExcute(query, filters)` 方法（CormriceDaoImpl 等 data 模块标准模式）
 
 ---
