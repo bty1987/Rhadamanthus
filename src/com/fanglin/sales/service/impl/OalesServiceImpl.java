@@ -21,7 +21,6 @@ import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.decoration.vo.DecorationVO;
 import com.fanglin.payment.dao.OalesPaymentDao;
-import com.fanglin.payment.po.OalesPaymentPO;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.vo.UserBaseVO;
@@ -411,11 +410,8 @@ public class OalesServiceImpl implements OalesService {
 		}
 
 		// 已付款(款项已付/已确认)的外销单不可直接废单; 未付款的单本就不计入抽奖外销基数, 废单无需触发抽奖券重算
-		for (OalesPaymentPO oalesPaymentPO : oalesPaymentDao.queryOalesPaymentsByOid(oalesPO.getOid())) {
-
-			if (oalesPaymentPO.getStatus() != OalesPaymentPO.STATUS_INITIAL_INT) {
-				throw new FLException(370040, "外销单已付款,不可废单");
-			}
+		if (oalesPaymentDao.countOalesPaymentForNotInitByOid(oalesPO.getOid()) > 0) {
+			throw new FLException(370040, "外销单已付款,不可废单");
 		}
 
 		short beforeStatus = oalesPO.getStatus();

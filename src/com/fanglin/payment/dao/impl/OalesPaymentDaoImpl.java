@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.List;
 
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
@@ -63,8 +64,18 @@ public class OalesPaymentDaoImpl extends DaoImpl<OalesPaymentPO> implements Oale
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<OalesPaymentPO> queryOalesPaymentsByOid(long oid) {
+	public List<OalesPaymentPO> queryOalesPaymentByOid(long oid) {
 		return session().createCriteria(OalesPaymentPO.class).createAlias("oales", "oales").add(Restrictions.eq("oales.oid", Long.valueOf(oid))).list();
+	}
+
+	@Override
+	public int countOalesPaymentByOid(long oid) {
+		return ((Number) session().createCriteria(OalesPaymentPO.class).createAlias("oales", "oales").add(Restrictions.eq("oales.oid", oid)).setProjection(Projections.rowCount()).uniqueResult()).intValue();
+	}
+
+	@Override
+	public int countOalesPaymentForNotInitByOid(long oid) {
+		return ((Number) session().createCriteria(OalesPaymentPO.class).createAlias("oales", "oales").add(Restrictions.eq("oales.oid", oid)).add(Restrictions.ne(OalesPaymentPO.COLUMN_STATUS_STR, OalesPaymentPO.STATUS_INITIAL_INT)).setProjection(Projections.rowCount()).uniqueResult()).intValue();
 	}
 
 	@Override

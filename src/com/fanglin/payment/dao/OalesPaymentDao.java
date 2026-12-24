@@ -17,7 +17,11 @@ public interface OalesPaymentDao extends Dao<OalesPaymentPO> {
 
 	public List<OalesPaymentPO> queryOalesPaymentByOrderId(String orderId, List<Filter> filters) throws FLException;
 
-	public List<OalesPaymentPO> queryOalesPaymentsByOid(long oid);
+	public List<OalesPaymentPO> queryOalesPaymentByOid(long oid);
+
+	public int countOalesPaymentByOid(long oid);
+
+	public int countOalesPaymentForNotInitByOid(long oid);
 
 	public List<OalesPaymentPO> queryOalesPaymentByOids(List<Long> oids);
 

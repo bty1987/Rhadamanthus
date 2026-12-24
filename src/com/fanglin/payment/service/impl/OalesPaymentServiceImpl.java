@@ -74,7 +74,7 @@ public class OalesPaymentServiceImpl implements OalesPaymentService {
 	@Override
 	public List<OalesPaymentVO> queryOalesPaymentByOid(OalesPaymentVO oalesPaymentVO) {
 
-		List<OalesPaymentPO> oalesPaymentPOs = oalesPaymentDao.queryOalesPaymentsByOid(oalesPaymentVO.getOales().getOid());
+		List<OalesPaymentPO> oalesPaymentPOs = oalesPaymentDao.queryOalesPaymentByOid(oalesPaymentVO.getOales().getOid());
 		List<OalesPaymentVO> oalesPaymentVOs = new ArrayList<OalesPaymentVO>();
 
 		for (OalesPaymentPO oalesPaymentPO : oalesPaymentPOs) {
@@ -159,9 +159,7 @@ public class OalesPaymentServiceImpl implements OalesPaymentService {
 			throw new FLException(150025, "款项金额不正确");
 		}
 
-		List<OalesPaymentPO> oalesPaymentPOs = oalesPaymentDao.queryOalesPaymentsByOid(oid);
-
-		if (oalesPaymentPOs.size() > 0) {
+		if (oalesPaymentDao.countOalesPaymentByOid(oid) > 0) {
 			throw new FLException(150029, "款项不可提交");
 		}
 
