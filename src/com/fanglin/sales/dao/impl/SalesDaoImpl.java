@@ -38,7 +38,23 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 
 		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesDO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesDO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesDO.COLUMN_SALESMANID_STR, uid, "eq")));
 
-		pageSalesFilterExcute(query, filters);
+		// 双白名单各取所需: decoration维度条件(装修单号)委托decoration共享白名单(其内部建decoration alias
+		// 解析关联路径), sales自有字段(sales.xxx平铺/关联)走sales共享白名单——不再需要页内过滤方法
+		List<Filter> decorationFilters = new ArrayList<Filter>();
+		List<Filter> rest = new ArrayList<Filter>();
+
+		for (Filter filter : filters) {
+
+			if ("sales.orderId".equals(filter.getField())) {
+				decorationFilters.add(new Filter("decoration.orderId", filter.getData(), filter.getOp()));
+			} else {
+				rest.add(filter);
+			}
+		}
+
+		DecorationDaoImpl.queryFilterExcute(query, decorationFilters, "decoration");
+
+		queryFilterExcute(query, rest, "");
 
 		query.desc("sid");
 
@@ -58,32 +74,6 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 		query.setFetchMode("brand");
 
 		return query.list();
-	}
-
-	/**
-	 * pageSales(DO)过滤: 仅sales.orderId走decoration.orderId(SalesDO无平铺orderId, 共享静态该分支在DO宿主必炸), 其余委托共享queryFilterExcute
-	 */
-	private void pageSalesFilterExcute(PagingQuery<SalesDO> query, List<Filter> filters) throws FLException {
-
-		if (filters == null) return;
-
-		// decoration维度条件(装修单号等)摘除委托DecorationDaoImpl共享白名单——其内部建decoration alias解析关联路径,
-		// OalesPayDaoImpl→OalesDaoImpl→DecorationDaoImpl三级委托同款家法; 原样委托sales共享白名单会在DO宿主
-		// 无法解析decoration路径(12-25 10:56生产实证); 其余sales自有字段照旧委托sales共享白名单
-		List<Filter> rest = new ArrayList<Filter>();
-		List<Filter> decorationFilters = new ArrayList<Filter>();
-
-		for (Filter filter : filters) {
-
-			if ("sales.orderId".equals(filter.getField())) {
-				decorationFilters.add(new Filter("decoration.orderId", filter.getData(), filter.getOp()));
-			} else {
-				rest.add(filter);
-			}
-		}
-
-		queryFilterExcute(query, rest, "");
-		DecorationDaoImpl.queryFilterExcute(query, decorationFilters, "decoration");
 	}
 
 	@Override
