@@ -142,7 +142,7 @@ var QuotationDetail = (function() {
         calculateQuoFees: function(func) {
 
             var normnumtotal = 0, storenumtotal = 0;
-            var $domains = com.focusPage('#normoodItem0 .fl-quo-item.item');
+            var $domains = com.focusPage('#normoodItem0 .np-item');
 
             if (!$domains.length) {
                 return false;
@@ -171,12 +171,12 @@ var QuotationDetail = (function() {
 
             var $domains = [];
 
-            $.each(com.focusPage('#normriceItem1 .fl-quo-item.item'), function(i, v) {
+            $.each(com.focusPage('#normriceItem1 .np-item'), function(i, v) {
 
                 $domains.push(v);
             });
 
-            $.each(com.focusPage('#normriceItem3 .fl-quo-item.item'), function(i, v) {
+            $.each(com.focusPage('#normriceItem3 .np-item'), function(i, v) {
 
                 $domains.push(v);
             });
@@ -237,12 +237,12 @@ var QuotationDetail = (function() {
 
             var $domains = [];
 
-            $.each(com.focusPage('#normtimeItem1 .fl-quo-item.item'), function(i, v) {
+            $.each(com.focusPage('#normtimeItem1 .np-item'), function(i, v) {
 
                 $domains.push(v);
             });
 
-            $.each(com.focusPage('#normtimeItem3 .fl-quo-item.item'), function(i, v) {
+            $.each(com.focusPage('#normtimeItem3 .np-item'), function(i, v) {
 
                 $domains.push(v);
             });
@@ -304,148 +304,115 @@ var QuotationDetail = (function() {
 
     var painter = {
 
+        // 材料区
         createdomain: function(dv) {
 
-            var that = this;
-            var $domain, $dhead, $dname, $dtoolbar, $btns = {}, $dbody, $dbodyInner, $list, $input;
-
-            var _btnSet = {
-                "$btnFold": ["折叠", '<i class="bigger-125 icon-chevron-up functionindexdata="1" id="oneChevron_1"></i>', true]
-            };
-
-            $domain = $('<div></div>').addClass('widget-box transparent').css({
-                "margin-bottom": "20px"
+            return painter.createSection(dv, {
+                kind: "ood",
+                label: "材料",
+                btnId: "normooditem",
+                listId: "normoodItem" + dv.type,
+                cols: [["np-num", "定额数量"], ["np-num", "库房数量"]],
+                items: dv.quotationFunctionAreaItems,
+                paint: painter.createQuote
             });
-
-            $dhead = $('<div></div>').addClass('widget-header');
-            $dname = $('<h5></h5>').append($('<em></em>').text(dv.type == constant.quotation().normoodItem.TYPE_OFFER_INT ? '' : dv.functionAreaOrder)).append('  ').append($('<strong></strong>').html(dv.name));
-            $dtoolbar = $('<div></div>').addClass('widget-toolbar no-border');
-
-            $.each(_btnSet, function(k, v) {
-
-                $btns[k] = $('<a></a>').attr({
-                    "href": "javascript:void(0)",
-                }).css({
-                    "padding-left": "5px"
-                }).append(v[1]).appendTo($dtoolbar).mouseenter(function() {
-
-                    com.showTip(this, v[0], "top");
-                });
-            });
-            $btns["$btnFold"].attr({
-                "data-action": "collapse"
-            });
-
-            var _lineSet = [["line", "0"], ["formula", "定额数量"], ["num", "库房数量"], ["name", "名称"], ["type", "类型"], ["unit", "单位"], ["worktype", "单位"], ["btns", "功能"]];
-
-            var $ul = $('<ul></ul>').addClass('fl-quo-list');
-            var $li = $('<li></li>').addClass('fl-quo-item').appendTo($ul);
-            $.each(_lineSet, function(i, v) {
-
-                var $div = $('<div></div>').addClass('cell ' + v[0]).appendTo($li);
-                var $span = $('<span></span').addClass('cell-wrap').text(v[1]).appendTo($div);
-
-            });
-            $dbody = $('<div></div>').addClass('widget-body');
-            $dbodyInner = $('<div></div>').addClass('widget-body-inner');
-            $list = $('<ul></ul>').addClass('fl-quo-list items').attr("id", "normoodItem" + dv.type);
-
-            $input = $('<div></div>').addClass('fl-quo-input hide').append($('<input type="text">').addClass('v_required v_float').attr('maxlength', '16'));
-
-            $dhead.append($dname).append($dtoolbar);
-
-            $dbodyInner.append($input).append($list).appendTo($dbody);
-
-            $domain.append($dhead).append($ul).append($dbody);
-
-            if (dv.quotationFunctionAreaItems.length) {
-
-                var _items = dv.quotationFunctionAreaItems;
-
-                $.each(_items, function(i, v) {
-
-                    $list.append(that.createQuote($list, i + 1, v));
-                });
-            }
-
-            return $domain;
         },
 
+        // 工费区/工时区
         nomricedomain: function(dv) {
 
-            var that = this;
-            var $domain, $dhead, $dname, $dtoolbar, $btns = {}, $dbody, $dbodyInner, $list, $input;
+            var isTime = dv.name === "工时";
 
-            var _btnSet = {
-                "$btnFold": ["折叠", '<i class="bigger-125 icon-chevron-up functionindexdata="1" id="oneChevron_1"></i>', true]
-            };
+            return painter.createSection(dv, {
+                kind: isTime ? "time" : "rice",
+                label: isTime ? "工时" : "工费",
+                btnId: isTime ? "normtimeitem" : "normriceitem",
+                listId: (isTime ? "normtimeItem" : "normriceItem") + dv.type,
+                cols: [["np-num", isTime ? "工时(天)" : "单价"], ["np-num", "数量"], ["np-num", "总额"]],
+                items: dv.quotationFunctionAreaItems1,
+                paint: isTime ? painter.normtimeQuote : painter.normriceQuote
+            });
+        },
 
-            $domain = $('<div></div>').addClass('widget-box transparent').css({
-                "margin-bottom": "20px"
+        // 区容器(版式对齐normtionSplit): 标题栏=类型标签+名称+添加按钮+折叠, 表头一行, 明细列表
+        createSection: function(dv, opt) {
+
+            var $domain = $('<div></div>').addClass('widget-box transparent').css({
+                "margin-bottom": "16px"
             });
 
-            $dhead = $('<div></div>').addClass('widget-header');
-            $dname = $('<h5></h5>').append($('<em></em>').text(dv.type == constant.quotation().normriceItem.TYPE_OFFER_INT ? '' : dv.functionAreaOrder)).append('  ').append($('<strong></strong>').html(dv.name));
-            $dtoolbar = $('<div></div>').addClass('widget-toolbar no-border');
+            var $dhead = $('<div></div>').addClass('widget-header').appendTo($domain);
 
-            $.each(_btnSet, function(k, v) {
+            $('<h5></h5>').append($('<i></i>').addClass('ns-kind ' + opt.kind).text(opt.label)).append(' ').append($('<strong></strong>').text(dv.name + '明细')).appendTo($dhead);
 
-                $btns[k] = $('<a></a>').attr({
-                    "href": "javascript:void(0)",
-                }).css({
-                    "padding-left": "5px"
-                }).append(v[1]).appendTo($dtoolbar).mouseenter(function() {
+            var $dtoolbar = $('<div></div>').addClass('widget-toolbar no-border').appendTo($dhead);
 
-                    com.showTip(this, v[0], "top");
-                });
-            });
+            $('<button type="button"></button>').addClass('btn btn-minier btn-yellow').attr("id", opt.btnId).text('添加' + opt.label).appendTo($dtoolbar);
 
-            $btns["$btnFold"].attr({
+            $('<a></a>').attr({
+                "href": "javascript:void(0)",
                 "data-action": "collapse"
+            }).css({
+                "padding-left": "5px"
+            }).append('<i class="bigger-125 icon-chevron-up"></i>').appendTo($dtoolbar).mouseenter(function() {
+
+                com.showTip(this, "折叠", "top");
             });
 
-            // 根据 dv.name 或 dv.index 来决定列表类型和表头
-            var listType = (dv.name === "工时") ? "normtime" : "normrice";
-            var fieldLabel = (dv.name === "工时") ? "工时(天)" : "工费";
+            var $inner = $('<div></div>').addClass('widget-body-inner').appendTo($('<div></div>').addClass('widget-body').appendTo($domain));
 
-            var _lineSet = [["line", "0"], ["formula", "数量"], ["num", fieldLabel], ["name", "施工进度"], ["type", "类型"], ["num totalPrice", "总额"], ["btns", "功能"]];
+            var $cols = $('<div></div>').addClass('ns-cols').appendTo($inner);
 
-            var $ul = $('<ul></ul>').addClass('fl-quo-list');
-            var $li = $('<li></li>').addClass('fl-quo-item').appendTo($ul);
-            $.each(_lineSet, function(i, v) {
+            $.each([["np-idx", "序号"], ["ns-lname", opt.kind == "ood" ? "名称" : "施工节点"]].concat(opt.cols, [["np-type", "类型"], ["np-act", "操作"]]), function(i, v) {
 
-                var $div = $('<div></div>').addClass('cell ' + v[0]).appendTo($li);
-                var $span = $('<span></span').addClass('cell-wrap').text(v[1]).appendTo($div);
-
+                $('<span></span>').addClass(v[0]).text(v[1]).appendTo($cols);
             });
 
-            $dbody = $('<div></div>').addClass('widget-body');
-            $dbodyInner = $('<div></div>').addClass('widget-body-inner');
-            $list = $('<ul></ul>').addClass('fl-quo-list items').attr("id", listType + "Item" + dv.type);
-            $input = $('<div></div>').addClass('fl-quo-input hide').append($('<input type="text">').addClass('v_required v_float').attr('maxlength', '16'));
+            var $list = $('<ul></ul>').addClass('np-list').attr("id", opt.listId).appendTo($inner);
 
-            $dhead.append($dname).append($dtoolbar);
+            $.each(opt.items, function(i, v) {
 
-            $dbodyInner.append($input).append($list).appendTo($dbody);
-
-            $domain.append($dhead).append($ul).append($dbody);
-
-            if (dv.quotationFunctionAreaItems1.length) {
-
-                var _items = dv.quotationFunctionAreaItems1;
-
-                $.each(_items, function(i, v) {
-
-                    if (dv.name === "工时") {
-                        $list.append(that.normtimeQuote($list, i + 1, v));
-                    } else {
-                        $list.append(that.normriceQuote($list, i + 1, v));
-                    }
-                });
-            }
+                $list.append(opt.paint($list, i + 1, v));
+            });
 
             return $domain;
         },
+
+        // 明细行: cells=[[class, 文本, 是否扣减]], 可删除时提供删除按钮
+        createLine: function($item, list, qv, cells, typeName, onDelete) {
+
+            $('<span></span>').addClass('np-idx ns-muted').text(list.find("li").length + 1).appendTo($item);
+
+            $.each(cells, function(i, v) {
+
+                $('<span></span>').addClass(v[0]).toggleClass('ns-minus', !!v[2]).text(v[2] ? '-' + v[1] : v[1]).appendTo($item);
+            });
+
+            $('<span></span>').addClass('np-type').append($('<i></i>').addClass('ns-src ' + (qv.normtype == 1 ? 'quota' : ({ 1: 'ext', 2: 'ar', 3: 'quota' }[qv.type] || ''))).text(typeName)).appendTo($item);
+
+            var $act = $('<span></span>').addClass('np-act').appendTo($item);
+
+            if (onDelete) {
+
+                $('<button type="button"></button>').addClass('btn btn-minier btn-danger').text('删除').click(function() {
+
+                    onDelete();
+
+                    return false;
+                }).appendTo($act);
+            }
+
+            return $item;
+        },
+
+        // 节点名称, 自定义项附带自定义名称
+        nodeTitle: function(qv) {
+
+            var _title = qv.constructionNode.name;
+
+            return qv.name && qv.name != _title ? _title + " (" + qv.name + ")" : _title;
+        },
+
         // 创建添加功能区--打包项
         createDomainTemplete: function(v) {
 
@@ -487,319 +454,94 @@ var QuotationDetail = (function() {
             return $form;
         },
 
-        // 打包项
+        // 材料行
         createQuote: function(list, linenum, qv) {
 
-            var $quote = list.find('li[data-nid=' + qv.noods.nid + '][data-normtype=0]');
+            var c = constant.quotation().normoodItem;
+            var isSub = qv.atttype != "0";
+            var deletable = qv.normtype == c.NORMTYPE_PACK_INT || qv.type == c.TYPE_QUOTA_INT;
 
-            // if ($quote.length != 0 && qv.normtype == 0) {
-
-            // var normnum = utils.accAdd($quote.attr("data-normnum"), qv.normnum);
-            // var storenum = utils.accAdd($quote.attr("data-storenum"), qv.storenum);
-
-            // $quote.attr("data-normnum", normnum);
-            // $quote.attr("data-storenum", storenum);
-
-            // $quote.find(".formula>.cell-wrap").text(normnum);
-            // $quote.find(".num>.cell-wrap").text(storenum);
-
-            // return "";
-            // }
-
-            var $item = $('<li></li>').addClass('fl-quo-item item').prop('title', qv.content).attr({
+            var $item = $('<li></li>').addClass('np-item ns-line').prop('title', qv.content || '').attr({
                 "data-normnum": qv.normnum,
                 "data-storenum": qv.storenum,
                 "data-nid": qv.noods.nid,
                 "data-normtype": qv.normtype,
-                "data-atttype": qv.atttype,
+                "data-atttype": qv.atttype
             });
 
-            var _typeName = "-";
+            var _typeName = qv.normtype == c.NORMTYPE_PACK_INT ? c.normtype.keys[qv.normtype] : (c.type.keys[qv.type] || "-");
 
-            if (qv.normtype == constant.quotation().normoodItem.NORMTYPE_MATERIAL_INT && qv.type == constant.quotation().normoodItem.TYPE_OFFER_INT) {
-                _typeName = constant.quotation().normoodItem.type.keys[constant.quotation().normoodItem.TYPE_OFFER_INT];
-            }
+            return painter.createLine($item, list, qv, [
+                ["ns-lname", qv.noods.name],
+                ["np-num", (qv.normnum || "0") + ' ' + (qv.normunit || ''), isSub],
+                ["np-num", (qv.storenum || "0") + ' ' + (qv.storeunit || ''), isSub]
+            ], _typeName, deletable ? function() {
 
-            if (qv.normtype == constant.quotation().normoodItem.NORMTYPE_MATERIAL_INT && qv.type == constant.quotation().normoodItem.TYPE_EXPAND_INT) {
-                _typeName = constant.quotation().normoodItem.type.keys[constant.quotation().normoodItem.TYPE_EXPAND_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normoodItem.NORMTYPE_MATERIAL_INT && qv.type == constant.quotation().normoodItem.TYPE_ADDCUT_INT) {
-                _typeName = constant.quotation().normoodItem.type.keys[constant.quotation().normoodItem.TYPE_ADDCUT_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normoodItem.NORMTYPE_MATERIAL_INT && qv.type == constant.quotation().normoodItem.TYPE_QUOTA_INT) {
-                _typeName = constant.quotation().normoodItem.type.keys[constant.quotation().normoodItem.TYPE_QUOTA_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normoodItem.NORMTYPE_PACK_INT) { // 工费
-                _typeName = constant.quotation().normoodItem.normtype.keys[constant.quotation().normoodItem.NORMTYPE_PACK_INT];
-            }
-
-            var _lineSet = [];
-
-            _lineSet.push(["line", list.find("li").length + 1, ["data-areaType", qv.areaType]]);
-            _lineSet.push(["formula", qv.normnum ? qv.normnum : "0"]);
-            _lineSet.push(["num", qv.storenum, ["data-subtype", qv.subtype]]);
-            _lineSet.push(["name", qv.noods.name, ["data-piid", qv.piid]]);
-            _lineSet.push(["type", _typeName, ["data-type", qv.type]]);
-            _lineSet.push(["unit", qv.normunit]);
-            _lineSet.push(["worktype", qv.storeunit]);
-
-            var $btnCell, $btnCellWrap, $inputLable, $input, $ispan, $btnDel;
-
-            $.each(_lineSet, function(i, v) {
-
-                var $cell = $('<div></div>').addClass('cell ' + v[0]);
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[1]);
-                if (v[2]) {
-                    $cell.attr(v[2][0], v[2][1]);
-                }
-                $cell.append($cellWrap).appendTo($item);
-            });
-
-            $btnCell = $('<div></div>').addClass('cell btns');
-            $btnCellWrap = $('<div></div>').addClass('cell-wrap');
-            $inputLable = $('<label></label>');
-            $ispan = $('<span></span>').addClass('lbl align-top');
-
-            $inputLable.append($ispan);
-            $btnCellWrap.appendTo($btnCell);
-            $item.append($btnCell);
-
-            var colour = qv.normtype == constant.quotation().normoodItem.NORMTYPE_PACK_INT || qv.type == constant.quotation().normriceItem.TYPE_QUOTA_INT ? "pink" : "grey";
-
-            $btnDel = $('<a></a>').attr({
-                "href": "javascript:void(0)",
-                "type": "checkbox",
-                "role": "checkbox",
-                "name": "deleteItems",
-                "data-ngiid": qv.ngiid ? qv.ngiid : ""
-            }).val(qv.ngiid).css({
-                "padding-left": "5px"
-            }).append($('<i class="bigger-125 icon-remove"></i>').addClass(colour));
-
-            $btnCellWrap.append($inputLable).append($btnDel);
-            $btnDel.click(function(e) {
-
-                if (qv.normtype == constant.quotation().normoodItem.NORMTYPE_PACK_INT || qv.type == constant.quotation().normriceItem.TYPE_QUOTA_INT)
-                    quote.deleteQuote($item);
-
-                return false;
-            });
-
-            return $item;
+                quote.deleteQuote($item, qv.ngiid);
+            } : null);
         },
 
-        // 附加项
+        // 工费行
         normriceQuote: function(list, linenum, qv) {
 
-            var $quote = list.find('li[data-name= "' + qv.constructionNode.sort + '" ][data-salary= "' + qv.salary + '"][data-normtype=0]');
+            var c = constant.quotation().normriceItem;
+            var deletable = qv.normtype == c.NORMTYPE_ADD_INT || qv.type == c.TYPE_QUOTA_INT;
 
-            // if ($quote.length != 0 && qv.normtype == 0) {
-
-            // var num = utils.accAdd($quote.attr("data-num"), qv.num);
-            // var total = utils.accAdd(parseFloat($quote.find(".totalPrice>.cell-wrap").text()), utils.accMul(qv.num, qv.salary));
-
-            // $quote.attr("data-num", num);
-
-            // $quote.find(".formula>.cell-wrap").text(num);
-            // $quote.find(".totalPrice>.cell-wrap").text(total);
-
-            // return "";
-            // }
-
-            var $item = $('<li></li>').addClass('fl-quo-item item').prop('title', qv.npiid).attr({
+            var $item = $('<li></li>').addClass('np-item ns-line').prop('title', qv.npiid).attr({
                 "data-salary": qv.salary,
                 "data-num": qv.num,
                 "data-trannum": qv.trannum,
                 "data-name": qv.constructionNode.sort,
                 "data-normtype": qv.normtype,
-                "data-atttype": qv.atttype,
+                "data-atttype": qv.atttype
             });
 
-            var _total = 0;
+            var _typeName = qv.normtype == c.NORMTYPE_ADD_INT ? c.normtype.keys[qv.normtype] : (c.type.keys[qv.type] || "-");
 
-            var _typeName = "-";
-
-            if (qv.normtype == constant.quotation().normriceItem.NORMTYPE_WORKFEE_INT && qv.type == constant.quotation().normriceItem.TYPE_OFFER_INT) {
-                _typeName = constant.quotation().normriceItem.type.keys[constant.quotation().normriceItem.TYPE_OFFER_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normriceItem.NORMTYPE_WORKFEE_INT && qv.type == constant.quotation().normriceItem.TYPE_EXPAND_INT) {
-                _typeName = constant.quotation().normriceItem.type.keys[constant.quotation().normriceItem.TYPE_EXPAND_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normriceItem.NORMTYPE_WORKFEE_INT && qv.type == constant.quotation().normriceItem.TYPE_ADDCUT_INT) {
-                _typeName = constant.quotation().normriceItem.type.keys[constant.quotation().normriceItem.TYPE_ADDCUT_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normriceItem.NORMTYPE_WORKFEE_INT && qv.type == constant.quotation().normriceItem.TYPE_QUOTA_INT) {
-                _typeName = constant.quotation().normriceItem.type.keys[constant.quotation().normriceItem.TYPE_QUOTA_INT];
-            }
-
-            if (qv.normtype == constant.quotation().normriceItem.NORMTYPE_ADD_INT) { // 工费
-                _typeName = constant.quotation().normriceItem.normtype.keys[constant.quotation().normriceItem.NORMTYPE_ADD_INT];
-            }
-            
             var num = parseFloat(qv.trannum == '0' ? 1 : qv.num);
             var trannum = parseFloat(qv.trannum == '0' ? 1 : qv.trannum);
-            var salary = parseFloat(qv.salary);
-            
-            _total = utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(num, salary)));
-            
-            var _lineSet = [];
+            var _total = utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(num, parseFloat(qv.salary))));
 
-            _lineSet.push(["line", list.find("li").length + 1, ["data-areaType", qv.areaType]]);
-            _lineSet.push(["formula", num, ]);
-            _lineSet.push(["num", qv.salary]);
-            _lineSet.push(["name", qv.constructionNode.name]);
-            _lineSet.push(["type", _typeName, ["data-type", qv.type]]);
-            _lineSet.push(["num totalPrice", _total]);
+            return painter.createLine($item, list, qv, [
+                ["ns-lname", painter.nodeTitle(qv)],
+                ["np-num", qv.salary],
+                ["np-num", num],
+                ["np-num", _total, qv.atttype != "0"]
+            ], _typeName, deletable ? function() {
 
-            var $btnCell, $btnCellWrap, $inputLable, $input, $ispan, $btnDel;
-
-            $.each(_lineSet, function(i, v) {
-
-                var $cell = $('<div></div>').addClass('cell ' + v[0]);
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[1]);
-                if (v[2]) {
-                    $cell.attr(v[2][0], v[2][1]);
-                }
-                $cell.append($cellWrap).appendTo($item);
-            });
-
-            $btnCell = $('<div></div>').addClass('cell btns');
-            $btnCellWrap = $('<div></div>').addClass('cell-wrap');
-            $inputLable = $('<label></label>');
-            $ispan = $('<span></span>').addClass('lbl align-top');
-
-            $inputLable.append($ispan);
-            $btnCellWrap.appendTo($btnCell);
-            $item.append($btnCell);
-
-            var colour = qv.normtype == constant.quotation().normriceItem.NORMTYPE_ADD_INT || qv.type == constant.quotation().normriceItem.TYPE_QUOTA_INT ? "pink" : "grey"
-
-            $btnDel = $('<a></a>').attr({
-                "href": "javascript:void(0)",
-                "type": "checkbox",
-                "role": "checkbox",
-                "name": "deleteItems",
-                "data-npiid": qv.npiid ? qv.npiid : ""
-            }).val(qv.npiid).css({
-                "padding-left": "5px"
-            }).append($('<i class="bigger-125 icon-remove"></i>').addClass(colour));
-
-            $btnCellWrap.append($inputLable).append($btnDel);
-
-            $btnDel.click(function(e) {
-
-                if (qv.normtype == constant.quotation().normriceItem.NORMTYPE_ADD_INT || qv.type == constant.quotation().normriceItem.TYPE_QUOTA_INT)
-
-                    quote.deleteNormriceQuote($item);
-
-                return false;
-            });
-
-            return $item;
+                quote.deleteNormriceQuote($item, qv.npiid);
+            } : null);
         },
 
-        // 工时项
+        // 工时行
         normtimeQuote: function(list, linenum, qv) {
 
-            var $item = $('<li></li>').addClass('fl-quo-item item').prop('title', qv.ntiid).attr({
+            var deletable = qv.normtype == 1 || qv.type == 3;
+
+            var $item = $('<li></li>').addClass('np-item ns-line').prop('title', qv.ntiid).attr({
                 "data-workdays": qv.workdays,
                 "data-num": qv.num,
                 "data-trannum": qv.trannum,
                 "data-name": qv.constructionNode.sort,
                 "data-normtype": qv.normtype,
-                "data-atttype": qv.atttype,
+                "data-atttype": qv.atttype
             });
 
-            var _total = 0;
-
-            var _typeName = "-";
-
-            if (qv.normtype == 0 && qv.type == 0) {
-                _typeName = "报价项";
-            }
-
-            if (qv.normtype == 0 && qv.type == 1) {
-                _typeName = "增项";
-            }
-
-            if (qv.normtype == 0 && qv.type == 2) {
-                _typeName = "增减项";
-            }
-
-            if (qv.normtype == 0 && qv.type == 3) {
-                _typeName = "定额";
-            }
-
-            if (qv.normtype == 1) { // 附加型定额
-                _typeName = "附加";
-            }
+            var _typeName = qv.normtype == 1 ? "附加" : ({ 0: "报价项", 1: "增项", 2: "增减项", 3: "定额" }[qv.type] || "-");
 
             var num = parseFloat(qv.trannum == '0' ? 1 : qv.num);
             var trannum = parseFloat(qv.trannum == '0' ? 1 : qv.trannum);
-            var workdays = parseFloat(qv.workdays);
+            var _total = utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(num, parseFloat(qv.workdays))));
 
-            _total = utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(num, workdays)));
+            return painter.createLine($item, list, qv, [
+                ["ns-lname", painter.nodeTitle(qv)],
+                ["np-num", qv.workdays],
+                ["np-num", num],
+                ["np-num", _total, qv.atttype != "0"]
+            ], _typeName, deletable ? function() {
 
-            var _lineSet = [];
-
-            _lineSet.push(["line", list.find("li").length + 1, ["data-areaType", qv.areaType]]);
-            _lineSet.push(["formula", num]);
-            _lineSet.push(["num", qv.workdays + " 天"]);
-            _lineSet.push(["name", qv.constructionNode.name]);
-            _lineSet.push(["type", _typeName, ["data-type", qv.type]]);
-            _lineSet.push(["num totalPrice", _total]);
-
-            var $btnCell, $btnCellWrap, $inputLable, $ispan, $btnDel;
-
-            $.each(_lineSet, function(i, v) {
-
-                var $cell = $('<div></div>').addClass('cell ' + v[0]);
-                var $cellWrap = $('<div></div>').addClass('cell-wrap').html(v[1]);
-                if (v[2]) {
-                    $cell.attr(v[2][0], v[2][1]);
-                }
-                $cell.append($cellWrap).appendTo($item);
-            });
-
-            $btnCell = $('<div></div>').addClass('cell btns');
-            $btnCellWrap = $('<div></div>').addClass('cell-wrap');
-            $inputLable = $('<label></label>');
-            $ispan = $('<span></span>').addClass('lbl align-top');
-
-            $inputLable.append($ispan);
-            $btnCellWrap.appendTo($btnCell);
-            $item.append($btnCell);
-
-            var colour = qv.normtype == 1 || qv.type == 3 ? "pink" : "grey";
-
-            $btnDel = $('<a></a>').attr({
-                "href": "javascript:void(0)",
-                "type": "checkbox",
-                "role": "checkbox",
-                "name": "deleteItems",
-                "data-ntiid": qv.ntiid ? qv.ntiid : ""
-            }).val(qv.ntiid).css({
-                "padding-left": "5px"
-            }).append($('<i class="bigger-125 icon-remove"></i>').addClass(colour));
-
-            $btnCellWrap.append($inputLable).append($btnDel);
-
-            $btnDel.click(function(e) {
-
-                if (qv.normtype == 1 || qv.type == 3)
-
-                    quote.deleteNormtimeQuote($item);
-
-                return false;
-            });
-
-            return $item;
+                quote.deleteNormtimeQuote($item, qv.ntiid);
+            } : null);
         }
     };
 
@@ -950,6 +692,7 @@ var QuotationDetail = (function() {
 
                     com.focusPage("#normoodItem1").html('');
                     com.focusPage("#normriceItem1").html('');
+                    com.focusPage("#normtimeItem1").html('');
 
                     quote.makeNormtion();
                 });
@@ -1042,7 +785,7 @@ var QuotationDetail = (function() {
                         var _list = com.focusPage("#normoodItem1");
 
                         quo.normnumtotals = utils.accAdd(quo.normnumtotals, utils.accMul(v.normnum, v.atttype == "0" ? 1 : -1));
-                        quo.storenumtotals = utils.accAdd(quo.storenumtotals, utils.accMul(v.normnum, v.atttype == "0" ? 1 : -1));
+                        quo.storenumtotals = utils.accAdd(quo.storenumtotals, utils.accMul(v.storenum, v.atttype == "0" ? 1 : -1));
 
                         _list.append(painter.createQuote(_list, _list.find("li").length + 1, v));
                     }
@@ -1105,14 +848,11 @@ var QuotationDetail = (function() {
             quo.normriceQuoFees();
             quo.normtimeQuoFees();
         },
-        deleteQuote: function($quote) {
+        deleteQuote: function($quote, _ngiid) {
 
             var that = this;
-            var _ngiid = $quote.find('a[type="checkbox"]').val();
             var _params = {};
 
-            domain.nowEditDomain = $quote.parents('.widget-box');
-            domain.nowEditDomain.find('.fl-quo-input').insertAfter(domain.nowEditDomain.find('.fl-quo-list.items')).addClass('hide');
             if (!_ngiid) {
                 $quote.remove();
             } else {
@@ -1126,14 +866,10 @@ var QuotationDetail = (function() {
                 quo.calculateQuoFees();
             }
         },
-        deleteNormriceQuote: function($quote) {
+        deleteNormriceQuote: function($quote, _npiid) {
 
             var that = this;
-            var _npiid = $quote.find('a[type="checkbox"]').val();
             var _params = {};
-
-            domain.nowEditDomain = $quote.parents('.widget-box');
-            domain.nowEditDomain.find('.fl-quo-input').insertAfter(domain.nowEditDomain.find('.fl-quo-list.items')).addClass('hide');
 
             if (!_npiid) {
                 $quote.remove();
@@ -1150,14 +886,10 @@ var QuotationDetail = (function() {
                 quo.normriceQuoFees();
             }
         },
-        deleteNormtimeQuote: function($quote) {
+        deleteNormtimeQuote: function($quote, _ntiid) {
 
             var that = this;
-            var _ntiid = $quote.find('a[type="checkbox"]').val();
             var _params = {};
-
-            domain.nowEditDomain = $quote.parents('.widget-box');
-            domain.nowEditDomain.find('.fl-quo-input').insertAfter(domain.nowEditDomain.find('.fl-quo-list.items')).addClass('hide');
 
             if (!_ntiid) {
                 $quote.remove();
@@ -1369,12 +1101,12 @@ var QuotationDetail = (function() {
             $.each(quotationFunctionAreas, function(i, v) {
 
                 if (v.type == 1)
-                    $domain = painter.createdomain(v).appendTo(com.focusPage('#functionAreaDetailList'));
+                    $domain = painter.createdomain(v).appendTo(com.focusPage('#normPartBox'));
             });
             $.each(quotationFunctionAreasa, function(i, v) {
 
                 if (v.type == 1)
-                    $domain = painter.nomricedomain(v).appendTo(com.focusPage('#functionAreaDetailList'));
+                    $domain = painter.nomricedomain(v).appendTo(com.focusPage('#normPartBox'));
             });
 
             com.focusPage('#normnumtotal').text(quo.normnumtotal);
