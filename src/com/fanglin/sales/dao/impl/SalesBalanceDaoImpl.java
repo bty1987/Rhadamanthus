@@ -39,8 +39,6 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		fetchAssociations(query);
-
 		return query.list();
 	}
 
@@ -58,8 +56,6 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		queryFilterExcute(query, filters);
 
 		query.desc("sbid");
-
-		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -79,8 +75,6 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		query.desc("sbid");
 
-		fetchAssociations(query);
-
 		return query.list();
 	}
 
@@ -92,11 +86,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		// 闭包结果统一归一 Long(避雷详注见 SalesDeliveryItemDaoImpl 同款改造): sid 列 JDBC 返回类型随真实列型
 		// 漂移, in 目标属性 sales.sid 是 long(LongType), 3.6 绑定硬转 ((Long) value), 传 Integer 直接 CCE
 		@SuppressWarnings("unchecked")
-		List<Number> sidNums = session().createSQLQuery(
-				"SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" +
-				" UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" +
-				" UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid")
-				.setParameter("uid", uid).list();
+		List<Number> sidNums = session().createSQLQuery("SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" + " UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" + " UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid").setParameter("uid", uid).list();
 
 		if (sidNums == null || sidNums.isEmpty()) {
 			paging.setTotalRecords(0);
@@ -115,8 +105,6 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		queryFilterExcute(query, filters);
 
 		query.desc("sbid");
-
-		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -138,8 +126,6 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		queryFilterExcute(query, filters);
 
 		query.desc("sbid");
-
-		fetchAssociations(query);
 
 		return query.list();
 	}
@@ -212,19 +198,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 		if (filters == null) return;
 
-		// sales.orderId旁路: DO宿主的sales为SalesDO(无平铺orderId, 路径=decoration.orderId), 共享静态该分支必炸
-		// (queryDecorationPayment同族前车), 拦截后自消费, 其余过滤器照旧委托共享静态
 		List<Filter> rest = new ArrayList<Filter>();
-
-		for (Filter filter : filters) {
-
-			if ("sales.orderId".equals(filter.getField())) {
-				query.alias("sales.decoration", "salesDecoration");
-				query.add(query.getCriterion("salesDecoration.orderId", filter.getData(), filter.getOp()));
-			} else {
-				rest.add(filter);
-			}
-		}
 
 		SalesDaoImpl.queryFilterExcute(query, rest, "sales");
 
@@ -252,30 +226,5 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 				query.timeranges(SalesBalancePO.COLUMN_POSTTIME_STR, filter.getData());
 			}
 		}
-	}
-
-	// 分页列表关联预取(DO.ptv 装配所需的 LAZY 多对一, 防N+1), 各 pageSalesBalance* 共用
-	private void fetchAssociations(PagingQuery<SalesBalanceDO> query) {
-
-		query.setFetchMode("sales");
-		query.setFetchMode("sales.decoration");
-		query.setFetchMode("sales.decoration.designDept");
-		query.setFetchMode("sales.house");
-		query.setFetchMode("sales.house.village");
-		query.setFetchMode("sales.customer");
-		query.setFetchMode("sales.salesman");
-		query.setFetchMode("sales.salesman.dept");
-		query.setFetchMode("sales.dept");
-		query.setFetchMode("sales.instorer");
-		query.setFetchMode("sales.creater");
-		query.setFetchMode("sales.supplier");
-		query.setFetchMode("creater");
-		query.setFetchMode("poster");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("brand");
-		query.setFetchMode("voster");
-		query.setFetchMode("checker");
 	}
 }
