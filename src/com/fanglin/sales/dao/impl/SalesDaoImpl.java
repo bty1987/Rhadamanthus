@@ -3,17 +3,16 @@ package com.fanglin.sales.dao.impl;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
+import com.fanglin.communion.po.CustomerPO;
+import com.fanglin.communion.po.HousePO;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
-import com.fanglin.communion.po.CustomerPO;
-import com.fanglin.communion.po.HousePO;
 import com.fanglin.decoration.dao.impl.DecorationDaoImpl;
 import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.po.SalesDO;
@@ -30,48 +29,15 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	@Override
 	public List<SalesDO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		// DO即sales同表映射实体, 直接作criteria根: decoration(+设计部门)等关联join fetch, 单条SQL带出三归属数据
-		// (SalesPaymentDaoImpl.pageSalesPayment同款家法); 页内DO白名单orderId走decoration.orderId(SalesDO无平铺orderId)
 		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
-		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
 
-		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesDO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesDO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesDO.COLUMN_SALESMANID_STR, uid, "eq")));
+		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesPO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesPO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesPO.COLUMN_SALESMANID_STR, uid, "eq")));
 
-		// 双白名单各取所需: decoration维度条件(装修单号)委托decoration共享白名单(其内部建decoration alias
-		// 解析关联路径), sales自有字段(sales.xxx平铺/关联)走sales共享白名单——不再需要页内过滤方法
-		List<Filter> decorationFilters = new ArrayList<Filter>();
-		List<Filter> rest = new ArrayList<Filter>();
-
-		for (Filter filter : filters) {
-
-			if ("sales.orderId".equals(filter.getField())) {
-				decorationFilters.add(new Filter("decoration.orderId", filter.getData(), filter.getOp()));
-			} else {
-				rest.add(filter);
-			}
-		}
-
-		DecorationDaoImpl.queryFilterExcute(query, decorationFilters, "decoration");
-
-		queryFilterExcute(query, rest, "");
+		queryFilterExcute(query, filters);
 
 		query.desc("sid");
-
-		query.setFetchMode("decoration");
-		query.setFetchMode("decoration.designDept");
-		query.setFetchMode("house");
-		query.setFetchMode("customer");
-		query.setFetchMode("salesman");
-		query.setFetchMode("dept");
-		query.setFetchMode("region");
-		query.setFetchMode("guider");
-		query.setFetchMode("guideDept");
-		query.setFetchMode("instorer");
-		query.setFetchMode("creater");
-		query.setFetchMode("supplier");
-		query.setFetchMode("finisher");
-		query.setFetchMode("brand");
 
 		return query.list();
 	}
@@ -251,7 +217,7 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 		return session().createQuery("update SalesPO as s set s.customer = :customer where s.orderId = :orderId").setEntity("customer", customer).setString("orderId", orderId).executeUpdate();
 	}
 
-	private void queryFilterExcute(PagingQuery<SalesPO> query, List<Filter> filters) throws FLException {
+	private void queryFilterExcute(PagingQuery<?> query, List<Filter> filters) throws FLException {
 		queryFilterExcute(query, filters, "");
 	}
 
@@ -268,6 +234,8 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 			query.alias(prefix, prefix);
 			prefix = String.format("%s.", prefix);
 		}
+
+		DecorationDaoImpl.queryFilterExcute(query, filters, "decoration");
 
 		for (Filter filter : filters) {
 
@@ -349,4 +317,3 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 }
-

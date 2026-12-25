@@ -298,15 +298,12 @@ public class OperationServiceImpl implements OperationService {
 	@Transactional(rollbackFor = Exception.class)
 	public void fillOperation(String userId, Integer roleId, Integer company, String operation) throws FLException {
 
-		// 四要素不齐,跳过(只对已登录、信息完整的请求收集)
 		if (userId == null || roleId == null || company == null || operation == null) return;
 
 		UserPO userPO = userDao.queryUserByUserId(userId);
 
 		if (userPO == null) throw new FLException(220005, "员工不存在");
 
-		// 1. operation 不存在则创建(through=1 收集期放行, type=0 留给关闸后校验)
-		// 修复: 新建后须回引 operationPO, 否则未登记接口上 getOid() 必 NPE
 		OperationPO operationPO = operationDao.queryOperationByOperation(operation);
 
 		if (operationPO == null) {
@@ -314,12 +311,6 @@ public class OperationServiceImpl implements OperationService {
 			operationDao.save(operationPO);
 		}
 
-		int oid = operationPO.getOid();
-
-		// 2026-12-24: 停止 roleoperation 自动补授(原: 主角色+userrole全部附加角色查无即插)——
-		// 补授把游客等泛角色持续种回(游客rid=82挂43,648用户, 清理后数日内即复原, 12-24排查实证),
-		// 且through=1免检通道的权限判定不消费roleoperation(纯登记展示数据); 保留operation登记职责,
-		// roleoperation回归显式配置语义(与11-24 through=0主链停补种处理对齐)
 	}
 
 	@Override
