@@ -76,7 +76,7 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 		for (Filter filter : filters) {
 
 			if ("sales.orderId".equals(filter.getField())) {
-				decorationFilters.add(new Filter("orderId", filter.getData(), filter.getOp()));
+				decorationFilters.add(new Filter("decoration.orderId", filter.getData(), filter.getOp()));
 			} else {
 				rest.add(filter);
 			}
