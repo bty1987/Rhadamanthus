@@ -178,7 +178,7 @@ jQuery(function($) {
             field: "no",
             name: "编号",
             prop: "no",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "phone",
             name: "电话",

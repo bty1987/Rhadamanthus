@@ -121,7 +121,7 @@ jQuery(function($) {
         fieId: "kino",
         name: "金蝶编号",
         prop: "kino",
-        clazz: "grey",
+        clazz: "blue",
         show: function(v) {
 
             return brand.pageType == "finance";

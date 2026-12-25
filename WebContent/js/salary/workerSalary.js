@@ -151,7 +151,7 @@ jQuery(function($) {
         field: "orderId",
         name: "装修单号",
         prop: "decoration.orderId",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "village",
         name: "楼盘",

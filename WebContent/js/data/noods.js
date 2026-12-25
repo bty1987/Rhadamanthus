@@ -179,12 +179,12 @@ $(function() {
         field: "selling",
         name: "售价",
         prop: "selling",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "balance",
         name: "结算价",
         prop: "balance",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "surplus",
         name: "浮动量",

@@ -53,7 +53,7 @@ $(function() {
             field: "userId",
             name: "编号",
             prop: "userId",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "loginId",
             name: "用户名",

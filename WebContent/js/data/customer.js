@@ -167,7 +167,7 @@ jQuery(function($) {
 
             return v.type == 1;
         },
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "companyName",
         name: "名称",

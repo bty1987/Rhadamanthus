@@ -6,7 +6,7 @@ $(function () {
             field: "materialModelNo",
             name: "编号",
             prop: "materialModelNo",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "materialTypeName",
             name: "品类",

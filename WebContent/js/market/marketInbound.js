@@ -22,7 +22,7 @@ jQuery(function($) {
             field: "inboundNo",
             name: "入站编号",
             prop: "inboundNo",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "name",
             name: "称呼",

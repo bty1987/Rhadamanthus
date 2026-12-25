@@ -198,7 +198,7 @@ jQuery(function($) {
             field: "no",
             name: "编号",
             prop: "no",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "content",
             name: "描述",

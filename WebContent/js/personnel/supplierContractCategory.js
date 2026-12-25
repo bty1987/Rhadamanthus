@@ -47,7 +47,7 @@ jQuery(function($) {
         field: "ctype",
         name: "结算类型",
         prop: "ctype",
-        clazz: "grey",
+        clazz: "red",
         dataset: constant.personel().supplierContractBrandProduct.type.keys,
     }, {
         field: "cvalue",

@@ -14,7 +14,7 @@
         field: "userId",
         name: "员工编号",
         prop: "userId",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "userName",
         name: "姓名",

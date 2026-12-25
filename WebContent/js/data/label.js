@@ -22,7 +22,7 @@ $(function(){
             field: "type",
             name: "类型",
             prop: function(v) { return type[v.type]; },
-            clazz: "grey"
+            clazz: "red"
         }, {
             field: "scale",
             name: "比例",

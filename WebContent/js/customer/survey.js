@@ -66,7 +66,7 @@ jQuery(function($) {
         fieId: "orderId",
         name: "装修单号",
         prop: "orderId",
-        clazz: "grey",
+        clazz: "blue",
         click: function(btn, v) {
 
             tools.decoration.info(btn, v.orderId);

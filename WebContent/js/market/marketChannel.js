@@ -38,7 +38,7 @@ jQuery(function($) {
             field: "type",
             name: "类型",
             prop: function(v) { return marketChannel.type[v.type] || "-"; },
-            clazz: "blue"
+            clazz: "red"
         }, {
             field: "platform",
             name: "平台",

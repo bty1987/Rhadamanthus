@@ -133,7 +133,7 @@ $(function() {
         fieId: "userId",
         name: "编号",
         prop: "user.userId",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         fieId: "deptname",
         name: "部门",

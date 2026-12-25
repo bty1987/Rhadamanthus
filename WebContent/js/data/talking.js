@@ -40,7 +40,7 @@ $(function() {
             field: "type",
             name: "类型",
             prop: function(v) { return talking.talkingType[v.type]; },
-            clazz: "grey"
+            clazz: "red"
         }, {
             field: "content",
             name: "内容",

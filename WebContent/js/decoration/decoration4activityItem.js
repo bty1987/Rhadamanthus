@@ -48,7 +48,7 @@ jQuery(function($) {
             field: "type",
             name: "类型",
             prop: function(v) { return v.type == null ? "" : (typeMap[v.type] || v.type); },
-            clazz: "grey"
+            clazz: "red"
         },
         {
             field: "state",
@@ -60,7 +60,7 @@ jQuery(function($) {
             field: "createTime",
             name: "发放时间",
             prop: "createTime",
-            clazz: "grey"
+            clazz: "green"
         }
     ];
 

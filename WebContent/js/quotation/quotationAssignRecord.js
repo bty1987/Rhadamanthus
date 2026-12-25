@@ -66,7 +66,7 @@ $(function() {
 
 	            return constant.quotation().quotationAssignRecord.decorationType.keys[v.decorationType] || "未知";
         },
-        clazz: "grey"
+        clazz: "red"
     }, {
         field: "budgetUser",
         name: "预算员",
@@ -90,7 +90,7 @@ $(function() {
         field: "assignTime",
         name: "分配时间",
         prop: "assignTime",
-        clazz: "grey"
+        clazz: "green"
     }, {
         field: "finishTime",
         name: "完成时间",
@@ -98,7 +98,7 @@ $(function() {
 
             return v.finishTime || "-";
         },
-        clazz: "grey"
+        clazz: "green"
 	    }, {
 	        field: "assignResult",
 	        name: "状态",
@@ -112,7 +112,7 @@ $(function() {
         field: "createTime",
         name: "创建时间",
         prop: "createTime",
-        clazz: "grey"
+        clazz: "green"
     }];
 
     // 行按钮（只有查看详情按钮）

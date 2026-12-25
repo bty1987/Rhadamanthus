@@ -100,7 +100,7 @@ jQuery(function($) {
         fieId: "status",
         name: "状态",
         prop: "status",
-        clazz: "green",
+        clazz: "red",
         dataset: brandServer.status
     }];
 

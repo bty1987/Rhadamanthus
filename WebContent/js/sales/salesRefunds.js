@@ -27,7 +27,7 @@ jQuery(function($) {
         field: "total",
         name: "退款总额",
         prop: "total",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "type",
         name: "类型",

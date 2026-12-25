@@ -71,7 +71,7 @@ jQuery(function($) {
             field: "price",
             name: "单价",
             prop: "price",
-            clazz: "grey"
+            clazz: "blue"
         }];
     })();
 

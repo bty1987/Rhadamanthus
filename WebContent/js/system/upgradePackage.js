@@ -42,7 +42,7 @@ jQuery(function($) {
             field: "createTime",
             name: "创建时间",
             prop: "createTime",
-            clazz: "grey"
+            clazz: "green"
         }, {
             field: "content",
             name: "版本说明",

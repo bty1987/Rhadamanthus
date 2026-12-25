@@ -54,12 +54,12 @@ $(function() {
         field: "area",
         name: "面积",
         prop: "area",
-        clazz: "red"
+        clazz: "blue"
     }, {
         field: "houseType",
         name: "类型",
         prop: "houseType",
-        clazz: "grey"
+        clazz: "red"
     }, {
         field: "comment",
         name: "说明",

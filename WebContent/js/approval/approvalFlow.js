@@ -25,7 +25,7 @@ jQuery(function($) {
             field: "businessType",
             name: "业务类型",
             prop: function(v) { return businessTypeMap[v.businessType] || v.businessType; },
-            clazz: "grey"
+            clazz: "red"
         }, {
             field: "version",
             name: "版本",

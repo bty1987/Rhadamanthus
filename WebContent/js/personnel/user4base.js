@@ -34,7 +34,7 @@ $(function() {
             field: "userId",
             name: "员工编号",
             prop: "userId",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "loginId",
             name: "用户名",

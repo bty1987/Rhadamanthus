@@ -40,7 +40,7 @@ jQuery(function($) {
             field: "no",
             name: "编号",
             prop: "no",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "keyword",
             name: "关键字",
@@ -50,7 +50,7 @@ jQuery(function($) {
             field: "type",
             name: "类型",
             prop: "type",
-            clazz: "grey"
+            clazz: "red"
         }, {
             field: "status",
             name: "状态",

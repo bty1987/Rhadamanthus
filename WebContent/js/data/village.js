@@ -137,7 +137,7 @@ $(function() {
             field: "no",
             name: "楼盘编号",
             prop: "no",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "city",
             name: "所在城市",

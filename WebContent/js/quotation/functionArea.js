@@ -86,7 +86,7 @@ $(function() {
             field: "no",
             name: "编号",
             prop: "no",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "version.no",
             name: "报价版本",

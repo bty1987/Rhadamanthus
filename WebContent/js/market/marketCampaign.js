@@ -41,7 +41,7 @@ jQuery(function($) {
             field: "type",
             name: "类型",
             prop: function(v) { return marketCampaign.type[v.type] || "-"; },
-            clazz: "blue"
+            clazz: "red"
         }, {
             field: "budget",
             name: "预算",
@@ -51,12 +51,12 @@ jQuery(function($) {
             field: "startTime",
             name: "开始时间",
             prop: "startTime",
-            clazz: "grey"
+            clazz: "green"
         }, {
             field: "endTime",
             name: "结束时间",
             prop: "endTime",
-            clazz: "grey"
+            clazz: "green"
         }, {
             field: "status",
             name: "状态",

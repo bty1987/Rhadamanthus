@@ -39,7 +39,7 @@ $(function() {
             if (v.type == 0) return "预留";
             return v.type;
         },
-        clazz: "blue"
+        clazz: "red"
     }, {
         fieId: "sort",
         name: "排序",

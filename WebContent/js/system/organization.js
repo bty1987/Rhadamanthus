@@ -30,7 +30,7 @@ jQuery(function($){
 	searcher.history("organizationPostData");
 
 	var lineprops = [
-		{fieId:"no",name: "编号", prop: "no", clazz:"grey"},
+		{fieId:"no",name: "编号", prop: "no", clazz:"blue"},
 		{fieId: "status", name: "状态", prop: "status", dataset: organization.status, clazz: "red"}
 	];
 	

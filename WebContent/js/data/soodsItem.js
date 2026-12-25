@@ -43,7 +43,7 @@ jQuery(function($) {
         fieId: "quotationItem.no",
         name: "编号",
         prop: "quotationItem.no",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         fieId: "quotationItem.name",
         name: "类型",

@@ -164,22 +164,22 @@ jQuery(function($) {
             field: "createTime",
             name: "创建时间",
             prop: "createTime",
-            clazz: "grey"
+            clazz: "green"
         }, {
             field: "referMoney",
             name: "应付额",
             prop: "referMoney",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "realMoney",
             name: "实付额",
             prop: "realMoney",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "surplus",
             name: "余额",
             prop: "surplus",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "type",
             name: "类型",

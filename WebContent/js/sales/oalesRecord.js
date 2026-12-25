@@ -32,12 +32,12 @@ jQuery(function($) {
         field: "operateTime",
         name: "操作时间",
         prop: "operateTime",
-        clazz: "grey"
+        clazz: "green"
     }, {
         field: "type",
         name: "操作类型",
         prop: "type",
-        clazz: "blue",
+        clazz: "red",
         format: function(v) {
             return constant.sales().oalesRecord.type.keys[v.type] || "未知";
         }

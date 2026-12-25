@@ -40,7 +40,7 @@ jQuery(function($) {
             field: "total",
             name: "总价",
             prop: "total",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "createTime",
             name: "创建时间",

@@ -188,7 +188,7 @@ jQuery(function($) {
             field: "money",
             name: "金额",
             prop: "money",
-            clazz: "green"
+            clazz: "blue"
         }, {
             field: "creater",
             name: "创建人",

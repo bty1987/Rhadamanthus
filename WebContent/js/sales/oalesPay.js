@@ -71,7 +71,7 @@ jQuery(function($) {
             field: "money",
             name: "金额",
             prop: "money",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "createTime",
             name: "创建时间",

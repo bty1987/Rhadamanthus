@@ -52,12 +52,12 @@ jQuery(function($) {
         fieId: "startTime",
         name: "开始时间",
         prop: "startTime",
-        clazz: "blue"
+        clazz: "green"
     }, {
         field: "endTime",
         name: "结束时间",
         prop: "endTime",
-        clazz: "blue"
+        clazz: "green"
     }, {
         field: "daynum",
         name: "天数",

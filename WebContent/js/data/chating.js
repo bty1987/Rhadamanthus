@@ -63,13 +63,13 @@ jQuery(function ($) {
         field: "type",
         name: "类型",
         prop: "type",
-        clazz: "grey",
+        clazz: "red",
         dataset: chating.type
     }, {
         field: "atttype ",
         name: "业务类型",
         prop: "atttype",
-        clazz: "grey",
+        clazz: "red",
         dataset: chating.atttype
     }, {
         field: "path",

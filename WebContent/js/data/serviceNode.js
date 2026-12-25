@@ -63,7 +63,7 @@
         fieId: "type",
         name: "类型",
         prop: "type",
-        clazz: "grey",
+        clazz: "red",
         dataset: serviceNode.type
     }, {
         field: "status ",

@@ -24,7 +24,7 @@ jQuery(function($) {
         fieId: "operateTime",
         name: "记录时间",
         prop: "operateTime",
-        clazz: "grey"
+        clazz: "green"
     }, {
         fieId: "operater.duty.name",
         name: "职位",

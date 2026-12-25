@@ -44,7 +44,7 @@ jQuery(function($) {
             field: "userBase.userId",
             name: "编号",
             prop: "userBase.userId",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "userBase.duty.name",
             name: "职位",

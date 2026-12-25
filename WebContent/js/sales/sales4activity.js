@@ -314,7 +314,7 @@ $(function() {
             field: "orderId",
             name: "装修单号",
             prop: "sales.orderId",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "address",
             name: "楼盘地址",

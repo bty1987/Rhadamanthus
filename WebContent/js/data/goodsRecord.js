@@ -52,7 +52,7 @@ $(function() {
         fieId: "operateTime",
         name: "操作时间",
         prop: "operateTime",
-        clazz: "grey"
+        clazz: "green"
     }, {
         fieId: "comment",
         name: "说明",

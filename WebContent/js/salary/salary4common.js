@@ -259,7 +259,7 @@ $(function() {
         field: "createTime",
         name: "创建时间",
         prop: "createTime",
-        clazz: "grey"
+        clazz: "green"
     }, {
         field: "operateTime",
         name: "操作时间",
@@ -485,7 +485,7 @@ $(function() {
         field: "orderId",
         name: "装修单号",
         prop: "decoration.orderId",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "village",
         name: "楼盘",

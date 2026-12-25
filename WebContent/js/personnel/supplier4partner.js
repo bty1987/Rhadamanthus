@@ -76,7 +76,7 @@ $(function() {
         field: "partner.userId",
         name: "编号",
         prop: "partner.userId",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "partner.currentName",
         name: "名称",

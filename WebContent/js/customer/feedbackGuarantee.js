@@ -471,13 +471,13 @@ $(function() {
         fieId: "feedback.status",
         name: "状态",
         prop: "feedback.status",
-        clazz: "blue",
+        clazz: "red",
         dataset: constant.customer().feedback.feedbackStatus.keys
     }, {
         fieId: "operateTime",
         name: "处理时间",
         prop: "operateTime",
-        clazz: "blue"
+        clazz: "green"
     }, {
         fieId: "comment",
         name: "备注",

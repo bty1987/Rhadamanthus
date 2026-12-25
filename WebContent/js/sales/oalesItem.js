@@ -70,7 +70,7 @@ jQuery(function($) {
         field: "num",
         name: "数量",
         prop: "num",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "total",
         name: "小计（元）",

@@ -53,12 +53,12 @@ jQuery(function($) {
         fieId: "selling",
         name: "售价",
         prop: "selling",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         fieId: "confine",
         name: "限价",
         prop: "confine",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         fieId: "ctype",
         name: "结算类型",

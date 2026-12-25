@@ -246,7 +246,7 @@ jQuery(function($) {
         field: "createTime",
         name: "登记时间",
         prop: "createTime",
-        clazz: "grey"
+        clazz: "green"
     }, {
         field: "employWay",
         name: "应聘方式",

@@ -33,7 +33,7 @@ $(function () {
             field: "createTime",
             name: "创建时间",
             prop: "createTime",
-            clazz: "grey"
+            clazz: "green"
         }, {
             field: "comment",
             name: "更新内容",

@@ -87,7 +87,7 @@ $(function() {
         field: "oid",
         name: "编号",
         prop: "oid",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         field: "name",
         name: "操作说明",
@@ -108,7 +108,7 @@ $(function() {
 
             return v.type == 0 ? "权限" : v.type == 1 ? "免检" : v.type == 2 ? "通用" : "钉钉"
         },
-        clazz: "grey",
+        clazz: "red",
     }, {
         field: "logFlag",
         name: "日志记录",

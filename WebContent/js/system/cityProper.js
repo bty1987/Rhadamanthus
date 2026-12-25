@@ -72,7 +72,7 @@ jQuery(function($) {
             field: "no",
             name: "编号",
             prop: "no",
-            clazz: "grey"
+            clazz: "blue"
         }, {
             field: "city.region.name",
             name: "所属大区",

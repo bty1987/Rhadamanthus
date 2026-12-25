@@ -22,7 +22,7 @@ $(function() {
         fieId : "no",
         name : "编号",
         prop : "no",
-        clazz : "grey"
+        clazz : "blue"
     }, {
         fieId : "content",
         name : "描述",

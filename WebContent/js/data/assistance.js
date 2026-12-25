@@ -109,7 +109,7 @@ jQuery(function($) {
         fieId: "atttype",
         name: "业务类型",
         prop: "atttype",
-        clazz: "blue"
+        clazz: "red"
     }, {
         field: "status",
         name: "状态",

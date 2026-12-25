@@ -135,7 +135,7 @@ jQuery(function($) {
         name: "业务类型",
         prop: "bustype",
         dataset: constant.data.paymentType.bustype.keys,
-        clazz: "grey"
+        clazz: "red"
     }, {
         fieId: "atttype",
         name: "属性类型",

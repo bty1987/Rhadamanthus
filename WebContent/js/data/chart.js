@@ -27,7 +27,7 @@ jQuery(function($) {
         fieId: "no",
         name: "编号",
         prop: "no",
-        clazz: "grey"
+        clazz: "blue"
     }, {
         fieId: "name",
         name: "名称",

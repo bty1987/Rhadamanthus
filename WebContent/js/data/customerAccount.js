@@ -117,7 +117,7 @@ jQuery(function($) {
         fieId: "type",
         name: "账户类型",
         prop: "type",
-        clazz: "grey",
+        clazz: "red",
         dataset: customerAccount.types
     }, {
         fieId: "name",

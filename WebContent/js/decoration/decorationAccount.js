@@ -115,14 +115,14 @@ $(function() {
         prop: function(v) {
             return decorationAccount.type[v.type] == null ? v.type : decorationAccount.type[v.type];
         },
-        clazz: "grey"
+        clazz: "red"
     }, {
         fieId: "typeness",
         name: "决算类型",
         prop: function(v) {
             return constant.decoration().decoration.typeness.keys[v.typeness] == null ? v.typeness : constant.decoration().decoration.typeness.keys[v.typeness];
         },
-        clazz: "grey"
+        clazz: "red"
     }, {
         fieId: "arcal",
         name: "增减配比",
