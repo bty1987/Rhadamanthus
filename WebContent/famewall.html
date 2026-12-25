@@ -1,44 +1,54 @@
-<style>
-    /* 功勋墙: 沿用系统卡片样式, 仅限 .fame-wall 内 */
-    .fame-wall .fame-intro { margin: 0 0 4px; color: #666; }
-    .fame-wall hr { margin: 12px 0; }
-    .fame-wall .fame-card { border: 1px solid #dde1e4; border-radius: 6px; }
-    .fame-wall .fame-person { padding: 7px 0; border-bottom: 1px dashed #dde1e4; }
-    .fame-wall .fame-person:last-child { border-bottom: 0; }
-    .fame-wall .fame-years { float: right; margin-left: 12px; color: #777; }
-    .fame-wall .fame-desc { color: #666; }
-    .fame-wall .fame-period { padding: 4px 0 4px 100px; }
-    .fame-wall .fame-period span { float: left; margin-left: -100px; color: #777; }
-    .fame-wall .fame-note { padding-top: 6px; color: #888; font-size: 12px; }
-</style>
-
-<div class="page-content fame-wall">
-    <div class="row">
-        <div class="col-sm-12">
-            <h2 class="lighter">
-                <i class="icon-trophy"></i>
-                功勋墙
-            </h2>
-            <p class="fame-intro">
-                谨以此墙致敬自 2014 年以来为方林信息化建设做出贡献的开发与产品伙伴。
-            </p>
-            <p class="fame-intro"><i class="icon-certificate"></i> 里程碑:2015 系统上线 · 至今 稳定运行,持续迭代</p>
-            <hr>
-        </div>
+<div class="page-content">
+    <div class="page-header">
+        <h1>
+            <i class="icon-trophy"></i> 功勋墙
+            <small><i class="icon-double-angle-right"></i> 谨以此墙致敬自 2014 年以来为方林信息化建设做出贡献的开发与产品伙伴。</small>
+        </h1>
     </div>
 
     <div class="row">
-        <div class="col-sm-12">
-            <div class="widget-box transparent fame-card">
-                <div class="widget-header widget-header-flat">
-                    <h4 class="lighter"><i class="icon-flag"></i> <span>管理</span></h4>
+        <div class="col-sm-8">
+            <div class="widget-box">
+                <div class="widget-header">
+                    <h4 class="lighter"><i class="icon-flag"></i> 管理</h4>
                 </div>
                 <div class="widget-body">
-                    <div class="widget-main padding-8">
-                        <div class="fame-person">
-                            <span class="fame-years">2014 至今</span>
-                            <b>刘文伟</b>
-                            <div class="fame-desc">项目发起者 · 高瞻远瞩的领航人 · 以卓越的业务推进与逻辑塑造奠定系统根基,是这套系统从无到有、十二年繁荣的源头</div>
+                    <div class="widget-main">
+                        <div class="profile-user-info profile-user-info-striped">
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">刘文伟</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2014 至今</div>
+                                    <div>项目发起者</div>
+                                    <div class="grey">高瞻远瞩的领航人 · 以卓越的业务推进与逻辑塑造奠定系统根基,是这套系统从无到有、十二年繁荣的源头</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-4">
+            <div class="widget-box">
+                <div class="widget-header">
+                    <h4 class="lighter"><i class="icon-certificate"></i> 里程碑</h4>
+                </div>
+                <div class="widget-body">
+                    <div class="widget-main">
+                        <div class="profile-user-info profile-user-info-striped">
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">2015</div>
+                                <div class="profile-info-value">
+                                    <span>系统上线</span>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">至今</div>
+                                <div class="profile-info-value">
+                                    <span>稳定运行,持续迭代</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -46,48 +56,73 @@
         </div>
     </div>
 
-    <div class="row" style="margin-top:12px;">
+    <div class="space-6"></div>
+
+    <div class="row">
         <div class="col-sm-6">
-            <div class="widget-box transparent fame-card">
-                <div class="widget-header widget-header-flat">
-                    <h4 class="lighter"><i class="icon-user"></i> <span>开发 · 核心</span></h4>
+            <div class="widget-box">
+                <div class="widget-header">
+                    <h4 class="lighter"><i class="icon-user"></i> 开发 · 核心</h4>
                 </div>
                 <div class="widget-body">
-                    <div class="widget-main padding-8">
-                        <div class="fame-person">
-                            <span class="fame-years">2014 至今</span>
-                            <b>白添宇</b>
-                            <div class="fame-desc">系统奠基者与首席架构师 · 十二年如一日深耕全模块,以一己之肩扛起系统持续演进的脊梁</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2015-2017</span>
-                            <b>刘婷婷</b>
-                            <div class="fame-desc">早期开拓者 · 在系统从零到一的奠基岁月里留下坚实足迹</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2017-2026</span>
-                            <b>刘阳</b>
-                            <div class="fame-desc">支付与款项体系的缔造者 · 千余次提交攻坚线上支付通道,十年如一日守护资金链路稳定可靠</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2022-2026</span>
-                            <b>牛健程</b>
-                            <div class="fame-desc">报价引擎的中流砥柱 · 预签/套餐等复杂计算规则的攻坚者,让精准报价成为可能</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2021-2026</span>
-                            <b>王春宇</b>
-                            <div class="fame-desc">电子合同与三方对接的奠基人 · 架起系统与外部世界的桥梁,版本发布的忠实守护者</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2021-2024</span>
-                            <b>程义涛</b>
-                            <div class="fame-desc">三年耕耘六百余次提交 · 稳定输出的中坚力量</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2021-2024</span>
-                            <b>朱炳旭</b>
-                            <div class="fame-desc">三年耕耘六百余次提交 · 踏实可靠的中坚力量</div>
+                    <div class="widget-main">
+                        <div class="profile-user-info profile-user-info-striped">
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">白添宇</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2014 至今</div>
+                                    <div>系统奠基者与首席架构师</div>
+                                    <div class="grey">十二年如一日深耕全模块,以一己之肩扛起系统持续演进的脊梁</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">刘婷婷</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2015-2017</div>
+                                    <div>早期开拓者</div>
+                                    <div class="grey">在系统从零到一的奠基岁月里留下坚实足迹</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">刘阳</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2017-2026</div>
+                                    <div>支付与款项体系的缔造者</div>
+                                    <div class="grey">千余次提交攻坚线上支付通道,十年如一日守护资金链路稳定可靠</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">牛健程</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2022-2026</div>
+                                    <div>报价引擎的中流砥柱</div>
+                                    <div class="grey">预签/套餐等复杂计算规则的攻坚者,让精准报价成为可能</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">王春宇</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2021-2026</div>
+                                    <div>电子合同与三方对接的奠基人</div>
+                                    <div class="grey">架起系统与外部世界的桥梁,版本发布的忠实守护者</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">程义涛</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2021-2024</div>
+                                    <div>三年耕耘六百余次提交</div>
+                                    <div class="grey">稳定输出的中坚力量</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">朱炳旭</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2021-2024</div>
+                                    <div>三年耕耘六百余次提交</div>
+                                    <div class="grey">踏实可靠的中坚力量</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -95,46 +130,69 @@
         </div>
 
         <div class="col-sm-6">
-            <div class="widget-box transparent fame-card">
-                <div class="widget-header widget-header-flat">
-                    <h4 class="lighter"><i class="icon-group"></i> <span>产品 · 运维 · 核心</span></h4>
+            <div class="widget-box">
+                <div class="widget-header">
+                    <h4 class="lighter"><i class="icon-group"></i> 产品 · 运维 · 核心</h4>
                 </div>
                 <div class="widget-body">
-                    <div class="widget-main padding-8">
-                        <div class="fame-person">
-                            <span class="fame-years">2014-2016</span>
-                            <b>陆爽</b>
-                            <div class="fame-desc">奠基期的重要参与者 · 需求收集与问题处理样样精熟,为系统初期落地铺平道路</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2016-2025</span>
-                            <b>董馨童</b>
-                            <div class="fame-desc">前半程产品工作的中流砥柱 · 以细腻的产品感觉塑造了系统的用户体验</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2017-2020</span>
-                            <b>吴凌云</b>
-                            <div class="fame-desc">系统稳定运行的幕后守护者 · 默默保障环境与运维,功劳卓著</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2019-2022</span>
-                            <b>许文鸽</b>
-                            <div class="fame-desc">产品运维的中坚力量 · 对待工作认真负责,在项目最困难的时期挺身而出,贡献巨大</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2020 至今</span>
-                            <b>戚鹏</b>
-                            <div class="fame-desc">报价/工程模块的产品掌舵人 · 深耕业务逻辑,化繁为简,贡献巨大</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2020 至今</span>
-                            <b>王心雨</b>
-                            <div class="fame-desc">销售/款项模块的产品掌舵人 · 以专业与耐心打磨业务闭环,贡献巨大</div>
-                        </div>
-                        <div class="fame-person">
-                            <span class="fame-years">2024 至今</span>
-                            <b>张维</b>
-                            <div class="fame-desc">产品运维的新生力量 · 保障产品持续稳定运转,未来可期</div>
+                    <div class="widget-main">
+                        <div class="profile-user-info profile-user-info-striped">
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">陆爽</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2014-2016</div>
+                                    <div>奠基期的重要参与者</div>
+                                    <div class="grey">需求收集与问题处理样样精熟,为系统初期落地铺平道路</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">董馨童</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2016-2025</div>
+                                    <div>前半程产品工作的中流砥柱</div>
+                                    <div class="grey">以细腻的产品感觉塑造了系统的用户体验</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">吴凌云</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2017-2020</div>
+                                    <div>系统稳定运行的幕后守护者</div>
+                                    <div class="grey">默默保障环境与运维,功劳卓著</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">许文鸽</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2019-2022</div>
+                                    <div>产品运维的中坚力量</div>
+                                    <div class="grey">对待工作认真负责,在项目最困难的时期挺身而出,贡献巨大</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">戚鹏</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2020 至今</div>
+                                    <div>报价/工程模块的产品掌舵人</div>
+                                    <div class="grey">深耕业务逻辑,化繁为简,贡献巨大</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">王心雨</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2020 至今</div>
+                                    <div>销售/款项模块的产品掌舵人</div>
+                                    <div class="grey">以专业与耐心打磨业务闭环,贡献巨大</div>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">张维</div>
+                                <div class="profile-info-value">
+                                    <div class="pull-right grey">2024 至今</div>
+                                    <div>产品运维的新生力量</div>
+                                    <div class="grey">保障产品持续稳定运转,未来可期</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -142,37 +200,50 @@
         </div>
     </div>
 
-    <div class="row" style="margin-top:12px;">
+    <div class="space-6"></div>
+
+    <div class="row">
         <div class="col-sm-12">
-            <div class="widget-box transparent fame-card">
-                <div class="widget-header widget-header-flat">
-                    <h4 class="lighter"><i class="icon-group"></i> <span>开发 · 历届贡献者</span></h4>
+            <div class="widget-box">
+                <div class="widget-header">
+                    <h4 class="lighter"><i class="icon-group"></i> 开发 · 历届贡献者</h4>
                 </div>
                 <div class="widget-body">
-                    <div class="widget-main padding-8">
-                        <div class="fame-period">
-                            <span>2017-2019</span>
-                            袁帅 · 马新刚 · 张企 · 冯一帆 · 杨亚慧 · 张月 · 王莹钰 · 李诗瑶 · 朱昭霖 · 田琦 · 崔庭宇 · 侯骅峰 · 郭峰
+                    <div class="widget-main">
+                        <div class="profile-user-info profile-user-info-striped">
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">2017-2019</div>
+                                <div class="profile-info-value">
+                                    <span>袁帅 · 马新刚 · 张企 · 冯一帆 · 杨亚慧 · 张月 · 王莹钰 · 李诗瑶 · 朱昭霖 · 田琦 · 崔庭宇 · 侯骅峰 · 郭峰</span>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">2018-2021</div>
+                                <div class="profile-info-value">
+                                    <span>李小龙 · 邢祉一 · 徐佳兴 · 王志鹏 · 赵鹏举 · 毕鹤 · 林岩松</span>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">2019-2021</div>
+                                <div class="profile-info-value">
+                                    <span>王兆宇 · 陈继东 · 闫金宝 · 梁嘉豪 · 赵秋睿 · 丁浩宁 · 杨忠天 · 侯俊龙 · 朱睿</span>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">2021-2024</div>
+                                <div class="profile-info-value">
+                                    <span>刘佳举 · 黄文龙 · 刘文林 · 王英全 · 郭思聪 · 于国强 · 佟济宇 · 褚宗仁</span>
+                                </div>
+                            </div>
+                            <div class="profile-info-row">
+                                <div class="profile-info-name">2024-2025</div>
+                                <div class="profile-info-value">
+                                    <span>李炎燚 · 关毅 · 周华</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="fame-period">
-                            <span>2018-2021</span>
-                            李小龙 · 邢祉一 · 徐佳兴 · 王志鹏 · 赵鹏举 · 毕鹤 · 林岩松
-                        </div>
-                        <div class="fame-period">
-                            <span>2019-2021</span>
-                            王兆宇 · 陈继东 · 闫金宝 · 梁嘉豪 · 赵秋睿 · 丁浩宁 · 杨忠天 · 侯俊龙 · 朱睿
-                        </div>
-                        <div class="fame-period">
-                            <span>2021-2024</span>
-                            刘佳举 · 黄文龙 · 刘文林 · 王英全 · 郭思聪 · 于国强 · 佟济宇 · 褚宗仁
-                        </div>
-                        <div class="fame-period">
-                            <span>2024-2025</span>
-                            李炎燚 · 关毅 · 周华
-                        </div>
-                        <div class="fame-note">
-                            以上按版本提交记录整理(2017 年至今),如有遗漏或归属有误请联系系统管理员补充。
-                        </div>
+                        <div class="space-6"></div>
+                        <span class="grey">以上按版本提交记录整理(2017 年至今),如有遗漏或归属有误请联系系统管理员补充。</span>
                     </div>
                 </div>
             </div>
