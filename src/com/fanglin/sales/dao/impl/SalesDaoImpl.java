@@ -71,6 +71,8 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 		for (Filter filter : filters) {
 
 			if ("sales.orderId".equals(filter.getField())) {
+				// 关联路径criteria必须先建alias(Hibernate不自动解析点路径): 缺失即could not resolve property(12-25 10:56生产实证)
+				query.alias("decoration", "decoration");
 				query.add(query.getCriterion(SalesDO.COLUMN_ORDERID_STR, filter.getData(), filter.getOp()));
 			} else {
 				rest.add(filter);
