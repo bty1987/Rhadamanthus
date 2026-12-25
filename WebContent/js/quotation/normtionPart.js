@@ -804,9 +804,12 @@ var QuotationDetail = (function() {
 
                         var _list = com.focusPage("#normriceItem1");
 
-                        var _total = utils.changeThrDecimal(utils.accMul(utils.accMul(v.num, v.salary), v.atttype == "0" ? 1 : -1));
+                        var num = parseFloat(v.trannum == '0' ? 1 : v.num);
+                        var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
+                        var salary = parseFloat(v.salary);
+                        var _total = utils.changeThrDecimal(utils.accMul(utils.accMul(trannum, utils.accMul(num, salary)), v.atttype == "0" ? 1 : -1));
 
-                        quo.normricetotals = utils.accAdd(quo.normricetotals, _total);
+                        quo.normricetotals = utils.changeThrDecimal(utils.accAdd(quo.normricetotals, _total));
 
                         _list.append(painter.normriceQuote(_list, _list.find("li").length + 1, v));
                     }
