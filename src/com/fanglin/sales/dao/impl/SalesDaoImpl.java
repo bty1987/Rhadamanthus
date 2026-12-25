@@ -14,6 +14,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.communion.po.CustomerPO;
 import com.fanglin.communion.po.HousePO;
+import com.fanglin.decoration.dao.impl.DecorationDaoImpl;
 import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesPO;
@@ -66,20 +67,23 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 
 		if (filters == null) return;
 
+		// decoration维度条件(装修单号等)摘除委托DecorationDaoImpl共享白名单——其内部建decoration alias解析关联路径,
+		// OalesPayDaoImpl→OalesDaoImpl→DecorationDaoImpl三级委托同款家法; 原样委托sales共享白名单会在DO宿主
+		// 无法解析decoration路径(12-25 10:56生产实证); 其余sales自有字段照旧委托sales共享白名单
 		List<Filter> rest = new ArrayList<Filter>();
+		List<Filter> decorationFilters = new ArrayList<Filter>();
 
 		for (Filter filter : filters) {
 
 			if ("sales.orderId".equals(filter.getField())) {
-				// 关联路径criteria必须先建alias(Hibernate不自动解析点路径): 缺失即could not resolve property(12-25 10:56生产实证)
-				query.alias("decoration", "decoration");
-				query.add(query.getCriterion(SalesDO.COLUMN_ORDERID_STR, filter.getData(), filter.getOp()));
+				decorationFilters.add(new Filter("orderId", filter.getData(), filter.getOp()));
 			} else {
 				rest.add(filter);
 			}
 		}
 
 		queryFilterExcute(query, rest, "");
+		DecorationDaoImpl.queryFilterExcute(query, decorationFilters, "decoration");
 	}
 
 	@Override
