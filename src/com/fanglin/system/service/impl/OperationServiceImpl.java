@@ -316,21 +316,10 @@ public class OperationServiceImpl implements OperationService {
 
 		int oid = operationPO.getOid();
 
-		// 2. 补 roleoperation:主角色 roleId + userrole 附加角色
-		addRoleOperation(roleId, oid, company, userPO);
-
-		List<UserRolePO> userRolePOs = userRoleDao.queryUserRole(userPO.getUid());
-
-		for (UserRolePO userRolePO : userRolePOs) {
-			addRoleOperation(userRolePO.getRole().getRid(), oid, company, userPO);
-		}
-	}
-
-	private void addRoleOperation(int rid, int oid, int company, UserPO creater) {
-
-		if (roleOperationDao.queryRoleOperation(rid, oid, company) == null) {
-			roleOperationDao.save(new RoleOperationPO(new OperationPO(oid), rid, creater, company));
-		}
+		// 2026-12-24: 停止 roleoperation 自动补授(原: 主角色+userrole全部附加角色查无即插)——
+		// 补授把游客等泛角色持续种回(游客rid=82挂43,648用户, 清理后数日内即复原, 12-24排查实证),
+		// 且through=1免检通道的权限判定不消费roleoperation(纯登记展示数据); 保留operation登记职责,
+		// roleoperation回归显式配置语义(与11-24 through=0主链停补种处理对齐)
 	}
 
 	@Override
