@@ -290,6 +290,10 @@ public class SalesBalanceDO implements Serializable {
 		return difference;
 	}
 
+	public void setDifference(long difference) {
+		this.difference = difference;
+	}
+
 	@Column(name = "vbalance")
 	public long getVbalance() {
 		return vbalance;
