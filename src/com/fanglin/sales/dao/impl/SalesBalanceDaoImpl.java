@@ -199,6 +199,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		if (filters == null) return;
 
 		List<Filter> rest = new ArrayList<Filter>();
+		rest.addAll(filters);
 
 		SalesDaoImpl.queryFilterExcute(query, rest, "sales");
 
