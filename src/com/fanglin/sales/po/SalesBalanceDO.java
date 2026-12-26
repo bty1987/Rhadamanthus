@@ -22,8 +22,8 @@ import com.fanglin.sales.vo.SalesBalanceVO;
 import com.fanglin.utils.BeanUtil;
 
 /**
- * salesbalance同表映射实体(照SalesDO/SalesPaymentDO同表双实体家法): sales关联类型为SalesDO,
- * 分页查询作criteria根join fetch带出sales.decoration(+设计部门), 供销售结算列表三归属显示;
+ * salesbalance同表映射实体(照SalesDO/SalesPaymentDO同表双实体家法): sales关联类型为SalesPO,
+ * 分页查询作criteria根join fetch带出sales关联(销售单归属列), 供销售结算列表显示;
  * 与SalesBalancePO共存, 写路径仍走SalesBalancePO
  */
 @Entity
@@ -34,7 +34,7 @@ public class SalesBalanceDO implements Serializable {
 
 	private long sbid;
 
-	private SalesDO sales;
+	private SalesPO sales;
 
 	private SalesRefundsPO refunds;
 
@@ -115,11 +115,11 @@ public class SalesBalanceDO implements Serializable {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "sid", referencedColumnName = "sid")
-	public SalesDO getSales() {
+	public SalesPO getSales() {
 		return sales;
 	}
 
-	public void setSales(SalesDO sales) {
+	public void setSales(SalesPO sales) {
 		this.sales = sales;
 	}
 

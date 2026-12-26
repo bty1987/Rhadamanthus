@@ -115,19 +115,6 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 			SalesBalanceVO salesBalanceVO = new SalesBalanceVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new UserBaseVO(), new BrandVO()), new SalesRefundsVO(), new BrandVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO());
 
-			// decoration不预置: SalesDO.ptv的ptvcascade段跳过(整树ptv会连带house/customer/busitype等关联链加载),
-			// 装修单归属(设计部门)从DO join fetch带出的decoration对象轻量装配(仅orderId+设计部门)
-			if (salesBalanceDO.getSales() != null && salesBalanceDO.getSales().getDecoration() != null) {
-
-				DecorationVO decorationVO = new DecorationVO();
-				decorationVO.setOrderId(salesBalanceDO.getSales().getDecoration().getOrderId());
-				decorationVO.setDesignDept(new DepartmentVO());
-
-				if (salesBalanceDO.getSales().getDecoration().getDesignDept() != null) salesBalanceDO.getSales().getDecoration().getDesignDept().ptv(decorationVO.getDesignDept());
-
-				salesBalanceVO.getSales().setDecoration(decorationVO);
-			}
-
 			salesBalanceVOs.add(salesBalanceDO.ptv(salesBalanceVO));
 		}
 
