@@ -2,7 +2,7 @@
 
 > 目标：减少 `index.html` 打开时的资源请求数、下载量和同步阻塞时间，不改变业务行为。
 > 依据：2026-12-26 对仓库代码的静态统计；大小为文件原始体积，gzip 数值为本地压缩估算，均非线上实测。
-> 状态：方案待评审，**未实施**。
+> 状态：第一步已实施（2026-12-26），第二、三步未实施。
 
 ---
 
@@ -96,12 +96,13 @@
 
 ## 八、待确认
 
-1. 线上是否已开 gzip、静态是否为 `no-store`：F12 → Network → `ace.css`，查看响应头 `Content-Encoding` 和 `Cache-Control`。
-2. 合并文件提交进仓库，还是发版时生成。建议**提交进仓库**，发版步骤不变。
-3. 是否先实施第一步。
+1. （未确认）线上是否已开 gzip、静态是否为 `no-store`：F12 → Network → `ace.css`，查看响应头 `Content-Encoding` 和 `Cache-Control`。
+2. （已定）合并文件提交进仓库，发版步骤不变。
+3. （已定）先实施第一步。
 
 ## 变更记录
 
 | 日期 | 内容 |
 |------|------|
 | 2026-12-26 | 初稿：现状统计与三步方案 |
+| 2026-12-26 | 实施第一步：新增 `scripts/build_js_bundle.py`，生成 `js/dist/api.bundle.js`、`js/dist/condition.bundle.js`；合并文件缺失或报错时自动退回逐个加载；中文环境语言包不再重复读取；`index.html` 去掉重复的 jQuery、`spin.min.js`、`fuelux.spinner.min.js` |

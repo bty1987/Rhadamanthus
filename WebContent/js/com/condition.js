@@ -82,6 +82,31 @@ var Condition = function(api) {
 
     };
 
+    // 源文件清单(顺序即加载顺序), 合并脚本 scripts/build_js_bundle.py 同样取自这里
+    var files = [
+        'approval.js',
+        'balance.js',
+        'building.js',
+        'customer.js',
+        'construction.js',
+        'data.js',
+        'decoration.js',
+        'information.js',
+        'inventory.js',
+        'logger.js',
+        'market.js',
+        'material.js',
+        'payment.js',
+        'personel.js',
+        'production.js',
+        'quotation.js',
+        'report.js',
+        'salary.js',
+        'sales.js',
+        'store.js',
+        'system.js'
+    ];
+
     var fillCondition = function(url) {
 
         if (parent.window.isPC && parent.window.isEncryption) {
@@ -98,6 +123,31 @@ var Condition = function(api) {
         }
     };
 
+    // 加载合并文件, 返回是否成功; 地址带 ?debug=1 时跳过, 便于定位到源文件
+    var fillBundle = function(url) {
+
+        if ((parent.window.isPC && parent.window.isEncryption) || /[?&]debug=1(&|$)/.test(window.location.search))
+            return false;
+
+        var loaded = false;
+
+        $.ajax({
+            url: url,
+            cache: false,
+            type: 'get',
+            dataType: 'script',
+            async: false,
+            success: function() {
+                loaded = true;
+            },
+            error: function(xhr, status, e) {
+                window.console && console.error && console.error('合并文件加载失败, 改为逐个加载:', url, status, e);
+            }
+        });
+
+        return loaded;
+    };
+
     return {
         init: function(path) {
 
@@ -105,27 +155,11 @@ var Condition = function(api) {
 
             var dtd = $.Deferred();
 
-            fillCondition(path + 'approval.js');
-            fillCondition(path + 'balance.js');
-            fillCondition(path + 'building.js');
-            fillCondition(path + 'customer.js');
-            fillCondition(path + 'construction.js');
-            fillCondition(path + 'data.js');
-            fillCondition(path + 'decoration.js');
-            fillCondition(path + 'information.js');
-            fillCondition(path + 'inventory.js');
-            fillCondition(path + 'logger.js');
-            fillCondition(path + 'market.js');
-            fillCondition(path + 'material.js');
-            fillCondition(path + 'payment.js');
-            fillCondition(path + 'personel.js');
-            fillCondition(path + 'production.js');
-            fillCondition(path + 'quotation.js');
-            fillCondition(path + 'report.js');
-            fillCondition(path + 'salary.js');
-            fillCondition(path + 'sales.js');
-            fillCondition(path + 'store.js');
-            fillCondition(path + 'system.js');
+            if (!fillBundle(path.replace(/condition\/$/, 'dist/condition.bundle.js'))) {
+                $.each(files, function(i, file) {
+                    fillCondition(path + file);
+                });
+            }
 
             return dtd.promise();
         },

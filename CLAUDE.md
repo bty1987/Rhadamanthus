@@ -425,6 +425,7 @@ Action 层 → 传递 VO 对象 → Service 层 → 提取属性 → 传递基�
   - 方法职责更单一
 
 ### 前端规范
+- 🔴 修改 `WebContent/js/api/` 或 `WebContent/js/condition/` 后，必须运行 `python3 scripts/build_js_bundle.py`，并把 `WebContent/js/dist/` 一起提交，否则页面仍使用旧内容；`js/dist/` 勿手改，冲突时重新生成。新增文件须先登记到 `js/com/api.js` 或 `js/com/condition.js` 的 `files` 清单。排查问题可在地址后加 `?debug=1` 逐个加载源文件
 - 页面位于 `WebContent/views/[模块]/` 目录
 - 静态资源位于 `WebContent/assets/`
 - 采用 Ace Admin 模板体系

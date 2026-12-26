@@ -104,6 +104,7 @@ ERP 后台定时任务与数据导出/导入脚本集合。
 | `check_menu.py` | 扫描 menu-{en,tw}.json 异常值 |
 | `check_errorcode_consistency.py` | 错误码一致性校验 |
 | `generate_error_json.py` | error.md → error-cn.json |
+| `build_js_bundle.py` | 合并 js/api、js/condition → js/dist；改过这两个目录后必须运行，`--check` 供发版前校验 |
 | `generate_constant_doc.py` | 从 constant 表生成常量文档 |
 | `convert_rst_to_md.py` | RST toctree → Markdown 列表 |
 | `fix_md_syntax.py` | 修复 MD 中 RST 语法残留 |

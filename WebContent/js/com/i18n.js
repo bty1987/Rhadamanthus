@@ -272,12 +272,17 @@ var i18n = (function($) {
                 $.extend(messageCn, loadPack('js/i18n/field2-cn.json'));
                 $.extend(messageCn, loadPack('js/i18n/menu-cn.json'));
             }
-            messageMap = loadPack('js/i18n/message-' + lang + '.json');
-            // field 包(跨模块字段/列头/查询条件 label)与 message 同层加载,供 tAuto 反查
-            $.extend(messageMap, loadPack('js/i18n/field-' + lang + '.json'));
-            $.extend(messageMap, loadPack('js/i18n/field2-' + lang + '.json'));
-            // menu 包(导航菜单翻译)
-            $.extend(messageMap, loadPack('js/i18n/menu-' + lang + '.json'));
+            if (lang === 'cn') {
+                // 当前语言即中文基准,直接复用,不重复请求
+                messageMap = $.extend({}, messageCn);
+            } else {
+                messageMap = loadPack('js/i18n/message-' + lang + '.json');
+                // field 包(跨模块字段/列头/查询条件 label)与 message 同层加载,供 tAuto 反查
+                $.extend(messageMap, loadPack('js/i18n/field-' + lang + '.json'));
+                $.extend(messageMap, loadPack('js/i18n/field2-' + lang + '.json'));
+                // menu 包(导航菜单翻译)
+                $.extend(messageMap, loadPack('js/i18n/menu-' + lang + '.json'));
+            }
 
             // page 包:合并所有 page/*.json(初始化时只加载 common,业务模块按需 i18n.loadPage)
             // 这里只重载已注册的模块列表
@@ -288,13 +293,18 @@ var i18n = (function($) {
                 pageCn = {};
                 $.extend(pageCn, loadPack('js/i18n/page/common-cn.json'));
             }
-            // common 包始终加载
-            $.extend(pageMap, loadPack('js/i18n/page/common-' + lang + '.json'));
-            // 其他已注册模块
-            $.each(i18n._loadedPages, function(mod) {
-                if (mod === 'common') return;
-                $.extend(pageMap, loadPack('js/i18n/page/' + mod + '-' + lang + '.json'));
-            });
+            if (lang === 'cn') {
+                // pageCn 已含 common 与全部已注册模块(loadPage 时增量补)
+                pageMap = $.extend({}, pageCn);
+            } else {
+                // common 包始终加载
+                $.extend(pageMap, loadPack('js/i18n/page/common-' + lang + '.json'));
+                // 其他已注册模块
+                $.each(i18n._loadedPages, function(mod) {
+                    if (mod === 'common') return;
+                    $.extend(pageMap, loadPack('js/i18n/page/' + mod + '-' + lang + '.json'));
+                });
+            }
 
             rebuildReverse();
         },
@@ -308,9 +318,10 @@ var i18n = (function($) {
             if (!i18n._loadedPages) i18n._loadedPages = { common: true };
             if (i18n._loadedPages[module]) return;  // 已加载
             i18n._loadedPages[module] = true;
-            $.extend(pageMap, loadPack('js/i18n/page/' + module + '-' + currentLang() + '.json'));
             // 同步补 pageCn 基准(用于 tAuto 反查):任何语言下都需要,因为 tAuto 反查表基于 cn
-            $.extend(pageCn, loadPack('js/i18n/page/' + module + '-cn.json'));
+            var packCn = loadPack('js/i18n/page/' + module + '-cn.json');
+            $.extend(pageCn, packCn);
+            $.extend(pageMap, currentLang() === 'cn' ? packCn : loadPack('js/i18n/page/' + module + '-' + currentLang() + '.json'));
             rebuildReverse();
         },
 

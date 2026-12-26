@@ -5,6 +5,36 @@ var api = {
 
 var Api = function(){
 
+    // 源文件清单(顺序即加载顺序), 合并脚本 scripts/build_js_bundle.py 同样取自这里
+    var files = [
+        'approval.js',
+        'balance.js',
+        'common.js',
+        'construction.js',
+        'data.js',
+        'decoration.js',
+        'dingding.js',
+        'information.js',
+        'inventory.js',
+        'log.js',
+        'material.js',
+        'payment.js',
+        'personel.js',
+        'quotation.js',
+        'report.js',
+        'right.js',
+        'salary.js',
+        'system.js',
+        'production.js',
+        'ds.js',
+        'building.js',
+        'communion.js',
+        'customer.js',
+        'store.js',
+        'market.js',
+        'sales.js'
+    ];
+
     var fillApi = function(url) {
         if (parent.window.isPC && parent.window.isEncryption) {
             url = url.substring(0, url.lastIndexOf('.')) + '.bin';
@@ -20,6 +50,31 @@ var Api = function(){
         }
     };
 
+    // 加载合并文件, 返回是否成功; 地址带 ?debug=1 时跳过, 便于定位到源文件
+    var fillBundle = function(url) {
+
+        if ((parent.window.isPC && parent.window.isEncryption) || /[?&]debug=1(&|$)/.test(window.location.search))
+            return false;
+
+        var loaded = false;
+
+        $.ajax({
+            url: url,
+            cache: false,
+            type: 'get',
+            dataType: 'script',
+            async: false,
+            success: function() {
+                loaded = true;
+            },
+            error: function(xhr, status, e) {
+                window.console && console.error && console.error('合并文件加载失败, 改为逐个加载:', url, status, e);
+            }
+        });
+
+        return loaded;
+    };
+
     return {
         init: function(path){
 
@@ -27,32 +82,11 @@ var Api = function(){
 
             var dtd = $.Deferred();
 
-            fillApi(path + 'approval.js');
-            fillApi(path + 'balance.js');
-            fillApi(path + 'common.js');
-            fillApi(path + 'construction.js');
-            fillApi(path + 'data.js');
-            fillApi(path + 'decoration.js');
-            fillApi(path + 'dingding.js');
-            fillApi(path + 'information.js');
-            fillApi(path + 'inventory.js');
-            fillApi(path + 'log.js');
-            fillApi(path + 'material.js');
-            fillApi(path + 'payment.js');
-            fillApi(path + 'personel.js');
-            fillApi(path + 'quotation.js');
-            fillApi(path + 'report.js');
-            fillApi(path + 'right.js');
-            fillApi(path + 'salary.js');
-            fillApi(path + 'system.js');
-			fillApi(path + 'production.js');
-            fillApi(path + 'ds.js');
-            fillApi(path + 'building.js');
-            fillApi(path + 'communion.js');
-            fillApi(path + 'customer.js');
-			fillApi(path + 'store.js');
-			fillApi(path + 'market.js');
-            fillApi(path + 'sales.js');
+            if (!fillBundle(path.replace(/api\/$/, 'dist/api.bundle.js'))) {
+                $.each(files, function(i, file) {
+                    fillApi(path + file);
+                });
+            }
 			
             return dtd.promise();
         }
