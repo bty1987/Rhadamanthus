@@ -117,7 +117,16 @@ public class ConstantServiceImpl implements ConstantService {
 	public long queryConstantVersion() {
 
 		if (VERSION_AT == 0L || System.currentTimeMillis() - VERSION_AT > CACHE_TTL) {
-			VERSION_VALUE = constantDao.sumConstantVersion();
+
+			long version = constantDao.sumConstantVersion();
+
+			// 版本变化说明库内常量已变更(可能由其他节点写入),先清字典缓存再发布新版本号,
+			// 防止前端拿到"新版本号+旧数据"并长期落盘
+			if (version != VERSION_VALUE) {
+				CACHE.clear();
+			}
+
+			VERSION_VALUE = version;
 			VERSION_AT = System.currentTimeMillis();
 		}
 

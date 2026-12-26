@@ -106,16 +106,17 @@
             }
         }
 
-        // 首次版本协商成功后给存量缓存补 verified 标志(旧结构缓存无此字段)
-        var markVerified = function(cache) {
+        // 版本命中后续期: 刷新 savedAt(24h 盲水合窗口重新计时), 并给存量缓存补 verified 标志。
+        // 不续期会导致首次落盘 24h 后缓存永久过期, 版本未变也每次重拉。
+        var renewCache = function(cache) {
 
-            if (cache && !cache.verified) {
-                cache.verified = true;
-                try {
-                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
-                } catch (e) {
-                    // 同 saveCache: 缓存不可用则维持按需拉取
-                }
+            cache.verified = true;
+            cache.savedAt = new Date().getTime();
+
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+            } catch (e) {
+                // 同 saveCache: 写入失败不影响本次水合
             }
         }
 
@@ -127,7 +128,8 @@
 
                 var rows = cache.modules && cache.modules[module];
 
-                if (!rows || !rows.length || constant[module]["load"]) {
+                // 空数组是有效结果(该模块无常量), 同样置 load, 避免每次登录重复请求
+                if (!rows || constant[module]["load"]) {
                     return;
                 }
 
@@ -142,16 +144,20 @@
         // 未命中/无缓存 → 重建空访问器后按模块并发拉取(全量成功才落盘, 任一失败不落盘,
         // 防止半量数据配新版本号导致下次水合缺模块)。重建会丢弃版本往返期间业务加载的
         // 旧数据(其内容本身是服务端现值, 丢弃无害), 并重跑 loadConstructionNodes 恢复施工节点镜像。
-        var refresh = function() {
+        //
+        // opts.async（默认 true）：缓存超 24h 时由 init() 传 false 同步协商, 保证后续条件文件
+        // 同步取值前已完成水合(1 次同步请求替代十余次 queryConstant)。
+        var refresh = function(opts) {
+
+            opts = opts || {};
 
             com.post(api.data.queryConstantVersion, {}, function(res) {
 
                 var version = res.constantVersion;
                 var cache = readCache();
 
-                markVerified(cache);
-
-                if (cache && cache.verified && cache.version === version) {
+                if (cache && cache.version === version) {
+                    renewCache(cache);
                     hydrate(cache);
                     return;
                 }
@@ -175,7 +181,7 @@
                     });
                 });
 
-            }, null, true);
+            }, null, opts.async !== false);
         }
 
         // 访问器重建: 丢弃旧的数据对象(含上一家公司缓存), 新访问器函数无 "load" 标志,
@@ -392,11 +398,14 @@
 
                 // localStorage 版本缓存: verified(版本端点已被证可用)且 24h 内才允许盲水合——
                 // 后端 jar 未部署(端点404)时标志永不置位, 行为与旧版完全一致, 杜绝陈旧缓存永生;
-                // 24h 保底防端点后续故障时陈旧数据无界存活。未水合/未命中由 refresh() 的版本
-                // 回调走网络并落盘。版本往返期间业务同步访问与旧版行为一致, 无回归窗口。
+                // 24h 保底防端点后续故障时陈旧数据无界存活(每次版本命中续期)。
+                // 超 24h 的缓存不盲用, 改由下方 refresh() 同步协商版本, 命中再水合。
+                // 未水合/未命中由 refresh() 的版本回调走网络并落盘。
                 var cache = readCache();
+                var usable = !!(cache && cache.verified);
+                var fresh = usable && new Date().getTime() - (cache.savedAt || 0) < 86400000;
 
-                if (cache && cache.verified && new Date().getTime() - (cache.savedAt || 0) < 86400000) {
+                if (fresh) {
                     hydrate(cache);
                 }
 
@@ -405,7 +414,8 @@
                 // 会把上一家公司节点数据写进新公司的 constant.data.construction.node（公司隔离 bug）。
                 loadConstructionNodes({ async: false });
 
-                refresh();
+                // 仅"有可用缓存但已超 24h"走同步; 24h 内及无缓存时保持异步
+                refresh({ "async": !usable || fresh });
 
                 window.console && window.console.log && console.log("%cConstant Config Ready 常量配置就绪", "color:#0a0; font-size:1em");
             },
