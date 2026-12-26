@@ -32,6 +32,7 @@
 | 销售收款券配比方案.md | 阶梯券(type=30已领)在销售收款中使用的下游定案【方案稿·6点已拍板待实施】：券抵扣收款金额(A)+被抵额计入配比基数(影响saleTotal/materialPaidup主材额度)+完成收款(已付)券行转消耗(state=7)+作废不回滚+新表decoration.decorationscaledetail配比明细(归decoration域表族,🔴不用payscale词根=decorationpayment拆分款项专用;来源类型枚举可扩+字段冗余orderId/company/sourceId,修配比糊涂账)+选券限本单+券面值修正(money=配置面值推翻money=0)；错误码140段新码；页面=salesPayment.js收款弹窗(2/3/8无审批,collect后自动确认)与原有字典券并列共存(realPayment校验式追加);批量支持(同装修单前提,daiIds对整批生效)；🔴区分data.paymentscale收款拆分体系 |
 | 辅料单厂商配送与费用结算方案.md | 辅料单（inventory.accessories）模仿外辅单加厂商分配/费用/结算【v1.2 已实施待编译部署，DDL 50/60 先于 jar】：四拍板=状态机独立（仅新增 8已结算，分配厂商不占态）/费用模板自动算（(price+surplus)×num 对齐外辅先例，不建明细表，amountAccessoriesCharge 四处明细变更触发重算）/结算额单列（balanceAccessories 合一接口）/PC 端；配送链已有零开发；开放问题已闭合（surplus 计入/厂商视角授权开放配置 pageBtn 逐公司自配 70 号模板/存量不回算/同 gid 多 aoods 聚合+告警）；新码 260091/260092 |
 | 方案-前端样式规范逐步适配计划.md | 前端样式规范逐步适配计划（提案，2026-10-26）——三线策略：迁移线搭车（mover 24 页验收加样式检查项）/存量皮肤线（modern.css 只对齐主色/边框/表头，可一键回退）/报表看板线（chart-theme 低饱和主题+指标卡+数字格式化统一，高管页优先）；阶段 0-5、验收标准与风险；规范依据=12-规范标准/前端页面样式规范与风格说明 |
+| index首页静态资源加载优化方案.md | index.html 静态资源加载优化【方案待评审·未实施】：现状约 110 请求/约 4MB，其中 58 个同步串行；三步=合并 js/api 与 js/condition（47 请求变 2）→ echarts/OSS/html2canvas 按需加载 → gzip 与带版本号长期缓存；含约束、风险对策与验证项 |
 
 ## 二、需求/功能 · `02-需求功能/`
 
