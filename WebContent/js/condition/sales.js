@@ -365,7 +365,7 @@ Condition.addupRule("sales", {
         label: "装修单号",
         type: "text",
         submitConfig: {
-            name: "sales.orderId",
+            name: "decoration.orderId",
             op: "eq",
             validata: null
         }
@@ -570,7 +570,7 @@ Condition.addupRule("sales", {
         label: "装修单号",
         type: "text",
         submitConfig: {
-            name: "sales.orderId",
+            name: "decoration.orderId",
             op: "eq",
             validata: null
         }
