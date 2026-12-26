@@ -13,9 +13,7 @@ import com.fanglin.communion.po.HousePO;
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
-import com.fanglin.decoration.dao.impl.DecorationDaoImpl;
 import com.fanglin.sales.dao.SalesDao;
-import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
 
@@ -27,9 +25,9 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesDO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
+	public List<SalesPO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
+		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
 
 		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
 
@@ -234,8 +232,6 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 			query.alias(prefix, prefix);
 			prefix = String.format("%s.", prefix);
 		}
-
-		DecorationDaoImpl.queryFilterExcute(query, filters, "decoration");
 
 		for (Filter filter : filters) {
 

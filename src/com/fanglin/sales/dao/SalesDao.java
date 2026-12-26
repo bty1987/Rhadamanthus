@@ -5,13 +5,12 @@ import java.util.List;
 import com.fanglin.core.dao.Dao;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
-import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
 
 public interface SalesDao extends Dao<SalesPO> {
 
-	public List<SalesDO> pageSales(Paging paging, List<Filter> filter, int company, int uid) throws FLException;
+	public List<SalesPO> pageSales(Paging paging, List<Filter> filter, int company, int uid) throws FLException;
 
 	public List<SalesPO> pageSalesForAdvance(Paging paging, List<Filter> filter, int company) throws FLException;
 

@@ -12415,7 +12415,7 @@ Condition.addupRule("sales", {
         label: "装修单号",
         type: "text",
         submitConfig: {
-            name: "decoration.orderId",
+            name: "sales.orderId",
             op: "eq",
             validate: {
                 "reg": /^[A-Z0-9]*$/,
@@ -13252,7 +13252,7 @@ Condition.addupRule("sales", {
         label: "装修单号",
         type: "text",
         submitConfig: {
-            name: "decoration.orderId",
+            name: "sales.orderId",
             op: "eq",
             validate: {
                 "reg": /^[A-Z0-9]*$/,

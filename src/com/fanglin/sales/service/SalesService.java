@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
-import com.fanglin.sales.po.SalesDO;
+import com.fanglin.sales.po.SalesPO;
 import com.fanglin.sales.vo.SalesItemVO;
 import com.fanglin.sales.vo.SalesVO;
 import com.fanglin.utils.Paging;
@@ -13,7 +13,7 @@ public interface SalesService {
 
 	public void pageSales(Paging paging, List<Filter> filter, String userId, int company) throws FLException;
 
-	public List<SalesVO> pageSales(List<SalesDO> salesDOs);
+	public List<SalesVO> pageSales(List<SalesPO> salesPOs);
 
 	public void pageSalesForAdvance(Paging paging, List<Filter> filter, String userId, int company) throws FLException;
 

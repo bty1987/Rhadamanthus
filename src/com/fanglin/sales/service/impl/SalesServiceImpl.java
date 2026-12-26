@@ -53,7 +53,6 @@ import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.dao.SalesDeliveryItemDao;
 import com.fanglin.sales.dao.SalesItemDao;
 import com.fanglin.sales.dao.SalesOperateDao;
-import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesDeliveryItemPO;
 import com.fanglin.sales.po.SalesItemPO;
 import com.fanglin.sales.po.SalesOperatePO;
@@ -135,34 +134,11 @@ public class SalesServiceImpl implements SalesService {
 	private WeChatAppService weChatAppService;
 
 	@Override
-	public List<SalesVO> pageSales(List<SalesDO> salesDOs) {
-
-		List<SalesVO> salesVOs = new ArrayList<SalesVO>();
-
-		for (SalesDO salesDO : salesDOs) {
-
-			SalesVO salesVO = new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO());
-
-			// decoration不预置: SalesDO.ptv的ptvcascade段跳过(整树ptv会连带house/customer/busitype等关联链加载),
-			// 装修单归属(设计部门)从DO join fetch带出的decoration对象轻量装配(仅orderId+设计部门)
-			if (salesDO.getDecoration() != null) {
-
-				DecorationVO decorationVO = new DecorationVO();
-				decorationVO.setOrderId(salesDO.getDecoration().getOrderId());
-				decorationVO.setDesignDept(new DepartmentVO());
-
-				if (salesDO.getDecoration().getDesignDept() != null) salesDO.getDecoration().getDesignDept().ptv(decorationVO.getDesignDept());
-
-				salesVO.setDecoration(decorationVO);
-			}
-
-			salesVOs.add(salesDO.ptv(salesVO));
-		}
-
-		return salesVOs;
+	public List<SalesVO> pageSales(List<SalesPO> salesPOs) {
+		return pageSalesVOs(salesPOs);
 	}
 
-	// PO版转换(pageSalesFor*兄弟分页/查询专用): SalesPO无decoration关联, 不含装修单归属
+	// PO版转换(pageSales族分页/查询专用): SalesPO无decoration关联, 不含装修单归属
 	private List<SalesVO> pageSalesVOs(List<SalesPO> salesPOs) {
 
 		List<SalesVO> salesVOs = new ArrayList<SalesVO>();
