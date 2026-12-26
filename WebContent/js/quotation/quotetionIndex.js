@@ -395,6 +395,7 @@ $(function() {
         field: "no",
         name: "编号",
         prop: "no",
+        clazz: "blue",
         show: function(v) {
 
             return quotetion.pageConfig.propertyArr.contains("no");
