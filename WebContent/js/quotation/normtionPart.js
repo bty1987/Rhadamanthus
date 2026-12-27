@@ -375,7 +375,150 @@ var QuotationDetail = (function() {
                 $list.append(opt.paint($list, i + 1, v));
             });
 
+            painter.mergeList($list);
+
             return $domain;
+        },
+
+        // 按 data-merge 合并明细: 材料=nid+单位, 工费=cnid; 多条时生成合并行, 原明细收在其下可展开(增删后重复调用即可)
+        mergeList: function($list) {
+
+            var opened = {}, groups = {}, keys = [];
+
+            $list.children('.np-group.np-open').each(function() {
+
+                opened[$(this).attr('data-merge')] = true;
+            });
+
+            $list.children('.np-group').remove();
+
+            $list.children('.np-item[data-merge]').each(function() {
+
+                var key = $(this).attr('data-merge');
+
+                if (!groups[key]) {
+                    groups[key] = [];
+                    keys.push(key);
+                }
+
+                groups[key].push($(this));
+            });
+
+            $.each(keys, function(i, key) {
+
+                var $rows = groups[key];
+                var isMerged = $rows.length > 1;
+                var isOpen = isMerged && !!opened[key];
+
+                if (isMerged)
+                    painter.createGroup(key, i + 1, $rows, isOpen).appendTo($list);
+
+                $.each($rows, function(j, $row) {
+
+                    $row.toggleClass('np-child', isMerged).toggleClass('hide', isMerged && !isOpen).appendTo($list);
+                    $row.children('.np-idx').text(isMerged ? (i + 1) + '.' + (j + 1) : i + 1);
+                });
+            });
+        },
+
+        // 合并行: 数量/总额按增减方向求和; 单价或单位不一致时无法合并的列显示"-"
+        createGroup: function(key, index, $rows, isOpen) {
+
+            var items = $.map($rows, function($row) {
+
+                return $row.data('item');
+            });
+            var first = items[0];
+
+            var sum = function(func) {
+
+                var total = 0;
+
+                $.each(items, function(i, v) {
+
+                    total = utils.changeThrDecimal(utils.accAdd(total, utils.accMul(func(v), v.atttype == "0" ? 1 : -1)));
+                });
+
+                return total;
+            };
+
+            var isSame = function(func) {
+
+                return $.grep(items, function(v) {
+
+                    return func(v) != func(first);
+                }).length == 0;
+            };
+
+            var cell = function(total, unit) {
+
+                return ["np-num", Math.abs(total) + (unit ? ' ' + unit : ''), total < 0];
+            };
+
+            var name, cells;
+
+            if (first.noods) {
+
+                name = first.noods.name;
+                cells = [
+                    cell(sum(function(v) { return v.normnum || 0; }), first.normunit),
+                    cell(sum(function(v) { return v.storenum || 0; }), first.storeunit)
+                ];
+            } else {
+
+                var sameUnit = isSame(function(v) { return v.unit || ''; });
+                var samePrice = isSame(function(v) { return v.salary; });
+
+                name = first.constructionNode.name;
+                cells = [
+                    ["np-num", samePrice ? first.salary : "-"],
+                    sameUnit ? cell(sum(painter.riceNum)) : ["np-num", "-"],
+                    cell(sum(painter.riceTotal))
+                ];
+            }
+
+            var $group = $('<li></li>').addClass('np-group ns-line').toggleClass('np-open', isOpen).attr("data-merge", key);
+
+            $('<span></span>').addClass('np-idx ns-muted').text(index).appendTo($group);
+
+            $.each([["ns-lname", name]].concat(cells), function(i, v) {
+
+                $('<span></span>').addClass(v[0]).toggleClass('ns-minus', !!v[2]).text(v[2] ? '-' + v[1] : v[1]).appendTo($group);
+            });
+
+            $('<span></span>').addClass('np-type').append($('<i></i>').addClass('ns-src quota').text('合并' + items.length + '项')).appendTo($group);
+
+            var $btn = $('<button type="button"></button>').addClass('btn btn-minier').text(isOpen ? '收起' : '展开').click(function() {
+
+                var open = !$group.hasClass('np-open');
+
+                $group.toggleClass('np-open', open);
+                $btn.text(open ? '收起' : '展开');
+
+                $.each($rows, function(i, $row) {
+
+                    $row.toggleClass('hide', !open);
+                });
+
+                return false;
+            });
+
+            $('<span></span>').addClass('np-act').append($btn).appendTo($group);
+
+            return $group;
+        },
+
+        // 工费数量/总额(不含增减方向), 换算数量为0时按1计
+        riceNum: function(v) {
+
+            return parseFloat(v.trannum == '0' ? 1 : v.num);
+        },
+
+        riceTotal: function(v) {
+
+            var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
+
+            return utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(painter.riceNum(v), parseFloat(v.salary))));
         },
 
         // 明细行: cells=[[class, 文本, 是否扣减]], 可删除时提供删除按钮
@@ -465,9 +608,10 @@ var QuotationDetail = (function() {
                 "data-normnum": qv.normnum,
                 "data-storenum": qv.storenum,
                 "data-nid": qv.noods.nid,
+                "data-merge": [qv.noods.nid, qv.normunit || '', qv.storeunit || ''].join('|'),
                 "data-normtype": qv.normtype,
                 "data-atttype": qv.atttype
-            });
+            }).data('item', qv);
 
             var _typeName = qv.normtype == c.NORMTYPE_PACK_INT ? c.normtype.keys[qv.normtype] : (c.type.keys[qv.type] || "-");
 
@@ -492,21 +636,18 @@ var QuotationDetail = (function() {
                 "data-num": qv.num,
                 "data-trannum": qv.trannum,
                 "data-name": qv.constructionNode.sort,
+                "data-merge": qv.constructionNode.cnid,
                 "data-normtype": qv.normtype,
                 "data-atttype": qv.atttype
-            });
+            }).data('item', qv);
 
             var _typeName = qv.normtype == c.NORMTYPE_ADD_INT ? c.normtype.keys[qv.normtype] : (c.type.keys[qv.type] || "-");
-
-            var num = parseFloat(qv.trannum == '0' ? 1 : qv.num);
-            var trannum = parseFloat(qv.trannum == '0' ? 1 : qv.trannum);
-            var _total = utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(num, parseFloat(qv.salary))));
 
             return painter.createLine($item, list, qv, [
                 ["ns-lname", painter.nodeTitle(qv)],
                 ["np-num", qv.salary],
-                ["np-num", num],
-                ["np-num", _total, qv.atttype != "0"]
+                ["np-num", painter.riceNum(qv)],
+                ["np-num", painter.riceTotal(qv), qv.atttype != "0"]
             ], _typeName, deletable ? function() {
 
                 quote.deleteNormriceQuote($item, qv.npiid);
@@ -588,6 +729,8 @@ var QuotationDetail = (function() {
                         _list.append(painter.createQuote(_list, _list.find("li").length + 1, v));
                     });
 
+                    painter.mergeList(_list);
+
                     quo.calculateQuoFees();
 
                     quo.quoModals.$domainNormoodItemModal.modal("hide");
@@ -631,6 +774,8 @@ var QuotationDetail = (function() {
                     var _list = com.focusPage("#normriceItem1");
 
                     _list.append(painter.normriceQuote(_list, _list.find("li").length + 1, res.normriceItem));
+
+                    painter.mergeList(_list);
 
                     quo.normriceQuoFees();
 
@@ -842,6 +987,9 @@ var QuotationDetail = (function() {
 
             }, null, false);
 
+            painter.mergeList(com.focusPage("#normoodItem1"));
+            painter.mergeList(com.focusPage("#normriceItem1"));
+
             com.focusPage('#normnumtotals').text(quo.normnumtotals);
             com.focusPage('#storenumtotals').text(quo.storenumtotals);
             com.focusPage('#normricetotals').text(quo.normricetotals);
@@ -855,6 +1003,7 @@ var QuotationDetail = (function() {
 
             var that = this;
             var _params = {};
+            var $list = $quote.parent();
 
             if (!_ngiid) {
                 $quote.remove();
@@ -868,11 +1017,14 @@ var QuotationDetail = (function() {
                 }, null, false);
                 quo.calculateQuoFees();
             }
+
+            painter.mergeList($list);
         },
         deleteNormriceQuote: function($quote, _npiid) {
 
             var that = this;
             var _params = {};
+            var $list = $quote.parent();
 
             if (!_npiid) {
                 $quote.remove();
@@ -888,6 +1040,8 @@ var QuotationDetail = (function() {
 
                 quo.normriceQuoFees();
             }
+
+            painter.mergeList($list);
         },
         deleteNormtimeQuote: function($quote, _ntiid) {
 
