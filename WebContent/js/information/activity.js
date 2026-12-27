@@ -6,7 +6,8 @@ $(function() {
         cancelBtn: com.focusPage("#cancelBtn"),
 
         modals: {
-            activityModal: com.focusPage("#activityModal")
+            activityModal: com.focusPage("#activityModal"),
+            copyActivityModal: com.focusPage("#copyActivityModal")
         },
         items: {
             activityName: com.focusPage("#activityName"),
@@ -29,6 +30,8 @@ $(function() {
     };
 
     activity.saveBtn.bindClick(saveData);
+
+    com.focusPage("#copyBtn").bindClick(copyActivity);
 
     activity.items.types.bindData(constant.information().activity.type.datas, "key", "value");
 
@@ -72,6 +75,7 @@ $(function() {
             var $btnEdit = $('<a></a>').addClass('btn btn-minier btn-yellow').html('编辑');
             var $default = $('<a></a>').addClass('btn btn-minier btn-warning').html('默认');
             var $btnView = $('<a></a>').addClass('btn btn-minier btn-inverse').html("活动物品");// 活动物品
+            var $btnCopy = $('<a></a>').addClass('btn btn-minier btn-primary').html('复制');
 
             // 状态启用禁用
             var $invalid = $('<div></div>').addClass('pull-right');
@@ -91,7 +95,7 @@ $(function() {
             });
 
             $invalid.append($statusSwitch).append($span);
-            $divBtnWrap.append($btnEdit).append($btnView).append($invalid).append($default).appendTo($h3);
+            $divBtnWrap.append($btnEdit).append($btnView).append($btnCopy).append($invalid).append($default).appendTo($h3);
 
             $liLine.append($h3).append($ulProperty);
 
@@ -159,6 +163,11 @@ $(function() {
                 var cvalue = $statusSwitch.prop("checked") ? 0 : 1;
 
                 updatastatus(v.aid, cvalue);
+            });
+
+            $btnCopy.click(function() {
+
+                showCopyModal(v);
             });
 
             $btnView.click(function() {
@@ -267,6 +276,58 @@ $(function() {
         });
         
         activity.modals.activityModal.modal("hide")
+    }
+
+    // 选择目标公司(不含当前公司)
+    function showCopyModal(v) {
+
+        activity.activity = v;
+
+        com.post(api.system.queryCompany, {}, function(res) {
+
+            var $companys = com.focusPage("#copyCompanys").empty();
+
+            $.each(res.companys || [], function(i, company) {
+
+                // cid 密文每次不同, 按名称排除当前公司
+                if (params.company && company.name == params.company.name)
+                    return true;
+
+                var $label = $('<label></label>').addClass('col-xs-6').appendTo($companys);
+
+                $('<input type="checkbox" class="ace"/>').val(company.cid).appendTo($label);
+                $('<span></span>').addClass('lbl').text(" " + company.name).appendTo($label);
+            });
+
+            com.focusPage("#copyActivityName").text(v.name);
+
+            activity.modals.copyActivityModal.modal("show");
+        });
+    }
+
+    function copyActivity() {
+
+        var options = {
+            "activity.aid": activity.activity.aid
+        };
+
+        var $checked = com.focusPage("#copyCompanys input:checked");
+
+        if ($checked.length == 0) {
+            com.showAlert(com.warning, "请选择目标公司");
+            return false;
+        }
+
+        $checked.each(function(i, e) {
+            options["companys[" + i + "].cid"] = $(e).val();
+        });
+
+        com.post(api.information.copyActivity, options, function(res) {
+
+            com.showAlert(com.info, "操作成功");
+
+            activity.modals.copyActivityModal.modal("hide");
+        });
     }
 
     function updatastatus(aid, newstatus) {

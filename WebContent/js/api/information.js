@@ -131,6 +131,9 @@ $.extend(api, {
         updateActivityForDefault: {
             url: "updateActivityForDefault.do"
         },
+        copyActivity: {
+            url: "copyActivity.do"
+        },
         queryActivityItemByAid: {
             url: "queryActivityItemByAid.do",
             demo: true,

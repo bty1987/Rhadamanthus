@@ -16,6 +16,7 @@ import java.util.List;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.information.vo.ActivityVO;
+import com.fanglin.system.vo.CompanyVO;
 import com.fanglin.utils.Paging;
 
 public interface ActivityService {
@@ -31,5 +32,10 @@ public interface ActivityService {
 	public void updateActivityForStatus(ActivityVO activityVO) throws FLException;
 
 	public void updateActivityForDefault(ActivityVO activityVO) throws FLException;
+
+	/**
+	 * 复制活动到其他公司(含活动物品/活动规则), 奖品库(asid)与品牌(bid)沿用原值共用
+	 */
+	public int copyActivity(ActivityVO activityVO, List<CompanyVO> companyVOs, String userId) throws FLException;
 
 }

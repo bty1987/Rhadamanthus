@@ -15,6 +15,7 @@ import com.fanglin.information.service.ActivityItemService;
 import com.fanglin.information.service.ActivityService;
 import com.fanglin.information.vo.ActivityItemVO;
 import com.fanglin.information.vo.ActivityVO;
+import com.fanglin.system.vo.CompanyVO;
 
 @ParentPackage("base")
 @Namespace("/")
@@ -36,6 +37,8 @@ public class ActivityAction extends BaseListAction {
 	private List<ActivityVO> activitys;
 
 	private List<ActivityItemVO> activityItems;
+
+	private List<CompanyVO> companys;
 
 	@Action(value = "pageActivity", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String pageActivity() throws FLException {
@@ -109,6 +112,14 @@ public class ActivityAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "copyActivity", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String copyActivity() throws FLException {
+
+		activityService.copyActivity(activity, companys, queryUserId());
+
+		return SUCCESS;
+	}
+
 	@Action(value = "deleteActivityItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String deleteActivityItem() {
 
@@ -155,6 +166,14 @@ public class ActivityAction extends BaseListAction {
 
 	public void setActivityItems(List<ActivityItemVO> activityItems) {
 		this.activityItems = activityItems;
+	}
+
+	public List<CompanyVO> getCompanys() {
+		return companys;
+	}
+
+	public void setCompanys(List<CompanyVO> companys) {
+		this.companys = companys;
 	}
 
 	public List<ActivityVO> getActivitys() {

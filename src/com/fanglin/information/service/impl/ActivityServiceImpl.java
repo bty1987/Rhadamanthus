@@ -24,12 +24,19 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.information.dao.ActivityDao;
+import com.fanglin.information.dao.ActivityItemDao;
+import com.fanglin.information.dao.ActivityRuleDao;
+import com.fanglin.information.po.ActivityItemPO;
 import com.fanglin.information.po.ActivityPO;
+import com.fanglin.information.po.ActivityRulePO;
 import com.fanglin.information.service.ActivityService;
 import com.fanglin.information.vo.ActivityVO;
 import com.fanglin.personel.dao.UserDao;
 import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.vo.UserBaseVO;
+import com.fanglin.system.dao.CompanyDao;
+import com.fanglin.system.service.impl.CompanyServiceImpl;
+import com.fanglin.system.vo.CompanyVO;
 import com.fanglin.utils.BeanUtil;
 import com.fanglin.utils.DateUtil;
 import com.fanglin.utils.Paging;
@@ -40,6 +47,15 @@ public class ActivityServiceImpl implements ActivityService {
 
 	@Autowired
 	private ActivityDao activityDao;
+
+	@Autowired
+	private ActivityItemDao activityItemDao;
+
+	@Autowired
+	private ActivityRuleDao activityRuleDao;
+
+	@Autowired
+	private CompanyDao companyDao;
 
 	@Autowired
 	private UserDao userDao;
@@ -174,5 +190,81 @@ public class ActivityServiceImpl implements ActivityService {
 		activityPO.setDefaults(ActivityPO.DEFAULTS_DEFAULT_INT); // 更新为0(默认)
 
 		activityDao.update(activityPO);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int copyActivity(ActivityVO activityVO, List<CompanyVO> companyVOs, String userId) throws FLException {
+
+		ActivityPO activityPO = activityDao.get(activityVO.getAid());
+
+		if (activityPO == null) {
+			throw new FLException(160011, "活动信息不存在");
+		}
+
+		if (companyVOs == null || companyVOs.isEmpty()) {
+			throw new FLException(230015, "公司不存在");
+		}
+
+		UserPO creater = userDao.queryUserByUserId(userId);
+
+		Timestamp createTime = DateUtil.getDateToTimestamp(new Date());
+
+		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAid(activityPO.getAid(), ActivityItemPO.LEVEL_MANAGE_INT);
+		List<ActivityRulePO> activityRulePOs = activityRuleDao.queryActivityRuleByAid(activityPO.getAid());
+
+		for (CompanyVO companyVO : companyVOs) {
+
+			int company = CompanyServiceImpl.decode(companyVO.getCid());
+
+			// 仅复制到其他公司
+			if (company == activityPO.getCompany()) {
+				continue;
+			}
+
+			if (companyDao.get(company) == null) {
+				throw new FLException(230015, "公司不存在");
+			}
+
+			ActivityPO copyActivityPO = new ActivityPO();
+
+			BeanUtil.copyProperties(activityPO, copyActivityPO, Arrays.asList("aid", "creater"));
+
+			copyActivityPO.setCreater(creater);
+			copyActivityPO.setCreateTime(createTime);
+			copyActivityPO.setCompany(company);
+			copyActivityPO.setDefaults(ActivityPO.DEFAULTS_COMMON_INT);// 不影响目标公司现有默认活动
+
+			if (copyActivityPO.getType() == ActivityPO.TYPE_LOTTERY_INT && copyActivityPO.getStatus() == ActivityPO.STATUS_VALID_INT) {
+				checkLotteryActivityUnique(copyActivityPO);
+			}
+
+			activityDao.save(copyActivityPO);
+
+			for (ActivityItemPO activityItemPO : activityItemPOs) {
+
+				ActivityItemPO copyActivityItemPO = new ActivityItemPO();
+
+				BeanUtil.copyProperties(activityItemPO, copyActivityItemPO, Arrays.asList("aiid", "aid", "awardStock", "brand"));
+
+				copyActivityItemPO.setAid(copyActivityPO.getAid());
+
+				activityItemDao.save(copyActivityItemPO);
+			}
+
+			for (ActivityRulePO activityRulePO : activityRulePOs) {
+
+				ActivityRulePO copyActivityRulePO = new ActivityRulePO();
+
+				BeanUtil.copyProperties(activityRulePO, copyActivityRulePO, Arrays.asList("arId", "aid"));
+
+				copyActivityRulePO.setAid(copyActivityPO.getAid());
+				copyActivityRulePO.setCreateTime(createTime);
+
+				activityRuleDao.save(copyActivityRulePO);
+			}
+		}
+
+		return 0;
 	}
 }

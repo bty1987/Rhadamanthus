@@ -149,6 +149,26 @@
   	</div>
 </div>
 
+		<div class="modal fade" id="copyActivityModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal"><span>&times;</span><span class="sr-only">Close</span></button>
+						<h4 class="modal-title">复制活动到其他公司</h4>
+					</div>
+					<div class="modal-body">
+						<p>活动：<span id="copyActivityName" class="blue"></span></p>
+						<p class="grey">活动物品、活动规则一并复制，奖品及库存与原活动共用。</p>
+						<div id="copyCompanys" class="clearfix" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;"></div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" id="copyBtn" class="btn btn-primary">确认复制</button>
+						<button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
 </div>
 
 <div id="activityItemPopUp" class="portlet box"></div>

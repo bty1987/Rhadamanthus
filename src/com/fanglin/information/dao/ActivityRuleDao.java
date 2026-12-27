@@ -22,4 +22,7 @@ public interface ActivityRuleDao extends Dao<ActivityRulePO> {
 	 * 查活动的启用规则行 (status=启用, 按 sort, arId 排序)
 	 */
 	public List<ActivityRulePO> queryActivityRuleForEnabled(long aid);
+
+	public List<ActivityRulePO> queryActivityRuleByAid(long aid);
+
 }
