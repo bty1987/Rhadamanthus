@@ -53,6 +53,7 @@ import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.dao.SalesDeliveryItemDao;
 import com.fanglin.sales.dao.SalesItemDao;
 import com.fanglin.sales.dao.SalesOperateDao;
+import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesDeliveryItemPO;
 import com.fanglin.sales.po.SalesItemPO;
 import com.fanglin.sales.po.SalesOperatePO;
@@ -134,8 +135,8 @@ public class SalesServiceImpl implements SalesService {
 	private WeChatAppService weChatAppService;
 
 	@Override
-	public List<SalesVO> pageSales(List<SalesPO> salesPOs) {
-		return pageSalesVOs(salesPOs);
+	public List<SalesVO> pageSales(List<SalesDO> salesDOs) {
+		return pageSalesDOs(salesDOs);
 	}
 
 	// PO版转换(pageSales族分页/查询专用): SalesPO无decoration关联, 不含装修单归属
@@ -145,6 +146,18 @@ public class SalesServiceImpl implements SalesService {
 
 		for (SalesPO salesPO : salesPOs) {
 			salesVOs.add(salesPO.ptv(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO())));
+		}
+
+		return salesVOs;
+	}
+
+	// DO版转换(pageSales族分页专用): SalesDO带decoration关联, ptv装配装修单归属(销售三归属列); PO版保留仅服务querySalesByOrderId
+	private List<SalesVO> pageSalesDOs(List<SalesDO> salesDOs) {
+
+		List<SalesVO> salesVOs = new ArrayList<SalesVO>();
+
+		for (SalesDO salesDO : salesDOs) {
+			salesVOs.add(salesDO.ptv(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO())));
 		}
 
 		return salesVOs;
@@ -167,7 +180,7 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		paging.setData(pageSalesVOs(salesDao.pageSalesForAdvance(paging, filter, company)));
+		paging.setData(pageSalesDOs(salesDao.pageSalesForAdvance(paging, filter, company)));
 	}
 
 	@Override
@@ -177,7 +190,7 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		paging.setData(pageSalesVOs(salesDao.pageSalesForBalance(paging, filter, company)));
+		paging.setData(pageSalesDOs(salesDao.pageSalesForBalance(paging, filter, company)));
 	}
 
 	@Override
@@ -187,7 +200,7 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		paging.setData(pageSalesVOs(salesDao.pageSalesForDompany(paging, filter, dompany)));
+		paging.setData(pageSalesDOs(salesDao.pageSalesForDompany(paging, filter, dompany)));
 	}
 
 	@Override
@@ -197,7 +210,7 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		paging.setData(pageSalesVOs(salesDao.pageSalesForBalanceByDompany(paging, filter, dompany)));
+		paging.setData(pageSalesDOs(salesDao.pageSalesForBalanceByDompany(paging, filter, dompany)));
 	}
 
 	@Override
@@ -207,8 +220,8 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		List<SalesPO> salesPOs = salesDao.pageSalesForPompany(paging, filters, pompany);
-		List<SalesVO> salesVOs = pageSalesVOs(salesPOs);
+		List<SalesDO> salesDOs = salesDao.pageSalesForPompany(paging, filters, pompany);
+		List<SalesVO> salesVOs = pageSalesDOs(salesDOs);
 
 		paging.setData(salesVOs);
 	}
@@ -220,8 +233,8 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		List<SalesPO> salesPOs = salesDao.pageSalesForBalanceByPompany(paging, filter, pompany);
-		List<SalesVO> salesVOs = pageSalesVOs(salesPOs);
+		List<SalesDO> salesDOs = salesDao.pageSalesForBalanceByPompany(paging, filter, pompany);
+		List<SalesVO> salesVOs = pageSalesDOs(salesDOs);
 
 		paging.setData(salesVOs);
 	}
@@ -245,8 +258,8 @@ public class SalesServiceImpl implements SalesService {
 			uid = partnerPO.getUid();
 		}
 
-		List<SalesPO> salesPOs = salesDao.pageSalesForSupplier(paging, filter, company, uid);
-		List<SalesVO> salesVOs = pageSalesVOs(salesPOs);
+		List<SalesDO> salesDOs = salesDao.pageSalesForSupplier(paging, filter, company, uid);
+		List<SalesVO> salesVOs = pageSalesDOs(salesDOs);
 
 		paging.setData(salesVOs);
 	}
@@ -258,8 +271,8 @@ public class SalesServiceImpl implements SalesService {
 
 		if (userPO == null) return;
 
-		List<SalesPO> salesPOs = salesDao.pageSalesByOrderId(paging, filter, company, orderId);
-		List<SalesVO> salesVOs = pageSalesVOs(salesPOs);
+		List<SalesDO> salesDOs = salesDao.pageSalesByOrderId(paging, filter, company, orderId);
+		List<SalesVO> salesVOs = pageSalesDOs(salesDOs);
 
 		paging.setData(salesVOs);
 	}

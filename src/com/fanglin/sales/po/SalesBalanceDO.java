@@ -18,11 +18,12 @@ import javax.persistence.Table;
 import com.fanglin.communion.po.BrandPO;
 import com.fanglin.communion.po.DepartmentPO;
 import com.fanglin.personel.po.UserPO;
+import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.vo.SalesBalanceVO;
 import com.fanglin.utils.BeanUtil;
 
 /**
- * salesbalance同表映射实体(照SalesDO/SalesPaymentDO同表双实体家法): sales关联类型为SalesPO,
+ * salesbalance同表映射实体(照SalesDO/SalesPaymentDO同表双实体家法): sales关联类型为SalesDO(2026-12-27翻回, SalesDO已补只读orderId列, 12-26必炸根因解除; SalesDO.ptv带decoration装配=装修单归属数据恢复),
  * 分页查询作criteria根join fetch带出sales关联(销售单归属列), 供销售结算列表显示;
  * 与SalesBalancePO共存, 写路径仍走SalesBalancePO
  */
@@ -34,7 +35,7 @@ public class SalesBalanceDO implements Serializable {
 
 	private long sbid;
 
-	private SalesPO sales;
+	private SalesDO sales;
 
 	private SalesRefundsPO refunds;
 
@@ -115,11 +116,11 @@ public class SalesBalanceDO implements Serializable {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "sid", referencedColumnName = "sid")
-	public SalesPO getSales() {
+	public SalesDO getSales() {
 		return sales;
 	}
 
-	public void setSales(SalesPO sales) {
+	public void setSales(SalesDO sales) {
 		this.sales = sales;
 	}
 

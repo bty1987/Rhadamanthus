@@ -15,6 +15,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.po.SalesPO;
+import com.fanglin.sales.po.SalesDO;
 import com.fanglin.utils.Paging;
 
 @Repository("salesDao")
@@ -25,27 +26,13 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
+	public List<SalesDO> pageSales(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
-		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
 
-		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesPO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesPO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesPO.COLUMN_SALESMANID_STR, uid, "eq")));
-
-		queryFilterExcute(query, filters);
-
-		query.desc("sid");
-
-		return query.list();
-	}
-
-	@Override
-	public List<SalesPO> pageSalesForAdvance(Paging paging, List<Filter> filters, int company) throws FLException {
-
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
-
-		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(Restrictions.or(Restrictions.or(query.getCriterion(SalesDO.COLUMN_GUID_STR, uid, "eq"), query.getCriterion(SalesDO.COLUMN_ISID_STR, uid, "eq")), query.getCriterion(SalesDO.COLUMN_SALESMANID_STR, uid, "eq")));
 
 		queryFilterExcute(query, filters);
 
@@ -55,11 +42,25 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesForBalance(Paging paging, List<Filter> filters, int company) throws FLException {
+	public List<SalesDO> pageSalesForAdvance(Paging paging, List<Filter> filters, int company) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
-		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
+
+		queryFilterExcute(query, filters);
+
+		query.desc("sid");
+
+		return query.list();
+	}
+
+	@Override
+	public List<SalesDO> pageSalesForBalance(Paging paging, List<Filter> filters, int company) throws FLException {
+
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
+
+		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
 
 		query.add(query.getCriterion(SalesPO.COLUMN_FULLPAYSTATUS_STR, SalesPO.FULLPAYSTATUS_CONFIRM_SHORT, "eq"));
 		query.add(query.getCriterion(SalesPO.COLUMN_BALANCESTATUS_STR, SalesPO.BALANCESTATUS_INIT_SHORT, "eq"));
@@ -73,9 +74,9 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesForDompany(Paging paging, List<Filter> filters, int dompany) throws FLException {
+	public List<SalesDO> pageSalesForDompany(Paging paging, List<Filter> filters, int dompany) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
 		query.add(query.getCriterion(SalesPO.COLUMN_DOMPANY_STR, dompany, "eq"));
 
@@ -88,9 +89,9 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesForBalanceByDompany(Paging paging, List<Filter> filters, int dompany) throws FLException {
+	public List<SalesDO> pageSalesForBalanceByDompany(Paging paging, List<Filter> filters, int dompany) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
 		query.add(query.getCriterion(SalesPO.COLUMN_DOMPANY_STR, dompany, "eq"));
 
@@ -106,9 +107,9 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesForPompany(Paging paging, List<Filter> filters, int pompany) throws FLException {
+	public List<SalesDO> pageSalesForPompany(Paging paging, List<Filter> filters, int pompany) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
 		query.add(query.getCriterion(SalesPO.COLUMN_POMPANY_STR, pompany, "eq"));
 
@@ -120,9 +121,9 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesForBalanceByPompany(Paging paging, List<Filter> filters, int pompany) throws FLException {
+	public List<SalesDO> pageSalesForBalanceByPompany(Paging paging, List<Filter> filters, int pompany) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
 		query.add(query.getCriterion(SalesPO.COLUMN_POMPANY_STR, pompany, "eq"));
 
@@ -138,11 +139,11 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesForSupplier(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
+	public List<SalesDO> pageSalesForSupplier(Paging paging, List<Filter> filters, int company, int uid) throws FLException {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
-		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
 		query.add(Restrictions.or(query.getCriterion(SalesPO.COLUMN_OCUID_STR, uid, "eq"), query.alias("brand", "brand").getCriterion("brand.supplier.uid", uid, "eq")));
 
 		queryFilterExcute(query, filters);
@@ -153,11 +154,11 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
-	public List<SalesPO> pageSalesByOrderId(Paging paging, List<Filter> filters, int company, String orderId) {
+	public List<SalesDO> pageSalesByOrderId(Paging paging, List<Filter> filters, int company, String orderId) {
 
-		PagingQuery<SalesPO> query = pagingQuery(paging, SalesPO.class);
+		PagingQuery<SalesDO> query = pagingQuery(paging, SalesDO.class);
 
-		query.add(query.getCriterion(SalesPO.COLUMN_COMPANY_STR, company, "eq"));
+		query.add(query.getCriterion(SalesDO.COLUMN_COMPANY_STR, company, "eq"));
 
 		query.add(query.getCriterion("orderId", orderId, "eq"));
 
@@ -165,6 +166,11 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 	}
 
 	@Override
+	public SalesDO getSalesDO(long sid) {
+		// 挂关联专用: load代理零查询(sid为@Id主键, 调用方已先行校验sales存在), flush时仅写外键不触发SELECT
+		return (SalesDO) session().load(SalesDO.class, sid);
+	}
+
 	public SalesPO querySalesByNo(String no) {
 		return (SalesPO) createCriteria(SalesPO.class).add(Restrictions.eq(SalesPO.COLUMN_NO_STR, no)).setMaxResults(1).uniqueResult();
 	}

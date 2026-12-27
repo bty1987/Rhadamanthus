@@ -25,7 +25,7 @@ public class SalesDeliveryPO implements Serializable {
 
 	private long sdid;
 
-	private SalesPO sales;
+	private SalesDO sales;
 
 	private Timestamp createTime;
 
@@ -56,11 +56,11 @@ public class SalesDeliveryPO implements Serializable {
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "sid", referencedColumnName = "sid")
-	public SalesPO getSales() {
+	public SalesDO getSales() {
 		return sales;
 	}
 
-	public void setSales(SalesPO sales) {
+	public void setSales(SalesDO sales) {
 		this.sales = sales;
 	}
 

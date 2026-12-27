@@ -90,7 +90,7 @@ public class SalesDO implements Serializable {
 
 	public static final String COLUMN_POMPANY_STR = "pompany";
 
-	public static final String COLUMN_ORDERID_STR = "decoration.orderId";
+	public static final String COLUMN_ORDERID_STR = "orderId";
 
 	public static final String COLUMN_INSTORERID_STR = "instorer.userId";
 
@@ -131,6 +131,8 @@ public class SalesDO implements Serializable {
 	private long sid;
 
 	private String no;
+
+	private String orderId;
 
 	private DecorationPO decoration;
 
@@ -268,6 +270,17 @@ public class SalesDO implements Serializable {
 
 	public void setDecoration(DecorationPO decoration) {
 		this.decoration = decoration;
+	}
+
+	// 🔴只读同列双映射(2026-12-27): orderId列已由decoration关联@JoinColumn映射, 本列insertable=false updatable=false只读, 写路径仍归decoration关联;
+	// 有了本基本列, pageSales族翻回SalesDO后 sales.orderId 查询条件直接命中(alias多跳decoration.orderId退役), 与QuotationItemPO.qfid只读关联同形态
+	@Column(name = "orderId", insertable = false, updatable = false)
+	public String getOrderId() {
+		return orderId;
+	}
+
+	public void setOrderId(String orderId) {
+		this.orderId = orderId;
 	}
 
 	@ManyToOne(fetch = FetchType.LAZY)

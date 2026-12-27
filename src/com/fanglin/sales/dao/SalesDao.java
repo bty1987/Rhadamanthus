@@ -5,28 +5,34 @@ import java.util.List;
 import com.fanglin.core.dao.Dao;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
+import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
 
 public interface SalesDao extends Dao<SalesPO> {
 
-	public List<SalesPO> pageSales(Paging paging, List<Filter> filter, int company, int uid) throws FLException;
+	public List<SalesDO> pageSales(Paging paging, List<Filter> filter, int company, int uid) throws FLException;
 
-	public List<SalesPO> pageSalesForAdvance(Paging paging, List<Filter> filter, int company) throws FLException;
+	public List<SalesDO> pageSalesForAdvance(Paging paging, List<Filter> filter, int company) throws FLException;
 
-	public List<SalesPO> pageSalesForBalance(Paging paging, List<Filter> filter, int company) throws FLException;
+	public List<SalesDO> pageSalesForBalance(Paging paging, List<Filter> filter, int company) throws FLException;
 
-	public List<SalesPO> pageSalesForDompany(Paging paging, List<Filter> filter, int dompany) throws FLException;
+	public List<SalesDO> pageSalesForDompany(Paging paging, List<Filter> filter, int dompany) throws FLException;
 
-	public List<SalesPO> pageSalesForBalanceByDompany(Paging paging, List<Filter> filter, int dompany) throws FLException;
+	public List<SalesDO> pageSalesForBalanceByDompany(Paging paging, List<Filter> filter, int dompany) throws FLException;
 
-	public List<SalesPO> pageSalesForPompany(Paging paging, List<Filter> filter, int pompany) throws FLException;
+	public List<SalesDO> pageSalesForPompany(Paging paging, List<Filter> filter, int pompany) throws FLException;
 
-	public List<SalesPO> pageSalesForBalanceByPompany(Paging paging, List<Filter> filter, int pompany) throws FLException;
+	public List<SalesDO> pageSalesForBalanceByPompany(Paging paging, List<Filter> filter, int pompany) throws FLException;
 
-	public List<SalesPO> pageSalesForSupplier(Paging paging, List<Filter> filter, int company, int uid) throws FLException;
+	public List<SalesDO> pageSalesForSupplier(Paging paging, List<Filter> filter, int company, int uid) throws FLException;
 
-	public List<SalesPO> pageSalesByOrderId(Paging paging, List<Filter> filter, int company, String orderId);
+	public List<SalesDO> pageSalesByOrderId(Paging paging, List<Filter> filter, int company, String orderId);
+
+	/**
+	 * 按sid取SalesDO代理(load零查询, 供SalesDeliveryPO.sales(SalesDO关联)挂接; 调用方须先确保sales存在)
+	 */
+	public SalesDO getSalesDO(long sid);
 
 	public SalesPO querySalesByNo(String no);
 
