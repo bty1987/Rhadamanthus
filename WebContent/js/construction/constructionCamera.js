@@ -667,9 +667,12 @@ jQuery(function($) {
 
                 constructionCamera.items.captureResult.empty();
                 if (url) {
-                    $('<img />').attr("src", url).css({"max-width": "100%", "max-height": "460px"}).appendTo(constructionCamera.items.captureResult);
+                    var $img = $('<img />').attr("src", url).css({"max-width": "100%", "max-height": "460px"}).appendTo(constructionCamera.items.captureResult);
                     $('<div></div>').addClass("space-6").appendTo(constructionCamera.items.captureResult);
-                    $('<a></a>').addClass("btn btn-sm btn-success").attr("href", url).attr("target", "_blank").text("打开图片").appendTo(constructionCamera.items.captureResult);
+                    $('<a></a>').addClass("btn btn-sm btn-success").text("查看大图").appendTo(constructionCamera.items.captureResult).click(function() {
+
+                        com.viewPhotos($img, $img[0]);
+                    });
                 } else {
                     constructionCamera.items.captureResult.text("抓图成功, 暂无可展示地址");
                 }

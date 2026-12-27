@@ -1745,16 +1745,62 @@ var com = {
         com.popup(title, url, success, cancel, isPrint);
     },
     /**
-     * 弹窗 , 图片类型
-     * 
+     * 弹窗 , 图片类型 , 点击容器内图片在页面内查看大图
+     *
+     * 图片列表在点击时实时读取 , 绑定后新增/删除的图片 , 以及异步回填的OSS预签名地址均有效 ; 可重复调用
+     *
      * @param holder 页面容器
-     * @returns 弹窗索引
      */
     popup4photos: function(holder) {
 
-        com.focusPage(holder).unbind();
-        return layer.photos({
-            "photos": holder,
+        var $holder = com.focusPage(holder);
+
+        // 弹窗内容可能被移出当前页签 , 找不到时按全局查找
+        if (!$holder.length)
+            $holder = $(holder);
+
+        $holder.off("click.photos").on("click.photos", "img", function(e) {
+
+            // 阻止外层锚点跳转 , 同时标记已处理 , 避免全局大图委托重复打开
+            e.preventDefault();
+
+            com.viewPhotos($(e.delegateTarget).find("img"), this);
+        });
+    },
+    /**
+     * 页面内查看大图 , 优先原图(layer-src) , 多张支持前后切换
+     *
+     * @param $imgs 图片集合
+     * @param current 当前点击的图片元素
+     */
+    viewPhotos: function($imgs, current) {
+
+        var datas = [], start = 0;
+
+        $imgs.each(function() {
+
+            var $img = $(this);
+            var src = $img.attr("layer-src") || $img.attr("src");
+
+            // 加载失败的图片已被showImg隐藏 , 不参与切换
+            if (!src || (this !== current && this.style.display == "none"))
+                return true;
+
+            if (this === current)
+                start = datas.length;
+
+            datas.push({
+                "alt": $img.attr("alt") || "",
+                "src": src,
+                "thumb": $img.attr("src")
+            });
+        });
+
+        datas.length && layer.photos({
+            "photos": {
+                "start": start,
+                "data": datas
+            },
             move: false
         });
     },
@@ -3067,23 +3113,21 @@ var com = {
 
 })(jQuery);
 
-// 大图查看统一接管(框架级): cboxElement锚点内嵌img时,点击打开layer-src(原图/预签名)或src
-// 覆盖全系统未接href的图片卡片(历史缺口约20处),对已接href页面行为等价(layer-src与href同源);
-// 无内嵌img的cboxElement(如删除按钮)直接放行,不影响原有逻辑
-// 有href的锚点放行给页面自身的colorbox/layer弹层, 委托不再window.open(此前弹层+新标签页双开, 2026-12-16拍板去新标签)
-$(document).on("click", "a.cboxElement", function(e) {
+// 大图查看统一接管(框架级): 图片锚点内嵌img时, 点击在当前页面内弹层查看原图(layer-src), 不跳转、不开新标签页
+// 覆盖未调用com.popup4photos的页面; 已由popup4photos处理的点击(isDefaultPrevented)不重复打开
+// 无内嵌img的锚点(如删除按钮)直接放行,不影响原有逻辑
+$(document).on("click", "a.cboxElement, a[data-rel='colorbox']", function(e) {
 
-    if (this.getAttribute("href")) return;
+    if (e.isDefaultPrevented()) return;
 
     var $img = $(this).find("img").first();
 
     if (!$img.length) return;
 
-    var url = $img.attr("layer-src") || $img.attr("src");
-
-    if (!url || url.indexOf("javascript:") === 0) return;
-
     e.preventDefault();
-    e.stopPropagation();
-    window.open(url, "_blank");
+
+    // 同一图片墙(ul)内的图片可前后切换, 否则只看当前图片
+    var $imgs = $(this).closest("ul").find("a.cboxElement img, a[data-rel='colorbox'] img");
+
+    com.viewPhotos($imgs.index($img) != -1 ? $imgs : $img, $img[0]);
 });

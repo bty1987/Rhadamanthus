@@ -131,7 +131,7 @@ layui.use(['element', 'table', 'form', 'layer', 'jquery'], function () {
                 $list.append('<div style="display:inline-block;margin:4px;" id="dp_' + v.dpId + '">'
                     + (src ? '<img src="' + src + '" data-big="' + picUrl(v.path, 800) + '" style="width:110px;height:110px;object-fit:cover;cursor:zoom-in;">'
                         : '<div style="width:110px;height:110px;line-height:110px;text-align:center;border:1px solid #eee;">CAD<\/div>')
-                    + '<div><a href="' + picUrl(v.path, 800) + '" target="_blank" style="font-size:12px;">查看<\/a> '
+                    + '<div>' + (src ? '' : '<a href="' + picUrl(v.path, 800) + '" target="_blank" style="font-size:12px;">查看<\/a> ')
                     + '<a href="javascript:;" class="pic-del" data-dpid="' + v.dpId + '" style="font-size:12px;color:#FF5722;">删除<\/a><\/div>'
                     + '<\/div>');
             });

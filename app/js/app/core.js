@@ -280,6 +280,14 @@ layui.define(['jquery', 'layer', 'element'], function (exports) {
     app.formatMoney = formatMoney;
     app.bindData = bindData;
 
+    // 图片链接统一在页面内弹层查看大图, 不跳转、不开新标签页; 无内嵌img的链接(下载/外链)不受影响
+    $(document).on('click', 'a[target="_blank"]', function (e) {
+        var $img = $(this).find('img').first();
+        if (!$img.length) return;
+        e.preventDefault();
+        layer.photos({ photos: { start: 0, data: [{ src: $(this).attr('href') || $img.attr('src') }] }, anim: 5 });
+    });
+
     exports('core', {
         focusPage: focusPage, openTab: openTab, closeTab: closeTab, switchPage: switchPage,
         breadcrumb: breadcrumb, popup: popup, popupModel: popupModel, closePopup: closePopup,
