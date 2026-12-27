@@ -137,7 +137,6 @@
     <script src="assets/ace/js/ace-extra.min.js"></script>
 
     <script src="assets/altogether/js/jquery.huploadify.js"></script> <!-- upload tools -->
-    <script src="assets/altogether/js/aliyun-oss-sdk.min.js"></script> <!-- OSS STS直传SDK(未加载时core.js自动回退本地上传) -->
     <script src="assets/altogether/js/fullcalendar.min.js"></script> <!-- calendar -->
     <script src="assets/altogether/js/spin.min.js"></script>
 
@@ -146,7 +145,6 @@
     <script src="assets/altogether/js/typeahead.min.js"></script> <!-- auto fill -->
     <script src="assets/altogether/js/tag.js"></script>
     <script src="assets/altogether/js/base64.js"></script>
-    <script src="assets/altogether/js/html2canvas.js"></script> <!-- export tools -->
 
     <script src="assets/altogether/js/ztree/jquery.ztree.core-3.5.min.js"></script>
     <script src="assets/altogether/js/ztree/jquery.ztree.excheck-3.5.min.js"></script>
@@ -156,7 +154,7 @@
     <script src="assets/altogether/js/fuelux/fuelux.tree.js"></script>
 	<script src="assets/altogether/js/jquery.qrcode.min.js"></script>
 
-	<script src="assets/altogether/js/echarts.min.js"></script>
+    <!-- echarts / OSS SDK / html2canvas 体积大, 由 com.loadLib 用到时再加载 -->
 
     <script type="text/javascript">
 
@@ -171,16 +169,16 @@
         jses += '<script src="js/com/version.js"><\/script>';
         jses += '<script src="js/com/params.js"><\/script>';
         jses += '<script src="js/com/utils.js"><\/script>';
-        jses += '<script src="js/com/core.js"><\/script>';
+        jses += '<script src="js/com/core.js?v=20261227.1"><\/script>';
 
         jses += '<script src="js/com/i18n.js"><\/script>';   // i18n 国际化核心(message/page 语言包加载 + t/apply/setLang)
 
         jses += '<script src="js/com/validator.js"><\/script>';
         jses += '<script src="js/com/condition.js"><\/script>';
         jses += '<script src="js/com/searcher.js"><\/script>';
-        jses += '<script src="js/com/exporter.js"><\/script>';
+        jses += '<script src="js/com/exporter.js?v=20261227.1"><\/script>';
         jses += '<script src="js/com/printer.js"><\/script>';
-        jses += '<script src="js/com/constant.js"><\/script>';
+        jses += '<script src="js/com/constant.js?v=20261226.1"><\/script>';
 
         jses += '<script src="js/standalone.js"><\/script>';
 
