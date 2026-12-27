@@ -130,7 +130,8 @@ public class QuotationPriceDaoImpl extends DaoImpl<QuotationPricePO> implements 
 		}
 
 		from.append(" LEFT JOIN quotation.quotationversion qv ON qi.versionId = qv.no");
-		where.append(String.format(" AND qv.no = '%s'", versionId));
+		// 🔴自由输入值统一转义(2026-12-27 FL-34106实锤): 单引号斩断字面量→MySQL 1064; 反斜杠为MySQL默认转义符, 先转\\再转''防闭合引号逃逸
+		where.append(String.format(" AND qv.no = '%s'", escapeSqlValue(versionId)));
 
 		if (updateTime != null) {
 			where.append(String.format(" AND qp.updatetime <= '%s'", updateTime));
@@ -142,25 +143,47 @@ public class QuotationPriceDaoImpl extends DaoImpl<QuotationPricePO> implements 
 			String data = filter.getData();
 
 			if ("name".equals(field)) {
-				where.append(String.format(" AND qi.name like '%%%s%%'", data));
+				// 🔴like值四件套: \\转义在前, ''防断裂, \% \_防通配符语义失真(搜100%不再匹配任意串)
+				where.append(String.format(" AND qi.name like '%%%s%%'", escapeSqlLike(data)));
 			} else if ("quotationTypeId".equals(field)) {
+				// 🔴无引号拼接=数字注入面(or 1=1)+空值语法错: 非纯数字不消费该条件(与filter白名单同口径, 不进catch)
+				if (!isNumericFilter(data)) continue;
 				from.append(" LEFT JOIN communion.quotationtype qt ON qi.quotationTypeId = qt.id");
 				where.append(String.format(" AND qt.id = %s", data));
 			} else if ("quotationClassificationId".equals(field)) {
+				if (!isNumericFilter(data)) continue;
 				from.append(" LEFT JOIN communion.quotationClassification qc ON qi.quotationClassificationId = qc.id");
 				where.append(String.format(" AND qc.id = %s", data));
 			} else if ("quotationBigCategoryId".equals(field)) {
+				if (!isNumericFilter(data)) continue;
 				from.append(" LEFT JOIN communion.quotationBigCategory qbc ON qi.quotationBigCategoryId = qbc.id");
 				where.append(String.format(" AND qbc.id = %s", data));
 			} else if ("quotationSmallCategoryId".equals(field)) {
+				if (!isNumericFilter(data)) continue;
 				from.append(" LEFT JOIN communion.quotationSmallCategory qsc ON qi.quotationSmallCategoryId = qsc.id");
 				where.append(String.format(" AND qsc.id = %s", data));
 			} else if ("quotationWorkTypeId".equals(field)) {
+				if (!isNumericFilter(data)) continue;
 				from.append(" LEFT JOIN communion.workType wt ON qi.workTypeId = wt.id");
 				where.append(String.format(" AND wt.id = %s", data));
 			}
 		}
 
 		return String.format(" FROM ( SELECT t.* FROM ( %s %s %s ORDER BY updateTime DESC) t GROUP BY t.qiid) m", select.toString(), from.toString(), where.toString());
+	}
+
+	/** 等值拼接值转义: 反斜杠在前(防与''组合逃逸), 单引号成对化 */
+	private static String escapeSqlValue(String data) {
+		return data == null ? "" : data.replace("\\", "\\\\").replace("'", "''");
+	}
+
+	/** like拼接值转义: 等值转义基础上加 % _ 通配符字面化(MySQL默认ESCAPE符为\) */
+	private static String escapeSqlLike(String data) {
+		return data == null ? "" : data.replace("\\", "\\\\").replace("'", "''").replace("%", "\\%").replace("_", "\\_");
+	}
+
+	/** 数字条件前置校验: 纯数字才消费该filter */
+	private static boolean isNumericFilter(String data) {
+		return data != null && data.matches("\\d+");
 	}
 }
