@@ -380,7 +380,7 @@ var QuotationDetail = (function() {
             return $domain;
         },
 
-        // 按 data-merge 合并明细: 材料=nid+单位, 工费=cnid; 多条时生成合并行, 原明细收在其下可展开(增删后重复调用即可)
+        // 按 data-merge 合并明细: 材料=nid+单位, 工费/工时=cnid; 多条时生成合并行, 原明细收在其下可展开(增删后重复调用即可)
         mergeList: function($list) {
 
             var opened = {}, groups = {}, keys = [];
@@ -467,13 +467,13 @@ var QuotationDetail = (function() {
             } else {
 
                 var sameUnit = isSame(function(v) { return v.unit || ''; });
-                var samePrice = isSame(function(v) { return v.salary; });
+                var samePrice = isSame(painter.itemPrice);
 
                 name = first.constructionNode.name;
                 cells = [
-                    ["np-num", samePrice ? first.salary : "-"],
-                    sameUnit ? cell(sum(painter.riceNum)) : ["np-num", "-"],
-                    cell(sum(painter.riceTotal))
+                    ["np-num", samePrice ? painter.itemPrice(first) : "-"],
+                    sameUnit ? cell(sum(painter.itemNum)) : ["np-num", "-"],
+                    cell(sum(painter.itemTotal))
                 ];
             }
 
@@ -508,17 +508,22 @@ var QuotationDetail = (function() {
             return $group;
         },
 
-        // 工费数量/总额(不含增减方向), 换算数量为0时按1计
-        riceNum: function(v) {
+        // 工费/工时的单价、数量、总额(不含增减方向), 换算数量为0时按1计
+        itemPrice: function(v) {
+
+            return v.workdays != null ? v.workdays : v.salary;
+        },
+
+        itemNum: function(v) {
 
             return parseFloat(v.trannum == '0' ? 1 : v.num);
         },
 
-        riceTotal: function(v) {
+        itemTotal: function(v) {
 
             var trannum = parseFloat(v.trannum == '0' ? 1 : v.trannum);
 
-            return utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(painter.riceNum(v), parseFloat(v.salary))));
+            return utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(painter.itemNum(v), parseFloat(painter.itemPrice(v)))));
         },
 
         // 明细行: cells=[[class, 文本, 是否扣减]], 可删除时提供删除按钮
@@ -646,8 +651,8 @@ var QuotationDetail = (function() {
             return painter.createLine($item, list, qv, [
                 ["ns-lname", painter.nodeTitle(qv)],
                 ["np-num", qv.salary],
-                ["np-num", painter.riceNum(qv)],
-                ["np-num", painter.riceTotal(qv), qv.atttype != "0"]
+                ["np-num", painter.itemNum(qv)],
+                ["np-num", painter.itemTotal(qv), qv.atttype != "0"]
             ], _typeName, deletable ? function() {
 
                 quote.deleteNormriceQuote($item, qv.npiid);
@@ -664,21 +669,18 @@ var QuotationDetail = (function() {
                 "data-num": qv.num,
                 "data-trannum": qv.trannum,
                 "data-name": qv.constructionNode.sort,
+                "data-merge": qv.constructionNode.cnid,
                 "data-normtype": qv.normtype,
                 "data-atttype": qv.atttype
-            });
+            }).data('item', qv);
 
             var _typeName = qv.normtype == 1 ? "附加" : ({ 0: "报价项", 1: "增项", 2: "增减项", 3: "定额" }[qv.type] || "-");
-
-            var num = parseFloat(qv.trannum == '0' ? 1 : qv.num);
-            var trannum = parseFloat(qv.trannum == '0' ? 1 : qv.trannum);
-            var _total = utils.changeThrDecimal(utils.accMul(trannum, utils.accMul(num, parseFloat(qv.workdays))));
 
             return painter.createLine($item, list, qv, [
                 ["ns-lname", painter.nodeTitle(qv)],
                 ["np-num", qv.workdays],
-                ["np-num", num],
-                ["np-num", _total, qv.atttype != "0"]
+                ["np-num", painter.itemNum(qv)],
+                ["np-num", painter.itemTotal(qv), qv.atttype != "0"]
             ], _typeName, deletable ? function() {
 
                 quote.deleteNormtimeQuote($item, qv.ntiid);
@@ -806,6 +808,8 @@ var QuotationDetail = (function() {
                     var _list = com.focusPage("#normtimeItem1");
 
                     _list.append(painter.normtimeQuote(_list, _list.find("li").length + 1, res.normtimeItem));
+
+                    painter.mergeList(_list);
 
                     quo.normtimeQuoFees();
 
@@ -989,6 +993,7 @@ var QuotationDetail = (function() {
 
             painter.mergeList(com.focusPage("#normoodItem1"));
             painter.mergeList(com.focusPage("#normriceItem1"));
+            painter.mergeList(com.focusPage("#normtimeItem1"));
 
             com.focusPage('#normnumtotals').text(quo.normnumtotals);
             com.focusPage('#storenumtotals').text(quo.storenumtotals);
@@ -1047,6 +1052,7 @@ var QuotationDetail = (function() {
 
             var that = this;
             var _params = {};
+            var $list = $quote.parent();
 
             if (!_ntiid) {
                 $quote.remove();
@@ -1062,6 +1068,8 @@ var QuotationDetail = (function() {
 
                 quo.normtimeQuoFees();
             }
+
+            painter.mergeList($list);
         },
         init: function() {
 
