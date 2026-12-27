@@ -61,9 +61,10 @@
 - 统一入口为 `core.js` 的 `com.loadLib(name, callback)`：不传回调为同步加载，传回调为异步加载；页面已引入则直接使用。
 - `com.charts` 在接口返回且确为图表时才加载 echarts，首页的排行、数字、表格不加载。首页若按角色配置了图表，仍会加载 echarts。
 - 新增直接调用 `echarts.init` 的页面，须先执行 `window.echarts || com.loadLib("echarts")`。
-- PC 端仍在 `index.html` 预先加载三个库，避免壳内旧 `core.bin` 没有 `loadLib`。
-- 已调整 `index.html` 和 `standalone.html`；其他 index 入口仍预先加载。
-- 修改 `core.js`、`exporter.js`、`constant.js` 后，两个入口里的 `?v=` 版本号须同步递增。
+- PC 端仍在各 index 入口预先加载原有的库，避免壳内旧 `core.bin` 没有 `loadLib`。
+- 已调整 `index.html`、`standalone.html`、`index-dark.html`、`index-metro.html`、`index-clear.html`。
+- 未调整 `index-layer.html`（缺 `assets/layui/`）和 `main.html`（缺 `assets/js/`）：两者依赖的目录不在仓库，页面本身无法运行。
+- 修改 `core.js`、`exporter.js`、`constant.js` 后，各入口里的 `?v=` 版本号须同步递增。
 
 ### 第三步：压缩和缓存（需运维配合）
 
@@ -115,4 +116,4 @@
 |------|------|
 | 2026-12-26 | 初稿：现状统计与三步方案 |
 | 2026-12-26 | 实施第一步：新增 `scripts/build_js_bundle.py`，生成 `js/dist/api.bundle.js`、`js/dist/condition.bundle.js`；合并文件缺失或报错时自动退回逐个加载；中文环境语言包不再重复读取；`index.html` 去掉重复的 jQuery、`spin.min.js`、`fuelux.spinner.min.js` |
-| 2026-12-27 | 实施第二步：echarts、OSS SDK、html2canvas 改为按需加载；更正漏斗图页面不能使用 min 版；`standalone.html` 同步调整 |
+| 2026-12-27 | 实施第二步：echarts、OSS SDK、html2canvas 改为按需加载；更正漏斗图页面不能使用 min 版；`standalone.html`、`index-dark`、`index-metro`、`index-clear` 同步调整 |

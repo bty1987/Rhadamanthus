@@ -332,7 +332,6 @@
     <script src="assets/altogether/js/typeahead.min.js"></script>
     <script src="assets/altogether/js/tag.js"></script>
     <script src="assets/altogether/js/base64.js "></script>
-    <script src="assets/altogether/js/html2canvas.js"></script>
 
     <script src="assets/altogether/js/ztree/jquery.ztree.core-3.5.min.js"></script>
     <script src="assets/altogether/js/ztree/jquery.ztree.excheck-3.5.min.js"></script>
@@ -347,7 +346,14 @@
 
     <script src="assets/ace/js/ace.js"></script>
 
-    <script src="assets/altogether/js/echarts.min.js"></script>
+    <script type="text/javascript">
+
+        // echarts / html2canvas 体积大, WEB端由 com.loadLib 用到时再加载; PC端壳内脚本版本不一, 仍预先加载
+        if(parent.window.isPC){
+            document.write('<script src="assets/altogether/js/html2canvas.js"><\/script>'
+                + '<script src="assets/altogether/js/echarts.min.js"><\/script>');
+        }
+    </script>
 
     <script type="text/javascript">
         if(parent.window.isPC){
@@ -364,13 +370,13 @@
         jses += '<script src="js/com/version.js?version=' + versionCode + '"><\/script>';
         jses += '<script src="js/com/params.js?version=' + versionCode + '"><\/script>';
         jses += '<script src="js/com/utils.js?version=' + versionCode + '"><\/script>';
-        jses += '<script src="js/com/core.js?version=' + versionCode + '"><\/script>';
+        jses += '<script src="js/com/core.js?v=20261227.1&version=' + versionCode + '"><\/script>';
         jses += '<script src="js/com/validator.js?version=' + versionCode + '"><\/script>';
         jses += '<script src="js/com/condition.js?version=' + versionCode + '"><\/script>';
         jses += '<script src="js/com/searcher.js?version=' + versionCode + '"><\/script>';
-        jses += '<script src="js/com/exporter.js?version=' + versionCode + '"><\/script>';
+        jses += '<script src="js/com/exporter.js?v=20261227.1&version=' + versionCode + '"><\/script>';
         jses += '<script src="js/com/printer.js?version=' + versionCode + '"><\/script>';
-        jses += '<script src="js/com/constant.js?version=' + versionCode + '"><\/script>';
+        jses += '<script src="js/com/constant.js?v=20261226.1&version=' + versionCode + '"><\/script>';
         jses += '<script src="js/index.js?version=' + versionCode + '"><\/script>';
 
         if(!parent.window.isPC && !parent.window.isEncryption){
