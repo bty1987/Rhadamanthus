@@ -35,6 +35,7 @@ import com.fanglin.sales.dao.SalesDeliveryDao;
 import com.fanglin.sales.dao.SalesDeliveryItemDao;
 import com.fanglin.sales.dao.SalesItemDao;
 import com.fanglin.sales.po.SalesBalancePO;
+import com.fanglin.sales.po.SalesDO;
 import com.fanglin.sales.po.SalesDeliveryItemPO;
 import com.fanglin.sales.po.SalesDeliveryItemSO;
 import com.fanglin.sales.po.SalesDeliveryPO;
@@ -339,8 +340,7 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 
 			salesDeliveryPO = new SalesDeliveryPO();
 
-			// salesDeliveryPO.sales关联已翻SalesDO(装修单归属装配), 挂接需DO实体; 状态校验仍走上方SalesPO
-			salesDeliveryPO.setSales(salesDao.getSalesDO(salesPO.getSid()));
+			salesDeliveryPO.setSales(new SalesDO(salesPO.getSid()));
 			salesDeliveryPO.setCreater(creater);
 			salesDeliveryPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
 			salesDeliveryPO.setPeliveryTime(DateUtil.getDateToTimestamp(new Date()));
@@ -429,8 +429,7 @@ public class SalesDeliveryServiceImpl implements SalesDeliveryService {
 
 			salesDeliveryPO = new SalesDeliveryPO();
 
-			// sales关联SalesDO(装修单归属装配), 挂接需DO实体
-			salesDeliveryPO.setSales(salesDao.getSalesDO(salesPO.getSid()));
+			salesDeliveryPO.setSales(new SalesDO(salesPO.getSid()));
 			salesDeliveryPO.setCreater(creater);
 			salesDeliveryPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
 			salesDeliveryPO.setPeliveryTime(DateUtil.getDateToTimestamp(new Date()));

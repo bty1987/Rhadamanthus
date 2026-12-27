@@ -29,11 +29,6 @@ public interface SalesDao extends Dao<SalesPO> {
 
 	public List<SalesDO> pageSalesByOrderId(Paging paging, List<Filter> filter, int company, String orderId);
 
-	/**
-	 * 按sid取SalesDO代理(load零查询, 供SalesDeliveryPO.sales(SalesDO关联)挂接; 调用方须先确保sales存在)
-	 */
-	public SalesDO getSalesDO(long sid);
-
 	public SalesPO querySalesByNo(String no);
 
 	public List<SalesPO> querySalesByOrderId(String orderId);
@@ -49,4 +44,3 @@ public interface SalesDao extends Dao<SalesPO> {
 	public int updateSalesForCustomer(String orderId, com.fanglin.communion.po.CustomerPO customer);
 
 }
-

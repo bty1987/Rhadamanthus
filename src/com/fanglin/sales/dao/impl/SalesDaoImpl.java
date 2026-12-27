@@ -14,8 +14,8 @@ import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.sales.dao.SalesDao;
-import com.fanglin.sales.po.SalesPO;
 import com.fanglin.sales.po.SalesDO;
+import com.fanglin.sales.po.SalesPO;
 import com.fanglin.utils.Paging;
 
 @Repository("salesDao")
@@ -163,12 +163,6 @@ public class SalesDaoImpl extends DaoImpl<SalesPO> implements SalesDao {
 		query.add(query.getCriterion("orderId", orderId, "eq"));
 
 		return query.list();
-	}
-
-	@Override
-	public SalesDO getSalesDO(long sid) {
-		// 挂关联专用: load代理零查询(sid为@Id主键, 调用方已先行校验sales存在), flush时仅写外键不触发SELECT
-		return (SalesDO) session().load(SalesDO.class, sid);
 	}
 
 	public SalesPO querySalesByNo(String no) {
