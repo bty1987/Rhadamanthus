@@ -14,6 +14,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.sales.dao.SalesBalanceDao;
 import com.fanglin.sales.po.SalesBalanceDO;
+import com.fanglin.sales.po.SalesBalanceSO;
 import com.fanglin.sales.po.SalesBalancePO;
 import com.fanglin.utils.Paging;
 
@@ -25,9 +26,9 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 	}
 
 	@Override
-	public List<SalesBalanceDO> pageSalesBalance(Paging paging, List<Filter> filters, Short type, int company) throws FLException {
+	public List<SalesBalanceSO> pageSalesBalance(Paging paging, List<Filter> filters, Short type, int company) throws FLException {
 
-		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
+		PagingQuery<SalesBalanceSO> query = pagingQuery(paging, SalesBalanceSO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESCOMPANY_STR, company, "eq"));
 
@@ -43,9 +44,9 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 	}
 
 	@Override
-	public List<SalesBalanceDO> pageSalesBalanceForDompany(Paging paging, List<Filter> filters, Short type, int dompany) throws FLException {
+	public List<SalesBalanceSO> pageSalesBalanceForDompany(Paging paging, List<Filter> filters, Short type, int dompany) throws FLException {
 
-		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
+		PagingQuery<SalesBalanceSO> query = pagingQuery(paging, SalesBalanceSO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESDOMPANY_STR, dompany, "eq"));
 
@@ -61,9 +62,9 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 	}
 
 	@Override
-	public List<SalesBalanceDO> pageSalesBalanceForPompany(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
+	public List<SalesBalanceSO> pageSalesBalanceForPompany(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
 
-		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
+		PagingQuery<SalesBalanceSO> query = pagingQuery(paging, SalesBalanceSO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESPOMPANY_STR, pompany, "eq"));
 
@@ -80,13 +81,13 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<SalesBalanceDO> pageSalesBalanceForSupplier(Paging paging, List<Filter> filters, int pompany, int uid) throws FLException {
+	public List<SalesBalanceSO> pageSalesBalanceForSupplier(Paging paging, List<Filter> filters, int pompany, int uid) throws FLException {
 
 		List<Number> sidNums = session().createSQLQuery("SELECT sdi.sid FROM sales.salesdeliveryitem sdi INNER JOIN communion.brand b ON sdi.bid = b.bid WHERE b.ocuid = :uid" + " UNION SELECT s.sid FROM sales.sales s INNER JOIN communion.brand b2 ON s.bid = b2.bid WHERE b2.ocuid = :uid" + " UNION SELECT s2.sid FROM sales.sales s2 WHERE s2.ocuid = :uid").setParameter("uid", uid).list();
 
 		if (sidNums == null || sidNums.isEmpty()) {
 			paging.setTotalRecords(0);
-			return new ArrayList<SalesBalanceDO>();
+			return new ArrayList<SalesBalanceSO>();
 		}
 
 		List<Long> sids = new ArrayList<Long>(sidNums.size());
@@ -94,7 +95,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 			sids.add(sidNum.longValue());
 		}
 
-		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
+		PagingQuery<SalesBalanceSO> query = pagingQuery(paging, SalesBalanceSO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion("sales.sid", sids, "in"));
 
@@ -106,9 +107,9 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 	}
 
 	@Override
-	public List<SalesBalanceDO> pageSalesBalanceForCheck(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
+	public List<SalesBalanceSO> pageSalesBalanceForCheck(Paging paging, List<Filter> filters, Short type, int pompany) throws FLException {
 
-		PagingQuery<SalesBalanceDO> query = pagingQuery(paging, SalesBalanceDO.class);
+		PagingQuery<SalesBalanceSO> query = pagingQuery(paging, SalesBalanceSO.class);
 
 		query.alias("sales", "sales").add(query.getCriterion(SalesBalancePO.COLUMN_SALESPOMPANY_STR, pompany, "eq"));
 
@@ -190,7 +191,7 @@ public class SalesBalanceDaoImpl extends DaoImpl<SalesBalancePO> implements Sale
 		return 0;
 	}
 
-	private void queryFilterExcute(PagingQuery<SalesBalanceDO> query, List<Filter> filters) throws FLException {
+	private void queryFilterExcute(PagingQuery<SalesBalanceSO> query, List<Filter> filters) throws FLException {
 
 		if (filters == null) return;
 
