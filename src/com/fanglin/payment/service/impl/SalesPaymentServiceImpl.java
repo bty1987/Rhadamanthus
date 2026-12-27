@@ -34,6 +34,7 @@ import com.fanglin.decoration.service.DecorationAccountStatusService;
 import com.fanglin.decoration.service.DecorationAdditionService;
 import com.fanglin.decoration.vo.DecorationVO;
 import com.alibaba.fastjson.JSON;
+import com.fanglin.information.dao.ActivityItemDao;
 import com.fanglin.information.dao.MessageQueuingDao;
 import com.fanglin.information.po.MessageCueuingPO;
 import com.fanglin.information.po.MessageQueuingPO;
@@ -122,6 +123,9 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 	@Autowired
 	private DecorationActivityItemDao decorationActivityItemDao;
+
+	@Autowired
+	private ActivityItemDao activityItemDao;
 
 	@Autowired
 	private DecorationActivityRecordDao decorationActivityRecordDao;
@@ -874,6 +878,11 @@ public class SalesPaymentServiceImpl implements SalesPaymentService {
 
 			if (couponItem.getMoney() <= 0) {
 				throw new FLException(140114, "优惠额度券金额无效");
+			}
+
+			// 限量券配置了关联品牌时, 销售单品牌必须一致(销售单无品牌视为不一致)
+			if (activityItemDao.countActivityItem(couponItem.getAid(), couponItem.getAsid(), sales.getBrand() == null ? 0 : sales.getBrand().getBid()) > 0) {
+				throw new FLException(140129, "限量券关联品牌与销售单品牌不一致");
 			}
 
 			short isScale = scaleFlags != null && scaleFlags.size() > i && scaleFlags.get(i) != null ? scaleFlags.get(i).shortValue() : DecorationScaleDetailPO.ISSCALE_IN_INT;

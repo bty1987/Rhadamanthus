@@ -11,6 +11,7 @@
 
 package com.fanglin.information.dao.impl;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import org.hibernate.Criteria;
@@ -54,6 +55,16 @@ public class ActivityItemDaoImpl extends DaoImpl<ActivityItemPO> implements Acti
 	public List<ActivityItemPO> queryActivityItemForLadder(long aId) {
 		// 阶梯抽奖只取启用物品: 禁用物品不参与抽奖(使用侧不可见)
 		return session().createCriteria(ActivityItemPO.class).add(Restrictions.eq(ActivityItemPO.COLUMN_AID_STR, aId)).add(Restrictions.eq("type", ActivityItemPO.TYPE_LADDER_LOTTERY_INT)).add(Restrictions.eq(ActivityItemPO.COLUMN_STATUS_STR, ActivityItemPO.STATUS_ENABLE_INT)).list();
+	}
+
+	@Override
+	public int countActivityItem(long aid, long asid, long bid) {
+
+		String sql = "select count(*) from information.activityitem where aid = :aid and asid = :asid and type = :type and bid != :bid";
+
+		BigInteger count = (BigInteger) session().createSQLQuery(sql).setLong("aid", aid).setLong("asid", asid).setShort("type", ActivityItemPO.TYPE_LADDER_LOTTERY_INT).setLong("bid", bid).uniqueResult();
+
+		return count.intValue();
 	}
 
 }

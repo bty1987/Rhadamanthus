@@ -13,6 +13,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
+import com.fanglin.communion.po.BrandPO;
+
 @Entity
 @Table(name = "activityitem", catalog = "information")
 public class ActivityItemPO implements java.io.Serializable {
@@ -82,6 +84,10 @@ public class ActivityItemPO implements java.io.Serializable {
 	private int freight; // 运费(厘, 维护展示用, 不参与申领计算)
 
 	private short status; // 启用状态 0:启用 1:禁用(禁用=使用侧选品不可见/申领发放拒绝/抽奖不参与, 管理侧可见可恢复; 只挡新增不影响已发放记录)
+
+	private Long bid; // 关联品牌(communion.brand.bid, 限量券type=30用): 空=不限品牌, 有值=销售收款用券时销售单品牌必须一致
+
+	private BrandPO brand; // 品牌关联(bid只读外联取名称; 增改仍走bid标量, 不参与持久化)
 
 	public ActivityItemPO() {
 		super();
@@ -232,6 +238,25 @@ public class ActivityItemPO implements java.io.Serializable {
 
 	public void setFreight(int freight) {
 		this.freight = freight;
+	}
+
+	@Column(name = "bid")
+	public Long getBid() {
+		return bid;
+	}
+
+	public void setBid(Long bid) {
+		this.bid = bid;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "bid", referencedColumnName = "bid", insertable = false, updatable = false)
+	public BrandPO getBrand() {
+		return brand;
+	}
+
+	public void setBrand(BrandPO brand) {
+		this.brand = brand;
 	}
 
 }

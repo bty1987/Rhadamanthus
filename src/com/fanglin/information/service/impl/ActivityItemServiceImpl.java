@@ -20,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fanglin.communion.dao.BrandDao;
+import com.fanglin.communion.po.BrandPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.dao.ActivityItemDao;
@@ -45,6 +47,9 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 
 	@Autowired
 	private AwardStockDao awardStockDao;
+
+	@Autowired
+	private BrandDao brandDao;
 
 	@Override
 	public List<ActivityItemVO> queryActivityItemByAid(ActivityVO activityVO) {
@@ -83,6 +88,10 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 			if (awardStockPO != null) {
 				activityItemVO.setStockNum((int) awardStockPO.getNum());
 				activityItemVO.setUnitPrice(awardStockPO.getUnitPrice());
+			}
+
+			if (activityItemPO.getBrand() != null) {
+				activityItemVO.setBrandName(activityItemPO.getBrand().getName());
 			}
 
 			activityItemVOs.add(activityItemVO);
@@ -134,6 +143,22 @@ public class ActivityItemServiceImpl implements ActivityItemService {
 		// 每单上限(限量券type=30按张/限量物品type=31按件): 未填或<1 一律按1(与改造前"每单一张/一件"口径一致)
 		if (activityItemPO.getOrderLimit() < 1) {
 			activityItemPO.setOrderLimit(1);
+		}
+
+		// 关联品牌仅限量券(type=30)支持
+		if (activityItemPO.getType() != ActivityItemPO.TYPE_LADDER_LOTTERY_INT) {
+			activityItemPO.setBid(null);
+		}
+
+		if (activityItemPO.getBid() != null) {
+
+			BrandPO brandPO = brandDao.get(activityItemPO.getBid());
+
+			if (brandPO == null) {
+				throw new FLException(130077, "品牌不存在");
+			}
+
+			activityItemVO.setBrandName(brandPO.getName());
 		}
 
 		activityItemDao.save(activityItemPO);

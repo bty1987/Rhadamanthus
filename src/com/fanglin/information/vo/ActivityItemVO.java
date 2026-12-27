@@ -36,6 +36,10 @@ public class ActivityItemVO implements java.io.Serializable {
 
 	private Integer unitPrice; // 奖品库单价(awardstock.unitPrice, 厘, 展示用非映射字段; 31限量物品申领金额取该值)
 
+	private Long bid; // 关联品牌(限量券type=30用, 空=不限品牌)
+
+	private String brandName; // 关联品牌名称(展示用非映射字段)
+
 	public ActivityItemVO() {
 		super();
 	}
@@ -174,6 +178,22 @@ public class ActivityItemVO implements java.io.Serializable {
 
 	public void setStatus(Short status) {
 		this.status = status;
+	}
+
+	public Long getBid() {
+		return bid;
+	}
+
+	public void setBid(Long bid) {
+		this.bid = bid;
+	}
+
+	public String getBrandName() {
+		return brandName;
+	}
+
+	public void setBrandName(String brandName) {
+		this.brandName = brandName;
 	}
 
 }

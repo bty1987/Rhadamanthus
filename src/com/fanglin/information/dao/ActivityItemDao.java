@@ -27,4 +27,9 @@ public interface ActivityItemDao extends Dao<ActivityItemPO> {
 	 */
 	public List<ActivityItemPO> queryActivityItemForLadder(long aId);
 
+	/**
+	 * 限量券(type=30)配置了关联品牌且与指定品牌不一致的数量(未配置品牌不计入)
+	 */
+	public int countActivityItem(long aid, long asid, long bid);
+
 }

@@ -22,7 +22,8 @@ jQuery(function($) {
             endTime: com.focusPage("#endTime", "#activityItemModal"),
             orderLimit: com.focusPage("#orderLimit", "#activityItemModal"),
             price: com.focusPage("#price", "#activityItemModal"),
-            freight: com.focusPage("#freight", "#activityItemModal")
+            freight: com.focusPage("#freight", "#activityItemModal"),
+            brand: com.focusPage("#brand", "#activityItemModal")
         },
 
         activityItemPostData: {
@@ -46,6 +47,8 @@ jQuery(function($) {
         com.cleanItems(activityItem.items);
 
         com.cleanTypeahead(activityItem.items.name);
+        com.cleanTypeahead(activityItem.items.brand);
+        com.focusPage("#brandGroup", "#activityItemModal").hide();
         com.closeTip();
     });
 
@@ -63,11 +66,16 @@ jQuery(function($) {
 
             activityItem.awardStock = e;
 
+            // 关联品牌仅限量券(type=30)支持
+            com.focusPage("#brandGroup", "#activityItemModal").toggle(e.type == 30);
+
             return false;
         })
 
         return v;
     });
+
+    com.initTypeahead(activityItem.items.brand, api.data.queryBrandByPinyin, "brand.pinyin", {}, "brands", "bid", "name", null);
 
     function loadActivityItems() {
 
@@ -151,6 +159,12 @@ jQuery(function($) {
             $("<span></span>").attr("id", "orderLimit_" + _activityItem.aiid).text((_activityItem.orderLimit || 1) + (_activityItem.type == 30 ? "张" : "件")).appendTo(orderLimitLi);
         }
 
+        // 限量券(type=30)展示关联品牌
+        if (_activityItem.type == 30) {
+            var brandLi = $("<li></li>").text("关联品牌:").appendTo(ul);
+            $("<span></span>").attr("id", "brand_" + _activityItem.aiid).text(_activityItem.brandName || "不限").appendTo(brandLi);
+        }
+
         var uiPgDiv = $("<div></div>").addClass("ui-pg-div").appendTo(widgetBody);
         var deleteBtn = $("<span></span>").addClass("ui-icon ui-icon-trash").attr("id", "delete_" + _activityItem.aiid).appendTo(uiPgDiv);
 
@@ -216,6 +230,19 @@ jQuery(function($) {
 
         if (activityItem.items.freight.val()) {
             options["activityItem.freight"] = activityItem.items.freight.val();
+        }
+
+        // 关联品牌(限量券type=30): 填写后须从下拉选中, 防止未选中而变成不限品牌
+        if (activityItem.awardStock.type == 30 && activityItem.items.brand.val()) {
+
+            var bid = com.typeahead(activityItem.items.brand);
+
+            if (!bid) {
+                com.showAlert(com.warning, "请从下拉列表中选择关联品牌");
+                return false;
+            }
+
+            options["activityItem.bid"] = bid;
         }
 
         com.post(api.information.addActivityItem, options, function(res) {
