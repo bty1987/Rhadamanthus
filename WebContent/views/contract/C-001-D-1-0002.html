@@ -1,0 +1,93 @@
+<div>
+    <div class="row">
+        <div class="col-xs-12">
+            <div class="widget-box">
+                <div class="widget-header header-color-blue"><div class="orange" data-i18n="page.contract.hint.requiredOrangeLabel">*橙色名称标签为必填信息</div></div>
+                <div class="widget-body">
+                    <div class="widget-main">
+                        <div class="row">
+                            <div class="col-md-12">
+
+                                <div class="form-group col-sm-6">
+                                    <label for="customer_name" class="col-sm-3 control-label no-padding-right orange" data-i18n="page.contract.label.partyA">甲方</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-customer-name" type="text" maxlength="32" class="col-sm-7 col-xs-10 conitem v_required" data-toggle="popover" data-trigger='manual'>
+                                    </div>
+                                </div>
+
+                                <div class="form-group col-sm-6">
+                                    <label for="customerId" class="col-sm-3 control-label no-padding-right orange">身份证号</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-customer-ident" type="text" class="col-sm-7 col-xs-10 conitem v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual">
+                                    </div>
+                                </div>
+
+                                <div class="form-group col-sm-6">
+                                    <label for="customer_phone" class="col-sm-3 control-label no-padding-right orange">联系电话</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-customer-phone" type="text" class="col-sm-7 col-xs-10 conitem v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual">
+                                    </div>
+                                </div>
+
+                                <div class="form-group col-sm-6">
+                                    <label for="workType" class="col-sm-3 control-label no-padding-right orange">订单类型</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-work-type" type="text" class="col-sm-7 col-xs-10 conitem v_required" readonly="readonly" data-toggle="popover" data-trigger='manual'>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+
+                                <hr>
+
+                                <div class="form-group col-sm-6">
+                                    <label class="col-md-3 control-label no-padding-right orange" data-i18n="page.contract.label.constructAddr">施工地址</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-province-name" type="text" class="col-sm-3 conitem v_required" data-placement="top" />
+                                        <span class="col-sm-1 orange" data-i18n="page.contract.label.province">省</span>
+                                        <input id="con-city-name" type="text" class="col-sm-3 conitem v_required" data-placement="top" />
+                                        <span class="col-sm-1 orange" data-i18n="page.contract.label.city">市</span>
+                                        <input id="con-proper-name" type="text" class="col-sm-3 conitem v_required" data-placement="top" />
+                                        <span class="col-sm-1 orange" data-i18n="page.contract.label.district">区</span>
+                                    </div>
+                                </div>
+                                <div class="form-group col-sm-6">
+                                    <div class="col-sm-9">
+                                        <input id="con-village-name" type="text" class="col-sm-4 conitem v_required" data-placement="top" />
+                                        <span class="col-sm-2 orange" data-i18n="page.contract.label.park">园区</span>
+                                        <input id="con-housenumber" type="text" class="col-sm-6 conitem v_required" data-placement="top" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+
+                                <hr>
+
+                                <div class="form-group col-sm-6">
+                                    <label for="designPayment" class="col-sm-3 control-label no-padding-right orange">原设计费金额</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-design-money" type="text" maxlength="32" class="col-sm-7 col-xs-10 conitem v_required v_float_3" data-toggle="popover" data-trigger='manual'>
+                                    </div>
+                                </div>
+
+                                <div class="form-group col-sm-6">
+                                    <label for="designChangePayment" class="col-sm-3 control-label no-padding-right orange">变更后设计费金额</label>
+                                    <div class="col-sm-9">
+                                        <input id="con-design-money-change" type="text" maxlength="32" class="col-sm-7 col-xs-10 conitem v_required v_float_3" data-toggle="popover" data-placement="bottom" data-trigger="manual">
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $.loadScript(['js/contract/C-001-D-1-0002.js']);
+</script>
