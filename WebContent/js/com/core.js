@@ -1307,7 +1307,8 @@ var com = {
             // 本地图片处理
             $media = config.media;
             imgUrl = url ? $media + api.common.showImg.url + '?imgBasePath=' + url + '&divFlag=1&width=' + width + '&height=' + height + '&timestamp=' + new Date().getTime() : defaultUrl;
-            sourceUrl = $media + api.common.showImg.url + '?imgBasePath=' + url;
+            // 原图直接取文件地址: showImg.do不带宽高会跳转到_0_0缩略图, 该文件多数不存在(404)
+            sourceUrl = /^group\d+\//.test(url || '') ? $media + url : $media + api.common.showImg.url + '?imgBasePath=' + url;
         }
 
         // 设置图片属性
