@@ -141,7 +141,6 @@ WebContent/
 │
 ├── index.html             # 主框架入口（带菜单）
 ├── login.html             # 登录页
-├── main.html              # 简化版主框架
 ├── home.html              # 首页（数据看板）
 ├── index-clear.html       # Clear 主题框架
 ├── index-metro.html       # Metro 主题框架

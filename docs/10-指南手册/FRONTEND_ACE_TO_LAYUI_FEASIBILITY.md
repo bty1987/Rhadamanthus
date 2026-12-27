@@ -32,7 +32,7 @@
 | `assets/clear/` | Clear 主题（独立 Bootstrap 分支：bootstrap-clear.min.css、app.css…） | 独立一套 |
 | `assets/metro/` | Metro 主题（Metronic 风格：style-metro.css、style.css…） | 独立一套 |
 | `assets/altogether/` | **共享**资产：jquery-2.0.3、**layui.js(2.5.7 全量包 ~450KB)**、layui.css(73KB)、echarts、font-awesome、ztree、fuelux、layer.css、laydate.css 等 | 共享 |
-| `assets/layui/` | **空目录**（仅 `index-layer.html` 引用，实为死路径） | 0 |
+| `assets/layui/` | **空目录**（原仅 `index-layer.html` 引用，该页面已删除） | 0 |
 
 ### 1.2 HTML 引用统计（共 660 个 html）
 
@@ -85,7 +85,7 @@
 | `ace.click_event`（替代 click，兼容触屏） | 10 | `home.js`、`main.js`、`buildingHouse4detail.js`、`decoration4detail.js`、`supervision4detail.js`、`company4config.js`、3 个 report |
 | `.ace_wizard()`（fuelux 向导） | 11 | `buildingSchedule.js`、`allocation4detail.js`、`customer4detail.js`、`supervision4detail.js`、`decoration4detail.js`、`decoration4account.js`、`company4config.js` |
 | `.ace_tree()` | 2 | — |
-| `ace.settings.check(...)`（内联在 HTML） | 7 | `main.html`、`index-clear.html`、`index-metro.html` |
+| `ace.settings.check(...)`（内联在 HTML） | 2 | `index-clear.html`、`index-metro.html` |
 
 **这点很关键**：Ace 的 JS API 渗透度低，可替换性强；但 Ace 的 **CSS 类契约**和 **DOM 结构契约**渗透度极高。
 
@@ -252,7 +252,7 @@
 ## 附录 A：核心数据索引
 
 - 业务页总数：`WebContent/views/**` = **640** 个 html
-- 框架页：`index.html`、`index-clear.html`、`index-metro.html`、`index-dark.html`、`index-layer.html`、`main.html`
+- 框架页：`index.html`、`index-clear.html`、`index-metro.html`、`index-dark.html`
 - 登录页：`login.html`、`dlogin.html`、`dlogin_clear.html`、`nlogin.html`、`xlogin.html`
 - 首页：`home.html`、`home-antv.html`、`home-dark.html`
 - LayUI 版本：**2.5.7**（全量包，`assets/altogether/js/layui.js`，~450KB）
