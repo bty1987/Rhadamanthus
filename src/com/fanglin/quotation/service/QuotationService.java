@@ -35,7 +35,7 @@ public interface QuotationService {
 
 	public int updateQuotation(QuotationVO quotationVO) throws FLException;
 
-	public int changeQuotationForDefault(QuotationVO quotationVO) throws FLException;
+	public int changeQuotationForDefault(QuotationVO quotationVO, String userId) throws FLException;
 
 	public int updateQuotationForAdvance(QuotationVO quotationVO) throws FLException;
 

@@ -29,7 +29,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -51,7 +50,6 @@ import com.fanglin.data.po.ConstructionNodePO;
 import com.fanglin.data.po.NoodsPO;
 import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.po.DecorationPO;
-import com.fanglin.personel.dao.UserDao;
 import com.fanglin.quotation.dao.NormoodItemDao;
 import com.fanglin.quotation.dao.NormriceItemDao;
 import com.fanglin.quotation.dao.NormtionDao;
@@ -60,10 +58,11 @@ import com.fanglin.quotation.po.NormoodItemPO;
 import com.fanglin.quotation.po.NormriceItemPO;
 import com.fanglin.quotation.po.NormtionPO;
 import com.fanglin.quotation.po.QuotationPO;
+import com.fanglin.quotation.service.NormtionService;
+import com.fanglin.quotation.vo.NormtionVO;
 import com.fanglin.seiya.service.A20261117Service;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
-import com.fanglin.utils.DateUtil;
 
 @Service("a20261117Service")
 @Transactional(readOnly = true)
@@ -105,6 +104,9 @@ public class A20261117ServiceImpl implements A20261117Service {
 	private NormtionDao normtionDao;
 
 	@Autowired
+	private NormtionService normtionService;
+
+	@Autowired
 	private NormriceItemDao normriceItemDao;
 
 	@Autowired
@@ -115,9 +117,6 @@ public class A20261117ServiceImpl implements A20261117Service {
 
 	@Autowired
 	private NoodsDao noodsDao;
-
-	@Autowired
-	private UserDao userDao;
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
@@ -268,21 +267,9 @@ public class A20261117ServiceImpl implements A20261117Service {
 			throw new FLException(200003, "报价不存在");
 		}
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
+		normtionService.addNormtion(new NormtionVO(orderId, quotationPO.getQid()), userId);
 
-		if (normtionPO == null) {
-			normtionPO = new NormtionPO();
-			normtionPO.setQid(quotationPO.getQid());
-			normtionPO.setOrderId(orderId);
-			normtionPO.setCreater(userDao.queryUserByUserId(userId));
-			normtionPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
-			// 定额明细分表路由批次: 与 ERP 侧 makeNormtion 首建同款分配(normtionIndex 配置)
-			SystemConfigPO indexConfig = systemConfigDao.querySystemConfig("normtionIndex");
-			normtionPO.setIndex(indexConfig == null ? 0 : Integer.valueOf(indexConfig.getValue()));
-			normtionDao.save(normtionPO);
-		}
-
-		return normtionPO;
+		return normtionDao.queryNormtion(orderId, quotationPO.getQid());
 	}
 
 	/**

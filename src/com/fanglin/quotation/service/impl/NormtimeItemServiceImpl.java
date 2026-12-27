@@ -19,6 +19,7 @@ import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.quotation.po.NormtimeItemPO;
 import com.fanglin.quotation.po.QuotationPO;
 import com.fanglin.quotation.service.NormtimeItemService;
+import com.fanglin.quotation.service.NormtionService;
 import com.fanglin.quotation.vo.NormtimeItemVO;
 import com.fanglin.quotation.vo.NormtionVO;
 import com.fanglin.utils.BeanUtil;
@@ -32,6 +33,9 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 
 	@Autowired
 	private QuotationDao quotationDao;
+
+	@Autowired
+	private NormtionService normtionService;
 
 	@Autowired
 	private ConstructionNodeDao constructionNodeDao;
@@ -60,9 +64,12 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int addNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemVO) throws FLException {
+	public int addNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemVO, String userId) throws FLException {
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(normtionVO.getQid());
+
+		// 有明细必有单据头: 没有则新建(幂等)
+		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 
 		NormtimeItemPO normtimeItemPO = new NormtimeItemPO();
 

@@ -2,6 +2,7 @@ package com.fanglin.quotation.dao.impl;
 
 import java.util.List;
 
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
@@ -38,8 +39,13 @@ public class NormtionDaoImpl extends DaoImpl<NormtionPO> implements NormtionDao 
 	}
 
 	@Override
-	public NormtionPO queryNormtion(long qid) {
-		return (NormtionPO) createCriteria(NormtionPO.class).add(Restrictions.eq("qid", qid)).setMaxResults(1).uniqueResult();
+	public NormtionPO queryNormtion(String orderId, long qid) {
+
+		NormtionPO normtionPO = (NormtionPO) createCriteria(NormtionPO.class).add(Restrictions.eq("orderId", orderId)).add(Restrictions.eq("qid", qid)).setMaxResults(1).uniqueResult();
+
+		if (normtionPO != null) return normtionPO;
+
+		return (NormtionPO) createCriteria(NormtionPO.class).add(Restrictions.eq("orderId", orderId)).addOrder(Order.asc("nid")).setMaxResults(1).uniqueResult();
 	}
 
 	@Override

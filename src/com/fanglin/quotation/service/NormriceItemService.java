@@ -12,7 +12,7 @@ public interface NormriceItemService {
 
 	public List<NormriceItemVO> queryNormriceItemByType(NormriceItemVO normriceItems);
 
-	public int addNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemsVO) throws FLException;
+	public int addNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemsVO, String userId) throws FLException;
 
 	public int deleteNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemsVO) throws FLException;
 

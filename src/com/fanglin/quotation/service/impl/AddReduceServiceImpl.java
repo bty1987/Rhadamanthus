@@ -855,7 +855,7 @@ public class AddReduceServiceImpl implements AddReduceService {
 			decorationPaymentDao.delete(decorationPaymentPO);
 		}
 
-		normoodItemDao.deleteNormoodItem(resolveIndex(quotationPO.getQid()), quotationPO.getQid(), arId, NormoodItemPO.TYPE_ADDCUT_INT);
+		normoodItemDao.deleteNormoodItem(resolveIndex(quotationPO), quotationPO.getQid(), arId, NormoodItemPO.TYPE_ADDCUT_INT);
 
 		addReduceDao.delete(addReducePO);
 
@@ -885,11 +885,11 @@ public class AddReduceServiceImpl implements AddReduceService {
 
 
 	/**
-	 * 分表路由解析: qid → normtion.index。normtion 不存在按 0(原表)处理。
+	 * 分表路由解析: 装修单 → normtion.index。normtion 不存在按 0(原表)处理。
 	 */
-	private int resolveIndex(long qid) {
+	private int resolveIndex(QuotationPO quotationPO) {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(qid);
+		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
 		return normtionPO == null ? 0 : normtionPO.getIndex();
 	}

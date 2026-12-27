@@ -172,7 +172,7 @@ public class QuotationAction extends BaseListAction {
 	@Action(value = "changeQuotationForDefault", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String changeQuotationForDefault() throws FLException {
 
-		quotationService.changeQuotationForDefault(quotation);
+		quotationService.changeQuotationForDefault(quotation, queryUserId());
 
 		return SUCCESS;
 	}

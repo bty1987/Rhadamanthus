@@ -222,7 +222,7 @@ public class WorkerSalaryServiceImpl implements WorkerSalaryService {
 
 			List<Short> twotypes = Arrays.asList(WorkerSalaryPO.TWOTYPE_SALARY_INT, WorkerSalaryPO.TWOTYPE_ADDITME_INT, WorkerSalaryPO.TWOTYPE_PROPER_INT);
 
-			NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
+			NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 			int index = normtionPO == null ? 0 : normtionPO.getIndex();
 			short splitLocked = (short) (normtionPO != null && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
 			int nodeSalary = normriceItemDao.amountNormriceItemForSalary(index, quotationPO.getQid(), constructionSchedulePO.getNode().getCnid(), splitLocked);

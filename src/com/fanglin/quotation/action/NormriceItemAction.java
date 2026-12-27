@@ -50,7 +50,7 @@ public class NormriceItemAction extends BaseListAction {
 	@Action(value = "addNormriceItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String addNormriceItem() throws FLException {
 
-		normriceItemService.addNormriceItem(normtion, normriceItem);
+		normriceItemService.addNormriceItem(normtion, normriceItem, queryUserId());
 		return SUCCESS;
 	}
 

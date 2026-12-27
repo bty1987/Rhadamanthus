@@ -2,7 +2,6 @@ package com.fanglin.quotation.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,12 +27,12 @@ import com.fanglin.quotation.po.NormriceItemPO;
 import com.fanglin.quotation.po.NormtionPO;
 import com.fanglin.quotation.po.QuotationPO;
 import com.fanglin.quotation.service.NormriceItemService;
+import com.fanglin.quotation.service.NormtionService;
 import com.fanglin.quotation.vo.NormriceItemVO;
 import com.fanglin.quotation.vo.NormtionVO;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.BeanUtil;
-import com.fanglin.utils.DateUtil;
 
 @Service("normriceItemService")
 @Transactional(readOnly = true)
@@ -59,6 +58,9 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 	@Autowired
 	private NormtionDao normtionDao;
+
+	@Autowired
+	private NormtionService normtionService;
 
 	@Autowired
 	private WorkerSalaryDao workerSalaryDao;
@@ -108,12 +110,14 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int addNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemVO) throws FLException {
+	public int addNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemVO, String userId) throws FLException {
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(normtionVO.getQid());
 
-		// 有明细必有单据头: ensure normtion(幂等), 同时取得分表路由 index
-		NormtionPO normtionPO = ensureNormtion(normtionVO.getQid(), quotationPO.getOrderId());
+		// 有明细必有单据头: 没有则新建(幂等), 同时取得分表路由 index
+		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
 		int index = normtionPO.getIndex();
 
@@ -311,7 +315,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 			int paid = workerSalaryDao.amountWorkerSalary(cid, cnid, twotypes);
 
-			NormtionPO normtionPO = normtionDao.queryNormtion(indexed.item.getQid());
+			NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
 			short splitLocked = (short) (normtionPO != null && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
 
@@ -372,37 +376,17 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	 */
 	private int resolveIndex(Long qid) {
 
-		if (qid == null) {
-			return 0;
-		}
-
-		NormtionPO normtionPO = normtionDao.queryNormtion(qid);
+		NormtionPO normtionPO = queryNormtion(qid);
 
 		return normtionPO == null ? 0 : normtionPO.getIndex();
 	}
 
-	/**
-	 * 有明细必有单据头: normtion 不存在时按当前批次(normtionIndex 配置)创建, 返回带 index 的单据头。
-	 */
-	private NormtionPO ensureNormtion(long qid, String orderId) {
+	// 按报价所属装修单查定额单, 报价或定额单不存在返回 null
+	private NormtionPO queryNormtion(Long qid) {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(qid);
+		QuotationPO quotationPO = qid == null ? null : quotationDao.get(qid);
 
-		if (normtionPO != null) {
-			return normtionPO;
-		}
-
-		normtionPO = new NormtionPO();
-		normtionPO.setQid(qid);
-		normtionPO.setOrderId(orderId);
-
-		SystemConfigPO indexConfig = systemConfigDao.querySystemConfig("normtionIndex");
-		normtionPO.setIndex(indexConfig == null ? 0 : Integer.valueOf(indexConfig.getValue()));
-		normtionPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
-
-		normtionDao.save(normtionPO);
-
-		return normtionPO;
+		return quotationPO == null ? null : normtionDao.queryNormtion(quotationPO.getOrderId(), qid);
 	}
 
 	/**

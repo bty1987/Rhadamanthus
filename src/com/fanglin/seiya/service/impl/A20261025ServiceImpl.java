@@ -72,7 +72,9 @@ import com.fanglin.quotation.po.AddReducePO;
 import com.fanglin.quotation.po.ProtationPO;
 import com.fanglin.quotation.po.QuotationPO;
 import com.fanglin.quotation.service.AddReduceService;
+import com.fanglin.quotation.service.NormtionService;
 import com.fanglin.quotation.vo.AddReduceVO;
+import com.fanglin.quotation.vo.NormtionVO;
 import com.fanglin.quotation.vo.ProtationVO;
 import com.fanglin.sales.dao.SalesDao;
 import com.fanglin.sales.dao.SalesRefundsDao;
@@ -100,6 +102,9 @@ public class A20261025ServiceImpl implements A20261025Service {
 
 	@Autowired
 	private QuotationDao quotationDao;
+
+	@Autowired
+	private NormtionService normtionService;
 
 	@Autowired
 	private QuotationVersionDao quotationVersionDao;
@@ -389,6 +394,8 @@ public class A20261025ServiceImpl implements A20261025Service {
 			quotationPO.setStatus(QuotationPO.STATUS_INIT_INT);
 
 			quotationDao.save(quotationPO);
+
+			normtionService.addNormtion(new NormtionVO(orderId, quotationPO.getQid()), userId);
 		}
 
 		// 锁定该单全部报价（同原版）
@@ -631,6 +638,8 @@ public class A20261025ServiceImpl implements A20261025Service {
 			quotationPO.setStatus(QuotationPO.STATUS_INIT_INT);
 
 			quotationDao.save(quotationPO);
+
+			normtionService.addNormtion(new NormtionVO(orderId, quotationPO.getQid()), userId);
 
 		} else { // 更新默认报价单: 传参字段部分更新(null 不动); 锁定报价单同样放行(NERP 迁移补数据场景, 2026-11-24 移除锁定拦截)
 

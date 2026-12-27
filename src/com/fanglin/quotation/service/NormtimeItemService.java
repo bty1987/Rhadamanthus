@@ -10,7 +10,7 @@ public interface NormtimeItemService {
 
 	public List<NormtimeItemVO> queryNormtimeItem(NormtimeItemVO normtimeItems);
 
-	public int addNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemsVO) throws FLException;
+	public int addNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemsVO, String userId) throws FLException;
 
 	public int deleteNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemsVO) throws FLException;
 

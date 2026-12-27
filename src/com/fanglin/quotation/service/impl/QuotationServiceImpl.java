@@ -423,7 +423,7 @@ public class QuotationServiceImpl implements QuotationService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int changeQuotationForDefault(QuotationVO quotationVO) throws FLException {
+	public int changeQuotationForDefault(QuotationVO quotationVO, String userId) throws FLException {
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(quotationVO.getQid());
 
@@ -453,6 +453,9 @@ public class QuotationServiceImpl implements QuotationService {
 			quotationDao.clearQuotationForDefaultByOrderId(quotationVO.getOrderId());
 
 			quotationDao.update(quotationPO);
+
+			// 定额单跟随默认报价
+			normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 		}
 
 		BeanUtil.copyProperties(quotationPO, quotationVO, Arrays.asList("creater", "version"));
@@ -824,6 +827,7 @@ public class QuotationServiceImpl implements QuotationService {
 		quotationDao.save(quotationTO);
 
 		selectionService.addSelection(quotationTO.getQid(), userId);
+		normtionService.addNormtion(new NormtionVO(orderId, quotationTO.getQid()), userId);
 
 		copyQuotetion(quotationTO.getQid(), quotetionSO.getQid(), keeprice, updateTime);
 
@@ -907,6 +911,7 @@ public class QuotationServiceImpl implements QuotationService {
 		quotationDao.save(quotationTO);
 
 		selectionService.addSelection(quotationTO.getQid(), userId);
+		normtionService.addNormtion(new NormtionVO(orderId, quotationTO.getQid()), userId);
 
 		copyQuotation(replicaQId, quotationTO.getQid(), keeprice, updateTime);
 
@@ -984,6 +989,7 @@ public class QuotationServiceImpl implements QuotationService {
 		quotationDao.save(quotationTO);
 
 		selectionService.addSelection(quotationTO.getQid(), userId);
+		normtionService.addNormtion(new NormtionVO(orderId, quotationTO.getQid()), userId);
 
 		copyQuotation(quotationVO.getQid(), quotationTO.getQid(), keeprice, updateTime);
 

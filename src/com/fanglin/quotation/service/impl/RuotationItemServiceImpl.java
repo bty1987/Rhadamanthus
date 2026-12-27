@@ -136,7 +136,7 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 
 		if (quotationPO != null) {
 
-			for (NormriceItemPO normriceItemPO : normriceItemDao.queryNormriceItem(resolveIndex(quotationPO.getQid()), quotationPO.getQid())) {
+			for (NormriceItemPO normriceItemPO : normriceItemDao.queryNormriceItem(resolveIndex(quotationPO), quotationPO.getQid())) {
 
 				if (normriceItemPO.getConstructionNode() == null || normriceItemPO.getQiid() == 0) continue;
 
@@ -461,11 +461,11 @@ public class RuotationItemServiceImpl implements RuotationItemService {
 	}
 
 	/**
-	 * 分表路由解析: qid → normtion.index。normtion 不存在按 0(原表)处理。
+	 * 分表路由解析: 装修单 → normtion.index。normtion 不存在按 0(原表)处理。
 	 */
-	private int resolveIndex(long qid) {
+	private int resolveIndex(QuotationPO quotationPO) {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(qid);
+		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
 		return normtionPO == null ? 0 : normtionPO.getIndex();
 	}

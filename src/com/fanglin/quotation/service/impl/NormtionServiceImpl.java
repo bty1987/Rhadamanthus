@@ -647,7 +647,7 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	public NormtionVO queryNormtion(NormtionVO normtionVO) throws FLException {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+		NormtionPO normtionPO = queryNormtionByQid(normtionVO.getQid());
 
 		if (normtionPO == null) {
 			throw new FLException(200071, "报价定额不存在");
@@ -749,42 +749,48 @@ public class NormtionServiceImpl implements NormtionService {
 		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_ENABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before("拆单: 未锁定").after("拆单: 已锁定(版本拆单标识)"));
 	}
 
-	// 定额单定位(四个 makeNormtion 统一口径): 传了报价ID按该报价(支持一单多报价各自定额单), 未传按装修单默认报价; 定额单不存在则新建
+	// 按报价所属装修单查定额单, 报价或定额单不存在返回 null
+	private NormtionPO queryNormtionByQid(Long qid) {
+
+		QuotationPO quotationPO = qid == null ? null : quotationDao.get(qid);
+
+		return quotationPO == null ? null : normtionDao.queryNormtion(quotationPO.getOrderId(), qid);
+	}
+
+	// 拆单/确认前置: 定额单须存在且当前对应该报价
+	private NormtionPO checkNormtion(Long qid) throws FLException {
+
+		NormtionPO normtionPO = queryNormtionByQid(qid);
+
+		if (normtionPO == null || normtionPO.getQid() != qid) {
+			throw new FLException(200180, "定额单不存在");
+		}
+
+		return normtionPO;
+	}
+
+	// 定额单定位(四个 makeNormtion 统一口径): 一个装修单一张定额单, 只按默认报价生成; 未传报价ID取装修单默认报价, 定额单不存在则新建
 	private NormtionPO resolveNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
-		if (normtionVO.getQid() == null) {
+		QuotationPO quotationPO = normtionVO.getQid() == null ? quotationDao.queryQuotationForDefaultByOrderId(normtionVO.getOrderId()) : quotationDao.get(normtionVO.getQid());
 
-			QuotationPO quotationPO = quotationDao.queryQuotationForDefaultByOrderId(normtionVO.getOrderId());
-
-			if (quotationPO == null) {
-				throw new FLException(200003, "报价不存在");
-			}
-
-			normtionVO.setQid(quotationPO.getQid());
+		if (quotationPO == null) {
+			throw new FLException(200003, "报价不存在");
 		}
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
-
-		if (normtionPO == null) {
-
-			if (normtionVO.getOrderId() == null) {
-
-				QuotationPO quotationPO = quotationDao.get(normtionVO.getQid());
-
-				if (quotationPO == null) {
-					throw new FLException(200003, "报价不存在");
-				}
-
-				normtionVO.setOrderId(quotationPO.getOrderId());
-			}
-
-			addNormtion(normtionVO, userId);
-
-			normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+		if (quotationPO.getDefaults() != QuotationPO.DEFAULTS_DEFAULT_INT) {
+			throw new FLException(200181, "非默认报价不能生成定额");
 		}
+
+		normtionVO.setQid(quotationPO.getQid());
+		normtionVO.setOrderId(quotationPO.getOrderId());
+
+		addNormtion(normtionVO, userId);
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
 		// 版本拆单标识同步: 已有报价项定额的定额单在生成触点前按报价版本配置落锁定(首次生成不落锁, 由报价项生成完成后同步)
-		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
+		syncSplitFromVersion(quotationPO, normtionPO, userId);
 
 		return normtionPO;
 	}
@@ -1469,11 +1475,7 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int printNormtion(NormtionVO normtionVO) throws FLException {
 
-		NormtionPO normtionPO = normtionDao.get(normtionVO.getQid());
-
-		if (normtionPO == null) {
-			normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
-		}
+		NormtionPO normtionPO = queryNormtionByQid(normtionVO.getQid());
 
 		if (normtionPO == null) {
 			throw new FLException(200071, "报价定额不存在");
@@ -1497,20 +1499,47 @@ public class NormtionServiceImpl implements NormtionService {
 			throw new FLException(200003, "报价不存在");
 		}
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
+		// 定额单对应装修单的默认报价
+		if (quotationPO.getDefaults() != QuotationPO.DEFAULTS_DEFAULT_INT) {
 
-		if (normtionPO != null) return 0;
+			QuotationPO defaultPO = quotationDao.queryQuotationForDefaultByOrderId(quotationPO.getOrderId());
 
-		normtionPO = new NormtionPO();
+			if (defaultPO != null) {
+				quotationPO = defaultPO;
+			}
+		}
 
-		normtionPO.setQid(normtionVO.getQid());
-		normtionPO.setOrderId(normtionVO.getOrderId());
+		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
-		normtionPO.setCreater(userDao.queryUserByUserId(userId));
-		normtionPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
-		normtionPO.setIndex(assignIndex());
+		if (normtionPO == null) {
 
-		normtionDao.save(normtionPO);
+			normtionPO = new NormtionPO();
+
+			normtionPO.setQid(quotationPO.getQid());
+			normtionPO.setOrderId(quotationPO.getOrderId());
+
+			normtionPO.setCreater(userDao.queryUserByUserId(userId));
+			normtionPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+			normtionPO.setIndex(assignIndex());
+
+			normtionDao.save(normtionPO);
+
+			return 0;
+		}
+
+		if (normtionPO.getQid() == quotationPO.getQid()) return 0;
+
+		// 默认报价已切换: 定额单跟随新默认报价; 拆单锁属于原报价的明细, 须解除, 否则新报价项不会生成定额
+		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+
+			normtionPO.setSplit(NormtionPO.SPLIT_NONE_INT);
+
+			normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(quotationPO.getQid()).refId(normtionPO.getNid()).before("拆单: 已锁定").after("拆单: 已解除(切换默认报价)"));
+		}
+
+		normtionPO.setQid(quotationPO.getQid());
+
+		normtionDao.update(normtionPO);
 
 		return 0;
 	}
@@ -1544,15 +1573,11 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int splitNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
-		if (normtionVO == null || normtionVO.getQid() == null) {
+		if (normtionVO == null) {
 			throw new FLException(200180, "定额单不存在");
 		}
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
-
-		if (normtionPO == null) {
-			throw new FLException(200180, "定额单不存在");
-		}
+		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
 		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
 			return 0;
@@ -1600,11 +1625,7 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionSource(NormtionVO normtionVO, short type, long quoteld, String userId) throws FLException {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
-
-		if (normtionPO == null) {
-			throw new FLException(200180, "定额单不存在");
-		}
+		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
 		// 拆单状态才允许项目确认: 未拆单单据由 makeNormtion 整单覆盖生成, 逐项确认无意义
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
@@ -1638,11 +1659,7 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionItem(NormtionVO normtionVO, String itemType, long itemId, String userId) throws FLException {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
-
-		if (normtionPO == null) {
-			throw new FLException(200180, "定额单不存在");
-		}
+		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
 		// 版本拆单标识同步(在拆单闸判定前落锁): 配了版本拆单标识的报价, 行确认即带入拆单口径
 		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
@@ -1679,11 +1696,7 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionArea(NormtionVO normtionVO, long areaId, String userId) throws FLException {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normtionVO.getQid());
-
-		if (normtionPO == null) {
-			throw new FLException(200180, "定额单不存在");
-		}
+		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
 		// 拆单状态才允许功能区确认(同项目确认口径)
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {

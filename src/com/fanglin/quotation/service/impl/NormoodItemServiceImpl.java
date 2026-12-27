@@ -2,7 +2,6 @@ package com.fanglin.quotation.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,12 +26,13 @@ import com.fanglin.quotation.po.NormoodItemPO;
 import com.fanglin.quotation.po.NormtionPO;
 import com.fanglin.quotation.po.QuotationPO;
 import com.fanglin.quotation.service.NormoodItemService;
+import com.fanglin.quotation.service.NormtionService;
 import com.fanglin.quotation.vo.NormoodItemVO;
+import com.fanglin.quotation.vo.NormtionVO;
 import com.fanglin.quotation.vo.QuotationVO;
 import com.fanglin.system.dao.SystemConfigDao;
 import com.fanglin.system.po.SystemConfigPO;
 import com.fanglin.utils.BeanUtil;
-import com.fanglin.utils.DateUtil;
 
 @Service("normoodItemService")
 @Transactional(readOnly = true)
@@ -46,6 +46,9 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 
 	@Autowired
 	private NormtionDao normtionDao;
+
+	@Autowired
+	private NormtionService normtionService;
 
 	@Autowired
 	private AccessoriesItemDao accessoriesItemDao;
@@ -109,7 +112,7 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	public int amountNormoodItem(NormoodItemVO normoodItemVO) {
 
 		int index = resolveIndex(normoodItemVO.getQid());
-		NormtionPO normtionPO = normtionDao.queryNormtion(normoodItemVO.getQid());
+		NormtionPO normtionPO = queryNormtion(normoodItemVO.getQid());
 		short splitLocked = (short) (normtionPO != null && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT ? 1 : 0);
 		long amount = normoodItemDao.amountNormoodItem(index, normoodItemVO.getQid(), normoodItemVO.getNoods().getNid(), splitLocked);
 
@@ -160,8 +163,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 			throw new FLException(200003, "报价不存在");
 		}
 
-		// 有明细必有单据头: ensure normtion(幂等), 同时取得分表路由 index
-		NormtionPO normtionPO = ensureNormtion(quotationPO.getQid(), quotationPO.getOrderId());
+		// 有明细必有单据头: 没有则新建(幂等), 同时取得分表路由 index
+		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
+
+		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
 		int index = normtionPO.getIndex();
 
@@ -363,7 +368,7 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	 */
 	private void ensureAccessoriesAmount(NormoodItemPO normoodItemPO, String orderId) throws FLException {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(normoodItemPO.getQid());
+		NormtionPO normtionPO = normtionDao.queryNormtion(orderId, normoodItemPO.getQid());
 
 		if (normtionPO == null || normtionPO.getStatus() != NormtionPO.STATUS_INIT_INT) return;
 
@@ -403,37 +408,17 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	 */
 	private int resolveIndex(Long qid) {
 
-		if (qid == null) {
-			return 0;
-		}
-
-		NormtionPO normtionPO = normtionDao.queryNormtion(qid);
+		NormtionPO normtionPO = queryNormtion(qid);
 
 		return normtionPO == null ? 0 : normtionPO.getIndex();
 	}
 
-	/**
-	 * 有明细必有单据头: normtion 不存在时按当前批次(normtionIndex 配置)创建, 返回带 index 的单据头。
-	 */
-	private NormtionPO ensureNormtion(long qid, String orderId) {
+	// 按报价所属装修单查定额单, 报价或定额单不存在返回 null
+	private NormtionPO queryNormtion(Long qid) {
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(qid);
+		QuotationPO quotationPO = qid == null ? null : quotationDao.get(qid);
 
-		if (normtionPO != null) {
-			return normtionPO;
-		}
-
-		normtionPO = new NormtionPO();
-		normtionPO.setQid(qid);
-		normtionPO.setOrderId(orderId);
-
-		SystemConfigPO indexConfig = systemConfigDao.querySystemConfig("normtionIndex");
-		normtionPO.setIndex(indexConfig == null ? 0 : Integer.valueOf(indexConfig.getValue()));
-		normtionPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
-
-		normtionDao.save(normtionPO);
-
-		return normtionPO;
+		return quotationPO == null ? null : normtionDao.queryNormtion(quotationPO.getOrderId(), qid);
 	}
 
 	/**

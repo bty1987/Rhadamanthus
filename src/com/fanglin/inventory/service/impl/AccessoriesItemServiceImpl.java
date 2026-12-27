@@ -149,9 +149,10 @@ public class AccessoriesItemServiceImpl implements AccessoriesItemService {
 			throw new FLException(200003, "报价不存在");
 		}
 
-		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getQid());
+		NormtionPO normtionPO = normtionDao.queryNormtion(orderId, quotationPO.getQid());
 
-		if (normtionPO == null) return 0;
+		// 定额单尚未对应当前默认报价(历史数据)时按未生成处理, 不管控
+		if (normtionPO == null || normtionPO.getQid() != quotationPO.getQid()) return 0;
 
 		if (normtionPO.getStatus() != NormtionPO.STATUS_INIT_INT) return 0;
 
