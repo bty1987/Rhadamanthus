@@ -223,6 +223,11 @@ public class AuthTokenServiceImpl implements AuthTokenService {
 			return null;
 		}
 
+		// 签发串=base64url 43 字符(无 padding), 合法令牌不含 '='——剥掉传输层误补的尾部 padding 再比对;
+		// standalone 跳板页旧版按老 AES 串惯例给免登透传串补 '=='(standalone.html), 字面值污染致 X-Auth-Token
+		// 链路查表必 miss(-2 无操作权限), cookie 链路靠下游隐式剥 '=' 侥幸可用, 2026-12-27 入口归一化统一容错
+		token = token.replaceAll("=+$", "");
+
 		String tokenHash = Sha256Helper.sha256Hex(token);
 		long now = System.currentTimeMillis();
 

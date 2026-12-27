@@ -54,9 +54,12 @@
         }
 
         if (urlParams["authentication"]) {
-            // base64按长度补齐padding(redirect透传约定为去尾'=='的密文)
+            // T1- 令牌(2026-12-06 免登双轨)为 base64url 随机串, 字面即查表基准, 禁止变形;
+            // 仅老 AES 密文串(redirect 免登透传约定为去尾'=='的密文)按长度补齐 base64 padding
             var authFull = urlParams["authentication"];
-            while (authFull.length % 4 !== 0) authFull += "=";
+            if (authFull.indexOf("T1-") !== 0) {
+                while (authFull.length % 4 !== 0) authFull += "=";
+            }
             window.authentication = authFull;
             window.loginTime = urlParams["loginTime"] || new Date().getTime();
             var exp = "expires=" + new Date(new Date().getTime() + 120 * 60 * 1000).toUTCString() + "; path=/";
