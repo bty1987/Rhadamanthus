@@ -13,7 +13,7 @@
 | Ace 角色 | **布局外壳 + Bootstrap 3 + 一批 jQuery 插件**（导航、侧边栏、面包屑、widget-box、向导、树、滚动条等） | 这是"骨架"，不是"皮肤"，替换=重写外壳 |
 | LayUI 角色 | **仅 `layer` 弹窗模块**（+ `laydate` 单点），其余 layui 组件零使用 | LayUI 当前**没扛过任何布局/导航/表格/表单** |
 | 业务页面 | 640 个 HTML，**Bootstrap 栅格 + Ace 组件类 + 自定义 `fl_*`/`v_*`**，layui 类 0 处 | 640 页几乎都要动 DOM |
-| 核心契约 | `js/com/core.js`、`js/index.js`、`js/main.js` 硬编码 Ace DOM（`.nav-list`、`.submenu`、`.main-content`、`.breadcrumb`、`.flpage.tab-pane`、`$.breadcrumb`、`$.fn.statement`） | 重写核心 JS 的页面装配/导航/面包屑 |
+| 核心契约 | `js/com/core.js`、`js/index.js` 硬编码 Ace DOM（`.nav-list`、`.submenu`、`.main-content`、`.breadcrumb`、`.flpage.tab-pane`、`$.breadcrumb`、`$.fn.statement`） | 重写核心 JS 的页面装配/导航/面包屑 |
 | 主题系统 | 4 套独立外壳（ace/clear/metro/dark），靠切换整套 Bootstrap 分支实现 | 纯 LayUI 下 3 套主题要么废弃要么重建 |
 | 弹窗 | `com.popup*` 已全量走 layui `layer` | ✅ 这部分零迁移 |
 | 量化预估 | 全量重写 ~**90–160 人日**（见第 4 节），且无自动化手段覆盖业务语义 | 收益（统一栈）难以覆盖成本与回归风险 |
@@ -82,7 +82,7 @@
 
 | 调用 | 点位数 | 代表文件 |
 |---|---:|---|
-| `ace.click_event`（替代 click，兼容触屏） | 10 | `home.js`、`main.js`、`buildingHouse4detail.js`、`decoration4detail.js`、`supervision4detail.js`、`company4config.js`、3 个 report |
+| `ace.click_event`（替代 click，兼容触屏） | 10 | `home.js`、`buildingHouse4detail.js`、`decoration4detail.js`、`supervision4detail.js`、`company4config.js`、3 个 report |
 | `.ace_wizard()`（fuelux 向导） | 11 | `buildingSchedule.js`、`allocation4detail.js`、`customer4detail.js`、`supervision4detail.js`、`decoration4detail.js`、`decoration4account.js`、`company4config.js` |
 | `.ace_tree()` | 2 | — |
 | `ace.settings.check(...)`（内联在 HTML） | 2 | `index-clear.html`、`index-metro.html` |
@@ -96,7 +96,6 @@
 | `js/com/core.js`（2585 行） | `com.switchPage`/`loadPage` 用 jQuery `.load()` 注入 `.flpage.tab-pane.active` / `#fl-container`；`$.breadcrumb()` 写 `.breadcrumb`；`$.fn.statement()` 注入 `.page-header`；`com.validate` 依赖 Bootstrap `popover` |
 | `js/com/load.js` | 解构 `layui.{layer,laydate,table,carousel}` 为全局 —— **这是框架对 layui 的唯一硬依赖**（弹窗/日期） |
 | `js/index.js`（框架控制器） | 硬编码 `#sidebar`、`.nav.nav-list`、`.main-content`、`#menu-toggler`、`.sidebar`；`createMenu()` 生成 `ul.nav-list`/`li`/`ul.submenu`/`b.arrow.icon-angle-down` |
-| `js/main.js`（旧菜单） | 同上，生成 `.nav-list`/`.submenu` 树 |
 | `js/com/validator.js` / `condition.js` / `printer.js` | 不直接依赖 ace/layui，但 `printer` 间接走 `com.popup`（layer） |
 
 ---
@@ -134,7 +133,7 @@
 | R2 | **Bootstrap 能力丢失** | 🔴 极高 | `.modal`、`.popover`、`.tab('show')`、`.dropdown` 等 Bootstrap JS 插件被业务页/`com.validate` 直接调用；LayUI 的 `element`/`layer` 模型与之不兼容 |
 | R3 | **向导/树组件缺口** | 🟠 高 | 11 处 `ace_wizard`、2 处 `ace_tree` 需找 LayUI 平替（layui 无官方向导；tree 较弱），可能要自研或引第三方 |
 | R4 | **主题系统崩塌** | 🟠 高 | 4 套主题靠切换 Bootstrap 分支实现；纯 LayUI 下 clear/metro/dark 需重建或废弃 |
-| R5 | **核心 JS 重写** | 🟠 高 | `core.js`/`index.js`/`main.js` 的 DOM 契约（`.nav-list`/`.main-content`/`.breadcrumb`/`.flpage`）全部重写 |
+| R5 | **核心 JS 重写** | 🟠 高 | `core.js`/`index.js` 的 DOM 契约（`.nav-list`/`.main-content`/`.breadcrumb`/`.flpage`）全部重写 |
 | R6 | **图标库迁移** | 🟡 中 | 40+ 种 `icon-*`（ace font-awesome-fa）→ `fa-*` 或 layui 字体，需逐一映射，易漏 |
 | R7 | **桌面端 NW.js 双加载** | 🟡 中 | `index*.html` 对 `isPC/isEncryption` 走 `.bin` 加载 `js/com/*`，重写须保留双加载机制 |
 | R8 | **打印页大量使用 ace** | 🟡 中 | 39 个 view 中相当比例是 `*2print.html`/`*Receipt.html`，打印排版对 ace CSS 精细依赖，改版易出打印错位 |

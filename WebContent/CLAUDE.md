@@ -102,7 +102,6 @@ WebContent/
 │   │
 │   ├── index.js           # 主框架入口脚本
 │   ├── login.js           # 登录页脚本
-│   ├── main.js            # 主页面脚本
 │   └── home.js            # 首页脚本
 │
 ├── views/                  # HTML 视图页面（594+ 页面）
