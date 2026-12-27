@@ -41,6 +41,9 @@ public class AuthTokenPO implements java.io.Serializable {
 	/** 客户端类型: 集成方服务令牌(appId+appSecret 换取, 硬顶=serviceapp.tokenTtl 不续期, 接口/IP白名单) */
 	public static final int CLIENT_SERVICE_INT = 5;
 
+	/** 客户端类型: AI 工具(A1- 前缀, 硬顶12h/闲置2h, 只能调网关接口, 见 agent 模块) */
+	public static final int CLIENT_AGENT_INT = 6;
+
 	public static final String COLUMN_TOKENHASH_STR = "tokenHash";
 
 	public static final String COLUMN_UID_STR = "uid";

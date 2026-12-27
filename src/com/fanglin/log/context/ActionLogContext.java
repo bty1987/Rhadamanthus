@@ -24,6 +24,8 @@
 
 package com.fanglin.log.context;
 
+import com.fanglin.personel.po.UserPO;
+
 /**
  * 请求级别的操作日志上下文。
  *
@@ -64,6 +66,12 @@ public final class ActionLogContext {
 	public static void bindOperateType(String operateType){
 		Holder h = ensure();
 		if (h != null) h.operateType = operateType;
+	}
+
+	/** 绑定操作人（已在事务内查出的用户；记录器在事务外查用户会失败，AI 工具网关经此保证审计有操作人）。 */
+	public static void bindUser(UserPO user){
+		Holder h = ensure();
+		if (h != null) h.user = user;
 	}
 
 	/** 一次性绑定 module/businessId/operateType 三个字段（sugar）。 */
@@ -110,6 +118,7 @@ public final class ActionLogContext {
 		private String module;
 		private String businessId;
 		private String operateType;
+		private UserPO user;
 
 		public String getModule(){
 			return module;
@@ -121,6 +130,10 @@ public final class ActionLogContext {
 
 		public String getOperateType(){
 			return operateType;
+		}
+
+		public UserPO getUser(){
+			return user;
 		}
 	}
 

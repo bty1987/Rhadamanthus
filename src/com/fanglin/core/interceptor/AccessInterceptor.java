@@ -15,6 +15,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.fanglin.agent.service.AgentAuthService;
+import com.fanglin.agent.utils.AgentOperation;
 import com.fanglin.core.security.AESHelper;
 import com.fanglin.core.security.AuthKeyManager;
 import com.fanglin.core.security.IpRateLimiter;
@@ -98,6 +100,9 @@ public class AccessInterceptor extends AbstractInterceptor {
 	@Autowired
 	private AuthRevokeDao authRevokeDao;
 
+	@Autowired
+	private AgentAuthService agentAuthService;
+
 	/** Phase 1: 操作日志落库辅助类，延迟初始化 */
 	private ActionLogRecorder actionLogRecorder;
 
@@ -144,6 +149,18 @@ public class AccessInterceptor extends AbstractInterceptor {
 			// Phase 5: 把 operation 的 logFlag 记录下来，供 finally 块 recorder 判断用
 			// 通过引用捕获（在 finally 块里读取，避免与 operationVO 的作用域冲突）
 			logFlag = operationVO != null ? operationVO.getLogFlag() : null;
+
+			// AI 工具网关(2026-12-27): 网关接口只认 A1- 令牌(仅从请求头取), 独立校验后直接执行, 不进入下方各档位;
+			// 反向隔离靠前缀: A1- 令牌在其余接口既非 T1- 也解不开老串, 一律按未登录处置
+			if (AgentOperation.isAgentOperation(actionName)) {
+
+				authenticationRef = agentAuthService.checkAgent(request.getHeader("X-Auth-Token"), operationVO);
+
+				userId = authenticationRef.getUserId();
+				request.setAttribute(AuthResolver.ATTR_AUTH_CONTEXT, authenticationRef);
+
+				return invocation.invoke();
+			}
 
 			// P2a(2026-12-03): write 守卫 — operation.write=1 且免检(PASS)时必须有有效凭证
 			// 开关 sysconfig authWriteGuard(默认关); 先加列标只读观察, 全量后开启, 兜住"免检写接口"病灶

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>授权AI工具 - 方林信息平台</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="fanglin.ico" type="image/x-icon">
+    <link rel="stylesheet" href="assets/ace/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="assets/ace/css/ace.css" />
+    <link rel="stylesheet" href="css/main.css" />
+    <style>
+        .agent-wrap { max-width: 420px; margin: 8vh auto 40px; background: #fff; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.25); padding: 24px 28px; }
+        .agent-title { text-align: center; font-size: 18px; color: #333; margin-bottom: 6px; }
+        .agent-sub { text-align: center; font-size: 12px; color: #888; margin-bottom: 18px; line-height: 1.7; }
+        .agent-code { text-align: center; font-size: 20px !important; letter-spacing: 3px; height: 44px !important; text-transform: uppercase; }
+        .agent-msg { display: none; border-radius: 4px; padding: 8px 12px; font-size: 13px; margin-bottom: 16px; line-height: 1.6; word-break: break-all; }
+        .agent-msg.error { background: #fff2f0; border: 1px solid #ffccc7; color: #cf1322; }
+        .agent-msg.success { background: #f6ffed; border: 1px solid #b7eb8f; color: #389e0d; }
+        .agent-info { width: 100%; margin-bottom: 14px; font-size: 13px; }
+        .agent-info td { padding: 6px 0; border-bottom: 1px solid #f0f0f0; word-break: break-all; }
+        .agent-info td:first-child { color: #888; width: 80px; }
+        .agent-warn { font-size: 12px; color: #a94442; line-height: 1.8; margin-bottom: 16px; }
+    </style>
+</head>
+<body class="login-layout">
+    <div class="agent-wrap">
+        <div class="agent-title">授权AI工具</div>
+        <div class="agent-sub">授权后, AI工具可以用你的身份查询你有权查看的装修单<br>只能查询, 不能修改; 最长 12 小时后自动失效</div>
+
+        <div class="agent-msg" id="agentMsg"></div>
+
+        <div id="stepCode">
+            <div class="form-group">
+                <input id="userCode" type="text" class="form-control agent-code" placeholder="输入授权码" maxlength="12" autocomplete="off" autofocus>
+            </div>
+            <button class="btn btn-primary btn-block" id="nextBtn" type="button">下一步</button>
+        </div>
+
+        <div id="stepConfirm" style="display:none">
+            <table class="agent-info">
+                <tr><td>授权码</td><td id="infoCode"></td></tr>
+                <tr><td>设备</td><td id="infoDevice"></td></tr>
+                <tr><td>来源IP</td><td id="infoIp"></td></tr>
+                <tr><td>申请时间</td><td id="infoTime"></td></tr>
+            </table>
+            <div class="agent-warn">请确认是你本人刚刚在自己的电脑上发起的申请。如果授权码是别人发给你的, 请点"拒绝"。</div>
+            <button class="btn btn-primary btn-block" id="confirmBtn" type="button">确认授权</button>
+            <button class="btn btn-default btn-block" id="rejectBtn" type="button">拒绝</button>
+        </div>
+    </div>
+
+    <script src="assets/altogether/js/jquery-2.0.3.min.js"></script>
+    <script>
+        (function () {
+
+            var $msg = $("#agentMsg"), userCode = "";
+
+            function readToken() {
+                var cookies = document.cookie.split(";");
+                for (var i = 0; i < cookies.length; i++) {
+                    var c = cookies[i].replace(/^\s+|\s+$/g, "");
+                    if (c.indexOf("authentication=") == 0) {
+                        var value = c.substring("authentication=".length).replace(/^"|"$/g, "");
+                        try { return decodeURIComponent(value); } catch (e) { return value; }
+                    }
+                }
+                return "";
+            }
+
+            function show(type, text) {
+                $msg.removeClass("error success").addClass(type).text(text).show();
+            }
+
+            function finish(type, text) {
+                $("#stepCode, #stepConfirm").hide();
+                show(type, text);
+            }
+
+            // 凭证放请求头: 服务端授权接口不认 Cookie, 防跨站请求冒用登录态
+            function post(action, callback) {
+
+                var $btns = $("button").prop("disabled", true);
+
+                $.ajax({
+                    url: action + ".do",
+                    type: "POST",
+                    dataType: "json",
+                    headers: { "X-Auth-Token": readToken() },
+                    data: { "agentLogin.userCode": userCode }
+                }).done(function (res) {
+                    if (String(res.errorCode) !== "0") {
+                        show("error", String(res.errorCode) === "110005" || String(res.errorCode) === "-2" ? "请先在本浏览器登录ERP, 再打开本页面" : (res.errorMsg || "操作失败"));
+                        return;
+                    }
+                    $msg.hide();
+                    callback(res);
+                }).fail(function () {
+                    show("error", "网络异常, 请稍后重试");
+                }).always(function () {
+                    $btns.prop("disabled", false);
+                });
+            }
+
+            $("#nextBtn").on("click", function () {
+
+                userCode = $("#userCode").val().replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+
+                if (userCode.length !== 8) {
+                    show("error", "请输入终端里显示的 8 位授权码");
+                    return;
+                }
+
+                post("queryAgentLoginForConfirm", function (res) {
+                    $("#infoCode").text(res.agentLogin.userCode);
+                    $("#infoDevice").text(res.agentLogin.deviceName);
+                    $("#infoIp").text(res.agentLogin.ip);
+                    $("#infoTime").text(res.agentLogin.createTime);
+                    $("#stepCode").hide();
+                    $("#stepConfirm").show();
+                });
+            });
+
+            $("#userCode").on("keydown", function (e) {
+                if (e.keyCode === 13) $("#nextBtn").click();
+            });
+
+            $("#confirmBtn").on("click", function () {
+                post("confirmAgentLogin", function () {
+                    finish("success", "授权成功, 请回到终端继续使用");
+                });
+            });
+
+            $("#rejectBtn").on("click", function () {
+                post("rejectAgentLogin", function () {
+                    finish("success", "已拒绝本次授权");
+                });
+            });
+
+            if (!readToken()) {
+                show("error", "请先在本浏览器登录ERP, 再打开本页面");
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -186,7 +186,11 @@ public class ActionLogRecorder {
 
 		String userId = null;
 		Integer company = null;
-		if (authentication != null && authentication.getUserId() != null) {
+		if (ctx != null && ctx.getUser() != null) {
+			// 业务侧已绑定操作人(AI 工具网关), 直接使用, 不再事务外查库
+			po.setCreateUserPO(ctx.getUser());
+			company = authentication != null ? Integer.valueOf(authentication.getCompany()) : ctx.getUser().getCompany();
+		} else if (authentication != null && authentication.getUserId() != null) {
 			userId = authentication.getUserId();
 			company = authentication.getCompany();
 			try {
