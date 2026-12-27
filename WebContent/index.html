@@ -291,7 +291,6 @@
     <script src="assets/ace/js/ace-extra.min.js"></script>
 
     <script src="assets/altogether/js/jquery.huploadify.js"></script> <!-- upload tools -->
-    <script src="assets/altogether/js/aliyun-oss-sdk.min.js"></script> <!-- OSS STS直传SDK(未加载时core.js自动回退本地上传) -->
     <script src="assets/altogether/js/fullcalendar.min.js"></script> <!-- calendar --> 
 
     <script src="assets/altogether/js/layui.js"></script> <!-- layui tools -->
@@ -299,7 +298,6 @@
     <script src="assets/altogether/js/typeahead.min.js"></script> <!-- auto fill --> 
     <script src="assets/altogether/js/tag.js"></script>
     <script src="assets/altogether/js/base64.js"></script> <!--  --> 
-    <script src="assets/altogether/js/html2canvas.js"></script> <!-- export tools -->
 
     <script src="assets/altogether/js/ztree/jquery.ztree.core-3.5.min.js"></script>
     <script src="assets/altogether/js/ztree/jquery.ztree.excheck-3.5.min.js"></script>
@@ -308,8 +306,16 @@
     <script src="assets/altogether/js/fuelux/fuelux.tree.js"></script>
 	<script src="assets/altogether/js/jquery.qrcode.min.js"></script>
 	
-	<script src="assets/altogether/js/echarts.min.js"></script>
-	
+    <script type="text/javascript">
+
+        // echarts / OSS SDK / html2canvas 体积大, WEB端由 com.loadLib 用到时再加载; PC端壳内脚本版本不一, 仍预先加载
+        if(parent.window.isPC){
+            document.write('<script src="assets/altogether/js/aliyun-oss-sdk.min.js"><\/script>'
+                + '<script src="assets/altogether/js/html2canvas.js"><\/script>'
+                + '<script src="assets/altogether/js/echarts.min.js"><\/script>');
+        }
+    </script>
+
     <script type="text/javascript">
 
         if(parent.window.isPC){
@@ -329,14 +335,14 @@
         jses += '<script src="js/com/version.js"><\/script>';
         jses += '<script src="js/com/params.js"><\/script>';
         jses += '<script src="js/com/utils.js"><\/script>';
-        jses += '<script src="js/com/core.js"><\/script>';
+        jses += '<script src="js/com/core.js?v=20261227.1"><\/script>';
 
         jses += '<script src="js/com/i18n.js"><\/script>';   // i18n 国际化核心(message/page 语言包加载 + t/apply/setLang)
 
         jses += '<script src="js/com/validator.js"><\/script>';
         jses += '<script src="js/com/condition.js"><\/script>';
         jses += '<script src="js/com/searcher.js"><\/script>';
-        jses += '<script src="js/com/exporter.js"><\/script>';
+        jses += '<script src="js/com/exporter.js?v=20261227.1"><\/script>';
         jses += '<script src="js/com/printer.js"><\/script>';
         jses += '<script src="js/com/constant.js?v=20261226.1"><\/script>'; /* 常量缓存改造发版: 递增?v=强刷浏览器缓存旧constant.js, 下次改constant.js须再递增 */
         

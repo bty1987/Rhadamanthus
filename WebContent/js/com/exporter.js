@@ -131,6 +131,11 @@
 
             var conf = $.extend(defaults, options);
 
+            if (!com.loadLib("html2canvas")) {
+                com.showAlert(com.error, "导出组件加载失败, 请稍后再试");
+                return false;
+            }
+
             html2canvas($("#" + conf.eId), {
                 onrendered: function(canvas) {
                     var img = canvas.toDataURL("image/png");

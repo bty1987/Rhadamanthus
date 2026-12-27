@@ -2014,7 +2014,57 @@ var com = {
         return com.dateFormat();
     },
     /**
+     * 按需加载体积较大的第三方库 , 页面已引入或已加载过则直接使用
+     * 
+     * 不传 callback 为同步加载 , 返回后即可使用 ; 传 callback 为异步加载 , 完成后回调(是否可用)
+     * 
+     * @param name 库名称 , 支持: echarts , OSS , html2canvas
+     * @param callback 完成回调方法 , 可空
+     * @return 当前是否可用
+     */
+    loadLib: function(name, callback) {
+
+        var libs = {
+            "echarts": "assets/altogether/js/echarts.min.js",
+            "OSS": "assets/altogether/js/aliyun-oss-sdk.min.js",
+            "html2canvas": "assets/altogether/js/html2canvas.js"
+        };
+
+        if (!window[name] && libs[name]) {
+
+            $.ajax({
+                url: libs[name],
+                type: "get",
+                dataType: "text",
+                cache: true,
+                async: !!callback,
+                success: function(text) {
+
+                    // 并发加载时只执行一次 ; 屏蔽模块变量 , 保证库注册到 window
+                    if (!window[name]) {
+                        $.globalEval("(function(define, exports, module) {" + text + "\n}).call(window);");
+                    }
+                },
+                complete: function() {
+
+                    if (!window[name])
+                        window.console && console.error && console.error("第三方库加载失败:", name, libs[name]);
+
+                    callback && callback(!!window[name]);
+                }
+            });
+
+            return !!window[name];
+        }
+
+        callback && callback(!!window[name]);
+
+        return !!window[name];
+    },
+    /**
      * 图标工具方法
+     * 
+     * echarts 未加载时 , 待接口返回且确为图表类型才加载(数字/表格/排行不需要) , 此时返回 null
      * 
      * @param parentId 图表容器ID
      * @param elementId 图标元素ID
@@ -2022,9 +2072,6 @@ var com = {
      * @param styles 图标元素样式
      */
     charts: function(parentId, elementId, url, args, clazz, styles, theme, excuter) {
-
-        if (!echarts)
-            return false;
 
         var $parent = com.focusPage("#" + parentId);
 
@@ -2040,20 +2087,42 @@ var com = {
             return false;
 
         var $options = $.extend({}, com.chartdefault);
-        var $chart = echarts.init($element[0], theme);
+        var $chart = null;
 
-        $chart.showLoading();
+        // 记录当前尺寸 , 按需加载完成时页签可能已切走(隐藏元素取不到宽高)
+        var size = {
+            "width": $element.width(),
+            "height": $element.height()
+        };
+
+        if (window.echarts) {
+            $chart = echarts.init($element[0], theme);
+            $chart.showLoading();
+        }
 
         com.post(url, args, function(res) {
 
-            $chart.hideLoading();
+            $chart && $chart.hideLoading();
             if (excuter && typeof (excuter) == 'function')
                 excuter(res, $element);
 
             if (res.type == "number" || res.type == "table" || res.type == "top")
                 return false;
 
-            $chart.setOption($.extend($options, res.option));
+            if ($chart) {
+                $chart.setOption($.extend($options, res.option));
+                return false;
+            }
+
+            com.loadLib("echarts", function(loaded) {
+
+                // 加载失败 , 或等待期间页面已关闭
+                if (!loaded || !$.contains(document.documentElement, $element[0]))
+                    return false;
+
+                $chart = echarts.init($element[0], theme, $element[0].clientWidth ? {} : size);
+                $chart.setOption($.extend($options, res.option));
+            });
         }, function(res){
             console.log(res);
         });
@@ -2193,8 +2262,8 @@ var com = {
      * 流程：申请 STS 临时凭证 → 用 ali-oss SDK 浏览器直传（分片+断点续传）。
      * 凭证默认 15 分钟有效，按用户目录隔离（dir 由后端按 userId 生成）。
      *
-     * 依赖：assets/js/aliyun-oss-sdk.min.js（提供全局 OSS 对象）
-     * 降级：若未引入 ali-oss SDK，自动回退到后端 uploadFile.do 代理上传。
+     * 依赖：assets/altogether/js/aliyun-oss-sdk.min.js（提供全局 OSS 对象，首次初始化时由 loadLib 同步加载）
+     * 降级：若 ali-oss SDK 加载失败，自动回退到后端 uploadFile.do 代理上传。
      *
      * @param {Object} container - 上传容器
      * @param {Object} commonConfig - 公共配置
@@ -2205,8 +2274,8 @@ var com = {
      */
     _uploadifySts: function(container, commonConfig, ossArgs, success, fail, complete) {
 
-        // ali-oss SDK 未加载则降级到后端代理上传
-        if (typeof OSS === 'undefined') {
+        // ali-oss SDK 按需加载，加载失败则降级到后端代理上传
+        if (!com.loadLib("OSS")) {
             com._uploadifyLocal(container, commonConfig, api.common.uploadOther, commonConfig.fileTypeExts, ossArgs, success, fail, complete);
             return;
         }

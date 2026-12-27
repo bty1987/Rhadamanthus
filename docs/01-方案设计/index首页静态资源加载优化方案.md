@@ -2,7 +2,7 @@
 
 > 目标：减少 `index.html` 打开时的资源请求数、下载量和同步阻塞时间，不改变业务行为。
 > 依据：2026-12-26 对仓库代码的静态统计；大小为文件原始体积，gzip 数值为本地压缩估算，均非线上实测。
-> 状态：第一步已实施（2026-12-26），第二、三步未实施。
+> 状态：第一步（2026-12-26）、第二步（2026-12-27）已实施，第三步未实施。
 
 ---
 
@@ -50,11 +50,19 @@
 
 | 资源 | 加载时机 | 注意 |
 |------|------|------|
-| echarts | 打开报表页、调用 `core.js` 图表方法之前 | `decorationFunnelReport.html` 目前额外加载 2.8 MB 的 `echarts.js`，一并改用 min 版 |
+| echarts | 打开报表页、调用 `core.js` 图表方法之前 | `decorationFunnelReport.html` 单独加载 2.8 MB 的 `echarts.js`，**不可换成 min 版**：现有 min 版不含漏斗图组件 |
 | aliyun-oss-sdk | 首次初始化上传控件时 | SDK 未加载时 `_uploadifySts` 会**静默降级**为服务器中转上传，不报错，必须专项测试 |
 | html2canvas | 导出时 | 仅 `exporter.js` 使用 |
 
 首屏减少约 1.1 MB。fullcalendar 首页要用，保留。
+
+实施说明：
+
+- 统一入口为 `core.js` 的 `com.loadLib(name, callback)`：不传回调为同步加载，传回调为异步加载；页面已引入则直接使用。
+- `com.charts` 在接口返回且确为图表时才加载 echarts，首页的排行、数字、表格不加载。首页若按角色配置了图表，仍会加载 echarts。
+- 新增直接调用 `echarts.init` 的页面，须先执行 `window.echarts || com.loadLib("echarts")`。
+- PC 端仍在 `index.html` 预先加载三个库，避免壳内旧 `core.bin` 没有 `loadLib`。
+- 仅调整 `index.html`；`standalone.html` 和其他 index 入口仍预先加载。
 
 ### 第三步：压缩和缓存（需运维配合）
 
@@ -106,3 +114,4 @@
 |------|------|
 | 2026-12-26 | 初稿：现状统计与三步方案 |
 | 2026-12-26 | 实施第一步：新增 `scripts/build_js_bundle.py`，生成 `js/dist/api.bundle.js`、`js/dist/condition.bundle.js`；合并文件缺失或报错时自动退回逐个加载；中文环境语言包不再重复读取；`index.html` 去掉重复的 jQuery、`spin.min.js`、`fuelux.spinner.min.js` |
+| 2026-12-27 | 实施第二步：echarts、OSS SDK、html2canvas 改为按需加载；更正漏斗图页面不能使用 min 版 |

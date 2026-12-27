@@ -6,6 +6,9 @@
  */
 $(function() {
 
+    // echarts 按需加载
+    window.echarts || com.loadLib("echarts");
+
     var paymentReport = {
         options: {}
     };

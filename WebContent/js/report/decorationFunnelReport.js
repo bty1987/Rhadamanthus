@@ -7,7 +7,7 @@
  *   ③ 折线图：签约额月度趋势
  *   ④ 柱状图：装修类型分布（半包/整装/大包）
  *
- * echarts 全局已在 index.html 引入，无需页面加载。
+ * 漏斗图组件仅完整版 echarts.js 包含，由页面单独加载，不可换成 echarts.min.js。
  */
 $(function() {
 
