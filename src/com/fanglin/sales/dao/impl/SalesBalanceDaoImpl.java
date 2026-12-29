@@ -13,7 +13,6 @@ import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.sales.dao.SalesBalanceDao;
-import com.fanglin.sales.po.SalesBalanceDO;
 import com.fanglin.sales.po.SalesBalanceSO;
 import com.fanglin.sales.po.SalesBalancePO;
 import com.fanglin.utils.Paging;

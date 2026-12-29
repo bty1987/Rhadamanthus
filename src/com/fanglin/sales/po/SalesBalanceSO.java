@@ -23,7 +23,7 @@ import com.fanglin.sales.vo.SalesBalanceVO;
 import com.fanglin.utils.BeanUtil;
 
 /**
- * salesbalance同表查询态实体(照SalesDeliveryItemSO家法, 与写实体SalesBalancePO/旧查询实体SalesBalanceDO共存):
+ * salesbalance同表查询态实体(照SalesDeliveryItemSO家法, 与写实体SalesBalancePO共存):
  * sales关联SalesDO(2026-12-27 SalesDO补只读orderId列后, 共享白名单sales.orderId分支在SO上同路径命中);
  * 供pageSalesBalance族分页查询与装修单归属装配(SalesDO.ptv带decoration.ptvcascade), 写路径仍走SalesBalancePO
  */

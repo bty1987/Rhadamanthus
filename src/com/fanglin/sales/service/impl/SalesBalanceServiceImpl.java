@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -114,6 +116,10 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 		for (SalesBalanceSO salesBalanceSO : salesBalanceSOs) {
 
 			SalesBalanceVO salesBalanceVO = new SalesBalanceVO(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new UserBaseVO(), new BrandVO()), new SalesRefundsVO(), new BrandVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(), new UserBaseVO());
+
+			// 预置装修单和设计部门, 由SalesDO.ptv经ptvcascade填充装修单归属(与SalesPaymentServiceImpl.pageSalesPayment同款)
+			salesBalanceVO.getSales().setDecoration(new DecorationVO());
+			salesBalanceVO.getSales().getDecoration().setDesignDept(new DepartmentVO());
 
 			salesBalanceVOs.add(salesBalanceSO.ptv(salesBalanceVO));
 		}
@@ -826,8 +832,20 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		short balanceStatus = salesPO.getBalanceStatus();
 
-		// 初始态纳入(2026-12-29): 初始(balanceStatus=0)退货确认原被静默跳过且无补生成机制, 退货计算数据永久缺失(2611030593/2611060278同品牌换货批5单案); 初始态按预结算退款(type=1)口径生成
-		List<Short> balanceStatuses = Arrays.asList(SalesPO.BALANCESTATUS_INIT_SHORT, SalesPO.BALANCESTATUS_PRESETTLEMENT_SHORT, SalesPO.BALANCESTATUS_SETTLEMENT_SHORT, SalesPO.BALANCESTATUS_VENDORSETTLEMENT_SHORT);
+		List<Short> balanceStatuses = Arrays.asList(SalesPO.BALANCESTATUS_PRESETTLEMENT_SHORT, SalesPO.BALANCESTATUS_SETTLEMENT_SHORT, SalesPO.BALANCESTATUS_VENDORSETTLEMENT_SHORT);
+
+		// 初始态: 仅品牌的购货结算单仍在时才生成退货结算单(如多品牌单只驳回了其中一个品牌);
+		// 购货结算单不存在时不生成, 提交退货时销售项数量/金额已扣减, 之后预结算即按扣减后的数量生成, 再补负数单会重复扣减
+		Set<Long> settledBids = new HashSet<Long>();
+
+		if (balanceStatus == SalesPO.BALANCESTATUS_INIT_SHORT) {
+			for (SalesBalancePO purchasePO : salesBalanceDao.querySalesBalanceBySid(salesPO.getSid())) {
+
+				boolean purchase = purchasePO.getOnetype() == SalesBalancePO.ONETYPE_INIT_INT && (purchasePO.getType() == SalesBalancePO.TYPE_INIT_INT || purchasePO.getType() == SalesBalancePO.TYPE_BALANCE_INT);
+
+				if (purchase && purchasePO.getBrand() != null) settledBids.add(purchasePO.getBrand().getBid());
+			}
+		}
 
 		// 准备工作：查询所有退货项并按品牌分组
 		List<SalesRefundsItemPO> salesRefundItemPOs = salesRefundsItemDao.querySalesRefundsItemByRid(salesBalanceVO.getRefunds().getRid());
@@ -860,7 +878,7 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 			// 创建该品牌的退款结算单
 			SalesBalancePO salesBalancePO = new SalesBalancePO();
 
-			if (balanceStatuses.contains(balanceStatus)) { // 结算状态为预结算/厂商结算/结算
+			if (balanceStatuses.contains(balanceStatus) || settledBids.contains(bid)) { // 结算状态为预结算/厂商结算/结算, 或初始态但购货结算单仍在
 				salesBalancePO.setSales(salesPO);
 				salesBalancePO.setRefunds(salesRefundsPO);
 				salesBalancePO.setCreater(operater);
@@ -950,7 +968,7 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 			SalesItemPO salesItemPO = salesRefundItemPO.getSalesItem();
 
-			if (balanceStatuses.contains(balanceStatus)) { // 结算状态为预结算/厂商结算/结算
+			if (!brandBalanceMap.isEmpty()) { // 已生成退货结算单
 				// 获取该品牌对应的结算单
 				long bid = salesItemPO.getGoods().getBid();
 				SalesBalancePO brandSalesBalancePO = brandBalanceMap.get(bid);

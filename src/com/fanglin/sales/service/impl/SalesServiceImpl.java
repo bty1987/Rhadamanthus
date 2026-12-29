@@ -37,6 +37,7 @@ import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.po.DecorationAccountStatusPO;
 import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.decoration.service.DecorationAccountStatusService;
+import com.fanglin.decoration.vo.DecorationVO;
 import com.fanglin.information.dao.ActivityDao;
 import com.fanglin.information.po.ActivityPO;
 import com.fanglin.payment.dao.SalesPaymentDao;
@@ -156,7 +157,13 @@ public class SalesServiceImpl implements SalesService {
 		List<SalesVO> salesVOs = new ArrayList<SalesVO>();
 
 		for (SalesDO salesDO : salesDOs) {
-			salesVOs.add(salesDO.ptv(new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO())));
+
+			SalesVO salesVO = new SalesVO(new HouseVO(new VillageVO()), new CustomerVO(), new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentVO())), new DepartmentVO(), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new DepartmentVO(), new UserBaseVO(new DutyVO(), new DepartmentVO()), new UserBaseVO(), new UserBaseVO(), new UserBaseVO(), new BrandVO());
+			// 预置装修单和设计部门, 由SalesDO.ptv经ptvcascade填充装修单归属(与SalesPaymentServiceImpl.pageSalesPayment同款)
+			salesVO.setDecoration(new DecorationVO());
+			salesVO.getDecoration().setDesignDept(new DepartmentVO());
+
+			salesVOs.add(salesDO.ptv(salesVO));
 		}
 
 		return salesVOs;
