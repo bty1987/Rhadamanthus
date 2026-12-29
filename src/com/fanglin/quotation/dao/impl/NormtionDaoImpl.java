@@ -49,14 +49,9 @@ public class NormtionDaoImpl extends DaoImpl<NormtionPO> implements NormtionDao 
 	}
 
 	@Override
-	public NormtionPO queryNormtionByQid(long qid) {
-		return (NormtionPO) createCriteria(NormtionPO.class).add(Restrictions.eq("qid", qid)).setMaxResults(1).uniqueResult();
-	}
+	public boolean isLocked(long qid) {
 
-	@Override
-	public boolean isNormtionLocked(long qid) {
-
-		NormtionPO normtionPO = queryNormtionByQid(qid);
+		NormtionPO normtionPO = (NormtionPO) createCriteria(NormtionPO.class).add(Restrictions.eq("qid", qid)).setMaxResults(1).uniqueResult();
 
 		return normtionPO != null && normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT;
 	}

@@ -14,7 +14,6 @@ import com.fanglin.data.common.vo.ConstructionNodeVO;
 import com.fanglin.data.po.ConstructionNodePO;
 import com.fanglin.quotation.dao.NormChangeRecordDao;
 import com.fanglin.quotation.dao.NormtimeItemDao;
-import com.fanglin.quotation.dao.NormtionDao;
 import com.fanglin.quotation.dao.QuotationDao;
 import com.fanglin.quotation.po.NormChangeRecordPO;
 import com.fanglin.quotation.po.NormtimeItemPO;
@@ -31,9 +30,6 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 
 	@Autowired
 	private NormtimeItemDao normtimeItemDao;
-
-	@Autowired
-	private NormtionDao normtionDao;
 
 	@Autowired
 	private QuotationDao quotationDao;
@@ -70,14 +66,12 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int addNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(normtionVO.getQid());
 
 		// 有明细必有单据头: 没有则新建(幂等)
 		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
+
+		normtionService.checkLocked(quotationPO.getQid());
 
 		NormtimeItemPO normtimeItemPO = new NormtimeItemPO();
 
@@ -114,15 +108,13 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteNormtimeItem(NormtionVO normtionVO, NormtimeItemVO normtimeItemVO) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		NormtimeItemPO normtimeItemPO = normtimeItemDao.get(normtimeItemVO.getNtiid());
 
 		if (normtimeItemPO == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(normtimeItemPO.getQid());
 
 		checkQuotationForStatusByEnabled(normtimeItemPO.getQid());
 
@@ -135,15 +127,13 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int updateNormtimeItemForNum(NormtimeItemVO normtimeItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtimeItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		NormtimeItemPO normtimeItemPO = normtimeItemDao.get(normtimeItemVO.getNtiid());
 
 		if (normtimeItemPO == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(normtimeItemPO.getQid());
 
 		if (normtimeItemPO.getStatus() == NormtimeItemPO.STATUS_DISABLED_INT) {
 			throw new FLException(200137, "定额明细状态不可操作");

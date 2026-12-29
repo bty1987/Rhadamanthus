@@ -306,6 +306,13 @@ var NormtionSplit = (function () {
                     return;
                 }
 
+                // 定额单已锁定: 还原原值, 不提交
+                if (com.focusPage('#normSplitBox').hasClass('norm-locked')) {
+                    $input.val(value);
+                    com.showAlert(com.warning, "定额单已锁定, 不可操作");
+                    return;
+                }
+
                 submit(val);
 
             }).on('keydown', function (e) {

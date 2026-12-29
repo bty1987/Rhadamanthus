@@ -74,11 +74,15 @@ public interface NormtionService {
 	public int makeNormtion(NormtionVO normtionVO, ExtensionVO extensionVO, Short schedule, String userId) throws FLException;
 
 	public int makeNormtion(NormtionVO normtionVO, AddReduceVO addReduceVO, Short schedule, String userId) throws FLException;
+
 	public int lockNormtion(NormtionVO normtionVO, String userId) throws FLException;
 
 	public int unlockNormtion(NormtionVO normtionVO, String userId) throws FLException;
 
 	public short queryNormtionLockStatus(NormtionVO normtionVO) throws FLException;
+
+	// 定额单已锁定则抛200185; 明细操作须传明细行自身的qid(前端可能只传主键)
+	public void checkLocked(long qid) throws FLException;
 
 	public int printNormtion(NormtionVO normtionVO) throws FLException;
 

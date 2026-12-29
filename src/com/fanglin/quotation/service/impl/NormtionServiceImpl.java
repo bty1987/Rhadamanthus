@@ -1537,6 +1537,14 @@ public class NormtionServiceImpl implements NormtionService {
 			normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(quotationPO.getQid()).refId(normtionPO.getNid()).before("拆单: 已锁定").after("拆单: 已解除(切换默认报价)"));
 		}
 
+		// 人工锁定同属原报价, 一并解除, 否则新报价一直带着旧锁无法编辑
+		if (normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT) {
+
+			normtionPO.setLockStatus(NormtionPO.LOCK_STATUS_INIT_INT);
+
+			normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(quotationPO.getQid()).refId(normtionPO.getNid()).before("定额单锁定: 已锁定").after("定额单锁定: 已解除(切换默认报价)"));
+		}
+
 		normtionPO.setQid(quotationPO.getQid());
 
 		normtionDao.update(normtionPO);
@@ -1573,10 +1581,6 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int splitNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		if (normtionVO == null) {
 			throw new FLException(200180, "定额单不存在");
 		}
@@ -1586,6 +1590,8 @@ public class NormtionServiceImpl implements NormtionService {
 		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
 			return 0;
 		}
+
+		checkLocked(normtionPO);
 
 		normtionPO.setSplit(NormtionPO.SPLIT_LOCKED_INT);
 
@@ -1601,10 +1607,6 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int unsplitNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		if (normtionVO == null || normtionVO.getNid() == null) {
 			throw new FLException(200180, "定额单不存在");
 		}
@@ -1618,6 +1620,8 @@ public class NormtionServiceImpl implements NormtionService {
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
 			return 0;
 		}
+
+		checkLocked(normtionPO);
 
 		normtionPO.setSplit(NormtionPO.SPLIT_NONE_INT);
 
@@ -1633,11 +1637,9 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionSource(NormtionVO normtionVO, short type, long quoteld, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
+
+		checkLocked(normtionPO);
 
 		// 拆单状态才允许项目确认: 未拆单单据由 makeNormtion 整单覆盖生成, 逐项确认无意义
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
@@ -1681,6 +1683,9 @@ public class NormtionServiceImpl implements NormtionService {
 
 		normtionDao.update(normtionPO);
 
+		// 变更记录: 定额单锁定
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_ENABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before("定额单锁定: 未锁定").after("定额单锁定: 已锁定"));
+
 		return 0;
 	}
 
@@ -1698,6 +1703,9 @@ public class NormtionServiceImpl implements NormtionService {
 
 		normtionDao.update(normtionPO);
 
+		// 变更记录: 定额单解锁
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_NORMTION_SPLIT_INT, NormChangeRecordPO.CHANGETYPE_DISABLE_INT, userId).orderId(normtionPO.getOrderId()).qid(normtionPO.getQid()).refId(normtionPO.getNid()).before("定额单锁定: 已锁定").after("定额单锁定: 未锁定"));
+
 		return 0;
 	}
 
@@ -1708,14 +1716,27 @@ public class NormtionServiceImpl implements NormtionService {
 	}
 
 	@Override
+	public void checkLocked(long qid) throws FLException {
+
+		if (normtionDao.isLocked(qid)) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+	}
+
+	private static void checkLocked(NormtionPO normtionPO) throws FLException {
+
+		if (normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+	}
+
+	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionItem(NormtionVO normtionVO, String itemType, long itemId, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
+
+		checkLocked(normtionPO);
 
 		// 版本拆单标识同步(在拆单闸判定前落锁): 配了版本拆单标识的报价, 行确认即带入拆单口径
 		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
@@ -1752,11 +1773,9 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionArea(NormtionVO normtionVO, long areaId, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
+
+		checkLocked(normtionPO);
 
 		// 拆单状态才允许功能区确认(同项目确认口径)
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {

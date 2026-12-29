@@ -125,15 +125,13 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		// 附加材料确认(照 confirmNormriceItem 模式): INIT/REJECTED -> CONFIRMED, 确认后计入辅料量
 		normoodItemDao.confirmNormoodItem(indexed.index, indexed.item.getQid(), indexed.item.getNgiid(), userId);
@@ -145,15 +143,13 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int rejectNormoodItem(NormoodItemVO normoodItemVO) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		// 附加材料驳回: -> REJECTED, 不计入辅料量
 		normoodItemDao.rejectNormoodItem(indexed.index, indexed.item.getQid(), indexed.item.getNgiid());
@@ -165,10 +161,6 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public List<NormoodItemVO> addNormoodItem(QuotationVO quotationVO, List<NormoodItemVO> normoodItemVOs, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(quotationVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		QuotationPO quotationPO = quotationDao.get(quotationVO.getQid());
 
 		if (quotationPO == null) {
@@ -179,6 +171,8 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 
 		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
+
+		normtionService.checkLocked(normtionPO.getQid());
 
 		int index = normtionPO.getIndex();
 
@@ -297,10 +291,6 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		// 路由兜底: 前端未传 qid 时按分表序遍历定位行
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
@@ -308,6 +298,8 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		NormoodItemPO normoodItemPO = indexed.item;
 
@@ -341,16 +333,14 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int updateNormoodItemForNum(NormoodItemVO normoodItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		// 路由兜底: 前端未传 qid 时按分表序遍历定位行
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		NormoodItemPO normoodItemPO = indexed.item;
 

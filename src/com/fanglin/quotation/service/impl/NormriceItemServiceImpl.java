@@ -112,16 +112,14 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int addNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(normtionVO.getQid());
 
 		// 有明细必有单据头: 没有则新建(幂等), 同时取得分表路由 index
 		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 
 		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
+
+		normtionService.checkLocked(normtionPO.getQid());
 
 		int index = normtionPO.getIndex();
 
@@ -207,16 +205,14 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemVO) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		// 路由兜底: 前端未传 qid 时按分表序遍历定位行
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		// 仅"待确认"状态的附加项允许删除, 保护已确认(计入金额)/已驳回记录
 		if (indexed.item.getStatus() != NormriceItemPO.STATUS_INIT_INT) {
@@ -239,15 +235,13 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormriceItem(NormriceItemVO normriceItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normriceItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(indexed.item.getQid());
 
@@ -263,15 +257,13 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int rejectNormriceItem(NormriceItemVO normriceItemVO) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normriceItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(indexed.item.getQid());
 
@@ -287,15 +279,13 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int updateNormriceItemForNum(NormriceItemVO normriceItemVO, String userId) throws FLException {
 
-		if (normtionDao.isNormtionLocked(normriceItemVO.getQid())) {
-			throw new FLException(200185, "定额单已锁定, 不可操作");
-		}
-
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
 		if (indexed == null) {
 			return 0;
 		}
+
+		normtionService.checkLocked(indexed.item.getQid());
 
 		if (indexed.item.getStatus() == NormriceItemPO.STATUS_DISABLED_INT) {
 			throw new FLException(200137, "定额明细状态不可操作");
