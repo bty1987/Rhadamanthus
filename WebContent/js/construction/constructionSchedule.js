@@ -456,6 +456,33 @@ jQuery(function($) {
         show: function() {
             return btnVisible("salary");
         }
+    }, {
+        name: "限制工费",
+        clazz: "btn-danger",
+        handle: function(v) {
+
+            if (v.status != 3) { // 仅工费态可限制, 与后端状态闸一致
+                com.showAlert(com.warning, "仅开放工费状态可限制");
+                return false;
+            }
+
+            com.showConfirm("确认限制工费？限制后该环节不可再创建工费单(已创建工费单不受影响)", function() {
+
+                com.post(api.construction.limitConstructionScheduleForSalary, {
+                    "constructionSchedule.csid": v.csid
+                }, function(res) {
+
+                    com.showAlert(com.info, "限制工费成功, 环节回退至开工");
+
+                    searcher.doSearch();
+                });
+            });
+
+            return false;
+        },
+        show: function(v) {
+            return btnVisible("salary") && v.status == 3;
+        }
     }];
 
     searcher.line("node.name", lineprops, linebtns).render();

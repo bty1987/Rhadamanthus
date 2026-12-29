@@ -210,6 +210,10 @@ $.extend(api, {
             url: "updateConstructionScheduleForSalary.do",
             type: "update"
         },
+        limitConstructionScheduleForSalary: {
+            url: "limitConstructionScheduleForSalary.do",
+            type: "update"
+        },
         nextConstructionByOrderId: {
             url: "nextConstructionByOrderId.do"
         },

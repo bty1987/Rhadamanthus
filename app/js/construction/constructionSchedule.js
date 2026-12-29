@@ -149,6 +149,18 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
         });
     });
 
+    reg('salaryLimit', '限制工费', function () { return btnVisible('salary'); }, function (v) {
+        if (v.status != 3) { app.showAlert(app.warning, '仅开放工费状态可限制'); return; }
+        app.showConfirm('确认限制工费？限制后该环节不可再创建工费单(已创建工费单不受影响)', function () {
+            app.post(api.construction.limitConstructionScheduleForSalary, {
+                'constructionSchedule.csid': v.csid
+            }, function () {
+                app.showAlert(app.success, '限制工费成功, 环节回退至开工');
+                query(state.page);
+            });
+        });
+    });
+
     table.on('tool(resultTable)', function (obj) {
         var ev = obj.event, v = obj.data;
         for (var i = 0; i < BTNS.length; i++) {

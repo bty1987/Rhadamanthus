@@ -27,6 +27,10 @@ public class NormtionPO implements Serializable {
 
 	public static final short SPLIT_LOCKED_INT = 1;
 
+	public static final short LOCK_STATUS_INIT_INT = 0;
+
+	public static final short LOCK_STATUS_LOCKED_INT = 1;
+
 	private long nid;
 
 	private String orderId;
@@ -44,6 +48,8 @@ public class NormtionPO implements Serializable {
 	private short status;
 
 	private short split;
+
+	private short lockStatus;
 
 	private Timestamp createTime;
 
@@ -137,6 +143,15 @@ public class NormtionPO implements Serializable {
 
 	public void setSplit(short split) {
 		this.split = split;
+	}
+
+	@Column(name = "lockStatus")
+	public short getLockStatus() {
+		return lockStatus;
+	}
+
+	public void setLockStatus(short lockStatus) {
+		this.lockStatus = lockStatus;
 	}
 
 	@Column(name = "[index]")

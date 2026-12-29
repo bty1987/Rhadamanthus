@@ -74,6 +74,11 @@ public interface NormtionService {
 	public int makeNormtion(NormtionVO normtionVO, ExtensionVO extensionVO, Short schedule, String userId) throws FLException;
 
 	public int makeNormtion(NormtionVO normtionVO, AddReduceVO addReduceVO, Short schedule, String userId) throws FLException;
+	public int lockNormtion(NormtionVO normtionVO, String userId) throws FLException;
+
+	public int unlockNormtion(NormtionVO normtionVO, String userId) throws FLException;
+
+	public short queryNormtionLockStatus(NormtionVO normtionVO) throws FLException;
 
 	public int printNormtion(NormtionVO normtionVO) throws FLException;
 

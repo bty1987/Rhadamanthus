@@ -20,6 +20,15 @@
                                 <label class=" col-md-4 no-padding-right" data-i18n="page.quotation.label.quotationVersion">报价版本</label>
                                 <label id="splitVersion" class="col-md-8 no-padding-left"></label>
                             </div>
+                            <div class="form-group">
+                                <label class=" col-md-4 no-padding-right">锁定状态</label>
+                                <label id="splitLockStatus" class="col-md-8 no-padding-left">未锁定</label>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-8 col-md-offset-4">
+                                    <button type="button" id="lockNormtionBtn" class="btn btn-minier btn-danger">锁定定额单</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-12 hr hr-14"></div>
                     </div>
@@ -154,6 +163,12 @@
                         <label class="col-sm-3 control-label no-padding-right orange" for="quotaOodStorenum">库房数量</label>
                         <div class="col-sm-9">
                             <input type="text" id="quotaOodStorenum" class="col-xs-10 col-sm-5 v_required v_float" maxlength="10" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label no-padding-right orange" for="quotaOodUnit">单位</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="quotaOodUnit" class="col-xs-10 col-sm-5 v_required" maxlength="10" />
                         </div>
                     </div>
                     <div class="form-group">
@@ -328,6 +343,16 @@
     #addQuotaOodModal .modal-title { font-weight: bold; }
 </style>
 
+<style>
+    /* 定额单锁定: 写操作按钮视觉禁用(后端 200185 兜底) */
+    .norm-locked .btn-add-quota-ood, .norm-locked .btn-add-quota-rice, .norm-locked .btn-add-quota-time,
+    .norm-locked .btn-confirm-area, .norm-locked .btn-confirm-norm, .norm-locked .btn-confirm-quota,
+    .norm-locked .btn-reject-quota, .norm-locked .btn-confirm-quota-ood, .norm-locked .btn-reject-quota-ood,
+    .norm-locked .btn-del-quota-ood, .norm-locked .btn-edit-quota-ood, .norm-locked .btn-confirm-quota-time,
+    .norm-locked .btn-edit-quota-rice, .norm-locked .btn-edit-quota-time, .norm-locked .btn-del-quota-rice, .norm-locked .btn-del-quota-time {
+        pointer-events: none; opacity: 0.45;
+    }
+</style>
 <script>
     $.loadScript(['js/quotation/normtionSplit.js']);
 </script>

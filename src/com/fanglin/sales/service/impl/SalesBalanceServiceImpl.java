@@ -826,7 +826,8 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 
 		short balanceStatus = salesPO.getBalanceStatus();
 
-		List<Short> balanceStatuses = Arrays.asList(SalesPO.BALANCESTATUS_PRESETTLEMENT_SHORT, SalesPO.BALANCESTATUS_SETTLEMENT_SHORT, SalesPO.BALANCESTATUS_VENDORSETTLEMENT_SHORT);
+		// 初始态纳入(2026-12-29): 初始(balanceStatus=0)退货确认原被静默跳过且无补生成机制, 退货计算数据永久缺失(2611030593/2611060278同品牌换货批5单案); 初始态按预结算退款(type=1)口径生成
+		List<Short> balanceStatuses = Arrays.asList(SalesPO.BALANCESTATUS_INIT_SHORT, SalesPO.BALANCESTATUS_PRESETTLEMENT_SHORT, SalesPO.BALANCESTATUS_SETTLEMENT_SHORT, SalesPO.BALANCESTATUS_VENDORSETTLEMENT_SHORT);
 
 		// 准备工作：查询所有退货项并按品牌分组
 		List<SalesRefundsItemPO> salesRefundItemPOs = salesRefundsItemDao.querySalesRefundsItemByRid(salesBalanceVO.getRefunds().getRid());

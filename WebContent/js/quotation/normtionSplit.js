@@ -791,6 +791,45 @@ var NormtionSplit = (function () {
                 com.focusPage('#splitVersion').text(res.decoration.version.name);
             }, null, false);
 
+            // 定额单锁定状态: 进入页面即刷新; 锁定后写操作由后端 200185 拦截
+            com.post(api.quotation.queryNormtionLockStatus, {
+                "normtion.qid": split.quotationId
+            }, function (res) {
+                renderLockStatus(res.lockStatus);
+            }, null, false);
+
+            com.focusPage('#lockNormtionBtn').on('click', function () {
+
+                var locked = com.focusPage('#lockNormtionBtn').data('locked') == 1;
+
+                if (locked) {
+                    com.showConfirm("确认解锁定额单？解锁后拆单页恢复编辑", function () {
+                        com.post(api.quotation.unlockNormtion, { "normtion.qid": split.quotationId }, function () {
+                            com.showAlert(com.info, "解锁定额单成功");
+                            renderLockStatus(0);
+                        });
+                    });
+                } else {
+                    com.showConfirm("确认锁定额单？锁定后拆单页不可再增删改/确认, 直至解锁", function () {
+                        com.post(api.quotation.lockNormtion, { "normtion.qid": split.quotationId }, function () {
+                            com.showAlert(com.info, "锁定额单成功");
+                            renderLockStatus(1);
+                        });
+                    });
+                }
+            });
+
+            function renderLockStatus(lockStatus) {
+
+                var locked = lockStatus == 1;
+
+                com.focusPage('#lockNormtionBtn').data('locked', locked ? 1 : 0);
+                com.focusPage('#lockNormtionBtn').text(locked ? '解锁定额单' : '锁定定额单');
+                com.focusPage('#lockNormtionBtn').toggleClass('btn-danger', !locked).toggleClass('btn-success', locked);
+                com.focusPage('#splitLockStatus').text(locked ? '已锁定' : '未锁定');
+                com.focusPage('#normSplitBox').toggleClass('norm-locked', locked);
+            }
+
             // 添加材料弹窗: 公司下定材联想
             com.initTypeahead('quotaOodNoods', api.data.queryNoodsByName, "noods.name", {}, "noodes", "nid", "name", null);
 
@@ -981,8 +1020,8 @@ var NormtionSplit = (function () {
 
                 } else {
 
-                    com.focusPage('#quotaOodOwnType').closest('.form-group').addClass('hide');
-                    com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
+                com.focusPage('#quotaOodOwnType').closest('.form-group').addClass('hide');
+                com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodUnit'), com.focusPage('#quotaOodOwnType')]);
                     com.focusPage('#quotaOodOwnType').val('');
                     com.focusPage('#addQuotaOodModal').modal("show");
                 }
@@ -994,7 +1033,7 @@ var NormtionSplit = (function () {
                 rowAddOwn = null;
 
                 com.focusPage('#quotaOodOwnType').closest('.form-group').removeClass('hide');
-                com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodOwnType')]);
+                com.cleanItems([com.focusPage('#quotaOodNoods'), com.focusPage('#quotaOodNormnum'), com.focusPage('#quotaOodStorenum'), com.focusPage('#quotaOodUnit'), com.focusPage('#quotaOodOwnType')]);
                 com.focusPage('#addQuotaOodModal').modal("show");
             });
 
@@ -1016,7 +1055,9 @@ var NormtionSplit = (function () {
                 var _oodOpt = {
                     "quotation.qid": split.quotationId,
                     "normoodItems[0].noods.nid": _nid,
+                    "normoodItems[0].normunit": com.focusPage('#quotaOodUnit').val(),
                     "normoodItems[0].normnum": com.focusPage('#quotaOodNormnum').val(),
+                    "normoodItems[0].storeunit": com.focusPage('#quotaOodUnit').val(),
                     "normoodItems[0].storenum": com.focusPage('#quotaOodStorenum').val()
                 };
 

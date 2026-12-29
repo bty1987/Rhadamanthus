@@ -1824,6 +1824,9 @@ $.extend(api, {
                 args: ["normnum", "storenum", "amount"]
             }]
         },
+        lockNormtion:        { url: 'lockNormtion.do' },
+        unlockNormtion:       { url: 'unlockNormtion.do' },
+        queryNormtionLockStatus: { url: 'queryNormtionLockStatus.do' },
         addNormoodItem: {
             url: "addNormoodItem.do",
             type: "update",

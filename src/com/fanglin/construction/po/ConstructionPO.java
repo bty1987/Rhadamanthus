@@ -59,6 +59,8 @@ public class ConstructionPO implements Serializable {
 
 	public static final short BALANCE_STATUS_BALANCE_INT = 1;
 
+	public static final short BALANCE_STATUS_REJECT_INT = 2; // 结算驳回(2026-12-29): 驳回独立于未结算, 保留驳回人/时间展示
+
 	private long cid;
 
 	private DecorationPO decoration;

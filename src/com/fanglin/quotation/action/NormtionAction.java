@@ -62,6 +62,8 @@ public class NormtionAction extends BaseListAction {
 
 	private NormtionVO normtion;
 
+	private short lockStatus;
+
 	private Short type; // 项目确认: 来源类型(0报价/1拓展/2增减)
 
 	private Long quoteld; // 项目确认: 来源行id(qfaiId/eiid/ariId)
@@ -238,6 +240,30 @@ public class NormtionAction extends BaseListAction {
 	public String printNormtion() throws FLException {
 
 		normtionService.printNormtion(normtion);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "lockNormtion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String lockNormtion() throws FLException {
+
+		normtionService.lockNormtion(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
+	@Action(value = "unlockNormtion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String unlockNormtion() throws FLException {
+
+		normtionService.unlockNormtion(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
+	@Action(value = "queryNormtionLockStatus", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryNormtionLockStatus() throws FLException {
+
+		lockStatus = normtionService.queryNormtionLockStatus(normtion);
 
 		return SUCCESS;
 	}
@@ -467,4 +493,12 @@ public class NormtionAction extends BaseListAction {
 		this.areaId = areaId;
 	}
 
+
+	public short getLockStatus() {
+		return lockStatus;
+	}
+
+	public void setLockStatus(short lockStatus) {
+		this.lockStatus = lockStatus;
+	}
 }

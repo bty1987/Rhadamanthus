@@ -288,6 +288,26 @@ public class ConstructionScheduleServiceImpl implements ConstructionScheduleServ
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
+	public void limitConstructionScheduleForSalary(ConstructionScheduleVO constructionScheduleVO) throws FLException {
+
+		ConstructionSchedulePO constructionSchedulePO = constructionScheduleDao.get(constructionScheduleVO.getCsid());
+
+		if (constructionSchedulePO == null) {
+			throw new FLException(120024, "工程环节不存在");
+		}
+
+		// 仅工费状态可限制工费(开放工费1→3的反向操作, 回退到开工; 完工态属正常流程不提供限制)
+		if (constructionSchedulePO.getStatus() != ConstructionSchedulePO.STATUS_SALARY_INT) {
+			throw new FLException(120025, "工程环节不可操作");
+		}
+
+		constructionSchedulePO.setStatus(ConstructionSchedulePO.STATUS_BEGIN_INT);
+
+		constructionScheduleDao.update(constructionSchedulePO);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public int beginConstructionSchedule(ConstructionScheduleVO constructionScheduleVO, String userId) throws FLException {
 
 		ConstructionSchedulePO constructionSchedulePO = constructionScheduleDao.get(constructionScheduleVO.getCsid());

@@ -112,6 +112,10 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int addNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemVO, String userId) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(normtionVO.getQid());
 
 		// 有明细必有单据头: 没有则新建(幂等), 同时取得分表路由 index
@@ -170,6 +174,9 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			normriceItemPO.setTrannum(normriceItemVO.getTrannum());
 			normriceItemPO.setSalary(normriceItemVO.getSalary());
 
+			// 单位兜底(2026-12-29): 拆单页不传单位, NOT NULL列显式NULL被MySQL 1048拒入(could not insert)
+			normriceItemPO.setUnit(normriceItemVO.getUnit() == null ? "" : normriceItemVO.getUnit());
+
 			// 归属(可选): 功能区=areald / 扩展单行或增减单行=quoteld, 不传落附加项区
 			if (normriceItemVO.getAreald() != null) {
 				normriceItemPO.setAreald(normriceItemVO.getAreald());
@@ -200,6 +207,10 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteNormriceItem(NormtionVO normtionVO, NormriceItemVO normriceItemVO) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		// 路由兜底: 前端未传 qid 时按分表序遍历定位行
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
@@ -228,6 +239,10 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormriceItem(NormriceItemVO normriceItemVO, String userId) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normriceItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
 		if (indexed == null) {
@@ -248,6 +263,10 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int rejectNormriceItem(NormriceItemVO normriceItemVO) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normriceItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 
 		if (indexed == null) {
@@ -267,6 +286,10 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int updateNormriceItemForNum(NormriceItemVO normriceItemVO, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(normriceItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		IndexedItem indexed = fetchNormriceItem(normriceItemVO.getQid(), normriceItemVO.getNpiid());
 

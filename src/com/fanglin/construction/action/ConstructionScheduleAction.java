@@ -111,6 +111,14 @@ public class ConstructionScheduleAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "limitConstructionScheduleForSalary", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String limitConstructionScheduleForSalary() throws FLException {
+
+		constructionScheduleService.limitConstructionScheduleForSalary(constructionSchedule);
+
+		return SUCCESS;
+	}
+
 	@Action(value = "beginConstructionSchedule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String beginConstructionSchedule() throws FLException {
 

@@ -125,6 +125,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
 		if (indexed == null) {
@@ -141,6 +145,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int rejectNormoodItem(NormoodItemVO normoodItemVO) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
 		if (indexed == null) {
@@ -156,6 +164,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public List<NormoodItemVO> addNormoodItem(QuotationVO quotationVO, List<NormoodItemVO> normoodItemVOs, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(quotationVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		QuotationPO quotationPO = quotationDao.get(quotationVO.getQid());
 
@@ -194,9 +206,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 				normoodItemPO.setNormtype(NormoodItemPO.NORMTYPE_MATERIAL_INT);
 				normoodItemPO.setAtttype(NormoodItemPO.ATTTYPE_COLLECTION_INT);
 
-				normoodItemPO.setNormunit(normoodItemVO.getNormunit());
+				// 单位兜底(2026-12-29): 拆单页不传单位, NOT NULL列显式NULL被MySQL 1048拒入(could not insert)
+				normoodItemPO.setNormunit(normoodItemVO.getNormunit() == null ? "" : normoodItemVO.getNormunit());
 				normoodItemPO.setNormnum(normoodItemVO.getNormnum());
-				normoodItemPO.setStoreunit(normoodItemVO.getStoreunit());
+				normoodItemPO.setStoreunit(normoodItemVO.getStoreunit() == null ? "" : normoodItemVO.getStoreunit());
 				normoodItemPO.setStorenum(normoodItemVO.getStorenum());
 
 				// 归属(可选): 功能区=areald / 扩展单行或增减单行=quoteld, 不传落附加项区
@@ -207,7 +220,16 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 					normoodItemPO.setQuoteld(normoodItemVO.getQuoteld());
 				}
 
+				// 材料守卫(2026-12-29): nid缺失/材料不存在抛业务异常, 替代session.get(null)裸错(id to load is required for loading)
+				if (normoodItemVO.getNoods() == null || normoodItemVO.getNoods().getNid() == null) {
+					throw new FLException(200182, "下定材材料不存在");
+				}
+
 				NoodsPO noodsPO = noodsDao.get(normoodItemVO.getNoods().getNid());
+
+				if (noodsPO == null) {
+					throw new FLException(200182, "下定材材料不存在");
+				}
 
 				normoodItemPO.setNoods(noodsPO);
 
@@ -275,6 +297,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Transactional(rollbackFor = Exception.class)
 	public int deleteNormoodItem(NormoodItemVO normoodItemVO, String userId) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		// 路由兜底: 前端未传 qid 时按分表序遍历定位行
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());
 
@@ -314,6 +340,10 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int updateNormoodItemForNum(NormoodItemVO normoodItemVO, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(normoodItemVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		// 路由兜底: 前端未传 qid 时按分表序遍历定位行
 		IndexedItem indexed = fetchNormoodItem(normoodItemVO.getQid(), normoodItemVO.getNgiid());

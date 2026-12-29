@@ -1573,6 +1573,10 @@ public class NormtionServiceImpl implements NormtionService {
 	@Transactional(rollbackFor = Exception.class)
 	public int splitNormtion(NormtionVO normtionVO, String userId) throws FLException {
 
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
+
 		if (normtionVO == null) {
 			throw new FLException(200180, "定额单不存在");
 		}
@@ -1596,6 +1600,10 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int unsplitNormtion(NormtionVO normtionVO, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		if (normtionVO == null || normtionVO.getNid() == null) {
 			throw new FLException(200180, "定额单不存在");
@@ -1624,6 +1632,10 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionSource(NormtionVO normtionVO, short type, long quoteld, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
@@ -1657,7 +1669,51 @@ public class NormtionServiceImpl implements NormtionService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
+	public int lockNormtion(NormtionVO normtionVO, String userId) throws FLException {
+
+		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
+
+		if (normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT) {
+			throw new FLException(200183, "定额单已锁定");
+		}
+
+		normtionPO.setLockStatus(NormtionPO.LOCK_STATUS_LOCKED_INT);
+
+		normtionDao.update(normtionPO);
+
+		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int unlockNormtion(NormtionVO normtionVO, String userId) throws FLException {
+
+		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
+
+		if (normtionPO.getLockStatus() != NormtionPO.LOCK_STATUS_LOCKED_INT) {
+			throw new FLException(200184, "定额单未锁定");
+		}
+
+		normtionPO.setLockStatus(NormtionPO.LOCK_STATUS_INIT_INT);
+
+		normtionDao.update(normtionPO);
+
+		return 0;
+	}
+
+	@Override
+	public short queryNormtionLockStatus(NormtionVO normtionVO) throws FLException {
+
+		return checkNormtion(normtionVO.getQid()).getLockStatus();
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionItem(NormtionVO normtionVO, String itemType, long itemId, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
@@ -1695,6 +1751,10 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionArea(NormtionVO normtionVO, long areaId, String userId) throws FLException {
+
+		if (normtionDao.isNormtionLocked(normtionVO.getQid())) {
+			throw new FLException(200185, "定额单已锁定, 不可操作");
+		}
 
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 

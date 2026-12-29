@@ -396,7 +396,8 @@ public class ConstructionServiceImpl implements ConstructionService {
 
 		UserPO balancer = userDao.queryUserByUserId(userId);
 
-		constructionPO.setBalanceStatus(ConstructionPO.BALANCE_STATUS_UNBALANCE_INT);
+		// 驳回独立状态(2026-12-29): 置REJECT而非回UNBALANCE, 驳回人/驳回时间(balancer/balanceTime)在结算状态列可见
+		constructionPO.setBalanceStatus(ConstructionPO.BALANCE_STATUS_REJECT_INT);
 		constructionPO.setBalancer(balancer);
 		constructionPO.setBalanceTime(DateUtil.getDateToTimestamp(new Date()));
 

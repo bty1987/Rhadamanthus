@@ -26,6 +26,7 @@ public interface ConstructionScheduleService {
 	public void updateConstructionScheduleForPeriod(ConstructionScheduleVO constructionScheduleVO) throws FLException;
 
 	public void updateConstructionScheduleForSalary(ConstructionScheduleVO constructionScheduleVO) throws FLException;
+	public void limitConstructionScheduleForSalary(ConstructionScheduleVO constructionScheduleVO) throws FLException;
 
 	public int beginConstructionSchedule(ConstructionScheduleVO constructionScheduleVO, String userId) throws FLException;
 
