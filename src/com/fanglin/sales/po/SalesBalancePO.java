@@ -149,6 +149,8 @@ public class SalesBalancePO implements Serializable {
 
 	private int company;
 
+	private Integer aid; // 审批id(指向 approval.approval.aid, 退款结算来源审批; 一审批单每品牌至多一条退款结算, DB唯一约束防重)
+
 	public SalesBalancePO() {
 		super();
 	}
@@ -295,6 +297,15 @@ public class SalesBalancePO implements Serializable {
 
 	public void setBrand(BrandPO brand) {
 		this.brand = brand;
+	}
+
+	@Column(name = "aid")
+	public Integer getAid() {
+		return aid;
+	}
+
+	public void setAid(Integer aid) {
+		this.aid = aid;
 	}
 
 	@Column(name = "postTime")
