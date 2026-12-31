@@ -324,9 +324,9 @@ $(function() {
                 $liProperty.appendTo($ulAccess);
             });
 
-            $btnStatus.append($statusSwitch).append($span);
-            $btnDiscount.append($discountSwitch).append($dspan);
-            $btnImportant.append($importantSwitch).append($ispan);
+            $btnStatus.append($('<span></span>').addClass('switch-lbl-name').text('状态')).append($statusSwitch).append($span);
+            $btnDiscount.append($('<span></span>').addClass('switch-lbl-name').text('折扣')).append($discountSwitch).append($dspan);
+            $btnImportant.append($('<span></span>').addClass('switch-lbl-name').text('重要标记')).append($importantSwitch).append($ispan);
 
             $liLine.append($h3).append($ulProperty).append($ulAccess);
 
