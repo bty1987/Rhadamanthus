@@ -40,6 +40,12 @@ public class UserCompanyServiceImpl implements UserCompanyService {
 	@Override
 	public List<UserCompanyVO> queryUserCompany(UserBaseVO userVO) throws FLException {
 
+		// 零参数守卫(2026-12-31): app端未带user参数时userVO为null直接getUid()即NPE(Exception Message: null 特征),
+		// 照零参数NPE家族口径(queryAcceptance/queryCusDecorationPayment/queryCustomerOriginByCsid)前置校验转 310007
+		if (userVO == null || userVO.getUid() == null) {
+			throw new FLException(310007, "用户不存在");
+		}
+
 		List<UserCompanyVO> userCompanyVOs = new ArrayList<UserCompanyVO>();
 		List<UserCompanyPO> userCompanyPOs = userCompanyDao.queryUserCompany(userVO.getUid());
 
