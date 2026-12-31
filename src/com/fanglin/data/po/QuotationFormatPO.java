@@ -282,11 +282,11 @@ public class QuotationFormatPO implements Serializable {
 		BeanUtil.copyProperties(this, quotationFormatVO, Arrays.asList("quotationCtem", "measurementUnit", "workType"));
 
 		if (getQuotationCtem() != null && quotationFormatVO.getQuotationCtem() != null) {
-			// 大类/小类/类别赋值(2026-12-31): 嵌套 ctemVO 的类别 VO 未预建时补建, 使 ctem.ptv 守卫式拷贝生效
-			if (quotationFormatVO.getQuotationCtem().getCategory() == null) quotationFormatVO.getQuotationCtem().setCategory(new QuotationTypeVO());
-			if (quotationFormatVO.getQuotationCtem().getClassification() == null) quotationFormatVO.getQuotationCtem().setClassification(new QuotationClassificationVO());
-			if (quotationFormatVO.getQuotationCtem().getBigCategory() == null) quotationFormatVO.getQuotationCtem().setBigCategory(new QuotationBigCategoryVO());
-			if (quotationFormatVO.getQuotationCtem().getSmallCategory() == null) quotationFormatVO.getQuotationCtem().setSmallCategory(new QuotationSmallCategoryVO());
+			// 大类/小类/类别赋值(2026-12-31): PO/VO双侧判空后预建嵌套VO(PO侧关联为null不建), 使 ctem.ptv 守卫式拷贝生效
+			if (quotationFormatVO.getQuotationCtem().getCategory() == null && getQuotationCtem().getQuotationType() != null) quotationFormatVO.getQuotationCtem().setCategory(new QuotationTypeVO());
+			if (quotationFormatVO.getQuotationCtem().getClassification() == null && getQuotationCtem().getQuotationClassification() != null) quotationFormatVO.getQuotationCtem().setClassification(new QuotationClassificationVO());
+			if (quotationFormatVO.getQuotationCtem().getBigCategory() == null && getQuotationCtem().getQuotationBigCategory() != null) quotationFormatVO.getQuotationCtem().setBigCategory(new QuotationBigCategoryVO());
+			if (quotationFormatVO.getQuotationCtem().getSmallCategory() == null && getQuotationCtem().getQuotationSmallCategory() != null) quotationFormatVO.getQuotationCtem().setSmallCategory(new QuotationSmallCategoryVO());
 			getQuotationCtem().ptv(quotationFormatVO.getQuotationCtem());
 		}
 		if (getMeasurementUnit() != null && quotationFormatVO.getUnit() != null) BeanUtil.copyPropertie(getMeasurementUnit(), quotationFormatVO.getUnit());
