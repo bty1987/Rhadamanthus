@@ -7,6 +7,8 @@
         qcid: popupMode ? params.data.quotationCtem.qcid : null,
         qfid: null,
         quotationTypes: {},
+        // 业务字典(与报价项页同源), 取所属项目的 type; 规格自身 type 为类型ID
+        types: constant.data().quotationItem.type.keys,
         items: {
             quotationCtemName: com.focusPage('#quotationCtemName', "#addQuotationFormatModal"),
             format: com.focusPage('#format', "#addQuotationFormatModal"),
@@ -186,11 +188,32 @@
         prop: "alias",
         clazz: "grey"
     }, {
+        field: "busi",
+        name: "业务",
+        prop: "quotationCtem.type",
+        dataset: quotationFormat.types,
+        clazz: "red"
+    }, {
         field: "type",
         name: "类型",
         prop: "type",
         dataset: quotationFormat.quotationTypes,
-        clazz: "grey"
+        clazz: "red"
+    }, {
+        field: "classification",
+        name: "分类",
+        prop: "quotationCtem.classification.name",
+        clazz: "red"
+    }, {
+        field: "bigCategory",
+        name: "大类",
+        prop: "quotationCtem.bigCategory.name",
+        clazz: "red"
+    }, {
+        field: "smallCategory",
+        name: "小类",
+        prop: "quotationCtem.smallCategory.name",
+        clazz: "red"
     }, {
         field: "workType",
         name: "工种",
@@ -221,6 +244,14 @@
         name: "业绩额",
         prop: "achePrice",
         clazz: "blue"
+    }, {
+        field: "formula",
+        name: "公式",
+        prop: function(v) {
+
+            return v.formula != null ? paramToFormula(v.formula) : "";
+        },
+        clazz: "grey"
     }, {
         field: "comment",
         name: "信息",
@@ -258,11 +289,16 @@
         }), function(res) {
 
             $.exceler({
-                column: [['规格ID', 'qfid'], ['项目ID', 'qcid'], ['项目', 'quotationCtem.name'], ['规格', 'format'], ['名称', 'name'], ['别名', 'alias'], ['类型', 'type'], ['工种', 'workType.name'], ['单位', 'unit.name'], ['单价', 'price'], ['增补价', 'addPrice'], ['退减价', 'subPrice'], ['业绩额', 'achePrice'], ['信息', 'comment']],
+                column: [['规格ID', 'qfid'], ['项目ID', 'qcid'], ['项目', 'quotationCtem.name'], ['规格', 'format'], ['名称', 'name'], ['别名', 'alias'], ['业务', 'quotationCtem.type'], ['类型', 'type'], ['分类', 'quotationCtem.classification.name'], ['大类', 'quotationCtem.bigCategory.name'], ['小类', 'quotationCtem.smallCategory.name'], ['工种', 'workType.name'], ['单位', 'unit.name'], ['单价', 'price'], ['增补价', 'addPrice'], ['退减价', 'subPrice'], ['业绩额', 'achePrice'], ['公式', 'formula'], ['信息', 'comment']],
                 list: res.paging.data
             }, function(v) {
 
                 v.type = quotationFormat.quotationTypes[v.type];
+                v.formula = v.formula != null ? paramToFormula(v.formula) : "";
+
+                if (v.quotationCtem != null) {
+                    v.quotationCtem.type = quotationFormat.types[v.quotationCtem.type];
+                }
             });
         });
     });

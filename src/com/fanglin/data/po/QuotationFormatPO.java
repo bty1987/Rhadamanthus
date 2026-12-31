@@ -277,7 +277,7 @@ public class QuotationFormatPO implements Serializable {
 
 		BeanUtil.copyProperties(this, quotationFormatVO, Arrays.asList("quotationCtem", "measurementUnit", "workType"));
 
-		if (getQuotationCtem() != null && quotationFormatVO.getQuotationCtem() != null) BeanUtil.copyPropertie(getQuotationCtem(), quotationFormatVO.getQuotationCtem(), Arrays.asList("quotationType", "quotationClassification", "quotationBigCategory", "quotationSmallCategory", "measurementUnit", "workType"));
+		if (getQuotationCtem() != null && quotationFormatVO.getQuotationCtem() != null) getQuotationCtem().ptv(quotationFormatVO.getQuotationCtem());
 		if (getMeasurementUnit() != null && quotationFormatVO.getUnit() != null) BeanUtil.copyPropertie(getMeasurementUnit(), quotationFormatVO.getUnit());
 		if (getWorkType() != null && quotationFormatVO.getWorkType() != null) BeanUtil.copyPropertie(getWorkType(), quotationFormatVO.getWorkType());
 

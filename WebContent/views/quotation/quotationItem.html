@@ -263,21 +263,22 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal"><span>&times;</span><span class="sr-only">Close</span></button>
-                    <h4 class="modal-title">换绑规格</h4>
+                    <h4 class="modal-title">绑定规格</h4>
                 </div>
                 <div class="modal-body">
                     <form class="form-horizontal">
                         <div class="form-group">
-                            <label class="col-sm-3 control-label no-padding-right orange" for="qfidItemName">项目名称</label>
+                            <label class="col-sm-3 control-label no-padding-right orange" for="qfidItemName">关联规格</label>
                             <div class="col-sm-9">
                                 <input type="text" id="qfidItemName" class="col-xs-10 col-sm-6 v_required" placeholder="输入名称选择关联规格" maxlength="30"/>
                             </div>
                         </div>
                         <div class="space-4"></div>
                         <div class="form-group">
-                            <label class="col-sm-3 control-label no-padding-right orange">当前规格</label>
+                            <label class="col-sm-3 control-label no-padding-right orange">当前名称</label>
                             <div class="col-sm-9">
-                                <label id="qfidItemOld" class="col-sm-6" style="padding-top: 5px;"></label>
+                                <label id="qfidItemOld" class="col-sm-9" style="padding-top: 5px;"></label>
+                                <span class="col-sm-12" style="color: #999; font-size: 12px;">绑定后名称变更为规格名称, 且规格与名称不可再修改</span>
                             </div>
                         </div>
                     </form>

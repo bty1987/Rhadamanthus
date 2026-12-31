@@ -45,7 +45,7 @@ $(function() {
 
         args: {
             qiid: null,
-            qfid: null, // 换绑规格: 目标qfid(typeahead选中带出)
+            qfid: null, // 绑定规格: 目标qfid(typeahead选中带出)
         },
 
         qcid: null,
@@ -103,7 +103,7 @@ $(function() {
         quotationItem.items.version.bindData(a.quotationVersions, "no", "name");
     });
 
-    // 换绑规格: 名称选择带出目标qfid(与编辑弹窗同源接口, 独立实例)
+    // 绑定规格: 名称选择带出目标qfid(与编辑弹窗同源接口, 独立实例)
     com.initTypeahead('qfidItemName', api.quotation.queryQuotationFormat, "quotationFormat.pinyin", {}, "quotationFormats", "qfid", "name", function(i, key, value) {
 
         quotationItem.args.qfid = key;
@@ -117,6 +117,10 @@ $(function() {
             return d.qfid == key;
         })[0];
 
+        // 编辑不可更改关联(未绑定项走绑定规格), 仅未关联项可改名称文本
+        if (quotationItem.editFlg)
+            return value;
+
         quotationItem.qfid = key;
         quotationItem.qcid = _quotationFormat != null ? _quotationFormat.qcid : null;
 
@@ -127,7 +131,7 @@ $(function() {
             queryQuotationBigCategory(_quotationFormat.type);
             queryQuotationSmallCategory(_quotationFormat.type);
 
-            quotationItem.items.alias.val(com.checkNull(_quotationFormat.alias, ""));
+            quotationItem.items.alias.val(_quotationFormat.alias || value); // 别名默认取名称, 可修改
             quotationItem.items.workType.val(_quotationFormat.workType != null ? _quotationFormat.workType.id : "");
             quotationItem.items.measurementUnit.val(_quotationFormat.unit != null ? _quotationFormat.unit.id : "");
             quotationItem.items.addPrice.val(_quotationFormat.addPrice);
@@ -140,6 +144,22 @@ $(function() {
 
         return value;
     }, null, false);
+
+    // 绑定规格: 选中后再改动名称须重新选择, 防止提交旧规格
+    quotationItem.items.qfidItemName.on("input", function() {
+
+        quotationItem.args.qfid = null;
+    });
+
+    // 关联项名称须与规格一致: 选中规格后再改动名称即取消关联, 需重新选择(flselect赋值只触发change, 不触发input)
+    quotationItem.items.name.on("input", function() {
+
+        if (quotationItem.editFlg)
+            return;
+
+        quotationItem.qfid = null;
+        quotationItem.qcid = null;
+    });
 
     quotationItem.items.no.on("blur", function() {
 
@@ -227,7 +247,7 @@ $(function() {
             var $btnPrice = $('<a></a>').addClass('btn btn-minier btn-purple').html('价格');
             var $btnFormula = $('<a></a>').addClass('btn btn-minier btn-pink').html('公式');
             var $btnCost = $('<a></a>').addClass('btn btn-minier btn-purple').html('成本');
-            var $btnUpdateQfid = $('<a></a>').addClass('btn btn-minier btn-yellow').html('换绑规格');
+            var $btnUpdateQfid = $('<a></a>').addClass('btn btn-minier btn-yellow').html('绑定规格').toggleClass('hide', v.qfid > 0); // 仅未绑定项可绑定, 绑定后不可更改
 
             // 启用禁用
             var $btnStatus = $('<div></div>').addClass('pull-right');
@@ -394,13 +414,13 @@ $(function() {
                 updateCost(v);
             });
 
-            // 换绑规格: 受控通道(后端记normchanerecord type=8), 只换关联字段不级联定额
+            // 绑定规格: 仅未绑定项, 名称与所属项目随规格, 不级联定额(后端记normchanerecord type=8)
             $btnUpdateQfid.click(function() {
 
                 quotationItem.args.qiid = v.qiid;
                 quotationItem.args.qfid = null;
 
-                quotationItem.items.qfidItemOld.text(v.qfid > 0 ? "qfid=" + v.qfid : "未关联");
+                quotationItem.items.qfidItemOld.text(v.name);
 
                 quotationItem.modals.updateQfidModal.modal("show");
             });
@@ -488,6 +508,7 @@ $(function() {
 
         quotationItem.items.no.prop("disabled", false);
         quotationItem.items.version.prop("disabled", false);
+        quotationItem.items.name.prop("disabled", false);
 
         quotationItem.modals.quotationItemModal.modal("show");
     });
@@ -537,6 +558,7 @@ $(function() {
     function edit(b) {
 
         quotationItem.editFlg = true;
+        quotationItem.qfid = b.qfid;
 
         quotationItem.items.qiid.val(b.qiid);
         quotationItem.items.no.val(b.no);
@@ -558,6 +580,8 @@ $(function() {
         quotationItem.items.achePrices.val(b.achePrice);
         quotationItem.items.no.prop("disabled", true);
         quotationItem.items.version.prop("disabled", true);
+        // 已关联规格或强制关联版本: 名称不可修改, 通过别名区分
+        quotationItem.items.name.prop("disabled", b.qfid > 0 || b.version.relateFlag == 1);
         quotationItem.items.comment.val(b.comment);
 
         quotationItem.modals.quotationItemModal.modal("show");
@@ -577,7 +601,7 @@ $(function() {
         })[0];
 
         if (_relateVersion != null && _relateVersion.relateFlag == 1 && (quotationItem.qfid == null || quotationItem.qfid == 0)) {
-            com.showAlert(com.warning, "当前报价版本要求关联项目(规格), 请通过名称选择关联规格");
+            com.showAlert(com.warning, quotationItem.editFlg ? "当前报价版本要求关联项目(规格), 请先绑定规格" : "当前报价版本要求关联项目(规格), 请通过名称选择关联规格");
             return false;
         }
 
@@ -877,6 +901,9 @@ $(function() {
 
     function paramToFormula(param) {
 
+        if (param == null)
+            return "";
+
         return param.replace(/\!/g, "\u53d6\u6574").replace(/\{a\}/g, "\u5468\u957f").replace(/{j}/g, "\u53cd\u8ba1\u4ef7\u9762\u79ef").replace(/{k\}/g, "\u8ba1\u4ef7\u9762\u79ef").replace(/\{b\}/g, "\u9762\u79ef").replace(/\{c\}/g, "\u4e3e\u67b6").replace(/\{d\}/g, "\u6d1e\u9762").replace(/\{f\}/g, "\u7a97\u9762").replace(/\{h\}/g, "\u6881\u957f").replace(/\{i\}/g, "\u6881\u9ad8").replace(/\{e\}/g, "\u53c2\u6570").replace(/\{g\}/g, "\u53d8\u91cf").replace(/{o\}/g, "\u697c\u5c42").replace(/{of\}/g, "\u7535\u68af").replace(/{u\}/g, "\u7a0e\u91d1").replace(/{v\}/g, "\u7ba1\u7406\u8d39").replace(/{x\}/g, "\u4e0d\u6253\u6298\u603b\u989d").replace(/{y\}/g, "\u6253\u6298\u603b\u989d").replace(/{z\}/g, "\u8f66\u8fd0\u8d39");
     }
 
@@ -939,7 +966,7 @@ $(function() {
 
     });
 
-    // 换绑规格保存: 目标qfid必选, 同规格提交由后端幂等返回
+    // 绑定规格保存: 目标qfid必选, 已绑定其他规格由后端拒绝
     com.focusPage("#btnUpdateQfid").on("click", function() {
 
         if (com.validate("updateQfidModal"))
