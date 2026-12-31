@@ -394,6 +394,7 @@ DROP TABLE IF EXISTS `decorationactivityitem`;
 CREATE TABLE `decorationactivityitem` (
   `daiId` int(11) NOT NULL AUTO_INCREMENT,
   `aId` int(11) NOT NULL,
+  `aiid` int(11) NULL COMMENT '活动物品配置ID(information.activityitem.aiid)',
   `orderId` varchar(15) NOT NULL,
   `asid` int(11) NOT NULL,
   `no` varchar(128) NULL COMMENT '编号',

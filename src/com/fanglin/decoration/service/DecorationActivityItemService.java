@@ -90,6 +90,9 @@ public interface DecorationActivityItemService {
 	 */
 	public List<DecorationActivityItemVO> queryDecorationActivityItemForScale(DecorationVO decorationVO);
 
+	/** 装修活动物品关联的活动物品配置ID: aiid 有效(同活动同奖品)直接采用, 否则按活动+奖品匹配, 匹配不到返回 null */
+	public Long queryAiidForDecorationActivityItem(Long aiid, long aid, long asid, short type, String name);
+
 	/**
 	 * 限量奖品(type=30限量券/31限量物品)配置识别: aiid 指向限量配置优先; 否则按 asid 反查全部配置, 同活动的限量配置优先, 任一配置为限量即视为限量奖品
 	 *

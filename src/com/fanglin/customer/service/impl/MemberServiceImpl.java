@@ -804,6 +804,9 @@ public class MemberServiceImpl implements MemberService {
 			// 限量奖品(30/31): 积分商城同步同样受 orderLimit 每单上限/有效期/库存管控, 并原子扣奖品库存
 			applyLimitItem(orderId, memberOrderItemVO, awardStockPO, decorationActivityItemPO);
 
+			// 关联活动物品配置(该单活动下无此奖品配置则为空)
+			decorationActivityItemPO.setAiid(decorationActivityItemService.queryAiidForDecorationActivityItem(null, decorationActivityItemPO.getAid(), decorationActivityItemPO.getAsid(), decorationActivityItemPO.getType(), decorationActivityItemPO.getActivityItemName()));
+
 			decorationActivityItemDao.save(decorationActivityItemPO);
 		}
 
@@ -923,6 +926,9 @@ public class MemberServiceImpl implements MemberService {
 
 		// 限量奖品(30/31): 积分商城同步同样受 orderLimit 每单上限/有效期/库存管控, 并原子扣奖品库存
 		applyLimitItem(orderId, memberOrderItemVO, awardStockPO, decorationActivityItemPO);
+
+		// 关联活动物品配置(该单活动下无此奖品配置则为空)
+		decorationActivityItemPO.setAiid(decorationActivityItemService.queryAiidForDecorationActivityItem(null, decorationActivityItemPO.getAid(), decorationActivityItemPO.getAsid(), decorationActivityItemPO.getType(), decorationActivityItemPO.getActivityItemName()));
 
 		decorationActivityItemDao.save(decorationActivityItemPO);
 

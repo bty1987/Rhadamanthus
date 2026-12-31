@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.communion.vo.MeasurementUnitVO;
+import com.fanglin.communion.vo.QuotationBigCategoryVO;
+import com.fanglin.communion.vo.QuotationClassificationVO;
+import com.fanglin.communion.vo.QuotationSmallCategoryVO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.communion.po.MeasurementUnitPO;
@@ -43,7 +46,7 @@ public class QuotationFormatServiceImpl implements QuotationFormatService {
 
 		for (QuotationFormatPO quotationFormatPO : quotationFormatPOs) {
 
-			quotationFormatVOs.add(quotationFormatPO.ptv(new QuotationFormatVO(new QuotationCtemVO(), new MeasurementUnitVO())));
+			quotationFormatVOs.add(quotationFormatPO.ptv(new QuotationFormatVO(new QuotationCtemVO(null, new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), null, null), new MeasurementUnitVO())));
 		}
 
 		paging.setData(quotationFormatVOs);
@@ -73,7 +76,7 @@ public class QuotationFormatServiceImpl implements QuotationFormatService {
 
 		for (QuotationFormatPO quotationFormatPO : quotationFormatPOs) {
 
-			quotationFormatVOs.add(quotationFormatPO.ptv(new QuotationFormatVO(new QuotationCtemVO(), new MeasurementUnitVO())));
+			quotationFormatVOs.add(quotationFormatPO.ptv(new QuotationFormatVO(new QuotationCtemVO(null, new QuotationClassificationVO(), new QuotationBigCategoryVO(), new QuotationSmallCategoryVO(), null, null), new MeasurementUnitVO())));
 		}
 
 		return quotationFormatVOs;

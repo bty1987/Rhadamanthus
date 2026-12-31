@@ -48,6 +48,7 @@ import com.fanglin.data.po.NormoodPO;
 import com.fanglin.data.po.NormricePO;
 import com.fanglin.data.po.NormtimePO;
 import com.fanglin.data.po.QuotationCtemPO;
+import com.fanglin.data.po.QuotationFormatPO;
 import com.fanglin.data.po.QuotationItemPO;
 import com.fanglin.data.po.QuotationPricePO;
 import com.fanglin.data.po.QuotationVersionPO;
@@ -439,6 +440,10 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 			throw new FLException(200080, "报价版本要求关联项目(规格)");
 		}
 
+		// 已关联规格: 名称与项目随规格锁定, 编辑不可更改(别名可改)
+		boolean related = quotationItemPO.getQfid() > 0;
+		String name = quotationItemPO.getName();
+
 		BeanUtil.copyProperties(quotationItemVO, quotationItemPO, Arrays.asList("itemId", "qfid", "quotationType", "quotationClassification", "quotationBigCategory", "quotationSmallCategory", "measurementUnit", "workType", "quotationVersion", "quotationCtem"));
 
 		quotationItemPO.setQuotationType(new QuotationTypePO(quotationItemVO.getCategory().getId()));
@@ -448,8 +453,12 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		quotationItemPO.setMeasurementUnit(new MeasurementUnitPO(quotationItemVO.getUnit().getId()));
 		quotationItemPO.setWorkType(new WorkTypePO(quotationItemVO.getWorkType().getId()));
 
+		if (related) {
+			quotationItemPO.setName(name);
+		}
+
 		// 未重选名称(无ctem关联)时保留原名称模板不动
-		if (quotationItemVO.getQuotationCtem() != null && quotationItemVO.getQuotationCtem().getQcid() != null) {
+		if (!related && quotationItemVO.getQuotationCtem() != null && quotationItemVO.getQuotationCtem().getQcid() != null) {
 			quotationItemPO.setQuotationCtem(new QuotationCtemPO(quotationItemVO.getQuotationCtem().getQcid()));
 		}
 
@@ -458,7 +467,7 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 		return 0;
 	}
 
-	// 变更记录受控接口: 报价项关联规格换绑(原仅运维SQL, 通道=updateQuotationItem明确排除qfid)
+	// 变更记录受控接口: 未绑定报价项绑定规格(名称与所属项目随规格), 已绑定不可更改
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int updateQuotationItemForQfid(QuotationItemVO quotationItemVO, String userId) throws FLException {
@@ -469,20 +478,34 @@ public class QuotationItemServiceImpl implements QuotationItemService {
 			throw new FLException(200013, "报价项不存在");
 		}
 
-		if (quotationItemVO.getQfid() == null || quotationFormatDao.get(quotationItemVO.getQfid().longValue()) == null) {
+		QuotationFormatPO quotationFormatPO = quotationItemVO.getQfid() == null ? null : quotationFormatDao.get(quotationItemVO.getQfid().longValue());
+
+		if (quotationFormatPO == null) {
 			throw new FLException(200070, "报价规格不存在");
 		}
 
-		int oldQfid = quotationItemPO.getQfid();
+		if (quotationItemPO.getQfid() == quotationItemVO.getQfid()) return 0;
 
-		if (oldQfid == quotationItemVO.getQfid()) return 0;
+		if (quotationItemPO.getQfid() > 0) {
+			throw new FLException(200186, "报价项已绑定规格, 不可更改");
+		}
 
+		String oldName = quotationItemPO.getName();
+
+		// 规格名称取ptv口径(名称-规格), 与创建时选择规格落库一致
+		quotationItemPO.setName(quotationFormatPO.ptv(new QuotationFormatVO()).getName());
+		quotationItemPO.setQuotationCtem(quotationFormatPO.getQuotationCtem());
 		quotationItemPO.setQfid(quotationItemVO.getQfid());
+
+		// 别名缺省保留原名称
+		if (quotationItemPO.getAlias() == null || "".equals(quotationItemPO.getAlias().trim())) {
+			quotationItemPO.setAlias(oldName);
+		}
 
 		quotationItemDao.update(quotationItemPO);
 
-		// 变更记录: 报价项关联规格换绑
-		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_QUOTATIONITEM_QFID_INT, NormChangeRecordPO.CHANGETYPE_UPDATE_INT, userId).refId(quotationItemPO.getQiid()).refNo(quotationItemPO.getName()).before(String.format("关联规格: qfid=%d", oldQfid)).after(String.format("关联规格: qfid=%d", quotationItemVO.getQfid())));
+		// 变更记录: 报价项绑定规格
+		normChangeRecordDao.save(new NormChangeRecordPO().init(NormChangeRecordPO.TYPE_QUOTATIONITEM_QFID_INT, NormChangeRecordPO.CHANGETYPE_BIND_INT, userId).refId(quotationItemPO.getQiid()).refNo(quotationItemPO.getName()).before(String.format("未关联规格, 名称: %s", oldName)).after(String.format("关联规格: qfid=%d, 名称: %s", quotationItemVO.getQfid(), quotationItemPO.getName())));
 
 		return 0;
 	}
