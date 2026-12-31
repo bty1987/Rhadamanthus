@@ -1,7 +1,8 @@
 ﻿jQuery(function($) {
 
     // 双模式: 弹窗模式(项目库页"规格"按钮打开, params.data.quotationCtem 必带, 定位单项目) / 独立模式(规格库菜单, 全量分页)
-    var popupMode = params.data.quotationCtem != null;
+    // 按所在容器判断: params.data 全局共享, 打开过弹窗后会残留项目, 只判参数会使菜单进入误入弹窗模式
+    var popupMode = com.focusPage('#quotationFormatContent', '#quotationCtemPopUp').length > 0 && params.data.quotationCtem != null;
 
     var quotationFormat = {
         qcid: popupMode ? params.data.quotationCtem.qcid : null,
@@ -129,7 +130,8 @@
     }];
 
     // 条件键: data.js 规则库已注册(quotation-format-*), 提交字段与 pageQuotationFormat/queryQuotationFormatByQcid 白名单对齐
-    var conditions = ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status", "data-quotation-format-classification", "data-quotation-format-bigcategory", "data-quotation-format-smallcategory"];
+    // 弹窗模式已限定单项目, 名称/分类/大类/小类均随项目固定, 仅保留规格自身条件
+    var conditions = popupMode ? ["data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status"] : ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status", "data-quotation-format-classification", "data-quotation-format-bigcategory", "data-quotation-format-smallcategory"];
 
     if (popupMode) {
 
