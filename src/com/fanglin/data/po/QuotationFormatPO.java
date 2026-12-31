@@ -16,6 +16,10 @@ import javax.persistence.Table;
 
 import com.fanglin.communion.po.MeasurementUnitPO;
 import com.fanglin.communion.po.WorkTypePO;
+import com.fanglin.communion.vo.QuotationBigCategoryVO;
+import com.fanglin.communion.vo.QuotationClassificationVO;
+import com.fanglin.communion.vo.QuotationSmallCategoryVO;
+import com.fanglin.communion.vo.QuotationTypeVO;
 import com.fanglin.data.quotation.vo.QuotationFormatVO;
 import com.fanglin.utils.BeanUtil;
 
@@ -277,13 +281,18 @@ public class QuotationFormatPO implements Serializable {
 
 		BeanUtil.copyProperties(this, quotationFormatVO, Arrays.asList("quotationCtem", "measurementUnit", "workType"));
 
-		if (getQuotationCtem() != null && quotationFormatVO.getQuotationCtem() != null) getQuotationCtem().ptv(quotationFormatVO.getQuotationCtem());
+		if (getQuotationCtem() != null && quotationFormatVO.getQuotationCtem() != null) {
+			// 大类/小类/类别赋值(2026-12-31): 嵌套 ctemVO 的类别 VO 未预建时补建, 使 ctem.ptv 守卫式拷贝生效
+			if (quotationFormatVO.getQuotationCtem().getCategory() == null) quotationFormatVO.getQuotationCtem().setCategory(new QuotationTypeVO());
+			if (quotationFormatVO.getQuotationCtem().getClassification() == null) quotationFormatVO.getQuotationCtem().setClassification(new QuotationClassificationVO());
+			if (quotationFormatVO.getQuotationCtem().getBigCategory() == null) quotationFormatVO.getQuotationCtem().setBigCategory(new QuotationBigCategoryVO());
+			if (quotationFormatVO.getQuotationCtem().getSmallCategory() == null) quotationFormatVO.getQuotationCtem().setSmallCategory(new QuotationSmallCategoryVO());
+			getQuotationCtem().ptv(quotationFormatVO.getQuotationCtem());
+		}
 		if (getMeasurementUnit() != null && quotationFormatVO.getUnit() != null) BeanUtil.copyPropertie(getMeasurementUnit(), quotationFormatVO.getUnit());
 		if (getWorkType() != null && quotationFormatVO.getWorkType() != null) BeanUtil.copyPropertie(getWorkType(), quotationFormatVO.getWorkType());
 
 		if (getQuotationCtem() != null) quotationFormatVO.setQcid(getQuotationCtem().getQcid());
-
-		quotationFormatVO.setName(quotationFormatVO.getName() + "-" + quotationFormatVO.getFormat());
 
 		return quotationFormatVO;
 	}

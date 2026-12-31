@@ -4042,7 +4042,7 @@ var QuotationDetail = (function() {
                 // 规格⽰标签: 名称 | 规格 | 单位 | 单价(元, tranargs已换算)
                 var _label = function(v) {
 
-                    return v.name + (v.format && v.format.name ? " | " + v.format.name : "") + " | " + (v.unit ? v.unit.name : "-") + " | 单价" + v.unitPrice;
+                    return v.name + (v.format && (v.format.name || v.format.format) ? " | " + (v.format.name && v.format.format ? v.format.name + "-" + v.format.format : (v.format.name || v.format.format)) : "") + " | " + (v.unit ? v.unit.name : "-") + " | 单价" + v.unitPrice;
                 };
 
                 com.focusPage('#formatCurrent').text(_label(_current));
