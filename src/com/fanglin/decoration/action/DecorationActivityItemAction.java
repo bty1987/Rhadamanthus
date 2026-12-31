@@ -230,6 +230,14 @@ public class DecorationActivityItemAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "addDecorationActivityItemForLottery", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String addDecorationActivityItemForLottery() throws FLException {
+
+		count = decorationActivityItemService.addDecorationActivityItemForLottery(decorationActivityItem, queryUserId());
+
+		return SUCCESS;
+	}
+
 	public String getOrderId() {
 		return orderId;
 	}

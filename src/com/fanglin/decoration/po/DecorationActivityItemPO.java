@@ -46,6 +46,8 @@ public class DecorationActivityItemPO implements java.io.Serializable {
 	public static final short STATUS_DRAW_INT = 11; // 抽奖(参与抽奖, 抽奖系统回写)
 
 	public static final short TYPE_LOTTERY_ACTIVITY_ITEM = 20; // 抽奖券(类型, 与活动 type=20 对应)
+
+	public static final String UNIQUEID_LOTTERY_MANUAL_STR = "MANUAL"; // 手动添加的抽奖券(uniqueId 标记): 额外赠送, 不计入应得张数, 引擎不回收
 	public static final short TYPE_LIMIT_COUPON_ACTIVITY_ITEM = 30; // 限量券(类型, 与活动 type=30 对应)
 	public static final short TYPE_LIMIT_THING_ACTIVITY_ITEM = 31; // 限量物品(类型, 限量逻辑同30=活动窗+awardstock数量, 发放/操作链与type=1物品相同)
 

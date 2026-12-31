@@ -92,7 +92,7 @@ public interface DecorationActivityItemDao extends Dao<DecorationActivityItemPO>
 
 	/**
 	 * 查询订单下可回收的抽奖券(未中奖未领用): type=券 + asid∈规则奖品 + state=初始, daiId 逆序
-	 * 抽奖(state=11, 抽奖系统回写)/已领(10)等非初始态天然不在候选
+	 * 抽奖(state=11, 抽奖系统回写)/已领(10)等非初始态天然不在候选; 手动添加的券(uniqueId=MANUAL)不回收
 	 *
 	 * @param orderId 订单号
 	 * @param asids 抽奖规则指向的奖品档案ID集合
@@ -101,7 +101,7 @@ public interface DecorationActivityItemDao extends Dao<DecorationActivityItemPO>
 	public List<DecorationActivityItemPO> queryDecorationActivityItemForLottery(String orderId, List<Long> asids);
 
 	/**
-	 * 统计订单下已发有效抽奖券数(count): type=券 + asid∈规则奖品 + state∉{1失效, 3退货}
+	 * 统计订单下已发有效抽奖券数(count): type=券 + asid∈规则奖品 + state∉{1失效, 3退货}, 不含手动添加的券(uniqueId=MANUAL)
 	 *
 	 * @param orderId 订单号
 	 * @param asids 抽奖规则指向的奖品档案ID集合

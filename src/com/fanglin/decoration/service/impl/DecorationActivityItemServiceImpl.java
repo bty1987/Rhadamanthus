@@ -173,6 +173,11 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		// 识别不只看 aiid/asid 首条配置: 前端传 type=30/31, 或该奖品(asid)任一配置为限量, 均拒(防 aiid 指向普通配置/asid 多配置取首条绕过 orderLimit)
 		Short requestType = decorationActivityItemVO.getType();
 
+		// 抽奖券不走通用添加: 缺券号与手动标记, 会被引擎当作超发回收
+		if (requestType != null && requestType == DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM) {
+			throw new FLException(140130, "抽奖券请使用添加抽奖券功能");
+		}
+
 		if (isLimitItem(activityItemPO) || requestType != null && (requestType == DecorationActivityItemPO.TYPE_LIMIT_COUPON_ACTIVITY_ITEM || requestType == DecorationActivityItemPO.TYPE_LIMIT_THING_ACTIVITY_ITEM) || decorationActivityItemVO.getAsid() != null && queryLimitActivityItem(null, decorationActivityItemVO.getAsid(), decorationActivityItemVO.getAid()) != null) {
 			throw new FLException(140125, "限量奖品请通过申领审批流程添加");
 		}
@@ -314,7 +319,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		List<Short> statuses = Arrays.asList(DecorationPO.STATUS_INIT_INT, DecorationPO.STATUS_DEPOSIT_INT, DecorationPO.STATUS_PROSIGN_INT, DecorationPO.STATUS_RESIGNED_INT);
 
-		if (!statuses.contains(decorationPO.getStatus())) {
+		// 手动添加的抽奖券不涉及金额, 签约后也可失效(引擎不回收, 加错只能人工撤)
+		boolean manualLottery = decorationActivityItemPO.getType() == DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM && DecorationActivityItemPO.UNIQUEID_LOTTERY_MANUAL_STR.equals(decorationActivityItemPO.getUniqueId());
+
+		if (!manualLottery && !statuses.contains(decorationPO.getStatus())) {
 			throw new FLException(140096, "装修单已签约");
 		}
 
@@ -328,7 +336,9 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		decorationActivityItemDao.update(decorationActivityItemPO);
 		decorationActivityItemDao.flush();
 
-		subDecorationForCut(decorationPO, decorationActivityItemPO);
+		if (!manualLottery) {
+			subDecorationForCut(decorationPO, decorationActivityItemPO);
+		}
 
 		DecorationActivityRecordPO decorationActivityRecordPO = new DecorationActivityRecordPO().init(decorationActivityItemPO.getAid(), decorationActivityItemPO, DecorationActivityItemPO.STATUS_UNVALID_INT, operater, decorationActivityItemVO.getContent());
 
@@ -950,53 +960,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 			String issueContent = issueContentBuilder.toString();
 
-			ActivityRulePO rule = rules.get(0);
-
-			for (ActivityRulePO r : rules) {
-				if (r.getRuleType() != ActivityRulePO.RULETYPE_SIGN_INT) {
-					rule = r;
-					break;
-				}
-			}
-
-			AwardStockPO awardStockPO = awardStockDao.get(rule.getAsid());
-
-			if (awardStockPO == null) {
-				throw new FLException(240075, "奖品不存在");
-			}
+			AwardStockPO awardStockPO = queryAwardStockForLottery(rules);
 
 			for (int i = 0; i < diff; i++) {
-
-				DecorationActivityItemPO decorationActivityItemPO = new DecorationActivityItemPO();
-
-				decorationActivityItemPO.setAid(activityPO.getAid());
-				decorationActivityItemPO.setAsid(awardStockPO.getAsId());
-				decorationActivityItemPO.setOrderId(orderId);
-				decorationActivityItemPO.setActivityName(activityPO.getName());
-				decorationActivityItemPO.setActivityItemName(awardStockPO.getName());
-				// 类型: 20=抽奖券(区别于0=活动券, 抽奖券不参与券/物品优惠合计; 引擎发放口径与count/recycle的type过滤三处一致)
-				decorationActivityItemPO.setType(DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM);
-				decorationActivityItemPO.setState(DecorationActivityItemPO.STATUS_INIT_INT);
-				// atttype=0(线下): 券行不参与线上物品签约自动核销链(banch 仅按 atttype=1 圈行), 避免签约时被误核销
-				decorationActivityItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
-				decorationActivityItemPO.setNum(1);
-				decorationActivityItemPO.setMoney(0);
-				decorationActivityItemPO.setExpendPrice(0);
-				decorationActivityItemPO.setDiscountPrice(0);
-				decorationActivityItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);
-				decorationActivityItemPO.setIsStock(awardStockPO.getIsStock());
-				decorationActivityItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
-				decorationActivityItemPO.setCreater(creater);
-				decorationActivityItemPO.setContent(issueContent);
-				decorationActivityItemPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
-
-				decorationActivityItemDao.save(decorationActivityItemPO);
-
-				decorationActivityItemPO.setNo(String.format("LT%08d", decorationActivityItemPO.getDaiId()));
-
-				decorationActivityItemDao.update(decorationActivityItemPO);
-
-				decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(activityPO.getAid(), decorationActivityItemPO, DecorationActivityItemPO.STATUS_INIT_INT, creater, "抽奖券自动发放"));
+				saveDecorationActivityItemForLottery(activityPO, awardStockPO, orderId, issueContent, null, creater, "抽奖券自动发放");
 			}
 		} else {
 			// 回收: 退"发放依据已消失"的券——券行content与现存规则段比对, 不含任何现存段(如签约赠因退单消失/某档每满因提现跌破)的优先收;
@@ -1041,6 +1008,104 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		}
 
 		return diff;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int addDecorationActivityItemForLottery(DecorationActivityItemVO decorationActivityItemVO, String userId) throws FLException {
+
+		Integer num = decorationActivityItemVO.getNum();
+		String content = decorationActivityItemVO.getContent() == null ? "" : decorationActivityItemVO.getContent().trim();
+
+		if (num == null || num < 1 || num > 10 || content.isEmpty()) {
+			throw new FLException(140132, "抽奖券张数须为1-10的整数, 且须填写添加原因");
+		}
+
+		DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(decorationActivityItemVO.getOrderId());
+
+		if (decorationPO == null) {
+			throw new FLException(140013, "装修单不存在");
+		}
+
+		// 重签/废单/终止的装修单不可参与抽奖(与引擎退单口径一致)
+		if (Arrays.asList(DecorationPO.STATUS_TERMINATION_INT, DecorationPO.STATUS_WASTE_INT, DecorationPO.STATUS_RESIGNED_INT).contains(decorationPO.getStatus())) {
+			throw new FLException(140097, "装修单状态不可操作");
+		}
+
+		ActivityPO activityPO = activityDao.queryActivityForLottery(decorationPO.getCompany(), DateUtil.getDateToTimestamp(new Date()));
+
+		List<ActivityRulePO> rules = activityPO == null ? null : activityRuleDao.queryActivityRuleForEnabled(activityPO.getAid());
+
+		if (rules == null || rules.isEmpty()) {
+			throw new FLException(140131, "当前没有有效期内的抽奖活动, 不可添加抽奖券");
+		}
+
+		AwardStockPO awardStockPO = queryAwardStockForLottery(rules);
+
+		UserPO creater = userDao.queryUserByUserId(userId);
+
+		for (int i = 0; i < num; i++) {
+			saveDecorationActivityItemForLottery(activityPO, awardStockPO, decorationPO.getOrderId(), "手动添加：" + content, DecorationActivityItemPO.UNIQUEID_LOTTERY_MANUAL_STR, creater, "抽奖券手动添加：" + content);
+		}
+
+		return num;
+	}
+
+	// 抽奖券奖品: 优先每满/阶梯规则行指向的奖品, 没有则取首行
+	private AwardStockPO queryAwardStockForLottery(List<ActivityRulePO> rules) throws FLException {
+
+		ActivityRulePO rule = rules.get(0);
+
+		for (ActivityRulePO r : rules) {
+			if (r.getRuleType() != ActivityRulePO.RULETYPE_SIGN_INT) {
+				rule = r;
+				break;
+			}
+		}
+
+		AwardStockPO awardStockPO = awardStockDao.get(rule.getAsid());
+
+		if (awardStockPO == null) {
+			throw new FLException(240075, "奖品不存在");
+		}
+
+		return awardStockPO;
+	}
+
+	// 生成一张抽奖券(初始态, no=LT+8位流水)并记轨迹, 自动发放与手动添加共用
+	private void saveDecorationActivityItemForLottery(ActivityPO activityPO, AwardStockPO awardStockPO, String orderId, String content, String uniqueId, UserPO creater, String comment) {
+
+		DecorationActivityItemPO decorationActivityItemPO = new DecorationActivityItemPO();
+
+		decorationActivityItemPO.setAid(activityPO.getAid());
+		decorationActivityItemPO.setAsid(awardStockPO.getAsId());
+		decorationActivityItemPO.setOrderId(orderId);
+		decorationActivityItemPO.setActivityName(activityPO.getName());
+		decorationActivityItemPO.setActivityItemName(awardStockPO.getName());
+		// 类型: 20=抽奖券(区别于0=活动券, 抽奖券不参与券/物品优惠合计; 引擎发放口径与count/recycle的type过滤三处一致)
+		decorationActivityItemPO.setType(DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM);
+		decorationActivityItemPO.setState(DecorationActivityItemPO.STATUS_INIT_INT);
+		// atttype=0(线下): 券行不参与线上物品签约自动核销链(banch 仅按 atttype=1 圈行), 避免签约时被误核销
+		decorationActivityItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
+		decorationActivityItemPO.setNum(1);
+		decorationActivityItemPO.setMoney(0);
+		decorationActivityItemPO.setExpendPrice(0);
+		decorationActivityItemPO.setDiscountPrice(0);
+		decorationActivityItemPO.setIsPrefor(DecorationActivityItemPO.ISPREFOR_UNCAL_INT);
+		decorationActivityItemPO.setIsStock(awardStockPO.getIsStock());
+		decorationActivityItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
+		decorationActivityItemPO.setCreater(creater);
+		decorationActivityItemPO.setContent(content);
+		decorationActivityItemPO.setUniqueId(uniqueId);
+		decorationActivityItemPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+
+		decorationActivityItemDao.save(decorationActivityItemPO);
+
+		decorationActivityItemPO.setNo(String.format("LT%08d", decorationActivityItemPO.getDaiId()));
+
+		decorationActivityItemDao.update(decorationActivityItemPO);
+
+		decorationActivityRecordDao.save(new DecorationActivityRecordPO().init(activityPO.getAid(), decorationActivityItemPO, DecorationActivityItemPO.STATUS_INIT_INT, creater, comment));
 	}
 
 	@Override

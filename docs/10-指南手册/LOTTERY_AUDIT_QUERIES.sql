@@ -41,13 +41,13 @@ SELECT t.aid, MAX(t.company_name) AS cn, COUNT(*) AS pollute_orders, SUM(t.s0 - 
     SELECT i.orderId, i.aId AS aid, COUNT(*) AS cnt
     FROM decoration.decorationactivityitem i
     JOIN (SELECT aid, asid FROM information.activityrule WHERE status=0 GROUP BY aid, asid) ir ON ir.aid=i.aId AND ir.asid=i.asid
-    WHERE i.type=20 AND i.state NOT IN (1,3)
+    WHERE i.type=20 AND i.state NOT IN (1,3) AND IFNULL(i.uniqueId, '') <> 'MANUAL'
     GROUP BY i.orderId, i.aId
   ) iss ON iss.orderId=d.orderId AND iss.aid=a.aid
   LEFT JOIN (
     SELECT i2.orderId, i2.aId AS aid, COUNT(*) AS s0
     FROM decoration.decorationactivityitem i2
-    WHERE i2.type=20 AND i2.state=0
+    WHERE i2.type=20 AND i2.state=0 AND IFNULL(i2.uniqueId, '') <> 'MANUAL'
     GROUP BY i2.orderId, i2.aId
   ) s0 ON s0.orderId=d.orderId AND s0.aid=a.aid
   WHERE d.status NOT IN (4,6)
@@ -89,7 +89,7 @@ FROM (
   LEFT JOIN (
     SELECT i2.orderId, i2.aId AS aid, COUNT(*) AS s0
     FROM decoration.decorationactivityitem i2
-    WHERE i2.type=20 AND i2.state=0
+    WHERE i2.type=20 AND i2.state=0 AND IFNULL(i2.uniqueId, '') <> 'MANUAL'
     GROUP BY i2.orderId, i2.aId
   ) s0 ON s0.orderId=d.orderId AND s0.aid=a.aid
   WHERE d.status NOT IN (4,6) OR EXISTS (SELECT 1 FROM decoration.decorationactivityitem i3 WHERE i3.orderId=d.orderId AND i3.type=20 AND i3.state=0)
@@ -135,13 +135,13 @@ SELECT t.aid, MAX(t.company_name) AS cn, SUM(t.issued > t.ent12) AS over_orders,
     SELECT i.orderId, i.aId AS aid, COUNT(*) AS cnt
     FROM decoration.decorationactivityitem i
     JOIN (SELECT aid, asid FROM information.activityrule WHERE status=0 GROUP BY aid, asid) ir ON ir.aid=i.aId AND ir.asid=i.asid
-    WHERE i.type=20 AND i.state NOT IN (1,3)
+    WHERE i.type=20 AND i.state NOT IN (1,3) AND IFNULL(i.uniqueId, '') <> 'MANUAL'
     GROUP BY i.orderId, i.aId
   ) iss ON iss.orderId=d.orderId AND iss.aid=a.aid
   LEFT JOIN (
     SELECT i2.orderId, i2.aId AS aid, COUNT(*) AS s0
     FROM decoration.decorationactivityitem i2
-    WHERE i2.type=20 AND i2.state=0
+    WHERE i2.type=20 AND i2.state=0 AND IFNULL(i2.uniqueId, '') <> 'MANUAL'
     GROUP BY i2.orderId, i2.aId
   ) s0 ON s0.orderId=d.orderId AND s0.aid=a.aid
   WHERE d.status NOT IN (4,6)
@@ -151,5 +151,5 @@ SELECT t.aid, MAX(t.company_name) AS cn, SUM(t.issued > t.ent12) AS over_orders,
 
   ) x
 ) t GROUP BY t.aid HAVING over_orders > 0 OR miss_orders > 0 ORDER BY over_tk DESC LIMIT 60;
--- ④ 开奖池规模: state=0 各 aid 计数(开奖读取口径=type=20 AND state=0)
+-- ④ 开奖池规模: state=0 各 aid 计数, 含手动添加的券(开奖读取口径=type=20 AND state=0)
 SELECT aId, COUNT(*) AS pool FROM decoration.decorationactivityitem WHERE type=20 AND state=0 GROUP BY aId ORDER BY pool DESC LIMIT 12;

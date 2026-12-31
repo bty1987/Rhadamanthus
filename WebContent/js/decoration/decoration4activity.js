@@ -235,12 +235,27 @@ jQuery(function($) {
 
         decorationUtils.decorationActivityItemInfo(orderId, decorationActivityItem.items.activityItems, decorationActivityItem.items.decorationActivityItems, decorationActivity, {
             "uiBtnMethod": uiBtnMethod,
+            "lotteryBtnMethod": lotteryBtnMethod,
             "content": params.decoration.decorationActivityContent,
             "btnSend": params.decoration.decorationActivityBtnSend
         });
         decorationUtils.decorationActivityInfo(orderId, decorationActivityItem.items.decorationActivitys, {
             "activityBtnMethod": activityBtnMethod,
             "content": params.decoration.decorationActivityContent
+        });
+    }
+
+    // 手动添加的抽奖券: 仅未抽奖(初始)可失效
+    function lotteryBtnMethod(uiPgDiv, activityItem) {
+
+        if (activityItem.state != 0) return;
+
+        $("<a></a>").addClass("btn btn-minier btn-yellow").text("失效").css("margin", "0px 3px").appendTo(uiPgDiv).on("click", function() {
+
+            com.focusPage(".price", "#commentActivityModal").hide();
+
+            identiData(1, activityItem.daiId, activityItem);
+            decorationActivityItem.commentActivityModal.modal("show");
         });
     }
 
@@ -491,6 +506,34 @@ jQuery(function($) {
         }, null, false);
 
         decorationActivityItem.addDecorationActivityItemModal.modal("show");
+    });
+
+    // 添加抽奖券: 额外赠送, 不影响系统按签约/收款自动发券; 活动与奖品由后端按装修单公司定位
+    com.focusPage("#addLotteryBtn").on("click", function() {
+
+        com.clearValidator();
+        com.focusPage("#lotteryNum").val("1");
+        com.focusPage("#lotteryContent").val("");
+
+        com.focusPage("#addLotteryModal").modal("show");
+    });
+
+    com.focusPage("#saveLotteryBtn").on("click", function() {
+
+        if (com.validate("addLotteryModal"))
+            return false;
+
+        com.post(api.decoration.addDecorationActivityItemForLottery, {
+            "decorationActivityItem.orderId": params.decoration.orderId,
+            "decorationActivityItem.num": com.focusPage("#lotteryNum").val(),
+            "decorationActivityItem.content": com.focusPage("#lotteryContent").val()
+        }, function(res) {
+
+            com.showAlert(com.info, "已添加" + res.count + "张抽奖券");
+            com.focusPage("#addLotteryModal").modal("hide");
+
+            initDraw(params.decoration.orderId);
+        });
     });
 
     // 保存参加活动

@@ -252,19 +252,21 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 				.add(Restrictions.eq(DecorationActivityItemPO.COLUMN_TYPE_STR, DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM))
 				.add(Restrictions.eq(DecorationActivityItemPO.COLUMN_STATUS_STR, DecorationActivityItemPO.STATUS_INIT_INT))
 				.add(Restrictions.in("asid", asids))
+				.add(Restrictions.or(Restrictions.isNull("uniqueId"), Restrictions.ne("uniqueId", DecorationActivityItemPO.UNIQUEID_LOTTERY_MANUAL_STR)))
 				.addOrder(Order.desc("daiId")).list();
 	}
 
 	@Override
 	public int countDecorationActivityItemForLottery(String orderId, List<Long> asids) {
 
-		String sql = "select count(*) from decoration.decorationactivityitem where orderId = :orderId and type = :type and asid in (:asids) and state not in (:excludeStates)";
+		String sql = "select count(*) from decoration.decorationactivityitem where orderId = :orderId and type = :type and asid in (:asids) and state not in (:excludeStates) and (uniqueId is null or uniqueId != :manual)";
 
 		BigInteger count = (BigInteger) session().createSQLQuery(sql)
 				.setString("orderId", orderId)
 				.setShort("type", DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM)
 				.setParameterList("asids", asids)
 				.setParameterList("excludeStates", Arrays.asList(DecorationActivityItemPO.STATUS_UNVALID_INT, DecorationActivityItemPO.STATUS_RETREAT_INT))
+				.setString("manual", DecorationActivityItemPO.UNIQUEID_LOTTERY_MANUAL_STR)
 				.uniqueResult();
 
 		return count.intValue();

@@ -78,6 +78,7 @@ WHERE orderId='【单号】' AND paymentType=2 ORDER BY pid;
 
 ### 现象 B：怀疑多发了 / 该收回
 用"单订单重算模板"（见四）算 ent12，若 issued > ent12 → 回收模板（见五.2），取 state=0 中 daiId 最新者优先（引擎同款"后发先收"）。**已中奖/已领（state≠0）的券不回收**，交业务裁量。
+**手动添加的券（`uniqueId='MANUAL'`）是额外赠送，不参与超发比较，也不要回收**；加错由业务在装修活动页点“失效”。
 
 ### 现象 C：某公司整体核查（如鞍山模式）
 用"单公司核查模板"（见四.3），一次输出该公司全部窗内行为单的应得/已发/池内，`ent12 <> issued` 即差异行。
@@ -129,7 +130,7 @@ FROM (
     FROM decoration.decorationactivityitem i
     JOIN (SELECT aid, asid FROM information.activityrule WHERE status=0 GROUP BY aid, asid) ir
       ON ir.aid=i.aId AND ir.asid=i.asid
-    WHERE i.type=20 AND i.state NOT IN (1,3)
+    WHERE i.type=20 AND i.state NOT IN (1,3) AND IFNULL(i.uniqueId, '') <> 'MANUAL'
     GROUP BY i.orderId
   ) iss ON iss.orderId=d.orderId
   WHERE d.orderId='【单号】'

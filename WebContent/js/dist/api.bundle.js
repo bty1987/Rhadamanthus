@@ -4730,6 +4730,9 @@ $.extend(api, {
                 args: ["decorationActivityItem.num", "decorationActivityItem.money"]
             }
         },
+        addDecorationActivityItemForLottery: {
+            url: "addDecorationActivityItemForLottery.do"
+        },
         receiveDecorationActivityItem: {
             url: "receiveDecorationActivityItem.do"
         },

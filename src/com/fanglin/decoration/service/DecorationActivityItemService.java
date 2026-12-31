@@ -62,6 +62,14 @@ public interface DecorationActivityItemService {
 	public int issueDecorationActivityItemByOrderId(String orderId, String userId) throws FLException;
 
 	/**
+	 * 手动添加抽奖券(额外赠送): 不计入应得张数, 引擎重算时不回收; 仅本公司抽奖活动有效期内可添加
+	 *
+	 * @param decorationActivityItemVO orderId=装修单号 / num=张数(1-10) / content=添加原因(必填)
+	 * @return 添加张数
+	 */
+	public int addDecorationActivityItemForLottery(DecorationActivityItemVO decorationActivityItemVO, String userId) throws FLException;
+
+	/**
 	 * 分页查询活动物品(覆盖全部活动类型/全部type, 白名单条件: 订单号/券编码/活动名/奖励名/类型/状态/线上线下)
 	 */
 	public void pageDecorationActivityItem(Paging paging, List<Filter> filters) throws FLException;

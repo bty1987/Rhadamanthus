@@ -996,6 +996,14 @@ var decorationUtils = {
                     var ltLi4 = $("<li></li>").appendTo(ltUl2);
                     $("<strong></strong>").text("说明:").appendTo(ltLi4);
                     $("<span></span>").addClass("blue").text(com.checkNull(item.content)).appendTo(ltLi4);
+                    var ltLi5 = $("<li></li>").appendTo(ltUl2);
+                    $("<strong></strong>").text("状态:").appendTo(ltLi5);
+                    $("<span></span>").addClass("red").text(com.checkNull(config.states[item.state])).appendTo(ltLi5);
+
+                    // 手动添加的抽奖券: 页面可自带操作按钮(自动发放的券由系统回收, 不提供)
+                    if (item.uniqueId == "MANUAL" && wizard.lotteryBtnMethod) {
+                        wizard.lotteryBtnMethod($("<div></div>").addClass("ui-pg-div").css({ "padding-left": "8px", "padding-bottom": "10px" }).appendTo(ltLi), item);
+                    }
 
                     continue;
                 }
