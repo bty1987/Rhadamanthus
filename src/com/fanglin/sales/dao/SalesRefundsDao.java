@@ -16,4 +16,7 @@ public interface SalesRefundsDao extends Dao<SalesRefundsPO> {
 
 	public void updateSalesRefundsForStatusBySpid(Long spid, short status);
 
+	/** 确认退货单(未确认才更新), 返回影响行数: 1=本次确认成功, 0=已被确认 */
+	public int updateSalesRefundsForAffirm(long rid);
+
 }

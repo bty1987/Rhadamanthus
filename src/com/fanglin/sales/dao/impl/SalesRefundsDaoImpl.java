@@ -48,6 +48,14 @@ public class SalesRefundsDaoImpl extends DaoImpl<SalesRefundsPO> implements Sale
 		session().createSQLQuery(sql).setShort("status", status).setLong("spid", spid).executeUpdate();
 	}
 
+	@Override
+	public int updateSalesRefundsForAffirm(long rid) {
+
+		String sql = "update sales.salesrefunds set isAffirm = :affirm where rid = :rid and isAffirm != :affirm";
+
+		return session().createSQLQuery(sql).setShort("affirm", SalesRefundsPO.ISAFFIRM_AFFIRM_INT).setLong("rid", rid).executeUpdate();
+	}
+
 	private void queryFilterExecute(PagingQuery<?> query, List<Filter> filters) throws FLException {
 
 		if (filters == null) return;

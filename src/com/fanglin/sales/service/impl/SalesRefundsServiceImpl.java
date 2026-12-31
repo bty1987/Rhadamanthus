@@ -228,6 +228,11 @@ public class SalesRefundsServiceImpl implements SalesRefundsService {
 			return 0;
 		}
 
+		// 条件更新持行锁防并发重复确认(重复生成退款款项/结算): 败者在胜者提交后得 0 行, 按已确认返回; 须在修改 PO 之前执行, 否则脏数据先刷库致条件失效
+		if (salesRefundsDao.updateSalesRefundsForAffirm(salesRefundsPO.getRid()) != 1) {
+			return 0;
+		}
+
 		UserPO operater = salesRefundsPO.getCreater();
 
 		// 查询确认人信息
