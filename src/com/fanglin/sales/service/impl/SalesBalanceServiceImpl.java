@@ -889,6 +889,8 @@ public class SalesBalanceServiceImpl implements SalesBalanceService {
 				// 直接透传致"退货"落 ONETYPE_INIT(0=购货初始坑位), 历史数据被误读为购货(用户已刷存量0→1, 此处修根因)
 				salesBalancePO.setOnetype(salesRefundsPO.getType() == SalesRefundsPO.STATUS_TYPE_REFUNDS_INT ? SalesBalancePO.ONETYPE_REFUND_INT : salesRefundsPO.getType());
 				salesBalancePO.setStatus(SalesBalancePO.STATUS_PREBALANCE_INT);
+				// 锚定审批单: 一审批单每品牌至多一条退款结算(salesbalance.uni_aid_bid 唯一约束防重, 与 370033 应用层防重双保险)
+				salesBalancePO.setAid(salesRefundsPO.getAid());
 
 				salesBalancePO.setSalesman(salesPO.getSalesman());
 				salesBalancePO.setDept(salesPO.getSalesman().getDept());

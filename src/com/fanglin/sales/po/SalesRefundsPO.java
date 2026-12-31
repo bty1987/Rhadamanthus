@@ -72,6 +72,8 @@ public class SalesRefundsPO implements java.io.Serializable {
 
 	private String comment; // 说明
 
+	private Integer aid; // 审批id(指向 approval.approval.aid, 一个审批单至多产生一条退款单, DB唯一约束防重)
+
 	public SalesRefundsPO(long rid) {
 
 		super();
@@ -203,6 +205,15 @@ public class SalesRefundsPO implements java.io.Serializable {
 
 	public void setComment(String comment) {
 		this.comment = comment;
+	}
+
+	@Column(name = "aid")
+	public Integer getAid() {
+		return aid;
+	}
+
+	public void setAid(Integer aid) {
+		this.aid = aid;
 	}
 
 	public SalesRefundsVO ptv(SalesRefundsVO salesRefundsVO) {

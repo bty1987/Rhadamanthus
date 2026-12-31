@@ -316,6 +316,8 @@ public class ApprovalSalesRefundServiceImpl implements ApprovalSalesRefundServic
 		salesRefundsPO.setStatus(SalesRefundsPO.STATUS_TYPE_REFUNDS_INT);
 		salesRefundsPO.setIsAffirm(SalesRefundsPO.ISAFFIRM_NONE_INT);
 		salesRefundsPO.setComment(approvalPO.getComment());
+		// 锚定审批单: 一个审批单至多产生一条退款单(salesrefunds.uni_aid 唯一约束防重)
+		salesRefundsPO.setAid((int) approvalPO.getAid());
 
 		salesRefundsDao.save(salesRefundsPO);
 
