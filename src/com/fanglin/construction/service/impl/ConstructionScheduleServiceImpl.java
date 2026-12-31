@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fanglin.construction.dao.AcceptanceDao;
 import com.fanglin.construction.dao.ConstructionDao;
 import com.fanglin.construction.dao.ConstructionInfoDao;
 import com.fanglin.construction.dao.ConstructionScheduleDao;
@@ -62,6 +63,9 @@ public class ConstructionScheduleServiceImpl implements ConstructionScheduleServ
 
 	@Autowired
 	private ConstructionDao constructionDao;
+
+	@Autowired
+	private AcceptanceDao acceptanceDao;
 
 	@Autowired
 	private ConstructionInfoDao constructionInfoDao;
@@ -610,14 +614,14 @@ public class ConstructionScheduleServiceImpl implements ConstructionScheduleServ
 			throw new FLException(120024, "工程环节不存在");
 		}
 
-		// 操作窗口 = 工程单验收后(验收必落finishTime) ~ 结算前(结算标记已结算即冻结)
+		// 操作窗口 = 工程单验收后(存在construction.acceptance验收记录即视为已验收) ~ 结算前(结算标记已结算即冻结); finishTime开工/完工也会写入, 不作验收依据
 		ConstructionPO constructionPO = constructionDao.queryConstructionByCid(constructionSchedulePO.getCid());
 
 		if (constructionPO == null) {
 			throw new FLException(120020, "工程信息不存在");
 		}
 
-		if (constructionPO.getFinishTime() == null) {
+		if (acceptanceDao.countAcceptance(constructionPO.getDecoration().getOrderId()) == 0) {
 			throw new FLException(120056, "工程单未验收,不可操作");
 		}
 

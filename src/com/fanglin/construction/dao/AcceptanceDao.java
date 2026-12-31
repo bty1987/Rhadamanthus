@@ -18,4 +18,6 @@ public interface AcceptanceDao extends Dao<AcceptancePO> {
 	
 	public AcceptancePO queryAcceptanceByOrderId(String orderId);
 
+	public int countAcceptance(String orderId);
+
 }

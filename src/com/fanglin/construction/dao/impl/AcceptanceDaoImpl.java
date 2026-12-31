@@ -11,6 +11,8 @@
 
 package com.fanglin.construction.dao.impl;
 
+import java.math.BigInteger;
+
 import org.hibernate.criterion.Restrictions;
 import org.springframework.stereotype.Repository;
 
@@ -30,6 +32,15 @@ public class AcceptanceDaoImpl extends DaoImpl<AcceptancePO> implements Acceptan
 		
 		return (AcceptancePO) session().createCriteria(AcceptancePO.class).add(Restrictions.eq(AcceptancePO.COLUMN_ORDERID_STR, orderId)).setMaxResults(1).uniqueResult();
 		
+	}
+
+	@Override
+	public int countAcceptance(String orderId) {
+
+		String sql = "select count(*) from construction.acceptance where orderId = :orderId";
+		BigInteger count = (BigInteger) session().createSQLQuery(sql).setString("orderId", orderId).uniqueResult();
+
+		return count.intValue();
 	}
 
 }
