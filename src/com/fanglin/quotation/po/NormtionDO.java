@@ -39,6 +39,8 @@ public class NormtionDO implements Serializable {
 
 	private short split;
 
+	private short lockStatus;
+
 	private Timestamp createTime;
 
 	private UserPO creater;
@@ -125,6 +127,15 @@ public class NormtionDO implements Serializable {
 
 	public void setSplit(short split) {
 		this.split = split;
+	}
+
+	@Column(name = "lockStatus")
+	public short getLockStatus() {
+		return lockStatus;
+	}
+
+	public void setLockStatus(short lockStatus) {
+		this.lockStatus = lockStatus;
 	}
 
 	@Column(name = "createTime")

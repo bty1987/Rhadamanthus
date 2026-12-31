@@ -848,7 +848,8 @@ var NormtionSplit = (function () {
                 var locked = lockStatus == 1;
 
                 com.focusPage('#lockNormtionBtn').data('locked', locked ? 1 : 0);
-                com.focusPage('#lockNormtionBtn').text(locked ? '解锁定额单' : '锁定定额单');
+                com.focusPage('#lockNormtionBtn span').text(locked ? '解锁定额单' : '锁定定额单');
+                com.focusPage('#lockNormtionBtn i').toggleClass('icon-lock', !locked).toggleClass('icon-unlock', locked);
                 com.focusPage('#lockNormtionBtn').toggleClass('btn-danger', !locked).toggleClass('btn-success', locked);
                 com.focusPage('#splitLockStatus').text(locked ? '已锁定' : '未锁定');
                 com.focusPage('#normSplitBox').toggleClass('norm-locked', locked);
