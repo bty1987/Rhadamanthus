@@ -460,6 +460,22 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "quotation-item-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: [{key: 0, value: "启用"}, {key: 1, value: "禁用"}],
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "quotation-price-createTime": {
         label: "创建时间",
         type: "select",

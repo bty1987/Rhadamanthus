@@ -279,7 +279,7 @@ $(function() {
 
             v.formula = v.formula != null ? v.formula : "";
 
-            var propertyArr = [["编号: ", no, "grey"], ["别名: ", v.alias, "grey"], ["规格: ", v.format ? (v.format.name && v.format.format ? v.format.name + "-" + v.format.format : (v.format.name || v.format.format || "-")) : "-", "grey"], ["版本: ", $text, "grey"], ["业务: ", quotationItem.types[v.type], "red"], ["类型: ", v.category.name, "red"], ["分类: ", v.classification.name, "red"], ["大类: ", v.bigCategory.name, "red"], ["小类: ", v.smallCategory.name, "red"], ["单位: ", v.unit.name, "red"], ["工种: ", v.workType.name, "red"], ["说明: ", v.comment, "grey"], ];
+            var propertyArr = [["编号: ", no, "grey"], ["别名: ", v.alias, "grey"], ["规格: ", v.format ? (v.format.name && v.format.format ? v.format.name + "-" + v.format.format : (v.format.name || v.format.format || "-")) : "-", "grey"], ["版本: ", $text, "grey"], ["业务: ", quotationItem.types[v.type], "red"], ["类型: ", v.category.name, "red"], ["分类: ", v.classification.name, "red"], ["大类: ", v.bigCategory.name, "red"], ["小类: ", v.smallCategory.name, "red"], ["单位: ", v.unit.name, "red"], ["工种: ", v.workType.name, "red"], ["状态: ", v.status == 0 ? "启用" : "禁用", "red"], ["说明: ", v.comment, "grey"], ];
             var accessArr = [];
 
             switch (quotation.pageType) {
@@ -471,7 +471,7 @@ $(function() {
         };
     })();
 
-    var _condArr = ['data-quotation-item-name', 'data-quotation-item-type', 'data-quotation-item-classification', 'data-quotation-item-bigcategory', 'data-quotation-item-smallcategory', 'data-quotation-item-busi', 'data-quotation-version'];
+    var _condArr = ['data-quotation-item-name', 'data-quotation-item-type', 'data-quotation-item-classification', 'data-quotation-item-bigcategory', 'data-quotation-item-smallcategory', 'data-quotation-item-busi', 'data-quotation-version', 'data-quotation-item-status'];
     var quotationItemSeacher = new Searcher();
     quotationItemSeacher.init(_condArr, "condList", api.quotation.pageQuotationItem, function(data) {
 
