@@ -64,6 +64,11 @@ var NormtionSplit = (function () {
         return v.atttype == "0" ? text : '<span class="ns-minus">-' + text + '</span>';
     }
 
+    // 受定额单锁定管控的明细: 报价(0)/拓展(1); 增减与定额附加项锁定后仍可操作
+    function lockClazz(v) {
+        return v.type == 0 || v.type == 1 ? 'ns-line ns-lockable' : 'ns-line';
+    }
+
     var painter = {
 
         // 区容器: widget-box(支持展开/收起), 表头一行: 左来源项 | 右定额项
@@ -130,9 +135,7 @@ var NormtionSplit = (function () {
                 }
 
                 // 添加按钮组(2026-12-22 截图反馈): 独立一行放确认状态下方, 归属预锁本行
-                var _ownVal = (source.src == 'extAdd' || source.src == 'extMinus') ? "E_" + source.key.split('-')[1]
-                            : ((source.src == 'arAdd' || source.src == 'arMinus') ? "R_" + source.key.split('-')[1]
-                            : "A_" + source.areaId);
+                var _ownVal = sourceOwnVal(source);
 
                 var $addLine = $('<div></div>').addClass('ns-addbtns').appendTo($left);
 
@@ -154,10 +157,10 @@ var NormtionSplit = (function () {
             return $row;
         },
 
-        // 行级确认徽标: INIT=待确认+确认按钮, CONFIRMED=已确认; type=3 附加项走专属确认/驳回流返回null
+        // 行级确认徽标: INIT=待确认+确认按钮, CONFIRMED=已确认; type=3 附加工费/材料走专属确认/驳回流返回null, 附加工时没有专属流, 同样走行级确认
         confirmBadge: function (kind, id, v) {
 
-            if (v.type == 3) return null;
+            if (v.type == 3 && kind != 'time') return null;
 
             var $wrap = $('<span></span>').addClass('ns-confirm-item');
 
@@ -184,7 +187,7 @@ var NormtionSplit = (function () {
             var _title = v.constructionNode ? v.constructionNode.name : "";
             if (v.name && v.name != _title) _title = _title + " (" + v.name + ")";
 
-            var $line = $('<div></div>').addClass('ns-line').attr({ "data-npiid": v.npiid });
+            var $line = $('<div></div>').addClass(lockClazz(v)).attr({ "data-npiid": v.npiid });
 
             $line.append('<span><i class="ns-kind rice">工费</i></span>');
             $('<span></span>').addClass('ns-lname').text(_title).appendTo($line);
@@ -213,6 +216,11 @@ var NormtionSplit = (function () {
                 if (v.status == 2 || v.status == 0) {
                     $('<button type="button"></button>').addClass('btn btn-minier btn-danger btn-reject-quota').text('驳回').attr('data-npiid', v.npiid).appendTo($act);
                 }
+
+                // 仅待确认可删除(后端 200063 兜底)
+                if (v.status == 0) {
+                    $('<button type="button"></button>').addClass('btn btn-minier btn-danger btn-del-quota-rice').text('删除').attr('data-npiid', v.npiid).appendTo($act);
+                }
             }
 
             return $line;
@@ -224,7 +232,7 @@ var NormtionSplit = (function () {
             var names = oodTypeNames();
             var _typeName = v.normtype == 1 ? names.normtype[1] : (names.type[v.type] || "-");
 
-            var $line = $('<div></div>').addClass('ns-line').attr({ "data-ngiid": v.ngiid });
+            var $line = $('<div></div>').addClass(lockClazz(v)).attr({ "data-ngiid": v.ngiid });
 
             $line.append('<span><i class="ns-kind ood">材料</i></span>');
             $('<span></span>').addClass('ns-lname').html($('<span></span>').text(v.noods ? v.noods.name : '').html() + (v.atttype == "0" ? '' : ' <span class="ns-minus">(扣减)</span>')).appendTo($line);
@@ -275,7 +283,7 @@ var NormtionSplit = (function () {
             var names = timeTypeNames();
             var _typeName = v.normtype == 1 ? names.normtype[1] : (names.type[v.type] || "-");
 
-            var $line = $('<div></div>').addClass('ns-line').attr({ "data-ntiid": v.ntiid });
+            var $line = $('<div></div>').addClass(lockClazz(v)).attr({ "data-ntiid": v.ntiid });
 
             $line.append('<span><i class="ns-kind time">工时</i></span>');
             $('<span></span>').addClass('ns-lname').text(v.constructionNode ? v.constructionNode.name : "").appendTo($line);
@@ -286,6 +294,11 @@ var NormtionSplit = (function () {
 
             var $cb = painter.confirmBadge('time', v.ntiid, v);
             if ($cb) $line.append($cb);
+
+            // type=3 附加工时: 仅待确认可删除(后端 200063 兜底)
+            if (v.type == 3 && v.status == 0) {
+                $('<button type="button"></button>').addClass('btn btn-minier btn-danger btn-del-quota-time').text('删除').attr('data-ntiid', v.ntiid).appendTo($('<span></span>').addClass('ns-act').appendTo($line));
+            }
 
             return $line;
         },
@@ -306,10 +319,10 @@ var NormtionSplit = (function () {
                     return;
                 }
 
-                // 定额单已锁定: 还原原值, 不提交
-                if (com.focusPage('#normSplitBox').hasClass('norm-locked')) {
+                // 定额单已锁定: 报价/拓展明细还原原值, 不提交
+                if (com.focusPage('#normSplitBox').hasClass('norm-locked') && $input.parents('.ns-lockable').length) {
                     $input.val(value);
-                    com.showAlert(com.warning, "定额单已锁定, 不可操作");
+                    com.showAlert(com.warning, "定额单已锁定, 报价/拓展项目不可操作");
                     return;
                 }
 
@@ -432,6 +445,21 @@ var NormtionSplit = (function () {
         split.sources = sources;
     }
 
+    // type=3自定义行归属的来源行: 明细不存来源类型, 报价/扩展/增减行id可能重号, 用功能区一起判断;
+    // 没有areald的优先匹配同样没有功能区的来源行, 再按扩展/增减顺序匹配(历史行只存了quoteld)
+    function findQuotaSource(sourceByKey, v) {
+
+        if (!(v.quoteld > 0)) return null;
+
+        var candidates = [sourceByKey["0-" + v.quoteld], sourceByKey["1-" + v.quoteld], sourceByKey["2-" + v.quoteld]];
+
+        for (var i = 0; i < candidates.length; i++) {
+            if (candidates[i] && (candidates[i].areaId || 0) == (v.areald || 0)) return candidates[i];
+        }
+
+        return candidates[1] || candidates[2] || null;
+    }
+
     function render() {
 
         var areaIds = {};
@@ -456,14 +484,8 @@ var NormtionSplit = (function () {
         var attach = function (items, kind) {
             $.each(items, function (i, v) {
 
-                // type=3自定义行带quoteld归属: 按来源行id匹配挂组(扩展1-eiid/增减2-ariId), 匹配不到落附加项区
-                var s = null;
-
-                if (v.type != 3) {
-                    s = sourceByKey[v.type + "-" + v.quoteld];
-                } else if (v.quoteld != null && v.quoteld > 0) {
-                    s = sourceByKey["1-" + v.quoteld] || sourceByKey["2-" + v.quoteld];
-                }
+                // type=3自定义行带quoteld归属: 按来源行id+功能区匹配挂组, 匹配不到落所在区附加行
+                var s = v.type != 3 ? sourceByKey[v.type + "-" + v.quoteld] : findQuotaSource(sourceByKey, v);
 
                 if (!s) {
                     var aid = areaOf(v.areald);
@@ -527,22 +549,27 @@ var NormtionSplit = (function () {
             $.each(split.sources, function (j, s) {
 
                 if (s.src == "extAdd" || s.src == "extMinus") {
-                    $('<option></option>').val("E_" + s.key.split('-')[1]).text("(扩展) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ext"]'));
+                    $('<option></option>').val(sourceOwnVal(s)).text("(扩展) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ext"]'));
                 } else if (s.src == "arAdd" || s.src == "arMinus") {
-                    $('<option></option>').val("R_" + s.key.split('-')[1]).text("(增减) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ar"]'));
+                    $('<option></option>').val(sourceOwnVal(s)).text("(增减) " + (s.name || s.key)).appendTo($sel.find('optgroup[data-own="ar"]'));
                 }
             });
         });
     }
 
-    // 归属值解析: "A_qfaId"=areald(功能区) / "E_eiid"/"R_ariId"=quoteld(扩展/增减行), 空=附加项区
+    // 来源行归属值: "S_来源行key_功能区id", key=0-qfaiId(报价)/1-eiid(扩展)/2-ariId(增减)
+    function sourceOwnVal(source) {
+        return "S_" + source.key + "_" + (source.areaId || '');
+    }
+
+    // 归属值解析: "A_qfaId"=仅功能区 / "S_key_qfaId"=来源行(quoteld=来源行id, areald=所在功能区), 空=附加项区
     function parseOwn(val) {
 
         if (!val) return {};
 
         var p = val.split('_');
 
-        return p[0] == "A" ? { areald: p[1] } : { quoteld: p[1] };
+        return p[0] == "A" ? { areald: p[1] } : { key: p[1], quoteld: p[1].split('-')[1], areald: p[2] };
     }
 
     // 添加后的局部更新(2026-12-22): 不整页 reload, 新行追加到对应来源行/附加行末尾+内存数组同步+仅刷新汇总
@@ -554,33 +581,23 @@ var NormtionSplit = (function () {
         else if (kind == 'ood') split.oodItems.push(v);
         else split.timeItems.push(v);
 
-        // 2. 定位目标来源行: quoteld=来源行(type=3挂扩展1-/增减2-), 否则按areald落功能区"定额附加"行, 再兜底附加项区
-        var key = null;
+        // 2. 归属来源行: 重画该行(左侧确认状态与右侧定额区一起更新)
+        var source = own.key ? split.sources.filter(function (s) { return s.key == own.key; })[0] : null;
+        var $targetRow = com.focusPage('.ns-row[data-key="' + (source ? source.key : "quota-" + (own.areald || "extra")) + '"]');
 
-        if (own.quoteld) {
-            key = "1-" + own.quoteld;
-            if (com.focusPage('.ns-row[data-key="' + key + '"]').length == 0) key = "2-" + own.quoteld;
-        }
-
-        var $targetRow = key ? com.focusPage('.ns-row[data-key="' + key + '"]') : $();
-
+        // 目标行不存在(所在区还没有"定额附加"行): 兜底整页重建
         if ($targetRow.length == 0) {
-
-            var areaId = own.areald || 0;
-            key = "quota-" + areaId;
-
-            $targetRow = com.focusPage('.ns-row[data-key="' + key + '"]');
-
-            // 功能区无"定额附加"行(该行仅在有未对应明细时渲染): 稀有路径(来源行都对应上了), 兜底整页重建
-            if ($targetRow.length == 0) {
-                render();
-                return;
-            }
+            render();
+            return;
         }
 
-        // 3. 构建行DOM追加到该来源行的定额区
-        var $line = kind == 'rice' ? painter.riceLine(v) : (kind == 'ood' ? painter.oodLine(v) : painter.timeLine(v));
-        $targetRow.append($line);
+        if (source) {
+            source.norms[kind].push(v);
+            $targetRow.replaceWith(painter.createRow(source, source.norms));
+        } else {
+            // 3. "定额附加"行: 追加到定额区末尾
+            $targetRow.children('.ns-right').append(kind == 'rice' ? painter.riceLine(v) : (kind == 'ood' ? painter.oodLine(v) : painter.timeLine(v)));
+        }
 
         // 4. 仅刷新汇总(不重建页面)
         refreshSummary();
@@ -798,7 +815,7 @@ var NormtionSplit = (function () {
                 com.focusPage('#splitVersion').text(res.decoration.version.name);
             }, null, false);
 
-            // 定额单锁定状态: 进入页面即刷新; 锁定后写操作由后端 200185 拦截
+            // 定额单锁定状态: 进入页面即刷新; 锁定后报价/拓展明细的写操作由后端 200185 拦截
             com.post(api.quotation.queryNormtionLockStatus, {
                 "normtion.qid": split.quotationId
             }, function (res) {
@@ -810,14 +827,14 @@ var NormtionSplit = (function () {
                 var locked = com.focusPage('#lockNormtionBtn').data('locked') == 1;
 
                 if (locked) {
-                    com.showConfirm("确认解锁定额单？解锁后拆单页恢复编辑", function () {
+                    com.showConfirm("确认解锁定额单？解锁后报价/拓展项目恢复编辑", function () {
                         com.post(api.quotation.unlockNormtion, { "normtion.qid": split.quotationId }, function () {
                             com.showAlert(com.info, "解锁定额单成功");
                             renderLockStatus(0);
                         });
                     });
                 } else {
-                    com.showConfirm("确认锁定额单？锁定后拆单页不可再增删改/确认, 直至解锁", function () {
+                    com.showConfirm("确认锁定额单？锁定后报价/拓展项目不可修改和确认, 增减/附加项不受影响", function () {
                         com.post(api.quotation.lockNormtion, { "normtion.qid": split.quotationId }, function () {
                             com.showAlert(com.info, "锁定额单成功");
                             renderLockStatus(1);
@@ -843,8 +860,9 @@ var NormtionSplit = (function () {
             // 工费节点汇总行
             com.post(api.data.queryConstructionNode, {}, function (res) {
 
-                // 添加工费弹窗: 施工节点下拉
+                // 添加工费/工时弹窗: 施工节点下拉
                 com.focusPage('#quotaRiceNode').bindData(res.constructionNodes || [], "cnid", "name", " ");
+                com.focusPage('#quotaTimeNode').bindData(res.constructionNodes || [], "cnid", "name", " ");
 
                 var $nodeList = com.focusPage("#splitRiceNodeList");
 
@@ -1003,6 +1021,36 @@ var NormtionSplit = (function () {
                 });
             });
 
+            // 附加工费(type=3)删除: 仅待确认
+            com.focusPage('#normSplitBox').on('click', '.btn-del-quota-rice', function () {
+
+                var npiid = $(this).attr('data-npiid');
+
+                com.showConfirm("是否删除该附加工费", function () {
+                    com.post(api.quotation.deleteNormriceItem, {
+                        "normriceItem.npiid": npiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
+            // 附加工时(type=3)删除: 仅待确认, 已确认不可删除
+            com.focusPage('#normSplitBox').on('click', '.btn-del-quota-time', function () {
+
+                var ntiid = $(this).attr('data-ntiid');
+
+                com.showConfirm("是否删除该附加工时", function () {
+                    com.post(api.quotation.deleteNormtimeItem, {
+                        "normtimeItem.ntiid": ntiid
+                    }, function (res) {
+                        com.showAlert(com.info, "操作成功");
+                        reload();
+                    });
+                });
+            });
+
             // 来源行"+材料/工费/工时"入口: data-own 归属预锁, data-kind 决定目标弹窗(归属下拉隐藏, 提交直接用锁定值)
             com.focusPage('#normSplitBox').on('click', '.btn-row-add', function () {
 
@@ -1115,6 +1163,7 @@ var NormtionSplit = (function () {
                     "normtion.qid": split.quotationId,
                     "normriceItem.name": com.focusPage('#quotaRiceName').val(),
                     "normriceItem.constructionNode.cnid": _cnid,
+                    "normriceItem.unit": "", // 弹窗无单位, 列不允许为空
                     "normriceItem.salary": com.focusPage('#quotaRiceSalary').val(),
                     "normriceItem.num": com.focusPage('#quotaRiceNum').val(),
                     "normriceItem.trannum": 1 // 0=总额行约定(不乘数量), 此处按 单价×数量 计
@@ -1163,6 +1212,8 @@ var NormtionSplit = (function () {
                 var _timeOpt = {
                     "normtion.qid": split.quotationId,
                     "normtimeItem.constructionNode.cnid": _cnid,
+                    "normtimeItem.name": com.focusPage('#quotaTimeNode').find('option:selected').text(), // 弹窗无名称, 取施工节点名称
+                    "normtimeItem.unit": "",
                     "normtimeItem.workdays": com.focusPage('#quotaTimeWorkdays').val(),
                     "normtimeItem.num": com.focusPage('#quotaTimeNum').val(),
                     "normtimeItem.trannum": 1 // 0=总额行约定(不乘数量), 此处按 工时天数×数量 计

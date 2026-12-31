@@ -131,7 +131,7 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		// 附加材料确认(照 confirmNormriceItem 模式): INIT/REJECTED -> CONFIRMED, 确认后计入辅料量
 		normoodItemDao.confirmNormoodItem(indexed.index, indexed.item.getQid(), indexed.item.getNgiid(), userId);
@@ -149,7 +149,7 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		// 附加材料驳回: -> REJECTED, 不计入辅料量
 		normoodItemDao.rejectNormoodItem(indexed.index, indexed.item.getQid(), indexed.item.getNgiid());
@@ -171,8 +171,6 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 
 		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
-
-		normtionService.checkLocked(normtionPO.getQid());
 
 		int index = normtionPO.getIndex();
 
@@ -299,7 +297,7 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		NormoodItemPO normoodItemPO = indexed.item;
 
@@ -340,7 +338,7 @@ public class NormoodItemServiceImpl implements NormoodItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		NormoodItemPO normoodItemPO = indexed.item;
 

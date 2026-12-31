@@ -71,8 +71,6 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 		// 有明细必有单据头: 没有则新建(幂等)
 		normtionService.addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 
-		normtionService.checkLocked(quotationPO.getQid());
-
 		NormtimeItemPO normtimeItemPO = new NormtimeItemPO();
 
 		normtimeItemPO.setQid(quotationPO.getQid());
@@ -81,7 +79,9 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 
 		normtimeItemPO.setConstructionNode(constructionNodePO);
 
-		normtimeItemPO.setName(normtimeItemVO.getName());
+		// 名称/单位兜底: 拆单页弹窗没有这两项, 名称取施工节点, 单位落空串(与addNormriceItem一致)
+		normtimeItemPO.setName(normtimeItemVO.getName() == null && constructionNodePO != null ? constructionNodePO.getName() : normtimeItemVO.getName());
+		normtimeItemPO.setUnit(normtimeItemVO.getUnit() == null ? "" : normtimeItemVO.getUnit());
 		normtimeItemPO.setNum(normtimeItemVO.getNum());
 		normtimeItemPO.setTrannum(normtimeItemVO.getTrannum());
 		normtimeItemPO.setWorkdays(normtimeItemVO.getWorkdays());
@@ -114,7 +114,12 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(normtimeItemPO.getQid());
+		normtionService.checkLocked(normtimeItemPO.getQid(), normtimeItemPO.getType());
+
+		// 仅"待确认"状态允许删除, 已确认的工时不能删除(与deleteNormriceItem一致)
+		if (normtimeItemPO.getStatus() != NormtimeItemPO.STATUS_INIT_INT) {
+			throw new FLException(200063, "附加项状态不可操作");
+		}
 
 		checkQuotationForStatusByEnabled(normtimeItemPO.getQid());
 
@@ -133,7 +138,7 @@ public class NormtimeItemServiceImpl implements NormtimeItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(normtimeItemPO.getQid());
+		normtionService.checkLocked(normtimeItemPO.getQid(), normtimeItemPO.getType());
 
 		if (normtimeItemPO.getStatus() == NormtimeItemPO.STATUS_DISABLED_INT) {
 			throw new FLException(200137, "定额明细状态不可操作");

@@ -664,6 +664,8 @@ public class NormtionServiceImpl implements NormtionService {
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
+		checkLocked(normtionPO);
+
 		// 拆单锁: 已拆单的定额单不允许按基础数据整单重新生成(手动入口明确拒绝)
 		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
 			throw new FLException(200139, "定额单已拆单, 不能按基础数据重新生成");
@@ -824,6 +826,12 @@ public class NormtionServiceImpl implements NormtionService {
 		// 拆单锁: 已拆单则跳过报价项定额重算(施工流程等自动入口静默跳过, 不阻断业务)
 		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
 			logger.info("makeNormtion skip: normtion split locked, qid={}", normtionPO.getQid());
+			return 0;
+		}
+
+		// 定额单锁定: 已生成的报价项定额不再重算(自动入口静默跳过, 不阻断业务)
+		if (normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), normtionPO.getQid(), NormoodItemPO.TYPE_OFFER_INT) > 0) {
+			logger.info("makeNormtion skip: normtion locked, qid={}", normtionPO.getQid());
 			return 0;
 		}
 
@@ -1013,9 +1021,9 @@ public class NormtionServiceImpl implements NormtionService {
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
-		// 拆单锁: 已拆单时, 已生成过定额的拓展单跳过(保留手改数量), 新拓展单照常生成新行
-		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT) > 0) {
-			logger.info("makeNormtion skip: normtion split locked, qid={}, eid={}", normtionPO.getQid(), extensionVO.getEid());
+		// 拆单锁/定额单锁定: 已生成过定额的拓展单跳过(保留手改数量), 新拓展单照常生成新行
+		if ((normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT || normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT) && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT) > 0) {
+			logger.info("makeNormtion skip: normtion split or locked, qid={}, eid={}", normtionPO.getQid(), extensionVO.getEid());
 			return 0;
 		}
 
@@ -1639,7 +1647,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
-		checkLocked(normtionPO);
+		checkLocked(normtionPO.getQid(), type);
 
 		// 拆单状态才允许项目确认: 未拆单单据由 makeNormtion 整单覆盖生成, 逐项确认无意义
 		if (normtionPO.getSplit() != NormtionPO.SPLIT_LOCKED_INT) {
@@ -1716,11 +1724,16 @@ public class NormtionServiceImpl implements NormtionService {
 	}
 
 	@Override
-	public void checkLocked(long qid) throws FLException {
+	public void checkLocked(long qid, short type) throws FLException {
 
-		if (normtionDao.isLocked(qid)) {
+		if (isLockType(type) && normtionDao.isLocked(qid)) {
 			throw new FLException(200185, "定额单已锁定, 不可操作");
 		}
+	}
+
+	// 受定额单锁定管控的明细类型: 报价/拓展; 增减与定额附加项锁定后仍可操作
+	private static boolean isLockType(short type) {
+		return type == NormriceItemPO.TYPE_OFFER_INT || type == NormriceItemPO.TYPE_EXPAND_INT;
 	}
 
 	private static void checkLocked(NormtionPO normtionPO) throws FLException {
@@ -1730,13 +1743,36 @@ public class NormtionServiceImpl implements NormtionService {
 		}
 	}
 
+	// 明细行类型(0报价/1拓展/2增减/3定额附加)
+	private short queryItemType(NormtionPO normtionPO, String itemType, long itemId) throws FLException {
+
+		if ("rice".equals(itemType)) {
+
+			NormriceItemPO normriceItemPO = normriceItemDao.getNormriceItem(normtionPO.getIndex(), itemId);
+
+			if (normriceItemPO != null) return normriceItemPO.getType();
+		} else if ("ood".equals(itemType)) {
+
+			NormoodItemPO normoodItemPO = normoodItemDao.getNormoodItem(normtionPO.getIndex(), itemId);
+
+			if (normoodItemPO != null) return normoodItemPO.getType();
+		} else if ("time".equals(itemType)) {
+
+			NormtimeItemPO normtimeItemPO = normtimeItemDao.get(itemId);
+
+			if (normtimeItemPO != null) return normtimeItemPO.getType();
+		}
+
+		throw new FLException(200145, "定额明细不存在");
+	}
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int confirmNormtionItem(NormtionVO normtionVO, String itemType, long itemId, String userId) throws FLException {
 
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
-		checkLocked(normtionPO);
+		checkLocked(normtionPO.getQid(), queryItemType(normtionPO, itemType, itemId));
 
 		// 版本拆单标识同步(在拆单闸判定前落锁): 配了版本拆单标识的报价, 行确认即带入拆单口径
 		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
@@ -1775,6 +1811,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 		NormtionPO normtionPO = checkNormtion(normtionVO.getQid());
 
+		// 功能区确认会批量确认区内报价/拓展明细, 锁定后整体不可用(增减明细走行确认)
 		checkLocked(normtionPO);
 
 		// 拆单状态才允许功能区确认(同项目确认口径)

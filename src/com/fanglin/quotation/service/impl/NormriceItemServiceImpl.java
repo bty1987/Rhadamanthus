@@ -119,8 +119,6 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 
 		NormtionPO normtionPO = normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid());
 
-		normtionService.checkLocked(normtionPO.getQid());
-
 		int index = normtionPO.getIndex();
 
 		NormriceItemPO normriceItemPO = NormriceItemPO.factoryToInstance(index);
@@ -212,7 +210,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		// 仅"待确认"状态的附加项允许删除, 保护已确认(计入金额)/已驳回记录
 		if (indexed.item.getStatus() != NormriceItemPO.STATUS_INIT_INT) {
@@ -241,7 +239,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(indexed.item.getQid());
 
@@ -263,7 +261,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		QuotationPO quotationPO = checkQuotationForStatusByEnabled(indexed.item.getQid());
 
@@ -285,7 +283,7 @@ public class NormriceItemServiceImpl implements NormriceItemService {
 			return 0;
 		}
 
-		normtionService.checkLocked(indexed.item.getQid());
+		normtionService.checkLocked(indexed.item.getQid(), indexed.item.getType());
 
 		if (indexed.item.getStatus() == NormriceItemPO.STATUS_DISABLED_INT) {
 			throw new FLException(200137, "定额明细状态不可操作");

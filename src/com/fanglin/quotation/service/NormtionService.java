@@ -81,8 +81,8 @@ public interface NormtionService {
 
 	public short queryNormtionLockStatus(NormtionVO normtionVO) throws FLException;
 
-	// 定额单已锁定则抛200185; 明细操作须传明细行自身的qid(前端可能只传主键)
-	public void checkLocked(long qid) throws FLException;
+	// 定额单已锁定且明细为报价/拓展类型则抛200185(增减/定额附加不受锁定影响); 明细操作须传明细行自身的qid(前端可能只传主键)
+	public void checkLocked(long qid, short type) throws FLException;
 
 	public int printNormtion(NormtionVO normtionVO) throws FLException;
 
