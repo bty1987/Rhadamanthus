@@ -97,6 +97,55 @@ $(function() {
         }
     };
 
+    // 锁定/解锁定额单: 与拆单页同一口径, 锁定后报价/拓展项目不可修改和确认
+    var btnLock = {
+        name: "锁定",
+        clazz: "btn-danger",
+        show: function(v) {
+
+            return v.lockStatus != 1;
+        },
+        handle: function(v) {
+
+            com.showConfirm("确认锁定额单？锁定后报价/拓展项目不可修改和确认, 增减/附加项不受影响", function() {
+
+                com.post(api.quotation.lockNormtion, {
+                    "normtion.qid": v.qid
+                }, function(res) {
+
+                    com.showAlert(com.info, "锁定额单成功");
+                    searcher.doSearch();
+                });
+            });
+
+            return false;
+        }
+    };
+
+    var btnUnlock = {
+        name: "解锁",
+        clazz: "btn-success",
+        show: function(v) {
+
+            return v.lockStatus == 1;
+        },
+        handle: function(v) {
+
+            com.showConfirm("确认解锁定额单？解锁后报价/拓展项目恢复编辑", function() {
+
+                com.post(api.quotation.unlockNormtion, {
+                    "normtion.qid": v.qid
+                }, function(res) {
+
+                    com.showAlert(com.info, "解锁定额单成功");
+                    searcher.doSearch();
+                });
+            });
+
+            return false;
+        }
+    };
+
     // 变更记录按钮: 按报价单qid查定额变更记录时间线(工费/材料验证相关变更)
     var changeRecordBtn = {
         name: "变更记录",
@@ -119,6 +168,8 @@ $(function() {
         cardbtns.push(btnView);
     cardbtns.push(btnSplit);
     cardbtns.push(btnUnsplit);
+    cardbtns.push(btnLock);
+    cardbtns.push(btnUnlock);
     cardbtns.push(changeRecordBtn);
 
     var searcher = new Searcher();
@@ -297,6 +348,12 @@ $(function() {
 
             return v.split == 1;
         }
+    }, {
+        field: "lockStatus",
+        name: "锁定状态",
+        prop: "lockStatus",
+        clazz: "red",
+        dataset: { 0: "未锁定", 1: "已锁定" }
     }];
 
     searcher.line("decoration.orderId", normprops, cardbtns).render();

@@ -32,6 +32,8 @@ public class NormtionVO implements Serializable {
 
 	private Short split;
 
+	private Short lockStatus;
+
 	private Timestamp createTime;
 
 	private UserBaseVO creater;
@@ -147,6 +149,14 @@ public class NormtionVO implements Serializable {
 
 	public void setSplit(Short split) {
 		this.split = split;
+	}
+
+	public Short getLockStatus() {
+		return lockStatus;
+	}
+
+	public void setLockStatus(Short lockStatus) {
+		this.lockStatus = lockStatus;
 	}
 
 }
