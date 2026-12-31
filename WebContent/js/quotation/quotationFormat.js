@@ -130,14 +130,21 @@
     }];
 
     // 条件键: data.js 规则库已注册(quotation-format-*), 提交字段与 pageQuotationFormat/queryQuotationFormatByQcid 白名单对齐
-    // 弹窗模式已限定单项目, 名称/分类/大类/小类均随项目固定, 仅保留规格自身条件
-    var conditions = popupMode ? ["data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status"] : ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status", "data-quotation-format-classification", "data-quotation-format-bigcategory", "data-quotation-format-smallcategory"];
+    var conditions = ["data-quotation-format-name", "data-quotation-format-format", "data-quotation-format-workType", "data-quotation-format-type", "data-quotation-format-status", "data-quotation-format-classification", "data-quotation-format-bigcategory", "data-quotation-format-smallcategory"];
+
+    // 条件历史按入口区分: 项目库弹窗 / 规格库菜单各自保留, 互不回填
+    var historyName = popupMode ? "quotationCtemFormatPostData" : "quotationFormatPostData";
 
     if (popupMode) {
 
+        // 弹窗历史仅限同一项目, 换项目打开时清空, 避免带入上个项目的条件
+        if (params[historyName] && params[historyName]["quotationFormat.quotationCtem.qcid"] != quotationFormat.qcid) {
+            delete params[historyName];
+        }
+
         searcher.set("quotationFormatCondList", "quotationFormatPagenation", "quotationFormatResultList", api.quotation.queryQuotationFormatByQcid, {
             "quotationFormat.quotationCtem.qcid": quotationFormat.qcid
-        }, conditions, null, "quotationFormats", true);
+        }, conditions, historyName, "quotationFormats", true);
 
     } else {
 
@@ -148,7 +155,7 @@
         quotationFormat.btns.quotationFormatBackBtn.hide();
 
         // 导出跟随当前查询条件; 条件历史供导出复用
-        searcher.history("quotationFormatPostData");
+        searcher.history(historyName);
         searcher.button([{
             id: "addQuotationFormatPage",
             name: "添加",
@@ -272,7 +279,7 @@
 
         // 后端不分页查询无筛选条件时返回空(防整表导出, 保留该安全口径): 未带查询条件不导出, 避免静默导出空文件
         var _hasFilter = false;
-        $.each(params.quotationFormatPostData || {}, function(k, v) {
+        $.each(params[historyName] || {}, function(k, v) {
             if (k.indexOf("filters[") == 0 && /\.field$/.test(k) && v) _hasFilter = true;
         });
 
@@ -286,7 +293,7 @@
             return false;
         }
 
-        com.post(api.quotation.pageQuotationFormat, $.extend({}, params.quotationFormatPostData, {
+        com.post(api.quotation.pageQuotationFormat, $.extend({}, params[historyName], {
             "paging.noPage": 1
         }), function(res) {
 
