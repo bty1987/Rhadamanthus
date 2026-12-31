@@ -157,6 +157,16 @@ jQuery(function($) {
             dataset: constant.decoration().decoration.projectStatus.keys,
             clazz: "red"
         },
+        "status": {
+            field: "status",
+            name: "环节状态",
+            // 写死选项, 不读constant字典(该字典键4~14为历史死值, 与 schedule-status 查询条件一致)
+            prop: function(v) {
+
+                return { 0: "初始", 1: "开工", 2: "完工", 3: "工费" }[v.status] || "";
+            },
+            clazz: "red"
+        },
         "isUpload": {
             field: "isUpload",
             name: "是否上传图片",
@@ -173,13 +183,21 @@ jQuery(function($) {
         "proStartTime": {
             field: "proStartTime",
             name: "预计开工时间",
-            prop: "proStartTime",
+            // 未开工前 startTime 存的是计划日期, preStartTime 为空时取它
+            prop: function(v) {
+
+                return v.preStartTime || (v.status == 0 && v.startTime) || "";
+            },
             clazz: "green"
         },
         "proEndTime": {
             field: "proEndTime",
             name: "预计完工时间",
-            prop: "proEndTime",
+            // 未完工前 endTime 存的是计划日期, preEndTime 为空时取它
+            prop: function(v) {
+
+                return v.preEndTime || (v.status != 2 && v.endTime) || "";
+            },
             clazz: "green"
         },
         "prenum": {
@@ -197,13 +215,21 @@ jQuery(function($) {
         "startTime": {
             field: "startTime",
             name: "开工时间",
-            prop: "startTime",
+            // 仅显示实际开工时间, 未开工(status=0)时该字段是计划日期
+            prop: function(v) {
+
+                return v.status != 0 && v.startTime || "";
+            },
             clazz: "green"
         },
         "endTime": {
             field: "endTime",
             name: "完工时间",
-            prop: "endTime",
+            // 仅显示实际完工时间, 未完工(status!=2)时该字段是计划日期
+            prop: function(v) {
+
+                return v.status == 2 && v.endTime || "";
+            },
             clazz: "green"
         },
         "period": {
