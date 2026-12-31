@@ -215,6 +215,9 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			decorationActivityItemPO.setType(activityItemPO.getType());
 		}
 
+		// 关联活动物品配置: 前端传的 aiid 须与本活动/本奖品一致, 不一致或未传则服务端匹配
+		decorationActivityItemPO.setAiid(queryAiidForDecorationActivityItem(decorationActivityItemVO.getAiid(), decorationActivityItemPO.getAid(), decorationActivityItemPO.getAsid(), decorationActivityItemPO.getType(), decorationActivityItemPO.getActivityItemName()));
+
 		if (costSnapshot != null) {
 			decorationActivityItemPO.setContent(costSnapshot.getSummary());
 		}
@@ -962,8 +965,10 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 			AwardStockPO awardStockPO = queryAwardStockForLottery(rules);
 
+			Long aiid = queryAiidForDecorationActivityItem(null, activityPO.getAid(), awardStockPO.getAsId(), DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM, awardStockPO.getName());
+
 			for (int i = 0; i < diff; i++) {
-				saveDecorationActivityItemForLottery(activityPO, awardStockPO, orderId, issueContent, null, creater, "抽奖券自动发放");
+				saveDecorationActivityItemForLottery(activityPO, awardStockPO, aiid, orderId, issueContent, null, creater, "抽奖券自动发放");
 			}
 		} else {
 			// 回收: 退"发放依据已消失"的券——券行content与现存规则段比对, 不含任何现存段(如签约赠因退单消失/某档每满因提现跌破)的优先收;
@@ -1042,10 +1047,12 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		AwardStockPO awardStockPO = queryAwardStockForLottery(rules);
 
+		Long aiid = queryAiidForDecorationActivityItem(null, activityPO.getAid(), awardStockPO.getAsId(), DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM, awardStockPO.getName());
+
 		UserPO creater = userDao.queryUserByUserId(userId);
 
 		for (int i = 0; i < num; i++) {
-			saveDecorationActivityItemForLottery(activityPO, awardStockPO, decorationPO.getOrderId(), "手动添加：" + content, DecorationActivityItemPO.UNIQUEID_LOTTERY_MANUAL_STR, creater, "抽奖券手动添加：" + content);
+			saveDecorationActivityItemForLottery(activityPO, awardStockPO, aiid, decorationPO.getOrderId(), "手动添加：" + content, DecorationActivityItemPO.UNIQUEID_LOTTERY_MANUAL_STR, creater, "抽奖券手动添加：" + content);
 		}
 
 		return num;
@@ -1073,12 +1080,13 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 	}
 
 	// 生成一张抽奖券(初始态, no=LT+8位流水)并记轨迹, 自动发放与手动添加共用
-	private void saveDecorationActivityItemForLottery(ActivityPO activityPO, AwardStockPO awardStockPO, String orderId, String content, String uniqueId, UserPO creater, String comment) {
+	private void saveDecorationActivityItemForLottery(ActivityPO activityPO, AwardStockPO awardStockPO, Long aiid, String orderId, String content, String uniqueId, UserPO creater, String comment) {
 
 		DecorationActivityItemPO decorationActivityItemPO = new DecorationActivityItemPO();
 
 		decorationActivityItemPO.setAid(activityPO.getAid());
 		decorationActivityItemPO.setAsid(awardStockPO.getAsId());
+		decorationActivityItemPO.setAiid(aiid);
 		decorationActivityItemPO.setOrderId(orderId);
 		decorationActivityItemPO.setActivityName(activityPO.getName());
 		decorationActivityItemPO.setActivityItemName(awardStockPO.getName());
@@ -1153,6 +1161,47 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		}
 
 		return decorationActivityItemVOs;
+	}
+
+	@Override
+	public Long queryAiidForDecorationActivityItem(Long aiid, long aid, long asid, short type, String name) {
+
+		// 无奖品(asid=0)不匹配, 防误关联到同样未挂奖品的配置
+		if (asid <= 0) {
+			return null;
+		}
+
+		List<ActivityItemPO> activityItemPOs = activityItemDao.queryActivityItemByAsid(asid);
+
+		if (activityItemPOs == null) {
+			return null;
+		}
+
+		Long matched = null;
+
+		int best = -1;
+
+		for (ActivityItemPO activityItemPO : activityItemPOs) {
+
+			// 只关联本活动的配置, 不跨活动取
+			if (activityItemPO.getAid() != aid) {
+				continue;
+			}
+
+			if (aiid != null && aiid.longValue() == activityItemPO.getAiid()) {
+				return aiid;
+			}
+
+			// 同活动同奖品存在多条配置时: 启用 > 类型一致 > 名称一致
+			int score = (activityItemPO.getStatus() == ActivityItemPO.STATUS_ENABLE_INT ? 4 : 0) + (activityItemPO.getType() == type ? 2 : 0) + (activityItemPO.getName() != null && activityItemPO.getName().equals(name) ? 1 : 0);
+
+			if (score > best) {
+				best = score;
+				matched = activityItemPO.getAiid();
+			}
+		}
+
+		return matched;
 	}
 
 	@Override

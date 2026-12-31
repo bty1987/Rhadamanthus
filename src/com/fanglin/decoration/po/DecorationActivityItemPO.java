@@ -103,6 +103,8 @@ public class DecorationActivityItemPO implements java.io.Serializable {
 
 	private long aid;
 
+	private Long aiid; // 活动物品配置ID(information.activityitem.aiid), 空=存量数据或本活动下无对应配置
+
 	private String no;
 
 	private String orderId;
@@ -183,6 +185,15 @@ public class DecorationActivityItemPO implements java.io.Serializable {
 
 	public void setAid(long aid) {
 		this.aid = aid;
+	}
+
+	@Column(name = "aiid")
+	public Long getAiid() {
+		return aiid;
+	}
+
+	public void setAiid(Long aiid) {
+		this.aiid = aiid;
 	}
 
 	@Column(name = "no")

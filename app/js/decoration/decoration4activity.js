@@ -174,6 +174,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
                 app.post(api.decoration.addDecorationActivityItem, {
                     'decorationActivityItem.orderId': orderId,
                     'decorationActivityItem.aid': aid,
+                    'decorationActivityItem.aiid': aiid,
                     'decorationActivityItem.activityName': activityName,
                     'decorationActivityItem.activityItemName': item.name || '',
                     'decorationActivityItem.type': $('#itemType').val(),

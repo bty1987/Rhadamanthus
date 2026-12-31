@@ -339,6 +339,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 					limitItemPO.setContent(String.format("%s：限量物品审批发放（审批通过即生效, 2026-12-01）", approvalDecorationActivityPO.getActivityName()));
 				}
 
+				// 关联活动物品配置
+				limitItemPO.setAiid(decorationActivityItemService.queryAiidForDecorationActivityItem(null, limitItemPO.getAid(), limitItemPO.getAsid(), limitItemPO.getType(), approvalDecorationActivityItemPO.getActivityItemName()));
+
 				decorationActivityItemDao.save(limitItemPO);
 
 				if (isLadderCoupon) {
@@ -385,6 +388,9 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 
 			decorationActivityItemPO.setCreater(approvalPO.getSender());
 			decorationActivityItemPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
+
+			// 关联活动物品配置
+			decorationActivityItemPO.setAiid(decorationActivityItemService.queryAiidForDecorationActivityItem(null, decorationActivityItemPO.getAid(), decorationActivityItemPO.getAsid(), decorationActivityItemPO.getType(), approvalDecorationActivityItemPO.getActivityItemName()));
 
 			decorationActivityItemDao.save(decorationActivityItemPO);
 
