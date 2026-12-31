@@ -849,10 +849,32 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		if (rules.isEmpty()) return 0;
 
+		// 签单类型分档(atttype): 规则行 atttype=NULL 通用 / =值 仅该decoration.type的单适用;
+		// 专用行命中则同 ruleType 的通用行让位(类型精确优先+通用兜底家法); 未命中专用且无通用行 → 该档该单不计
+		short decorationType = decorationPO.getType();
+
+		Set<Short> specialRuleTypes = new HashSet<Short>();
+
+		for (ActivityRulePO rule : rules) {
+			if (rule.getAtttype() != null && rule.getAtttype().shortValue() == decorationType) {
+				specialRuleTypes.add(rule.getRuleType());
+			}
+		}
+
+		List<ActivityRulePO> appliedRules = new ArrayList<ActivityRulePO>();
+
+		for (ActivityRulePO rule : rules) {
+			if (rule.getAtttype() == null) {
+				if (!specialRuleTypes.contains(rule.getRuleType())) appliedRules.add(rule);
+			} else if (rule.getAtttype().shortValue() == decorationType) {
+				appliedRules.add(rule);
+			}
+		}
+
 		// 场外款并入闸门: 仅活动配置了场外规则行(ruleType=4 纯标记行, 有此行的公司才计算场外, 门槛/基数与主材预存共用, 43号SQL)才并入场外款
 		boolean oalesEnabled = false;
 
-		for (ActivityRulePO gateRule : rules) {
+		for (ActivityRulePO gateRule : appliedRules) {
 			if (gateRule.getRuleType() == ActivityRulePO.RULETYPE_OALES_MERGE_INT) {
 				oalesEnabled = true;
 				break;
@@ -891,7 +913,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		// 现存有效的规则段(回收时反向匹配: 券行content不含任何现存段=该券的发放依据已消失, 优先回收)
 		Set<String> activeSegments = new HashSet<String>();
 
-		for (ActivityRulePO rule : rules) {
+		for (ActivityRulePO rule : appliedRules) {
 			asids.add(rule.getAsid());
 			if (rule.getRuleType() == ActivityRulePO.RULETYPE_SIGN_INT) {
 				if (signed) {
@@ -963,7 +985,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 			String issueContent = issueContentBuilder.toString();
 
-			AwardStockPO awardStockPO = queryAwardStockForLottery(rules);
+			AwardStockPO awardStockPO = queryAwardStockForLottery(appliedRules);
 
 			Long aiid = queryAiidForDecorationActivityItem(null, activityPO.getAid(), awardStockPO.getAsId(), DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM, awardStockPO.getName());
 

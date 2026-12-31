@@ -50,6 +50,9 @@ public class ActivityRulePO implements java.io.Serializable {
 
 	private Timestamp createTime;
 
+	// 签单类型分档: NULL=通用不限(无同ruleType专用行命中时适用), 值=仅该decoration.type的单适用(专用优先,通用兜底)
+	private Short atttype;
+
 	public ActivityRulePO() {
 		super();
 	}
@@ -153,5 +156,14 @@ public class ActivityRulePO implements java.io.Serializable {
 
 	public void setCreateTime(Timestamp createTime) {
 		this.createTime = createTime;
+	}
+
+	@Column(name = "atttype")
+	public Short getAtttype() {
+		return atttype;
+	}
+
+	public void setAtttype(Short atttype) {
+		this.atttype = atttype;
 	}
 }
