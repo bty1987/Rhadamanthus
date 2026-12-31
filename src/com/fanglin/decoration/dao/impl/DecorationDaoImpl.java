@@ -520,13 +520,17 @@ public class DecorationDaoImpl extends DaoImpl<DecorationPO> implements Decorati
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<DecorationPO> queryDecorationForLottery(int company, Timestamp start, Timestamp end) {
+	public List<DecorationPO> pageDecorationForLottery(int company, Timestamp start, Timestamp end, int page, int rows) {
 
-		// 补发遍历源: 已签约单(contractTime在活动截止前) + 未签约但窗口内有主材收款的单 + 预签单(precontractTime在活动截止前, 2026-12-01 预签适配)
+		// 补发遍历源(2026-12-30 收窄: 原contractTime/precontractTime仅<=end无下界, 全公司历史签约单全扫(武汉56,688单27分钟);
+		// 签约赠只认窗口内签约、窗内收款单由EXISTS分支覆盖, 窗外签约且窗内无收款的单应得恒0为空转, 收窄为窗口内语义等价):
+		// 窗口内签约单 + 窗口内预签单 + 窗口内有主材收款的单
 		// (未签约单被contractTime条件排除会漏"预存每满"应得, 2610310484实证: 未签约期收款30000, 批量补发跳过致漏发;
 		// 纯预签无收款单两分支都不命中会漏"预签签约赠", 预签适配后预签单应得含签约赠1张)
-		StringBuffer sql = new StringBuffer("SELECT DISTINCT d.* FROM decoration.decoration d WHERE d.company = :company AND d.status NOT IN (4, 6) AND (").append("(d.contractTime IS NOT NULL AND d.contractTime <= :end) ").append("OR (d.precontractTime IS NOT NULL AND d.precontractTime <= :end) ").append("OR EXISTS (SELECT 1 FROM payment.payment p WHERE p.orderId = d.orderId AND p.paymentType = 2 AND p.status IN (1, 2) ").append("AND p.createTime >= COALESCE(:start, '1970-01-01') AND p.createTime <= :end)) ").append("ORDER BY d.contractTime");
+		// 2026-12-31 分页化(用户拍板: 不提供量级不可控的全量遍历方法): setFirstResult/setMaxResults 单页 rows 受控,
+		// 分页排序键弃非唯一的 contractTime 改唯一稳定的 d.orderId, 防 LIMIT/OFFSET 翻页跳重
+		StringBuffer sql = new StringBuffer("SELECT DISTINCT d.* FROM decoration.decoration d WHERE d.company = :company AND d.status NOT IN (4, 6) AND (").append("(d.contractTime IS NOT NULL AND d.contractTime >= COALESCE(:start, '1970-01-01') AND d.contractTime <= :end) ").append("OR (d.precontractTime IS NOT NULL AND d.precontractTime >= COALESCE(:start, '1970-01-01') AND d.precontractTime <= :end) ").append("OR EXISTS (SELECT 1 FROM payment.payment p WHERE p.orderId = d.orderId AND p.paymentType = 2 AND p.status IN (1, 2) ").append("AND p.createTime >= COALESCE(:start, '1970-01-01') AND p.createTime <= :end)) ").append("ORDER BY d.orderId");
 
-		return session().createSQLQuery(sql.toString()).addEntity(DecorationPO.class).setInteger("company", company).setTimestamp("start", start).setTimestamp("end", end).list();
+		return session().createSQLQuery(sql.toString()).addEntity(DecorationPO.class).setInteger("company", company).setTimestamp("start", start).setTimestamp("end", end).setFirstResult((page - 1) * rows).setMaxResults(rows).list();
 	}
 }

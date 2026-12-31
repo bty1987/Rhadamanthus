@@ -74,6 +74,9 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 	private static final Logger log = LoggerFactory.getLogger(DecorationActivityItemServiceImpl.class);
 
+	/** 抽奖补发遍历单页容量(2026-12-31): 遍历源 DAO 分页化后单页量级受控 */
+	private static final int LOTTERY_DECORATION_PAGE_ROWS = 200;
+
 	@Autowired
 	private CustomerChanceDao customerChanceDao;
 
@@ -1072,9 +1075,19 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		int count = 0;
 
-		for (DecorationPO decorationPO : decorationDao.queryDecorationForLottery(activityPO.getCompany(), activityPO.getStartTime(), activityPO.getEndTime())) {
-			int diff = issueDecorationActivityItemByOrderId(decorationPO.getOrderId(), userId);
-			if (diff > 0) count += diff;
+		// 分页扫描逐单补发(2026-12-31, 用户拍板: 不提供量级不可控的全量遍历方法): 按页拉取至取尽, 逐单补发仍走 issueDecorationActivityItemByOrderId
+		for (int page = 1; ; page++) {
+
+			List<DecorationPO> decorationPOs = decorationDao.pageDecorationForLottery(activityPO.getCompany(), activityPO.getStartTime(), activityPO.getEndTime(), page, LOTTERY_DECORATION_PAGE_ROWS);
+
+			for (DecorationPO decorationPO : decorationPOs) {
+				int diff = issueDecorationActivityItemByOrderId(decorationPO.getOrderId(), userId);
+				if (diff > 0) count += diff;
+			}
+
+			if (decorationPOs.size() < LOTTERY_DECORATION_PAGE_ROWS) {
+				break;
+			}
 		}
 
 		return count;
