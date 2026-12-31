@@ -103,6 +103,14 @@ public class ConstructionVO implements Serializable {
 		this.locker = locker;
 	}
 
+	public ConstructionVO(DecorationVO decoration, UserBaseVO supervisor, UserBaseVO locker, UserBaseVO balancer) {
+		super();
+		this.decoration = decoration;
+		this.supervisor = supervisor;
+		this.locker = locker;
+		this.balancer = balancer;
+	}
+
 	public Long getCid() {
 		return cid;
 	}
@@ -303,7 +311,7 @@ public class ConstructionVO implements Serializable {
 		this.processTime = processTime;
 	}
 
-	@JSON(format = "yyyy-MM-dd")
+	@JSON(format = "yyyy-MM-dd HH:mm")
 	public Timestamp getBalanceTime() {
 		return balanceTime;
 	}

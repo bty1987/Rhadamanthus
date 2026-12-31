@@ -46,6 +46,8 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
             { field: 'salaryLimit', title: '工费上限', width: 90, templet: function (d) { return money(d.salaryLimit); } },
             { field: 'accessory', title: '辅料控制', width: 85, templet: function (d) { return constructionCommon.badge(E.isAccessory, d.accessory); } },
             { field: 'balanceStatus', title: '结算状态', width: 85, templet: function (d) { return constructionCommon.badge(E.balance, d.balanceStatus); } },
+            { field: 'balancer', title: '结算人', width: 80, templet: function (d) { return d.balancer && d.balancer.currentName ? d.balancer.currentName : ''; } },
+            { field: 'balanceTime', title: '结算时间', width: 150, templet: function (d) { return (d.balanceTime || '').substring(0, 16); } },
             { field: 'terminalStatus', title: '终止状态', width: 85, templet: function (d) { return constructionCommon.badge(E.terminalStatus, d.terminalStatus); } },
             { title: '操作', width: 380, toolbar: '#rowToolbar', fixed: 'right' } ]] });
 
@@ -128,12 +130,12 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
             query(state.page);
         });
     });
-    reg('balance', '结算', function (v) { return btnVisible('balance') && v.accessory == 0; }, function (v) {
+    reg('balance', '结算', function (v) { return btnVisible('balance') && v.accessory == 0 && v.balanceStatus != 1; }, function (v) {
         app.post(api.construction.balanceConstruction, { 'construction.cid': v.cid }, function () {
             query(state.page);
         });
     });
-    reg('balanceReject', '结算驳回', function (v) { return btnVisible('balanceReject') && v.accessory == 0; }, function (v) {
+    reg('balanceReject', '结算驳回', function (v) { return btnVisible('balanceReject') && v.balanceStatus == 1; }, function (v) {
         app.showConfirm('是否驳回工程结算,驳回后工程单可继续创建普通工费', function () {
             app.post(api.construction.rejectConstructionForBalance, { 'construction.cid': v.cid }, function () {
                 query(state.page);

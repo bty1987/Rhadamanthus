@@ -25,7 +25,7 @@ window.constructionCommon = (function () {
     // ==================== 枚举（值来自生产库 communion.constant, module='construction'） ====================
     var ENUM = {
         // 工程单结算状态 construction.balance
-        balance: { 0: '未结算', 1: '已结算', 2: '不结算' },
+        balance: { 0: '未结算', 1: '已结算', 2: '结算驳回' },
         // 辅料控制 construction.isAccessory
         isAccessory: { 0: '开启', 1: '锁定' },
         // 分配状态 construction.isIssue / constructionInfo.isIssue

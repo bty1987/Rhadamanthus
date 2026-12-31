@@ -141,7 +141,7 @@ public class ConstructionServiceImpl implements ConstructionService {
 		List<ConstructionVO> constructionVOs = new ArrayList<ConstructionVO>();
 
 		for (ConstructionPO constructionPO : constructionPOs) {
-			constructionVOs.add(constructionPO.ptv(new ConstructionVO(new DecorationVO(), new UserBaseVO(), new UserBaseVO())));
+			constructionVOs.add(constructionPO.ptv(new ConstructionVO(new DecorationVO(), new UserBaseVO(), new UserBaseVO(), new UserBaseVO())));
 		}
 
 		paging.setData(constructionVOs);

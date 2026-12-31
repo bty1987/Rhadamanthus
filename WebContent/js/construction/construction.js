@@ -240,21 +240,21 @@ jQuery(function($) {
         "balanceStatus": {
             field: "balanceStatus",
             name: "结算状态",
-            prop: function(v) {
-
-                // 结算状态追加操作人与操作时间(已结算/结算驳回且有值才显示; prop为函数时dataset不生效, 自行翻译)
-                var status = constant.construction().construction.balance.keys[v.balanceStatus];
-                var extra = "";
-
-                if (v.balanceStatus == 1 || v.balanceStatus == 2) {
-
-                    if (v.balancer && v.balancer.currentName) extra += v.balancer.currentName;
-                    if (v.balanceTime) extra += (extra ? " " : "") + v.balanceTime.substr(0, 16);
-                }
-
-                return extra ? status + " (" + extra + ")" : status;
-            },
+            prop: "balanceStatus",
+            dataset: constant.construction().construction.balance.keys,
             clazz: "red"
+        },
+        "balancer": {
+            field: "balancer",
+            name: "结算人",
+            prop: "balancer.currentName",
+            clazz: "grey"
+        },
+        "balanceTime": {
+            field: "balanceTime",
+            name: "结算时间",
+            prop: "balanceTime",
+            clazz: "green"
         },
         "terminalStatus": {
             field: "terminalStatus",
@@ -532,8 +532,8 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            // 仅已结算可驳回(2026-12-29), 未结算驳回后端280018
-            return btnVisible("balanceReject") && (v.accessory == constant.construction().construction.ISACCESSORY_ENABLE_INT) && v.balanceStatus == 1;
+            // 仅按结算状态判断, 与辅料控制无关; 未结算驳回后端280018
+            return btnVisible("balanceReject") && v.balanceStatus == 1;
         }
     }, {
         name: "终止",
