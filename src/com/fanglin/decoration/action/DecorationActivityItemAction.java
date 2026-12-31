@@ -218,19 +218,9 @@ public class DecorationActivityItemAction extends BaseListAction {
 	}
 
 
-	private long aid;
-
 	private String orderId;
 
 	private int count;
-
-	@Action(value = "issueDecorationActivityItem", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
-	public String issueDecorationActivityItem() throws FLException {
-
-		count = decorationActivityItemService.issueDecorationActivityItem(aid, queryUserId());
-
-		return SUCCESS;
-	}
 
 	@Action(value = "issueDecorationActivityItemByOrderId", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String issueDecorationActivityItemByOrderId() throws FLException {
@@ -238,14 +228,6 @@ public class DecorationActivityItemAction extends BaseListAction {
 		count = decorationActivityItemService.issueDecorationActivityItemByOrderId(orderId, queryUserId());
 
 		return SUCCESS;
-	}
-
-	public long getAid() {
-		return aid;
-	}
-
-	public void setAid(long aid) {
-		this.aid = aid;
 	}
 
 	public String getOrderId() {

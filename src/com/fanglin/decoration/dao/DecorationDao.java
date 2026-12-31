@@ -73,10 +73,4 @@ public interface DecorationDao extends Dao<DecorationPO> {
 	 */
 	public void updateDesignStatus(String orderId, short designStatus);
 
-	/**
-	 * 分页扫描补发入口单集合(老客户预存赠也参与, 用户拍板2026-11-01): company + 窗口内签约/预签单 + 窗内主材收款单(EXISTS), 排除废单/终止
-	 * 签约赠只给窗口内新签约(signed 判定在引擎); 2026-12-31 分页化(用户拍板: 不提供量级不可控的全量方法), 单页 rows 受控, 按唯一键 orderId 翻页
-	 */
-	public List<DecorationPO> pageDecorationForLottery(int company, Timestamp start, Timestamp end, int page, int rows);
-
 }

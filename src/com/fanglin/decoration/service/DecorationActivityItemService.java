@@ -62,15 +62,6 @@ public interface DecorationActivityItemService {
 	public int issueDecorationActivityItemByOrderId(String orderId, String userId) throws FLException;
 
 	/**
-	 * 抽奖券全量补发入口(上线当天手动触发一次, 幂等可重跑): 扫活动窗口内签约单逐单发放
-	 *
-	 * @param aid 活动ID
-	 * @param userId 操作人
-	 * @return 补发总张数
-	 */
-	public int issueDecorationActivityItem(long aid, String userId) throws FLException;
-
-	/**
 	 * 分页查询活动物品(覆盖全部活动类型/全部type, 白名单条件: 订单号/券编码/活动名/奖励名/类型/状态/线上线下)
 	 */
 	public void pageDecorationActivityItem(Paging paging, List<Filter> filters) throws FLException;

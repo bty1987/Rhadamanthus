@@ -74,9 +74,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 	private static final Logger log = LoggerFactory.getLogger(DecorationActivityItemServiceImpl.class);
 
-	/** 抽奖补发遍历单页容量(2026-12-31): 遍历源 DAO 分页化后单页量级受控 */
-	private static final int LOTTERY_DECORATION_PAGE_ROWS = 200;
-
 	@Autowired
 	private CustomerChanceDao customerChanceDao;
 
@@ -1044,53 +1041,6 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		}
 
 		return diff;
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public int issueDecorationActivityItem(long aid, String userId) throws FLException {
-
-		ActivityPO activityPO = activityDao.get(aid);
-
-		if (activityPO == null) {
-			throw new FLException(160011, "活动信息不存在");
-		}
-
-		if (activityPO.getStartTime() == null || activityPO.getEndTime() == null) {
-			throw new FLException(160064, "活动窗口未配置, 无法执行抽奖券补发");
-		}
-
-		List<ActivityRulePO> rules = activityRuleDao.queryActivityRuleForEnabled(aid);
-
-		if (rules.isEmpty()) {
-			throw new FLException(160064, "活动未配置奖励规则, 无法执行抽奖券补发");
-		}
-
-		// 前置识别: 规则行奖品存在性一次校验, 配置错误直接抛出(240075)
-		for (ActivityRulePO rule : rules) {
-			if (awardStockDao.get(rule.getAsid()) == null) {
-				throw new FLException(240075, "奖品不存在");
-			}
-		}
-
-		int count = 0;
-
-		// 分页扫描逐单补发(2026-12-31, 用户拍板: 不提供量级不可控的全量遍历方法): 按页拉取至取尽, 逐单补发仍走 issueDecorationActivityItemByOrderId
-		for (int page = 1; ; page++) {
-
-			List<DecorationPO> decorationPOs = decorationDao.pageDecorationForLottery(activityPO.getCompany(), activityPO.getStartTime(), activityPO.getEndTime(), page, LOTTERY_DECORATION_PAGE_ROWS);
-
-			for (DecorationPO decorationPO : decorationPOs) {
-				int diff = issueDecorationActivityItemByOrderId(decorationPO.getOrderId(), userId);
-				if (diff > 0) count += diff;
-			}
-
-			if (decorationPOs.size() < LOTTERY_DECORATION_PAGE_ROWS) {
-				break;
-			}
-		}
-
-		return count;
 	}
 
 	@Override
