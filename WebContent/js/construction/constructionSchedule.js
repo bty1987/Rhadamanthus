@@ -439,7 +439,7 @@ jQuery(function($) {
                 return false;
             }
 
-            com.showConfirm("确认开放工费？开放后该环节可创建工费单", function() {
+            com.showConfirm("确认开放工费？开放后该环节可创建一笔工费单, 创建后自动关闭", function() {
 
                 com.post(api.construction.updateConstructionScheduleForSalary, {
                     "constructionSchedule.csid": v.csid

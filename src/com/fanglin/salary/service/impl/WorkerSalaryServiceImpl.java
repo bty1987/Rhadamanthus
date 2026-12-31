@@ -265,6 +265,14 @@ public class WorkerSalaryServiceImpl implements WorkerSalaryService {
 			}
 
 			workerSalaryPO.setCount(workerSalaryDao.countWorkerSalary(decorationPO.getOrderId(), workerSalaryPO.getCsid()) + 1);
+
+			// 开放工费单次有效: 创建一笔工费后自动关闭, 环节回退至开工(完工态不变); 与工费创建同事务, 创建失败一并回滚
+			if (constructionSchedulePO.getStatus() == ConstructionSchedulePO.STATUS_SALARY_INT) {
+
+				constructionSchedulePO.setStatus(ConstructionSchedulePO.STATUS_BEGIN_INT);
+
+				constructionScheduleDao.update(constructionSchedulePO);
+			}
 		}
 
 		UserPO worker = userDao.queryUserByUserId(workerSalaryVO.getUser().getUserId());

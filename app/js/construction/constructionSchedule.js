@@ -139,7 +139,7 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
     });
     reg('salary', '开放工费', function () { return btnVisible('salary'); }, function (v) {
         if (v.status != 1) { app.showAlert(app.warning, '仅开工状态可开放工费'); return; }
-        app.showConfirm('确认开放工费？开放后该环节可创建工费单', function () {
+        app.showConfirm('确认开放工费？开放后该环节可创建一笔工费单, 创建后自动关闭', function () {
             app.post(api.construction.updateConstructionScheduleForSalary, {
                 'constructionSchedule.csid': v.csid
             }, function () {
