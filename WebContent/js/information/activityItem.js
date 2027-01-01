@@ -14,6 +14,10 @@ jQuery(function($) {
         items: {
             activityName: com.focusPage("#activityName", "#activityItem"),
             activityItems: com.focusPage("#activityItems", "#activityItem"),
+            summary: com.focusPage("#itemSummary", "#activityItem"),
+            groups: com.focusPage("#itemGroups", "#activityItem"),
+            keyword: com.focusPage("#itemKeyword", "#activityItem"),
+            hideDisabled: com.focusPage("#itemHideDisabled", "#activityItem"),
 
             name: com.focusPage("#name", "#activityItemModal"),
             money: com.focusPage("#money", "#activityItemModal"),
@@ -31,9 +35,48 @@ jQuery(function($) {
             activityName: params.infomation.activityName
         },
 
-        type: {},
-        storeroom: {}
+        // 活动物品列表及当前筛选的分组
+        list: [],
+        group: "all"
     };
+
+    var itemConstant = constant.information().activityItem;
+
+    // 筛选分组, 未归入物品/红包的类型都归为券
+    var groups = [{
+        key: "all",
+        name: "全部"
+    }, {
+        key: "coupon",
+        name: "券"
+    }, {
+        key: "thing",
+        name: "物品"
+    }, {
+        key: "redpackage",
+        name: "红包"
+    }];
+
+    function groupOf(type) {
+
+        if ($.inArray(type, [itemConstant.TYPE_THING_INT, itemConstant.TYPE_COST_THING_INT, itemConstant.TYPE_LIMIT_THING_INT]) != -1)
+            return "thing";
+
+        if ($.inArray(type, [itemConstant.TYPE_REDPACKAGE_INT, itemConstant.TYPE_COST_REDPACKAGE_INT]) != -1)
+            return "redpackage";
+
+        return "coupon";
+    }
+
+    // 限量券
+    function isLimitCoupon(type) {
+        return type == itemConstant.TYPE_LADDER_LOTTERY_INT;
+    }
+
+    // 限量券/限量物品
+    function isLimit(type) {
+        return isLimitCoupon(type) || type == itemConstant.TYPE_LIMIT_THING_INT;
+    }
 
     com.datetime(com.focusPage(".date-picker-date", "#activityItemModal"));
 
@@ -44,13 +87,27 @@ jQuery(function($) {
         activityItem.awardStock = null;
 
         com.clearValidator();
-        com.cleanItems(activityItem.items);
-
-        com.cleanTypeahead(activityItem.items.name);
-        com.cleanTypeahead(activityItem.items.brand);
-        com.focusPage("#brandGroup", "#activityItemModal").hide();
+        cleanForm(["name", "money", "integral", "price", "freight"]);
+        toggleLimit(null);
         com.closeTip();
     });
+
+    function cleanForm(names) {
+
+        $.each(names, function(i, name) {
+            com.cleanTypeahead(activityItem.items[name]);
+        });
+    }
+
+    // 限量设置仅限量券/限量物品显示, 关联品牌仅限量券显示; 切换物品时清空, 避免带入上一个物品的内容
+    function toggleLimit(type) {
+
+        cleanForm(["orderLimit", "brand", "startTime", "endTime"]);
+
+        com.focusPage("#limitGroup", "#activityItemModal").toggle(isLimit(type));
+        com.focusPage("#brandGroup", "#activityItemModal").toggle(isLimitCoupon(type));
+        com.focusPage("#orderLimitUnit", "#activityItemModal").text(isLimitCoupon(type) ? "张" : "件");
+    }
 
     activityItem.items.activityName.text(params.infomation.activityName);
 
@@ -66,8 +123,7 @@ jQuery(function($) {
 
             activityItem.awardStock = e;
 
-            // 关联品牌仅限量券(type=30)支持
-            com.focusPage("#brandGroup", "#activityItemModal").toggle(e.type == 30);
+            toggleLimit(e.type);
 
             return false;
         })
@@ -79,114 +135,125 @@ jQuery(function($) {
 
     function loadActivityItems() {
 
-        activityItem.items.activityItems.empty();
-
         com.post(api.information.queryActivityItemByAid, {
             "activity.aid": params.infomation.aid
         }, function(res) {
 
-            var activityItems = res.activityItems;
+            activityItem.list = res.activityItems || [];
 
-            $.each(activityItems, function(i, v) {
+            // 限量类在前, 已禁用在后, 其余新添加的在前
+            activityItem.list.sort(function(a, b) {
+                return (a.status == 1) - (b.status == 1) || isLimit(b.type) - isLimit(a.type) || b.aiid - a.aiid;
+            });
 
-                addActivityItemForDiv(activityItem.items.activityItems, v);
+            renderGroups();
+            renderActivityItems();
+        });
+    }
+
+    activityItem.items.keyword.on("input", renderActivityItems);
+    activityItem.items.hideDisabled.on("change", renderActivityItems);
+
+    loadActivityItems();
+
+    function renderGroups() {
+
+        var disabled = $.grep(activityItem.list, function(v) {
+            return v.status == 1;
+        }).length;
+
+        activityItem.items.summary.text("共 " + activityItem.list.length + " 项，启用 " + (activityItem.list.length - disabled) + "，已禁用 " + disabled);
+        activityItem.items.groups.empty();
+
+        $.each(groups, function(i, group) {
+
+            var count = $.grep(activityItem.list, function(v) {
+                return group.key == "all" || groupOf(v.type) == group.key;
+            }).length;
+
+            $("<button type='button'></button>").addClass("btn btn-sm " + (activityItem.group == group.key ? "btn-primary" : "btn-default")).text(group.name + " " + count).appendTo(activityItem.items.groups).on("click", function() {
+
+                activityItem.group = group.key;
+
+                renderGroups();
+                renderActivityItems();
             });
         });
     }
 
-    loadActivityItems();
+    function renderActivityItems() {
 
-    function addActivityItemForDiv(_activityItems, _activityItem) {
+        var keyword = $.trim(activityItem.items.keyword.val()).toLowerCase();
+        var hideDisabled = activityItem.items.hideDisabled.prop("checked");
 
-        var pricingSpan = $("<div></div>").addClass("pricing-span").css("margin-right", "10px").attr("id", "pricing_" + _activityItem.aiid).prependTo(_activityItems);
-        var widgetBox = $("<div></div>").addClass("widget-box pricing-box-small").appendTo(pricingSpan);
+        var items = $.grep(activityItem.list, function(v) {
 
-        var widgetHeader = $("<div></div>").addClass("widget-header").appendTo(widgetBox);
-        var widgetHeaderH5 = $("<h5></h5>").addClass("bigger lighter").appendTo(widgetHeader);
-
-        if (_activityItem.type == constant.information().activityItem.TYPE_COUPON_INT) {
-            widgetHeader.addClass("header-color-blue");
-            widgetHeaderH5.text("券");
-        } else if (_activityItem.type == constant.information().activityItem.TYPE_THING_INT) {
-            widgetHeader.addClass("header-color-green");
-            widgetHeaderH5.text("物品");
-        } else if (_activityItem.type == constant.information().activityItem.TYPE_REDPACKAGE_INT) {
-            widgetHeader.addClass("header-color-red");
-            widgetHeaderH5.text("红包");
-        } else if (_activityItem.type == constant.information().activityItem.TYPE_COST_COUPON_INT) {
-            widgetHeader.addClass("header-color-purple");
-            widgetHeaderH5.text("额度券");
-        } else if (_activityItem.type == constant.information().activityItem.TYPE_COST_THING_INT) {
-            widgetHeader.addClass("header-color-grey");
-            widgetHeaderH5.text("优惠额度物品");
-        } else if (_activityItem.type == constant.information().activityItem.TYPE_COST_REDPACKAGE_INT) {
-            widgetHeader.addClass("header-color-dark");
-            widgetHeaderH5.text("优惠额度红包");
-        } else if (_activityItem.type == constant.information().activityItem.TYPE_LADDER_LOTTERY_INT) {
-            widgetHeader.addClass("header-color-orange");
-            widgetHeaderH5.text("限量奖品");
-        }
-
-        var widgetBody = $("<div></div>").addClass("widget-body").appendTo(widgetBox);
-        var widgetMain = $("<div></div>").addClass("widget-main no-padding").appendTo(widgetBody);
-        var ul = $("<ul></ul>").addClass("list-unstyled list-striped pricing-table").appendTo(widgetMain);
-
-        var nameLi = $("<li></li>").appendTo(ul);
-        var nameSpan = $("<span></span>").attr("id", "activityItemName_" + _activityItem.aiid).text(_activityItem.name).appendTo(nameLi);
-
-        var moneyLi = $("<li></li>").text("金额:").appendTo(ul);
-        var moneySpan = $("<span></span>").attr("id", "money_" + _activityItem.aiid).text(_activityItem.money).appendTo(moneyLi);
-
-        var integralLi = $("<li></li>").text("积分:").appendTo(ul);
-        var integralSpan = $("<span></span>").attr("id", "integral_" + _activityItem.aiid).text(_activityItem.integral).appendTo(integralLi);
-
-        var priceLi = $("<li></li>").text("价格:").appendTo(ul);
-        $("<span></span>").attr("id", "price_" + _activityItem.aiid).text(_activityItem.price || 0).appendTo(priceLi);
-
-        var freightLi = $("<li></li>").text("运费:").appendTo(ul);
-        $("<span></span>").attr("id", "freight_" + _activityItem.aiid).text(_activityItem.freight || 0).appendTo(freightLi);
-
-        var validLi = $("<li></li>").text("有效期:").appendTo(ul);
-        var validSpan = $("<span></span>").attr("id", "valid_" + _activityItem.aiid).text(_activityItem.startTime || _activityItem.endTime ? (_activityItem.startTime || "").substring(0, 10) + " ~ " + (_activityItem.endTime || "").substring(0, 10) : "不限").appendTo(validLi);
-
-        // 启用状态: 管理侧全量可见, 禁用物品使用侧(选品/申领/抽奖)不可见不可用
-        var statusLi = $("<li></li>").text("状态:").appendTo(ul);
-        $("<span></span>").attr("id", "status_" + _activityItem.aiid).text(_activityItem.status == 1 ? "已禁用" : "启用").css("color", _activityItem.status == 1 ? "red" : "green").appendTo(statusLi);
-
-        // 限量奖品(type=30限量券/31限量物品)展示每单上限
-        if (_activityItem.type == 30 || _activityItem.type == 31) {
-            var orderLimitLi = $("<li></li>").text("每单上限:").appendTo(ul);
-            $("<span></span>").attr("id", "orderLimit_" + _activityItem.aiid).text((_activityItem.orderLimit || 1) + (_activityItem.type == 30 ? "张" : "件")).appendTo(orderLimitLi);
-        }
-
-        // 限量券(type=30)展示关联品牌
-        if (_activityItem.type == 30) {
-            var brandLi = $("<li></li>").text("关联品牌:").appendTo(ul);
-            $("<span></span>").attr("id", "brand_" + _activityItem.aiid).text(_activityItem.brandName || "不限").appendTo(brandLi);
-        }
-
-        var uiPgDiv = $("<div></div>").addClass("ui-pg-div").appendTo(widgetBody);
-        var deleteBtn = $("<span></span>").addClass("ui-icon ui-icon-trash").attr("id", "delete_" + _activityItem.aiid).appendTo(uiPgDiv);
-
-        deleteBtn.on("click", function() {
-
-            deleteActivityItem(_activityItem.aiid, _activityItem.name);
+            return (activityItem.group == "all" || groupOf(v.type) == activityItem.group) && (!keyword || (v.name || "").toLowerCase().indexOf(keyword) != -1) && !(hideDisabled && v.status == 1);
         });
 
-        var statusBtn = $("<button></button>").addClass("btn btn-minier").attr("id", "statusBtn_" + _activityItem.aiid).text(_activityItem.status == 1 ? "启用" : "禁用").addClass(_activityItem.status == 1 ? "btn-primary" : "btn-danger").css("margin-right", "4px").appendTo(uiPgDiv);
+        activityItem.items.activityItems.empty();
 
-        statusBtn.on("click", function() {
+        if (items.length == 0) {
+            $("<td colspan='12'></td>").addClass("center grey").text(activityItem.list.length ? "没有符合条件的物品" : "暂无活动物品").appendTo($("<tr></tr>").appendTo(activityItem.items.activityItems));
+            return;
+        }
 
-            var disable = _activityItem.status != 1;
+        $.each(items, function(i, v) {
+            addActivityItemRow(v);
+        });
+    }
 
-            com.post(disable ? api.information.disableActivityItem : api.information.enableActivityItem, {
-                "activityItem.aiid": _activityItem.aiid
+    function addActivityItemRow(v) {
+
+        var disabled = v.status == 1;
+        var $tr = $("<tr></tr>").attr("id", "activityItem_" + v.aiid).toggleClass("item-disabled", disabled).appendTo(activityItem.items.activityItems);
+
+        function addText(text, color) {
+            return $("<td></td>").addClass(text === null ? "item-empty" : color).text(text === null ? "-" : text).appendTo($tr);
+        }
+
+        function addNumber(value) {
+            addText(value || 0, value ? "blue" : "item-empty").addClass("align-right");
+        }
+
+        addText(v.name, "item-name");
+        addText(itemConstant.type.keys[v.type] || "未知类型", "red");
+
+        addNumber(v.money);
+        addNumber(v.integral);
+        addNumber(v.price);
+        addNumber(v.freight);
+        addNumber(v.stockNum);
+
+        addText(isLimit(v.type) ? (v.orderLimit || 1) + (isLimitCoupon(v.type) ? "张" : "件") : null, "blue");
+        addText(isLimitCoupon(v.type) ? v.brandName || "不限" : null, "");
+
+        // 起止可只填一边, 未填的一边随活动时间
+        if (v.startTime || v.endTime)
+            addText((v.startTime || "随活动").substring(0, 10) + " ~ " + (v.endTime || "随活动").substring(0, 10), "green");
+        else
+            addText(isLimit(v.type) ? "随活动" : null, "green");
+
+        // 启用状态: 管理侧全量可见, 禁用物品使用侧(选品/申领/抽奖)不可见不可用
+        addText(disabled ? "已禁用" : "启用", "red");
+
+        var $operate = $("<td></td>").addClass("item-operate").appendTo($tr);
+
+        $("<button type='button'></button>").addClass("btn btn-minier " + (disabled ? "btn-primary" : "btn-default")).text(disabled ? "启用" : "禁用").appendTo($operate).on("click", function() {
+
+            com.post(disabled ? api.information.enableActivityItem : api.information.disableActivityItem, {
+                "activityItem.aiid": v.aiid
             }, function(res) {
 
-                com.showAlert(com.info, disable ? "已禁用" : "已启用");
+                com.showAlert(com.info, disabled ? "已启用" : "已禁用");
 
                 loadActivityItems();
             });
+        });
+
+        $("<button type='button'></button>").addClass("btn btn-minier btn-danger").text("删除").appendTo($operate).on("click", function() {
+
+            deleteActivityItem(v.aiid, v.name);
         });
     }
 
@@ -198,6 +265,11 @@ jQuery(function($) {
     function saveData() {
 
         if (com.validate('activityItemModal')) {
+            return false;
+        }
+
+        if (!activityItem.awardStock) {
+            com.showAlert(com.warning, "请从下拉列表中选择物品");
             return false;
         }
 
@@ -233,7 +305,7 @@ jQuery(function($) {
         }
 
         // 关联品牌(限量券type=30): 填写后须从下拉选中, 防止未选中而变成不限品牌
-        if (activityItem.awardStock.type == 30 && activityItem.items.brand.val()) {
+        if (isLimitCoupon(activityItem.awardStock.type) && activityItem.items.brand.val()) {
 
             var bid = com.typeahead(activityItem.items.brand);
 
@@ -249,11 +321,10 @@ jQuery(function($) {
 
             com.showAlert(com.info, "操作成功");
 
-            addActivityItemForDiv(activityItem.items.activityItems, res.activityItem);
+            activityItem.modals.activityItemModal.modal("hide");
 
+            loadActivityItems();
         });
-
-        activityItem.modals.activityItemModal.modal("hide");
     }
 
     function deleteActivityItem(aiId, activityItemName) {
@@ -266,7 +337,7 @@ jQuery(function($) {
 
                 com.showAlert(com.info, "操作成功");
 
-                com.focusPage("#pricing_" + aiId).remove();
+                loadActivityItems();
             });
         });
     }

@@ -1,15 +1,57 @@
+<style>
+    #activityItem .item-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    #activityItem .item-toolbar .item-space { flex: 1; }
+    #activityItem .item-toolbar .btn { margin-right: 6px; }
+    #activityItem .item-toolbar label { margin: 0; }
+    #activityItem #itemSummary { margin-left: 12px; font-size: 13px; }
+    #activityItem #itemKeyword { width: 200px; }
+    #activityItem .item-table-wrap { overflow-x: auto; }
+    #activityItem .item-table th, #activityItem .item-table td { white-space: nowrap; vertical-align: middle; }
+    #activityItem .item-table td.item-name { white-space: normal; min-width: 180px; }
+    #activityItem .item-table .item-empty { color: #b5b9c0; }
+    #activityItem .item-table .item-operate .btn { margin-right: 6px; }
+    #activityItem .item-table tr.item-disabled td:not(.item-operate) { opacity: .5; }
+    #activityItemModal .item-section { margin: 4px 0 12px; font-weight: bold; }
+    #activityItemModal .form-group .control-label { padding-right: 0; }
+    #activityItemModal .form-group input { width: 100%; }
+</style>
+
 <div class="page-content" id="activityItem">
     <div class="page-header">
         <h1 id="activityName" class="inline"></h1>
+        <span id="itemSummary" class="grey"></span>
         <div class="pull-right inline">
-            <div class="btn btn-success" id="addBtn">添加</div>
+            <button type="button" class="btn btn-sm btn-success" id="addBtn">添加物品</button>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-xs-12 col-sm-12 pricing-span-body" style="margin-left: 30px">
-            <div id="activityItems"></div>
-        </div>
+    <div class="item-toolbar">
+        <div id="itemGroups"></div>
+        <div class="item-space"></div>
+        <label><input type="checkbox" id="itemHideDisabled" /> 隐藏已禁用</label>
+        <input type="text" id="itemKeyword" placeholder="物品名称" />
+    </div>
+
+    <div class="item-table-wrap">
+        <table class="table table-hover item-table">
+            <thead>
+                <tr>
+                    <th>物品名称</th>
+                    <th>类型</th>
+                    <th class="align-right">金额</th>
+                    <th class="align-right">积分</th>
+                    <th class="align-right">价格</th>
+                    <th class="align-right">运费</th>
+                    <th class="align-right">库存</th>
+                    <th>每单上限</th>
+                    <th>关联品牌</th>
+                    <th>有效期</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="activityItems"></tbody>
+        </table>
     </div>
 
     <div class="modal fade" id="activityItemModal" tabindex="-1">
@@ -20,77 +62,100 @@
                         <span>&times;</span>
                         <span class="sr-only">Close</span>
                     </button>
-                    <h4 class="modal-title" id="myModalLabel">活动物品</h4>
+                    <h4 class="modal-title" id="myModalLabel">添加活动物品</h4>
                 </div>
 
                 <div class="modal-body">
                     <form class="form-horizontal" id="form">
 
-                        <div class="form-group">
-
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right orange" for="awardStocksname">物品名称</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="name" class="col-sm-7 col-xs-10 v_typeahead" />
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label orange" for="name">物品名称</label>
+                                    <div class="col-sm-10">
+                                        <input type="text" id="name" class="v_typeahead" placeholder="输入名称检索，从下拉中选择" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right orange" for="money">金额</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="money" class="col-sm-7 col-xs-10 v_required v_float_3" />
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label orange" for="money">金额</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="money" class="v_required v_float_3" placeholder="元" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right orange" for="integral">积分</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="integral" class="col-sm-7 col-xs-10 v_number v_required" />
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label orange" for="integral">积分</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="integral" class="v_number v_required" />
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right orange" for="startTime">有效期起</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="startTime" class="col-sm-7 col-xs-10 date-picker-date" data-date-format="yyyy-mm-dd" placeholder="空=随活动窗口" />
+                        <!-- 仅限量券/限量物品显示 -->
+                        <div id="limitGroup" style="display: none">
+                            <div class="item-section">限量设置</div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label" for="orderLimit">每单上限(<span id="orderLimitUnit">张</span>)</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="orderLimit" class="v_number" placeholder="不填按 1" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right orange" for="endTime">有效期止</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="endTime" class="col-sm-7 col-xs-10 date-picker-date" data-date-format="yyyy-mm-dd" placeholder="空=随活动窗口" />
+                            <div class="col-sm-6" id="brandGroup">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label" for="brand">关联品牌</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="brand" class="" placeholder="拼音检索，不填不限品牌" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right orange" for="orderLimit">每单上限</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="orderLimit" class="col-sm-7 col-xs-10 v_number" placeholder="张/件, 限量券(30)/限量物品(31)生效, 空=1" />
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label" for="startTime">有效期起</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="startTime" class="date-picker-date" placeholder="不填随活动时间" data-date-format="yyyy-mm-dd" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-group" id="brandGroup" style="display: none">
-                                <label class="col-sm-3 control-label no-padding-right" for="brand">关联品牌</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="brand" class="col-sm-7 col-xs-10" placeholder="品牌拼音检索, 空=不限品牌" />
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label" for="endTime">有效期止</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="endTime" class="date-picker-date" placeholder="不填随活动时间" data-date-format="yyyy-mm-dd" />
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+                        </div>
 
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right" for="price">价格</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="price" class="col-sm-7 col-xs-10 v_float_3" placeholder="元, 维护展示用, 可空" />
+                        <div class="item-section">展示信息（选填）</div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label" for="price">价格</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="price" class="v_float_3" placeholder="元" />
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-group">
-                                <label class="col-sm-3 control-label no-padding-right" for="freight">运费</label>
-                                <div class="col-sm-9">
-                                    <input type="text" id="freight" class="col-sm-7 col-xs-10 v_float_3" placeholder="元, 维护展示用, 可空" />
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-sm-4 control-label" for="freight">运费</label>
+                                    <div class="col-sm-8">
+                                        <input type="text" id="freight" class="v_float_3" placeholder="元" />
+                                    </div>
                                 </div>
                             </div>
-
                         </div>
                     </form>
                 </div>
