@@ -75,6 +75,7 @@ $(function() {
             var $btnEdit = $('<a></a>').addClass('btn btn-minier btn-yellow').html('编辑');
             var $default = $('<a></a>').addClass('btn btn-minier btn-warning').html('默认');
             var $btnView = $('<a></a>').addClass('btn btn-minier btn-inverse').html("活动物品");// 活动物品
+            var $btnRule = $('<a></a>').addClass('btn btn-minier btn-success').html('规则');// 活动规则
             var $btnCopy = $('<a></a>').addClass('btn btn-minier btn-primary').html('复制');
 
             // 状态启用禁用
@@ -95,7 +96,7 @@ $(function() {
             });
 
             $invalid.append($statusSwitch).append($span);
-            $divBtnWrap.append($btnEdit).append($btnView).append($btnCopy).append($invalid).append($default).appendTo($h3);
+            $divBtnWrap.append($btnEdit).append($btnView).append($btnRule).append($btnCopy).append($invalid).append($default).appendTo($h3);
 
             $liLine.append($h3).append($ulProperty);
 
@@ -177,6 +178,14 @@ $(function() {
                 params.infomation.type = v.type;
 
                 com.popup4page("#activityItemPopUp", api.index.activityItem.url, "活动物品");
+            });
+
+            $btnRule.click(function() {
+
+                params.infomation.aid = v.aid;
+                params.infomation.activityName = v.name;
+
+                com.popup4page("#activityRulePopUp", api.index.activityRule.url, "活动规则");
             });
 
             return $liLine;

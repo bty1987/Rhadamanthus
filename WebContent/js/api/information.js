@@ -23,6 +23,9 @@ $.extend(api.index, {
     activityItem: {
         url: "/views/information/activityItem.html"
     },
+    activityRule: {
+        url: "/views/information/activityRule.html"
+    },
     stockRecord: {
         url: "/views/information/stockRecord.html"
     },
@@ -173,6 +176,39 @@ $.extend(api, {
 
         disableActivityItem: {
             url: "disableActivityItem.do"
+        },
+
+        queryActivityRuleByAid: {
+            url: "queryActivityRuleByAid.do",
+            demo: true,
+            type: "query",
+            tranargs: [{
+                result: "activityRules",
+                args: ["threshold", "perAmount"]
+            }]
+        },
+        addActivityRule: {
+            url: "addActivityRule.do",
+            type: "update",
+            tranargs: {
+                args: ["activityRule.threshold", "activityRule.perAmount"]
+            }
+        },
+        updateActivityRule: {
+            url: "updateActivityRule.do",
+            type: "update",
+            tranargs: {
+                args: ["activityRule.threshold", "activityRule.perAmount"]
+            }
+        },
+        deleteActivityRule: {
+            url: "deleteActivityRule.do"
+        },
+        enableActivityRule: {
+            url: "enableActivityRule.do"
+        },
+        disableActivityRule: {
+            url: "disableActivityRule.do"
         },
 
         queryEvent: {

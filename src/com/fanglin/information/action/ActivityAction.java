@@ -12,8 +12,10 @@ import org.springframework.stereotype.Controller;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.information.service.ActivityItemService;
+import com.fanglin.information.service.ActivityRuleService;
 import com.fanglin.information.service.ActivityService;
 import com.fanglin.information.vo.ActivityItemVO;
+import com.fanglin.information.vo.ActivityRuleVO;
 import com.fanglin.information.vo.ActivityVO;
 import com.fanglin.system.vo.CompanyVO;
 
@@ -30,13 +32,20 @@ public class ActivityAction extends BaseListAction {
 	@Autowired
 	private ActivityItemService activityItemService;
 
+	@Autowired
+	private ActivityRuleService activityRuleService;
+
 	private ActivityVO activity;
 
 	private ActivityItemVO activityItem;
 
+	private ActivityRuleVO activityRule;
+
 	private List<ActivityVO> activitys;
 
 	private List<ActivityItemVO> activityItems;
+
+	private List<ActivityRuleVO> activityRules;
 
 	private List<CompanyVO> companys;
 
@@ -144,6 +153,54 @@ public class ActivityAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "queryActivityRuleByAid", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryActivityRuleByAid() {
+
+		activityRules = activityRuleService.queryActivityRuleByAid(activityRule);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "addActivityRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String addActivityRule() throws FLException {
+
+		activityRuleService.addActivityRule(activityRule);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "updateActivityRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String updateActivityRule() throws FLException {
+
+		activityRuleService.updateActivityRule(activityRule);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "deleteActivityRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String deleteActivityRule() throws FLException {
+
+		activityRuleService.deleteActivityRule(activityRule);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "enableActivityRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String enableActivityRule() throws FLException {
+
+		activityRuleService.enableActivityRule(activityRule);
+
+		return SUCCESS;
+	}
+
+	@Action(value = "disableActivityRule", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String disableActivityRule() throws FLException {
+
+		activityRuleService.disableActivityRule(activityRule);
+
+		return SUCCESS;
+	}
+
 	public ActivityVO getActivity() {
 		return activity;
 	}
@@ -182,5 +239,21 @@ public class ActivityAction extends BaseListAction {
 
 	public void setActivitys(List<ActivityVO> activitys) {
 		this.activitys = activitys;
+	}
+
+	public ActivityRuleVO getActivityRule() {
+		return activityRule;
+	}
+
+	public void setActivityRule(ActivityRuleVO activityRule) {
+		this.activityRule = activityRule;
+	}
+
+	public List<ActivityRuleVO> getActivityRules() {
+		return activityRules;
+	}
+
+	public void setActivityRules(List<ActivityRuleVO> activityRules) {
+		this.activityRules = activityRules;
 	}
 }
