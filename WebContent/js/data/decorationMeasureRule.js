@@ -109,7 +109,7 @@ $(function($) {
 
     var searcher = new Searcher();
 
-    searcher.set("condList", "pagenation", "resultList", api.data.pageDecorationMeasureRule, null, ["decorationMeasureRule-name", "decorationMeasureRule-status"], "decorationMeasureRulePostData", null, false, buttons);
+    searcher.set("condList", "pagenation", "resultList", api.data.pageDecorationMeasureRule, null, ["data-decorationMeasureRule-name", "data-decorationMeasureRule-status"], "decorationMeasureRulePostData", null, false, buttons);
     searcher.line(function(v) { return ' ' + v.name; }, lineprops, linebtns).render();
 
     com.focusPage('#addItemBtn').click(function() {

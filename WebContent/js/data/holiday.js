@@ -33,7 +33,7 @@ jQuery(function($) {
     var searcher = new Searcher();
 
     searcher.base("condList", "pagenation", "resultList", api.data.pageHoliday);
-    searcher.condition(["data-holiday-startTime", "data-holiday-endTime"]);
+    searcher.condition(["data-holiday-period", "data-holiday-startTime", "data-holiday-endTime"]);
     searcher.history("holidayPostData");
 
     searcher.button([{

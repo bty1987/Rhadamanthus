@@ -17,7 +17,8 @@ $(function() {
 
             instorer.editFlg = false;
             instorer.repeatFlg = false;
-            com.focusPage("#password").removeAttr('disabled')
+            com.focusPage("#password").removeAttr('disabled');
+            com.focusPage("#loginId").removeAttr('disabled')
         }),
         instorerModelItems: {
             instorerName: com.focusPage("#instorerName"),
@@ -53,14 +54,19 @@ $(function() {
     var lineprops = (function() {
 
         return [{
-            field: "sid",
-            name: "厂商ID",
-            prop: "sid",
+            field: "userId",
+            name: "驻店ID",
+            prop: "userId",
             clazz: "blue"
         }, {
             field: "loginId",
             name: "登陆名",
             prop: "loginId",
+            clazz: "grey"
+        }, {
+            field: "phone",
+            name: "联系方式",
+            prop: function(v) { return com.checkNull(v.phone, "无"); },
             clazz: "grey"
         }, {
             field: "isLogin",
@@ -70,6 +76,7 @@ $(function() {
         }];
     })();
 
+    // 启用开关的后端接口已不存在, 添加缺少必填的部门/职位, 均不展示; 统一在人事模块维护
     var linebtns = (function() {
 
         return {
@@ -77,29 +84,16 @@ $(function() {
                 name: "编辑",
                 clazz: "btn-success",
                 handle: function(v) {
-                    instorer.$nowLine = v.sid;
+                    instorer.$nowLine = v;
                     editInstorer(v);
                 }
-            },
-            status: {
-                type: "switch",
-                clazz: "status-lbl",
-                init: function(v) { return v.isLogin; },
-                handle: function(v, checked) { updateStatus(v.sid, checked ? 1 : 0, null); }
             }
         };
     })();
 
-    var buttons = (function() {
+    var buttons = [];
 
-        var $adda = $('<a></a>').addClass('btn btn-minier btn-primary pull-left').attr('name', 'add').css("margin", "0px 3px");
-        $('<i></i>').addClass('icon-plus bigger-110').appendTo($adda);
-        $('<span></span>').text('添加').appendTo($adda);
-
-        return [$adda];
-    })();
-
-    var _condArr = [];
+    var _condArr = ['personel-userId', 'personel-userName', 'personel-userstatus', 'personel-phone'];
 
     var searcher = new Searcher();
 
@@ -117,18 +111,22 @@ $(function() {
 
         if (!com.validate('instorerModal') && !instorer.repeatFlg) {
 
-            var _params = {
-                "instorer.name": instorer.instorerModelItems.instorerName.val(),
-                "instorer.loginId": instorer.instorerModelItems.loginId.val(),
-            };
+            var _name = instorer.instorerModelItems.instorerName.val();
 
-            var extra = instorer.editFlg ? {
-                "instorer.sid": instorer.$nowLine
+            // 登陆名后端不支持修改; 手机号/旧工号为整体更新, 原值须带回否则会被清空
+            var _params = instorer.editFlg ? {
+                "instorer.uid": instorer.$nowLine.uid,
+                "instorer.userName": _name,
+                "instorer.currentName": _name,
+                "instorer.phone": instorer.$nowLine.phone,
+                "instorer.oldUserId": instorer.$nowLine.oldUserId
             } : {
+                "instorer.name": _name,
+                "instorer.loginId": instorer.instorerModelItems.loginId.val(),
                 "instorer.password": instorer.instorerModelItems.password.val()
             };
 
-            com.post(instorer.editFlg ? api.data.updateInstorer : api.data.addInstorer, $.extend({}, _params, extra), function(a) {
+            com.post(instorer.editFlg ? api.data.updateInstorer : api.data.addInstorer, _params, function(a) {
 
                 instorer.modal.modal("hide");
                 searcher.doSearch();
@@ -152,8 +150,8 @@ $(function() {
 
         instorer.editFlg = !0;
 
-        instorer.instorerModelItems.instorerName.val(c.name);
-        instorer.instorerModelItems.loginId.val(c.loginId);
+        instorer.instorerModelItems.instorerName.val(c.userName);
+        instorer.instorerModelItems.loginId.val(c.loginId).attr('disabled', true);
         instorer.instorerModelItems.password.val(null).attr('disabled', true);
 
         instorer.modal.modal("show");

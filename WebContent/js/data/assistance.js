@@ -78,7 +78,7 @@ jQuery(function($) {
 
     var url = api.data.pageAssistance;
 
-    var conditions = ['data-assistance-createTime'];
+    var conditions = ['data-assistance-status', 'data-assistance-createTime'];
 
     var history = "assistancePostData";
 

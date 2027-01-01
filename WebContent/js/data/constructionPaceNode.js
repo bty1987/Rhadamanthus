@@ -45,6 +45,8 @@ $(function() {
 
     searcher.base("nodeCondList", "nodePagenation", "nodeResultList", api.data.pageConstructionPaceNode);
 
+    searcher.condition(["data-constructionPaceNode-name", "data-constructionPaceNode-status"]);
+
     searcher.param({
         "constructionPaceNode.cpid": params.data.constructionPace.cpid
     });

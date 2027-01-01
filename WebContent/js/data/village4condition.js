@@ -9,8 +9,8 @@ $(function() {
         'data-village-name',           // 楼盘名称（支持拼音）
         'data-village-developer',      // 开发商
         'data-village-status',          // 状态
-        'data-village-delivery-start',  // 交付时间起始
-        'data-village-delivery-end'    // 交付时间结束
+        'data-village-deliveryStart',  // 交付时间起始
+        'data-village-deliveryEnd'    // 交付时间结束
     ]);
 
     var lineprops = [{

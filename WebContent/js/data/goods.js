@@ -338,7 +338,7 @@ $(function () {
         searcher.base("gCondList", "gPagenation", "gResultList", api.data.pageGoodsForAdvance);
     }
 
-    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-brand-name', 'data-goods-status']);
+    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-category', 'data-goods-brand-name', 'data-goods-status']);
     searcher.history("goodsPageDataHistory" + goods.pageType);
     searcher.param({
         "goods.atttype": goods.pageAtttype
@@ -1195,7 +1195,7 @@ $(function () {
             return false;
         }
 
-        var filtersName = ['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-brand-name', 'data-goods-status'];
+        var filtersName = ['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-category', 'data-goods-brand-name', 'data-goods-status'];
 
         var args = "";
 

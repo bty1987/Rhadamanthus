@@ -3367,6 +3367,22 @@ Condition.addupRule("data", {
             validate: null
         }
     },
+    "serviceNode-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().common.status.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "serviceNode-type": {
         label: "节点类型",
         type: "select",
@@ -3505,6 +3521,23 @@ Condition.addupRule("data", {
             url: null,
             postData: {},
             listPath: constant.data().receiptType.type.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+    // 业务类型: -1通用 + decoration.typeness全量(对应装修单typeness), 与维护弹窗一致
+    "receiptType-atttype": {
+        label: "业务类型",
+        type: "select",
+        submitConfig: {
+            name: "atttype",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: [{ key: "-1", value: "通用" }].concat(constant.decoration().decoration.typeness.datas),
             keyPath: "key",
             valuePath: "value"
         }
@@ -3985,6 +4018,23 @@ Condition.addupRule("data", {
             name: "gid",
             op: "cn",
             validate: null
+        }
+    },
+    // 商品/商品库的品类存的是名称, 故以名称为键
+    "goods-category": {
+        label: "品类",
+        type: "select",
+        submitConfig: {
+            name: "category",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: api.data.queryCategory,
+            postData: {},
+            listPath: "categorys",
+            keyPath: "name",
+            valuePath: "name"
         }
     },
     "goods-status": {
@@ -4580,6 +4630,24 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "material-plan-node-categoryname": {
+        label: "品类",
+        type: "text",
+        submitConfig: {
+            name: "categoryName",
+            op: "cn",
+            validate: null
+        }
+    },
+    "material-plan-node-brandname": {
+        label: "品牌",
+        type: "text",
+        submitConfig: {
+            name: "brandName",
+            op: "cn",
+            validate: null
+        }
+    },
     "material-plan-node-nodename": {
         label: "施工节点",
         type: "text",
@@ -4920,6 +4988,31 @@ Condition.addupRule("data", {
             listPath: constant.data().paymentType.paytype.datas,
             keyPath: "key",
             valuePath: "value"
+        }
+    },
+    "paymentType-bustype": {
+        label: "业务类型",
+        type: "select",
+        submitConfig: {
+            name: "bustype",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().paymentType.bustype.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+    "paymentType-kiname": {
+        label: "金蝶名称",
+        type: "text",
+        submitConfig: {
+            name: "kiname",
+            op: "cn",
+            validate: null
         }
     },
     "paymentType-status": {
@@ -5309,6 +5402,22 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "assistance-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().assistance.status.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "assistance-createTime": {
         label: "创建时间",
         type: "dateRangePicker",
@@ -5429,6 +5538,31 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "constructionPaceNode-name": {
+        label: "名称",
+        type: "text",
+        submitConfig: {
+            name: "name",
+            op: "cn",
+            validate: null
+        }
+    },
+    "constructionPaceNode-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().constructionPaceNode.status.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "constructionPace-name": {
         label: "名称",
         type: "text",
@@ -5470,6 +5604,22 @@ Condition.addupRule("data", {
             name: "bankNo",
             op: "eq",
             validate: null
+        }
+    },
+    "flowpath-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().common.status.datas,
+            keyPath: "key",
+            valuePath: "value"
         }
     },
     "bankAccount-status": {
@@ -5721,6 +5871,15 @@ Condition.addupRule("data", {
             listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
+        }
+    },
+    "holiday-period": {
+        label: "年份",
+        type: "text",
+        submitConfig: {
+            name: "period",
+            op: "eq",
+            validate: null
         }
     },
     "holiday-startTime": {

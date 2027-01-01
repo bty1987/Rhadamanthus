@@ -9,7 +9,7 @@ $(function() {
         "goods.status": 0
     });
 
-    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-name-one', 'data-goods-brand-name']);
+    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-name-one', 'data-goods-category', 'data-goods-brand-name']);
 
     var lineprops = [{
         field: "no",
@@ -35,6 +35,21 @@ $(function() {
         field: "measurementUnit",
         name: "单位",
         prop: "measurementUnit",
+        clazz: "grey"
+    }, {
+        field: "selling",
+        name: "售价",
+        prop: "selling",
+        clazz: "blue"
+    }, {
+        field: "format",
+        name: "规格",
+        prop: "format",
+        clazz: "grey"
+    }, {
+        field: "model",
+        name: "型号",
+        prop: "model",
         clazz: "grey"
     }, ];
 

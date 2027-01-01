@@ -204,7 +204,7 @@ $(function () {
     var searcher = new Searcher();
 
     searcher.base("condListGoodsPool", "pagenationGoodsPool", "resultListGoodsPool", api.communion.pageGoodsPool);
-    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-brand-name', 'data-goods-status']);
+    searcher.condition(['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-category', 'data-goods-brand-name', 'data-goods-status']);
     searcher.history("goodsPoolPageDataHistory");
     searcher.param({
         "goodsPool.atttype": goodsPool.pageType
@@ -1030,7 +1030,7 @@ $(function () {
             return false;
         }
 
-        var filtersName = ['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-brand-name', 'data-goods-status'];
+        var filtersName = ['data-goods-no', 'data-goods-name', 'data-goods-barcode', 'data-goods-category', 'data-goods-brand-name', 'data-goods-status'];
 
         var args = "";
 

@@ -57,7 +57,7 @@ $(function() {
         };
     })();
 
-    var _condArr = ['personel-userId', 'personel-userName', 'personel-deptType'];
+    var _condArr = ['personel-userId', 'personel-userName', 'personel-dept-type'];
 
     var searcher = new Searcher();
 

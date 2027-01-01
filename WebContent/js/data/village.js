@@ -254,8 +254,8 @@ $(function() {
         'system-city',
         'data-village-developer',
         'data-village-status',
-        'data-village-delivery-start',
-        'data-village-delivery-end'
+        'data-village-deliveryStart',
+        'data-village-deliveryEnd'
     ], "villagePostData", null, false, buttons);
     searcher.line(function(v) { return ' ' + v.name; }, lineprops, linebtns).render();
 

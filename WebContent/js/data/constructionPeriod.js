@@ -40,6 +40,11 @@ jQuery(function($) {
             prop: "name",
             clazz: "grey"
         }, {
+            field: "typeness",
+            name: "业务类型",
+            prop: function(v) { return v.typeness == null || v.typeness == -1 ? "通用" : (constant.decoration().decoration.typeness.keys[v.typeness] || ("未知(" + v.typeness + ")")); },
+            clazz: "red"
+        }, {
             field: "upperArea",
             name: "上面积",
             prop: "upperArea",

@@ -15,7 +15,8 @@ $(function(){
         }).on("hide.bs.modal", function(a) {
             supplier.editFlg = false;
             supplier.repeatFlg = false;
-            com.focusPage("#password").removeAttr('disabled')
+            com.focusPage("#password").removeAttr('disabled');
+            com.focusPage("#loginId").removeAttr('disabled')
         }),
         supplierModelItems: {
             supplierName : com.focusPage("#supplierName"),
@@ -49,14 +50,19 @@ $(function(){
     var lineprops = (function() {
 
         return [{
-            field: "sid",
+            field: "userId",
             name: "厂商ID",
-            prop: "sid",
+            prop: "userId",
             clazz: "blue"
         }, {
             field: "loginId",
             name: "登陆名",
             prop: "loginId",
+            clazz: "grey"
+        }, {
+            field: "phone",
+            name: "联系方式",
+            prop: function(v) { return com.checkNull(v.phone, "无"); },
             clazz: "grey"
         }, {
             field: "isLogin",
@@ -66,41 +72,24 @@ $(function(){
         }];
     })();
 
+    // 启用开关、驻店的后端接口已不存在, 添加缺少必填的部门/职位, 均不展示; 统一在人事模块维护
     var linebtns = (function() {
 
         return {
-            user: {
-                name: "驻店",
-                clazz: "btn-yellow",
-                handle: function(v) { dialogSupplierRight(v.sid); }
-            },
             edit: {
                 name: "编辑",
                 clazz: "btn-success",
                 handle: function(v) {
-                    supplier.$nowLine = v.sid;
+                    supplier.$nowLine = v;
                     editSupplier(v);
                 }
-            },
-            status: {
-                type: "switch",
-                clazz: "status-lbl",
-                init: function(v) { return v.isLogin; },
-                handle: function(v, checked) { updateStatus(v.sid, checked ? 1 : 0, null); }
             }
         };
     })();
 
-    var buttons = (function() {
+    var buttons = [];
 
-        var $adda = $('<a></a>').addClass('btn btn-minier btn-primary pull-left').attr('name', 'add').css("margin", "0px 3px");
-        $('<i></i>').addClass('icon-plus bigger-110').appendTo($adda);
-        $('<span></span>').text('添加').appendTo($adda);
-
-        return [$adda];
-    })();
-
-    var _condArr = [];
+    var _condArr = ['personel-userId', 'personel-userName', 'personel-userstatus', 'personel-phone'];
 
     var searcher = new Searcher();
 
@@ -119,18 +108,22 @@ $(function(){
 
         if (!com.validate('supplierModal') && !supplier.repeatFlg) {
 
-            var _params = {
-                "supplier.name": supplier.supplierModelItems.supplierName.val(),
-                "supplier.loginId": supplier.supplierModelItems.loginId.val(),
-            };
+            var _name = supplier.supplierModelItems.supplierName.val();
 
-            var extra = supplier.editFlg ?{
-                "supplier.sid": supplier.$nowLine
+            // 登陆名后端不支持修改; 手机号/旧工号为整体更新, 原值须带回否则会被清空
+            var _params = supplier.editFlg ? {
+                "supplier.uid": supplier.$nowLine.uid,
+                "supplier.userName": _name,
+                "supplier.currentName": _name,
+                "supplier.phone": supplier.$nowLine.phone,
+                "supplier.oldUserId": supplier.$nowLine.oldUserId
             } : {
+                "supplier.name": _name,
+                "supplier.loginId": supplier.supplierModelItems.loginId.val(),
                 "supplier.password": supplier.supplierModelItems.password.val()
             };
 
-            com.post(supplier.editFlg ? api.data.updateSupplier: api.data.addSupplier, $.extend({},_params,extra), function(a) {
+            com.post(supplier.editFlg ? api.data.updateSupplier: api.data.addSupplier, _params, function(a) {
                 supplier.modal.modal("hide");
                 searcher.doSearch();
             });
@@ -152,8 +145,8 @@ $(function(){
     function editSupplier(c) {
         supplier.editFlg = !0;
 
-        supplier.supplierModelItems.supplierName.val(c.name);
-        supplier.supplierModelItems.loginId.val(c.loginId);
+        supplier.supplierModelItems.supplierName.val(c.userName);
+        supplier.supplierModelItems.loginId.val(c.loginId).attr('disabled', true);
         supplier.supplierModelItems.password.val(null).attr('disabled' ,true);
 
         supplier.modal.modal("show");

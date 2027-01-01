@@ -204,7 +204,8 @@ public class SupplierDaoImpl extends DaoImpl<UserPO> implements SupplierDao {
 				} else if ("status".equals(field)) {
 					query.add(Restrictions.eq("status", Short.valueOf(data)));
 				} else if ("phone".equals(field)) {
-					query.add(query.getCriterion("phone", filter));
+					// 库中手机号明文/密文并存: 密文只能按全号匹配, 明文仍支持部分号码
+					query.add(Restrictions.or(Restrictions.in("phone", SensitiveDataHelper.getAllEncryptedForms(data)), query.getCriterion("phone", filter)));
 				}
 			}
 		}

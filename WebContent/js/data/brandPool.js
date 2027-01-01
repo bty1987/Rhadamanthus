@@ -80,6 +80,16 @@ $(function() {
         prop: "category.name",
         clazz: "grey"
     }, {
+        field: "kino",
+        name: "金蝶编号",
+        prop: function(v) { return com.checkNull(v.kino, "无"); },
+        clazz: "blue"
+    }, {
+        field: "kiname",
+        name: "金蝶名称",
+        prop: function(v) { return com.checkNull(v.kiname, "无"); },
+        clazz: "grey"
+    }, {
         field: "comment",
         name: "说明",
         prop: "comment",

@@ -32,21 +32,15 @@ jQuery(function($) {
     }, {
         field: "manageDiscount",
         name: "管理费折扣",
-        prop: "manageDiscount",
-        clazz: "red",
-        formatter: function(value) {
-            // 0=不打折, 1=打折
-            return value == 0 ? '<span class="label label-default">不打折</span>' : '<span class="label label-success">打折</span>';
-        }
+        // 0=不打折, 1=打折
+        prop: function(v) { return v.manageDiscount == 1 ? "打折" : "不打折"; },
+        clazz: "red"
     }, {
         field: "taxDiscount",
         name: "税金折扣",
-        prop: "taxDiscount",
-        clazz: "red",
-        formatter: function(value) {
-            // 0=不打折, 1=打折
-            return value == 0 ? '<span class="label label-default">不打折</span>' : '<span class="label label-success">打折</span>';
-        }
+        // 0=不打折, 1=打折
+        prop: function(v) { return v.taxDiscount == 1 ? "打折" : "不打折"; },
+        clazz: "red"
     }, {
         field: "status",
         name: "状态",
@@ -57,9 +51,9 @@ jQuery(function($) {
 
     // 编辑按钮
     var linebtus = [{
-        text: "编辑",
-        icon: "icon-edit",
-        click: function(row) {
+        name: "编辑",
+        clazz: "btn-yellow",
+        handle: function(row) {
             openEditDialog(row);
         }
     }];
@@ -70,7 +64,7 @@ jQuery(function($) {
      * 打开编辑弹窗
      */
     function openEditDialog(row) {
-        var dialogHtml = '<div class="modal-dialog" style="width: 500px;">' +
+        var dialogHtml = '<div class="modal fade" tabindex="-1"><div class="modal-dialog" style="width: 500px;">' +
             '  <div class="modal-content">' +
             '    <div class="modal-header">' +
             '      <button type="button" class="close" data-dismiss="modal">&times;</button>' +
@@ -109,7 +103,7 @@ jQuery(function($) {
             '      <button type="button" class="btn btn-primary" id="saveBtn">保存</button>' +
             '    </div>' +
             '  </div>' +
-            '</div>';
+            '</div></div>';
 
         var $dialog = $(dialogHtml);
         $('body').append($dialog);
@@ -132,7 +126,7 @@ jQuery(function($) {
             }, function(res) {
                 com.showAlert(com.info, "保存成功");
                 $dialog.modal('hide');
-                seacher.reload(); // 刷新列表
+                seacher.doSearch(); // 刷新列表
             });
         });
     }
