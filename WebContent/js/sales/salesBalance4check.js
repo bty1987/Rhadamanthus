@@ -46,13 +46,13 @@ $(function() {
             if (v.type == constant.data().receiptType.TYPE_CASH_INT) {
                 salesBalance.salesPaymentForStatus.cash.push(v);
                 salesBalance.salesPaymentForStatus.cashInfo[v.no] = v.name;
-            } else if (v.type == constant.data().receiptType.TYPE_BANK_INT) {
+            } else if (v.type == constant.data().receiptType.TYPE_CARD_INT) {
                 salesBalance.salesPaymentForStatus.bank.push(v);
                 salesBalance.salesPaymentForStatus.bankInfo[v.no] = v.name;
-            } else if (v.type == constant.data().receiptType.TYPE_CHECK_INT) {
+            } else if (v.type == constant.data().receiptType.TYPE_BANK_INT) {
                 salesBalance.salesPaymentForStatus.checkBank.push(v);
                 salesBalance.salesPaymentForStatus.checkBankInfo[v.no] = v.name;
-            } else if (v.type == constant.data().receiptType.TYPE_ACCOUNT_INT) {
+            } else if (v.type == constant.data().receiptType.TYPE_PUBLIC_INT) {
                 salesBalance.salesPaymentForStatus.accounts.push(v);
                 salesBalance.salesPaymentForStatus.accountsInfo[v.no] = v.name;
             } else if (v.type == constant.data().receiptType.TYPE_COUPON_INT) {

@@ -1,19 +1,20 @@
 -- ============================================================================
 -- 131_constant_page_dictionary.sql
 -- ============================================================================
--- 用途: 页面JS中写死的业务字典补录到 communion.constant, 共 33 组 152 行; 键值取自后端 PO 常量, 文案取自页面现有显示
--- 影响: 只增不改。已按线上字典(2027-01-01 queryConstant.do)核对: 售后状态、活动物品类型线上已有部分键, 只补缺的键, 文案沿用线上说法; 其余分组线上均没有;
+-- 用途: 页面JS中写死的业务字典补录到 communion.constant, 共 34 组 154 行; 键值取自后端 PO 常量, 文案取自页面现有显示
+-- 影响: 只增不改。已按线上字典(2027-01-01 queryConstant.do)核对: 售后状态、活动物品类型、结算扣款类型线上已有部分键, 只补缺的键, 文案沿用线上说法; 其余分组线上均没有;
 --       页面改用字典的前端改动须在本脚本执行之后发布, 否则取不到字典页面会报错
 -- 幂等: 同 module/clazz/type/key 已存在则跳过, 不覆盖线上已有文案, 可重复执行
 -- 生效: 直接写库不会清服务端缓存, 最长约 5 分钟后新登录的用户生效
--- 回滚: 按段2 各行的 module/clazz/type/key 逐行删除; 售后状态、活动物品类型线上原本有数据, 不可整组删除
+-- 回滚: 按段2 各行的 module/clazz/type/key 逐行删除; 售后状态、活动物品类型、结算扣款类型线上原本有数据, 不可整组删除
 -- ============================================================================
 
--- ---------- 段1: 执行前核对(期望 16 行: customerAfterSales.status 的 0-8, activityItem.type 的 0/1/2/10/20/30/31) ----------
+-- ---------- 段1: 执行前核对(期望 27 行: customerAfterSales.status 的 0-8, activityItem.type 的 0/1/2/10/20/30/31, balanceCutpay.type 的 2-12) ----------
 SELECT module, clazz, type, field, `key`, value, status FROM communion.constant
 WHERE (module='approval' AND clazz='approvalFlowNode' AND type='approverRule')
     OR (module='approval' AND clazz='approvalFlowNode' AND type='nodeType')
     OR (module='approval' AND clazz='approvalFlowNode' AND type='rejectStrategy')
+    OR (module='balance' AND clazz='balanceCutpay' AND type='type')
     OR (module='customer' AND clazz='customerAccount' AND type='type')
     OR (module='customer' AND clazz='customerAfterSales' AND type='priority')
     OR (module='customer' AND clazz='customerAfterSales' AND type='status')
@@ -147,6 +148,10 @@ INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, 
 INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '升级(售后状态)', 'customer', 'customerAfterSales', 'status', 'STATUS_UPGRADE_INT', '9', '升级', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='customer' AND clazz='customerAfterSales' AND type='status' AND `key`='9');
 INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '重开(售后状态)', 'customer', 'customerAfterSales', 'status', 'STATUS_REOPEN_INT', '10', '重开', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='customer' AND clazz='customerAfterSales' AND type='status' AND `key`='10');
 
+-- 结算扣款类型: constant.balance().balanceCutpay.type
+INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '扣款(结算扣款类型)', 'balance', 'balanceCutpay', 'type', 'TYPE_CUTPAY_INT', '0', '扣款', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='balance' AND clazz='balanceCutpay' AND type='type' AND `key`='0');
+INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '返款(结算扣款类型)', 'balance', 'balanceCutpay', 'type', 'TYPE_UNCUTPAY_INT', '1', '返款', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='balance' AND clazz='balanceCutpay' AND type='type' AND `key`='1');
+
 -- 活动物品类型: constant.information().activityItem.type
 INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '限额物品(活动物品类型)', 'information', 'activityItem', 'type', 'TYPE_COST_THING_INT', '11', '限额物品', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='information' AND clazz='activityItem' AND type='type' AND `key`='11');
 INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '限额红包(活动物品类型)', 'information', 'activityItem', 'type', 'TYPE_COST_REDPACKAGE_INT', '12', '限额红包', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='information' AND clazz='activityItem' AND type='type' AND `key`='12');
@@ -265,11 +270,12 @@ INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, 
 INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '预存阶梯(活动规则类型)', 'information', 'activityRule', 'ruleType', 'RULETYPE_LADDER_INT', '3', '预存阶梯', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='information' AND clazz='activityRule' AND type='ruleType' AND `key`='3');
 INSERT INTO communion.constant (name, module, clazz, type, field, `key`, value, status) SELECT '场外款并入(活动规则类型)', 'information', 'activityRule', 'ruleType', 'RULETYPE_OALES_MERGE_INT', '4', '场外款并入', 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM communion.constant WHERE module='information' AND clazz='activityRule' AND type='ruleType' AND `key`='4');
 
--- ---------- 段3: 验证(应 33 行) ----------
+-- ---------- 段3: 验证(应 34 行) ----------
 SELECT module, clazz, type, COUNT(*) AS num FROM communion.constant
 WHERE (module='approval' AND clazz='approvalFlowNode' AND type='approverRule')
     OR (module='approval' AND clazz='approvalFlowNode' AND type='nodeType')
     OR (module='approval' AND clazz='approvalFlowNode' AND type='rejectStrategy')
+    OR (module='balance' AND clazz='balanceCutpay' AND type='type')
     OR (module='customer' AND clazz='customerAccount' AND type='type')
     OR (module='customer' AND clazz='customerAfterSales' AND type='priority')
     OR (module='customer' AND clazz='customerAfterSales' AND type='status')
