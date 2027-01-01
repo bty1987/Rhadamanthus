@@ -55,6 +55,18 @@ public class ApprovalDecorationBelongAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "queryApprovalDecorationBelongByAId", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String queryApprovalDecorationBelongByAId() throws FLException {
+
+		if (approval == null || approval.getAid() == null) {
+			throw new FLException(110040, "请求参数格式不正确");
+		}
+
+		approvalDecorationBelong = approvalDecorationBelongService.queryApprovalDecorationBelongByAId(approval.getAid());
+
+		return SUCCESS;
+	}
+
 	public ApprovalVO getApproval() {
 		return approval;
 	}

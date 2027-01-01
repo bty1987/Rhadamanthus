@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -65,6 +67,9 @@ import com.fanglin.utils.DateUtil;
 @Service("approvalDecorationBelongService")
 @Transactional(readOnly = true)
 public class ApprovalDecorationBelongServiceImpl implements ApprovalDecorationBelongService {
+
+	// 提交审批时写入 approval.contents 的变更前归属(姓名/比例, 均以逗号分隔)
+	private static final Pattern ORIGINAL_BELONG_PATTERN = Pattern.compile("现归属:(.*?)比例:(.*?)修改为归属:", Pattern.DOTALL);
 
 	@Autowired
 	private ApprovalDao approvalDao;
@@ -241,6 +246,112 @@ public class ApprovalDecorationBelongServiceImpl implements ApprovalDecorationBe
 		}
 
 		return 0;
+	}
+
+	@Override
+	public ApprovalDecorationBelongVO queryApprovalDecorationBelongByAId(long aId) throws FLException {
+
+		ApprovalPO approvalPO = approvalDao.get(aId);
+		ApprovalDecorationBelongPO approvalDecorationBelongPO = approvalDecorationBelongDao.queryApprovalDecorationBelongByAId(aId);
+
+		if (approvalPO == null || approvalDecorationBelongPO == null) {
+			throw new FLException(240003, "审批信息不完整");
+		}
+
+		ApprovalDecorationBelongVO approvalDecorationBelongVO = new ApprovalDecorationBelongVO();
+
+		BeanUtil.copyProperties(approvalDecorationBelongPO, approvalDecorationBelongVO);
+
+		List<Short> pendingStatus = Arrays.asList(ApprovalPO.APPROVAL_STATUS_INIT_INT, ApprovalPO.APPROVAL_STATUS_APPROVE_INT, ApprovalPO.APPROVAL_STATUS_CONFIRM_INT, ApprovalPO.APPROVAL_STATUS_CONFIRMED_INT);
+
+		List<ApprovalDecorationBelongItemVO> originals = pendingStatus.contains(approvalPO.getStatus()) ? queryCurrentBelong(approvalDecorationBelongPO) : parseOriginalBelong(approvalPO.getContents());
+		List<ApprovalDecorationBelongItemVO> items = new ArrayList<ApprovalDecorationBelongItemVO>();
+
+		boolean merge = approvalDecorationBelongPO.getMergeFlag() == 1;
+
+		// 合尺模式: 原归属保留, 与新归属各占一半(同 approveForDecorationBelong)
+		if (merge) {
+			for (ApprovalDecorationBelongItemVO original : originals) {
+				items.add(buildBelongItem(original.getUserId(), original.getUserName(), original.getDeptName(), original.getRegionName(), 500, original.getDefaultFlag()));
+			}
+		}
+
+		for (ApprovalDecorationBelongItemPO approvalDecorationBelongItemPO : approvalDecorationBelongItemDao.queryApprovalDecorationBelongItemByAobId(approvalDecorationBelongPO.getAdbId())) {
+
+			UserPO userPO = userDao.get(approvalDecorationBelongItemPO.getbuid());
+			DepartmentPO dept = departmentDao.get(approvalDecorationBelongItemPO.getBdid());
+			DepartmentPO regn = departmentDao.get(approvalDecorationBelongItemPO.getBrid());
+
+			items.add(buildBelongItem(userPO == null ? null : userPO.getUserId(), userPO == null ? null : userPO.getCurrentName(), dept == null ? null : dept.getName(), regn == null ? null : regn.getName(), merge ? 500 : approvalDecorationBelongItemPO.getRate(), approvalDecorationBelongItemPO.getDefaultFlag()));
+		}
+
+		approvalDecorationBelongVO.setOriginals(originals);
+		approvalDecorationBelongVO.setItems(items);
+
+		return approvalDecorationBelongVO;
+	}
+
+	// 装修单当前有效归属
+	private List<ApprovalDecorationBelongItemVO> queryCurrentBelong(ApprovalDecorationBelongPO approvalDecorationBelongPO) {
+
+		List<ApprovalDecorationBelongItemVO> belongs = new ArrayList<ApprovalDecorationBelongItemVO>();
+
+		for (DecorationBelongPO decorationBelongPO : decorationBelongDao.queryDecorationBelong(approvalDecorationBelongPO.getOrderId(), approvalDecorationBelongPO.getBelongType(), DecorationBelongPO.STATUS_INVALID_INT)) {
+
+			UserPO userPO = decorationBelongPO.getBelonger();
+			DepartmentPO dept = decorationBelongPO.getDepartment();
+			DepartmentPO regn = decorationBelongPO.getRegion();
+
+			belongs.add(buildBelongItem(userPO == null ? null : userPO.getUserId(), userPO == null ? null : userPO.getCurrentName(), dept == null ? null : dept.getName(), regn == null ? null : regn.getName(), decorationBelongPO.getRate(), decorationBelongPO.getDefaultFlag()));
+		}
+
+		return belongs;
+	}
+
+	// 从审批说明解析提交时的归属, 格式不符返回空列表
+	private List<ApprovalDecorationBelongItemVO> parseOriginalBelong(String contents) {
+
+		List<ApprovalDecorationBelongItemVO> belongs = new ArrayList<ApprovalDecorationBelongItemVO>();
+
+		Matcher matcher = ORIGINAL_BELONG_PATTERN.matcher(contents == null ? "" : contents);
+
+		if (!matcher.find()) {
+			return belongs;
+		}
+
+		String[] names = matcher.group(1).split(",");
+		String[] rates = matcher.group(2).split(",");
+
+		for (int i = 0; i < names.length; i++) {
+
+			if (names[i].trim().isEmpty()) continue;
+
+			Integer rate = null;
+
+			try {
+				if (i < rates.length) rate = (int) Math.round(Double.parseDouble(rates[i].trim()) * 1000);
+			} catch (NumberFormatException e) {
+				rate = null;
+			}
+
+			belongs.add(buildBelongItem(null, names[i].trim(), null, null, rate, null));
+		}
+
+		return belongs;
+	}
+
+	private ApprovalDecorationBelongItemVO buildBelongItem(String userId, String userName, String deptName, String regionName, Integer rate, Short defaultFlag) {
+
+		ApprovalDecorationBelongItemVO approvalDecorationBelongItemVO = new ApprovalDecorationBelongItemVO();
+
+		approvalDecorationBelongItemVO.setUserId(userId);
+		approvalDecorationBelongItemVO.setUserName(userName);
+		approvalDecorationBelongItemVO.setDeptName(deptName);
+		approvalDecorationBelongItemVO.setRegionName(regionName);
+		approvalDecorationBelongItemVO.setRate(rate);
+		approvalDecorationBelongItemVO.setDefaultFlag(defaultFlag);
+
+		return approvalDecorationBelongItemVO;
 	}
 
 	@Override

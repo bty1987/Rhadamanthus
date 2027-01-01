@@ -25,6 +25,11 @@ jQuery(function($) {
         },
 
         approvalItemInfo: {
+            "3": {
+                "api": api.approval.queryApprovalDecorationBelongByAId,
+                "title": "归属变更对比",
+                "render": renderBelongCompare
+            },
             "6": {
                 "api": api.approval.queryApprovalMaterialRefundItem,
                 "title": "主材信息",
@@ -163,7 +168,7 @@ jQuery(function($) {
         },
         show: function(v) {
 
-            return [constant.approval().approval.TYPE_MATERIAL_REFUND_INT, constant.approval().approval.TYPE_DECORATION_ACTIVITY_INT, constant.approval().approval.TYPE_SALESREFUND_PAYMENT_INT, constant.approval().approval.TYPE_CUSTOMER_ORIGIN_T_DECORATION_INT, constant.approval().approval.TYPE_CUSTOMER_ORIGIN_INT, constant.approval().approval.TYPE_BELONG_TRAN_INT].indexOf(v.type) != -1;
+            return [constant.approval().approval.TYPE_MATERIAL_REFUND_INT, constant.approval().approval.TYPE_DECORATION_ACTIVITY_INT, constant.approval().approval.TYPE_SALESREFUND_PAYMENT_INT, constant.approval().approval.TYPE_CUSTOMER_ORIGIN_T_DECORATION_INT, constant.approval().approval.TYPE_CUSTOMER_ORIGIN_INT, constant.approval().approval.TYPE_BELONG_TRAN_INT, constant.approval().approval.TYPE_ORDER_BELONG_INT].indexOf(v.type) != -1;
         }
     }, {
         name: "客户确认",
@@ -272,6 +277,12 @@ jQuery(function($) {
 
             com.focusPage("#itemTitle").html(itemInfo.title);
 
+            if (itemInfo.render) {
+                itemInfo.render(infoList, res);
+                approvalTrack.modals.itemModel.modal("show");
+                return;
+            }
+
             var data = $.isArray(res[itemInfo.resultname]) ? res[itemInfo.resultname] : [res[itemInfo.resultname]];
 
             $.each(data, function(i, v) {
@@ -306,6 +317,50 @@ jQuery(function($) {
 
             approvalTrack.modals.itemModel.modal("show");
         });
+    }
+
+    // 归属变更: 变更前后各一张表
+    function renderBelongCompare(infoList, res) {
+
+        var belong = res.approvalDecorationBelong;
+        var originals = belong.originals || [];
+
+        $("<p></p>").text("装修单号：" + belong.orderId + "，归属类型：" + (belong.belongType == 0 ? "设计" : "业务") + (belong.mergeFlag == 1 ? "（合尺）" : "")).appendTo(infoList);
+
+        renderBelongTable(infoList, "变更前", originals);
+
+        // 已处理的审批只留存了变更前的姓名和比例
+        if (originals.length && !originals[0].userId)
+            $("<p></p>").addClass("grey").text("审批已处理，变更前只保留了姓名和比例").appendTo(infoList);
+
+        renderBelongTable(infoList, "变更后", belong.items || []);
+    }
+
+    function renderBelongTable(infoList, title, belongs) {
+
+        $("<h5></h5>").append($("<strong></strong>").text(title)).appendTo(infoList);
+
+        var $table = $("<table></table>").addClass("table").appendTo($("<div></div>").css("overflow-x", "auto").appendTo(infoList));
+        var $head = $("<tr></tr>").appendTo($("<thead></thead>").appendTo($table));
+        var $tbody = $("<tbody></tbody>").appendTo($table);
+
+        $.each([["人员", "28%"], ["部门", "26%"], ["分区", "22%"], ["比例", "12%"], ["默认", "12%"]], function(i, v) {
+            $("<th></th>").css("width", v[1]).text(v[0]).appendTo($head);
+        });
+
+        $.each(belongs, function(i, v) {
+
+            var $tr = $("<tr></tr>").appendTo($tbody);
+
+            $("<td></td>").text(v.userName || "-").append($("<span></span>").addClass("blue").css("margin-left", "8px").text(v.userId || "")).appendTo($tr);
+            $("<td></td>").text(v.deptName || "-").appendTo($tr);
+            $("<td></td>").text(v.regionName || "-").appendTo($tr);
+            $("<td></td>").addClass("blue").text(v.rate == null ? "-" : v.rate).appendTo($tr);
+            $("<td></td>").addClass("red").text(v.defaultFlag == null ? "-" : v.defaultFlag == 1 ? "是" : "否").appendTo($tr);
+        });
+
+        if (!belongs.length)
+            $("<td colspan='5'></td>").addClass("center grey").text("无").appendTo($("<tr></tr>").appendTo($tbody));
     }
 
     function getElement(o, props) {

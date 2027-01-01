@@ -1,5 +1,7 @@
 package com.fanglin.approval.vo;
 
+import java.util.List;
+
 public class ApprovalDecorationBelongVO implements java.io.Serializable {
 	
 	private static final long serialVersionUID = 1563024899730580677L;
@@ -15,6 +17,10 @@ public class ApprovalDecorationBelongVO implements java.io.Serializable {
 	private Short mergeFlag;
 
 	private Long ccid;
+
+	private List<ApprovalDecorationBelongItemVO> originals; // 变更前归属, 仅查询展示用
+
+	private List<ApprovalDecorationBelongItemVO> items; // 变更后归属, 仅查询展示用
 
 	public Integer getAdbId() {
 		return adbId;
@@ -62,6 +68,22 @@ public class ApprovalDecorationBelongVO implements java.io.Serializable {
 
 	public void setCcid(Long ccid) {
 		this.ccid = ccid;
+	}
+
+	public List<ApprovalDecorationBelongItemVO> getOriginals() {
+		return originals;
+	}
+
+	public void setOriginals(List<ApprovalDecorationBelongItemVO> originals) {
+		this.originals = originals;
+	}
+
+	public List<ApprovalDecorationBelongItemVO> getItems() {
+		return items;
+	}
+
+	public void setItems(List<ApprovalDecorationBelongItemVO> items) {
+		this.items = items;
 	}
 
 }

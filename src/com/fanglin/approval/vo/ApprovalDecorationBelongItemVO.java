@@ -12,6 +12,12 @@ public class ApprovalDecorationBelongItemVO implements java.io.Serializable {
 
 	private String userId;
 
+	private String userName; // 以下三项仅查询展示用, 非映射字段
+
+	private String deptName;
+
+	private String regionName;
+
 	private Integer bdid;
 
 	private Integer brid;
@@ -50,6 +56,30 @@ public class ApprovalDecorationBelongItemVO implements java.io.Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getUserName() {
+		return userName;
+	}
+
+	public void setUserName(String userName) {
+		this.userName = userName;
+	}
+
+	public String getDeptName() {
+		return deptName;
+	}
+
+	public void setDeptName(String deptName) {
+		this.deptName = deptName;
+	}
+
+	public String getRegionName() {
+		return regionName;
+	}
+
+	public void setRegionName(String regionName) {
+		this.regionName = regionName;
 	}
 
 	public Integer getBdid() {

@@ -25,6 +25,13 @@ public interface ApprovalDecorationBelongService {
 
 	public int submitApprovalForDecorationBelong(ApprovalVO approvalVO, ApprovalDecorationBelongVO approvalDecorationBelongVO, List<ApprovalDecorationBelongItemVO> approvalDecorationBelongItemVOs, String userId, int company, String code, String forms) throws FLException;
 
+	/**
+	 * 查询归属变更审批的变更前后归属
+	 *
+	 * 待审批时变更前取装修单当前有效归属; 已处理时归属可能已再次变化, 取提交时写入审批说明的姓名和比例(无部门/分区/默认人)
+	 */
+	public ApprovalDecorationBelongVO queryApprovalDecorationBelongByAId(long aId) throws FLException;
+
 	public int approveForDecorationBelong(ApprovalPO approvalPO) throws FLException;
 
 	public int confirmForDecorationBelong(ApprovalPO approvalPO) throws FLException;

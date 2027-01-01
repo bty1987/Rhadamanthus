@@ -832,6 +832,21 @@
 }
 ```
 
+##### `查询` queryApprovalDecorationBelongByAId
+
+查询归属变更审批的变更前后归属
+
+**Requests:**
+
+- `approval.aid` (Long): 审批标识
+
+**Returns:**
+
+- `approvalDecorationBelong` (Object): `orderId` 装修单号 , `belongType` 归属类型 0设计 1业务 , `mergeFlag` 1合尺
+- `approvalDecorationBelong.originals` (List): 变更前归属 . 待审批时为装修单当前有效归属 ; 已处理时取提交时的记录 , 只有 `userName` 和 `rate`
+- `approvalDecorationBelong.items` (List): 变更后归属
+- 每条包含 `userId` , `userName` , `deptName` , `regionName` , `rate`(千分数) , `defaultFlag`(1默认)
+
 ## 报价折扣修改
 
 

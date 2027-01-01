@@ -134,6 +134,17 @@ $.extend(api, {
                 args: ["approvalDecorationBelongItems.rate"]
             }
         },
+        queryApprovalDecorationBelongByAId: {
+            url: "queryApprovalDecorationBelongByAId.do",
+            type: "query",
+            tranargs: [{
+                result: "approvalDecorationBelong-originals",
+                args: ["rate"]
+            }, {
+                result: "approvalDecorationBelong-items",
+                args: ["rate"]
+            }]
+        },
         // 多组串行连发需绕过com.post同端点5秒节流(intercept); rate按0~1比例直传, tranargs照submitApprovalForDecorationBelong先例自动×1000落‰, 防双击由提交按钮禁用兜底
         submitApprovalForBelongTran: {
             url: "submitApprovalForBelongTran.do",
