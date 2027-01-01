@@ -603,6 +603,46 @@ var NormtionSplit = (function () {
         refreshSummary();
     }
 
+    // 删除后的局部更新: 不整页 reload, 只移除被删明细所在行内容+内存数组同步+刷新汇总
+    // kind: rice/ood/time; id: 明细主键
+    function removeNormLine(kind, id) {
+
+        var idKey = { rice: "npiid", ood: "ngiid", time: "ntiid" }[kind];
+        var remain = function (v) { return v[idKey] != id; };
+
+        // 1. 内存数组同步
+        if (kind == 'rice') split.riceItems = split.riceItems.filter(remain);
+        else if (kind == 'ood') split.oodItems = split.oodItems.filter(remain);
+        else split.timeItems = split.timeItems.filter(remain);
+
+        var $line = com.focusPage('#normSplitBox').find('.ns-line[data-' + idKey + '="' + id + '"]');
+        var $row = $line.closest('.ns-row');
+
+        var source = split.sources.filter(function (s) { return s.key == $row.attr('data-key'); })[0];
+
+        if (source) {
+            // 2. 来源行: 重画该行(左侧确认状态与右侧定额区一起更新)
+            source.norms[kind] = source.norms[kind].filter(remain);
+            $row.replaceWith(painter.createRow(source, source.norms));
+        } else {
+
+            // 3. "定额附加"行: 移除明细, 删空后移除该行; 功能区因此没有内容时一并移除(附加项区保留添加入口)
+            $line.remove();
+
+            if ($row.find('.ns-line').length == 0) {
+
+                var $domain = $row.closest('.widget-box');
+
+                $row.remove();
+
+                if ($domain.find('.ns-row').length == 0 && $domain.find('.btn-confirm-area').length > 0) $domain.remove();
+            }
+        }
+
+        // 4. 仅刷新汇总(不重建页面)
+        refreshSummary();
+    }
+
     function refreshSummary() {
 
         // 汇总口径(2026-12-22 拍板): 仅已确认(status=2)计入主数, 待确认(status=0)括号内附注; 已驳回(3)不计
@@ -1017,7 +1057,7 @@ var NormtionSplit = (function () {
                         "normoodItem.ngiid": ngiid
                     }, function (res) {
                         com.showAlert(com.info, "操作成功");
-                        reload();
+                        removeNormLine('ood', ngiid);
                     });
                 });
             });
@@ -1032,7 +1072,7 @@ var NormtionSplit = (function () {
                         "normriceItem.npiid": npiid
                     }, function (res) {
                         com.showAlert(com.info, "操作成功");
-                        reload();
+                        removeNormLine('rice', npiid);
                     });
                 });
             });
@@ -1047,7 +1087,7 @@ var NormtionSplit = (function () {
                         "normtimeItem.ntiid": ntiid
                     }, function (res) {
                         com.showAlert(com.info, "操作成功");
-                        reload();
+                        removeNormLine('time', ntiid);
                     });
                 });
             });
