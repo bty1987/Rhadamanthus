@@ -16,9 +16,10 @@
   YESNO   是/否、有/无 这类通用文案, 不属于业务字典
 
 字典快照: docs/12-规范标准/CONSTANTS.md + constants.json, 再叠加 sqls/ 里后续新增的常量。
-快照可能落后于线上, 替换前以线上字典为准。
+快照可能落后于线上, 建议先取线上字典再用 --dict 比对:
+  curl -X POST -d constant.status=0 <主服务地址>/queryConstant.do -o live.json
 
-用法: python3 scripts/scan_hardcode_constant.py [--kind map] [--level SAME] [--path quotation] [--all] [--summary]
+用法: python3 scripts/scan_hardcode_constant.py [--kind map] [--level SAME] [--path quotation] [--dict live.json] [--all] [--summary]
 行内加注释 constant-ignore 可跳过该行。
 """
 import argparse
@@ -75,6 +76,15 @@ def load_dict():
             text = re.sub(r'(?m)^\s*--.*$', '', text)
             for m in tup.finditer(text):
                 groups[(m.group(2), m.group(3), m.group(4))][m.group(6)] = m.group(7)
+    return groups
+
+
+def load_live(path):
+    """queryConstant.do 的返回结果(JSON 文件) -> 同 load_dict, 以线上为准"""
+    groups = collections.defaultdict(dict)
+    with open(path, encoding='utf-8') as f:
+        for c in json.load(f)['constants']:
+            groups[(c['module'], c['clazz'], c['type'])][c['key']] = c['value']
     return groups
 
 
@@ -181,10 +191,11 @@ def main():
     ap.add_argument('--kind', choices=['map', 'array', 'ternary', 'option'])
     ap.add_argument('--level', choices=['SAME', 'VALUE', 'DIFF', 'NONE', 'YESNO'])
     ap.add_argument('--path', help='只看路径包含该文字的文件')
+    ap.add_argument('--dict', help='queryConstant.do 返回结果的 JSON 文件, 代替仓库里的字典快照')
     ap.add_argument('--all', action='store_true', help='连同 YESNO 一起列出')
     ap.add_argument('--summary', action='store_true', help='只输出汇总')
     a = ap.parse_args()
-    groups = load_dict()
+    groups = load_live(a.dict) if a.dict else load_dict()
     if len(groups) < 100:
         sys.exit('字典快照解析异常, 仅 %d 组' % len(groups))
     stat = collections.Counter()
