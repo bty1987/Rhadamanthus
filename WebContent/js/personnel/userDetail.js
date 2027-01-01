@@ -327,7 +327,7 @@ $(function(){
             com.focusPage('#userComment').html(com.checkNull($userInfo.comment, "无"));
             com.focusPage('#userHometownPlace').html(com.checkNull($userInfo.hometownPlace, "无"));
             com.focusPage('#rank').html(com.checkNull($userInfo.rank, "无"));
-            com.focusPage('#form').html($userInfo.form == 0 ? "产值" : "非产值");
+            com.focusPage('#form').html(constant.personel().userInfo.form.keys[$userInfo.form]);
             
           // 修改人员基本信息弹窗
             com.focusPage('#updateUsersBasic').bindClick(function(){

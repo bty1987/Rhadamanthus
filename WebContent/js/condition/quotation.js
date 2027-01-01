@@ -68,13 +68,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().presignItem.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -99,13 +93,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -579,13 +567,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "锁定"
-            }, ],
+            listPath: constant.quotation().selection.status.datas,
             keyPath: "key",
             valuePath: "value"
         }

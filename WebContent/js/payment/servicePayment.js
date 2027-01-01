@@ -736,7 +736,7 @@ jQuery(function($) {
 
                 v.serviceReceipt.installBank = v.serviceReceipt.installment != null && v.serviceReceipt.installment != "0" ? servicePayment.bankInfo[v.serviceReceipt.installBank] : '';
                 v.serviceReceipt.accountsBank = v.serviceReceipt.accounts != null && v.serviceReceipt.accounts != "0" ? servicePayment.accountsInfo[v.serviceReceipt.accountsBank] : '';
-                v.type = v.type == "0" ? "收款" : "退款";
+                v.type = constant.payment().servicePayment.type.keys[v.type];
                 v.status = v.status == "1" ? "已付款" : "已确认";
             });
         });

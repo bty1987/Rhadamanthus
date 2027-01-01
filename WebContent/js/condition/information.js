@@ -20,13 +20,7 @@ Condition.addupRule("information", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -51,13 +45,7 @@ Condition.addupRule("information", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }

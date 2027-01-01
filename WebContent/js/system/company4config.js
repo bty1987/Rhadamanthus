@@ -182,9 +182,9 @@ jQuery(function ($) {
                     propertyArr = [
                         [data.no],
                         [data.trafficRate],
-                        [data.trafficDiscount == 0 ? '不打折' : data.trafficDiscount == 1 ? '打折' : '-'],
+                        [constant.data().quotationVersion.trafficDiscount.keys[data.trafficDiscount] || '-'],
                         [data.manageRate],
-                        [data.manageDiscount == 0 ? '不打折' : data.manageDiscount == 1 ? '打折' : '-'],
+                        [constant.data().quotationVersion.manageDiscount.keys[data.manageDiscount] || '-'],
                         [data.versionDes ? data.versionDes : '-'],
                         [data.defaultFlag == 0 ? '否' : data.defaultFlag == 1 ? '是' : '-']
                     ];

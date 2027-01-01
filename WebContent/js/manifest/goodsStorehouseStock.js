@@ -97,7 +97,7 @@ $(function() {
 
             var propertyArr = [
             // v.storehouse.code,
-            [v.storehouse.name, 'grey'], [v.goods.no, 'blue'], [v.goods.name, 'grey'], [v.goods.barcode, 'blue'], [v.goods.category, 'grey'], [v.goods.brand, 'grey'], [v.color.name, 'grey'], [v.format.info, 'grey'], [v.goods.measurementUnit, 'grey'], [v.goods.type == 0 ? "商品" : "套餐", 'red'], [v.goods.pieceNum, 'blue'], [v.num, 'blue']];
+            [v.storehouse.name, 'grey'], [v.goods.no, 'blue'], [v.goods.name, 'grey'], [v.goods.barcode, 'blue'], [v.goods.category, 'grey'], [v.goods.brand, 'grey'], [v.color.name, 'grey'], [v.format.info, 'grey'], [v.goods.measurementUnit, 'grey'], [constant.data().goods.type.keys[v.goods.type], 'red'], [v.goods.pieceNum, 'blue'], [v.num, 'blue']];
 
             $.each(propertyArr, function(i, v) {
 

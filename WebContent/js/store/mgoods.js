@@ -70,7 +70,7 @@ $(function() {
             var $indexWrap = $('<div></div>').addClass('line-wrap order').html($('<div></div>').addClass('cell index').html(i + 1));
             var $contentWrap = $('<div></div>').addClass('line-wrap  content col10');
             // 显示字段
-            var propertyArr = [[v.no, 'blue'], [v.name, 'grey'], [v.barcode, 'blue'], [v.mbrand.name, 'grey'], [v.title, 'grey'], [v.price, 'grey'], [v.status == "0" ? "启用" : "禁用", 'red']];
+            var propertyArr = [[v.no, 'blue'], [v.name, 'grey'], [v.barcode, 'blue'], [v.mbrand.name, 'grey'], [v.title, 'grey'], [v.price, 'grey'], [constant.data().common.status.keys[v.status], 'red']];
 
             var $imgDiv = $('<div></div>').addClass('cell').appendTo($contentWrap);
             $imgDiv.qrcode({

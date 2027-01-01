@@ -21,10 +21,7 @@
             workNum: com.focusPage("#serviceNodeWorkNum", "#serviceNodeModal"),
             loop: com.focusPage('input[name="serviceNodeLoop"]:checked', '#serviceNodeModal').val()
         },
-        status: {
-            0: "启用",
-            1: "禁用"
-        },
+        status: constant.data().common.status.keys,
     };
 
     com.focusPage("#serviceNodeType").bindData(constant.data().serviceNode.type.datas, "key", "value");

@@ -82,7 +82,7 @@ $(function() {
                     }).addClass('hide v_required');
                     var $btnCheck = $('<a></a>').addClass('btn btn-minier btn-info hide').html('确定');
                     var $btnQCheck = $('<a></a>').addClass('btn btn-minier hide').html('取消');
-                    var $btnCtype = $('<a></a>').addClass('btn btn-minier btn-success').html(v.ctype == 0 ? "底价" : "点位");
+                    var $btnCtype = $('<a></a>').addClass('btn btn-minier btn-success').html((constant.data().price.ctype.keys[v.ctype] || "-"));
 
                     var profit = 0;
 
@@ -92,7 +92,7 @@ $(function() {
                         profit = utils.accMul(utils.accSub(v.price, v.cvalue), v.num);
                     }
 
-                    var propertyArr = [["商品品类:", v.goods.category, "grey", "category"], ["商品颜色:", v.color.name, "grey", "color"], ["商品规格:", v.format.info, "grey", "format"], ["售价:", v.selling, "blue", "selling"], ["折扣价:", v.disPrice, "blue", "disPrice"], ["折让价:", v.price, "blue", "price"], ["数量:", v.num, "blue", "num"], ["总价:", v.total, "blue", "total"], ["原结算方式:", v.rawCtype == 0 ? "底价" : "点位", "red", "rawCtype"], ["原结算值:", v.rawCvalue, "blue", "rawCvalue"], ["结算方式:", v.ctype == 0 ? "底价" : "点位", "red", "ctype"], ["结算值:", v.cvalue, "blue", "cvalue"], ["利润:", profit, "blue", "profit"], ["备注:", v.comment, "grey", "comment"]];
+                    var propertyArr = [["商品品类:", v.goods.category, "grey", "category"], ["商品颜色:", v.color.name, "grey", "color"], ["商品规格:", v.format.info, "grey", "format"], ["售价:", v.selling, "blue", "selling"], ["折扣价:", v.disPrice, "blue", "disPrice"], ["折让价:", v.price, "blue", "price"], ["数量:", v.num, "blue", "num"], ["总价:", v.total, "blue", "total"], ["原结算方式:", (constant.data().price.ctype.keys[v.rawCtype] || "-"), "red", "rawCtype"], ["原结算值:", v.rawCvalue, "blue", "rawCvalue"], ["结算方式:", (constant.data().price.ctype.keys[v.ctype] || "-"), "red", "ctype"], ["结算值:", v.cvalue, "blue", "cvalue"], ["利润:", profit, "blue", "profit"], ["备注:", v.comment, "grey", "comment"]];
 
                     $.each(propertyArr, function(index, value) {
 

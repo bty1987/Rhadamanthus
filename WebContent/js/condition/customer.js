@@ -137,19 +137,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "初始"
-            }, {
-                "key": "1",
-                "value": "处理"
-            }, {
-                "key": "2",
-                "value": "完结"
-            }, {
-                "key": "3",
-                "value": "关闭"
-            }],
+            listPath: constant.customer().complaint.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -165,16 +153,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "标准"
-            }, {
-                "key": "1",
-                "value": "重大"
-            }, {
-                "key": "2",
-                "value": "危机"
-            }],
+            listPath: constant.customer().complain.complainType.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -820,13 +799,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "保修"
-            }, {
-                "key": "1",
-                "value": "投诉"
-            }],
+            listPath: constant.customer().revisit.type.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -1360,13 +1333,7 @@
         dataSource: {
             url: null,
             postData: {},
-            listPath: [{
-                "key": "0",
-                "value": "启用"
-            }, {
-                "key": "1",
-                "value": "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -1611,13 +1578,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "保修"
-            }, {
-                "key": "1",
-                "value": "投诉"
-            }],
+            listPath: constant.customer().revisit.type.datas,
             keyPath: "key",
             valuePath: "value"
         }

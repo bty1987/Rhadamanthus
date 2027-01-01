@@ -60,7 +60,7 @@ $(function() {
             var $indexWrap = $('<div></div>').addClass('line-wrap order').html($('<div></div>').addClass('cell index').html(i + 1));
             var $contentWrap = $('<div></div>').addClass('line-wrap  content col3');
 
-            var propertyArr = [[v.name, 'grey'], [v.comment, 'grey'], [v.status == "0" ? "启用" : "禁用", 'red']];
+            var propertyArr = [[v.name, 'grey'], [v.comment, 'grey'], [constant.data().common.status.keys[v.status], 'red']];
 
             $.each(propertyArr, function(i, v) {
 

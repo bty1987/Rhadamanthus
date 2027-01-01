@@ -42,10 +42,7 @@ jQuery(function($) {
             salaryFloor: com.focusPage("#salaryFloor", "#updateModal"),
         },
 
-        status: {
-            0: "启用",
-            1: "禁用"
-        },
+        status: constant.data().common.status.keys,
 
         account: {
             0: "否",

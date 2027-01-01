@@ -153,7 +153,7 @@ $(function() {
                 var $small = $('<small></small>').addClass('blue').html(namePrefix + v.salesItem.goods.name + ' ' + v.salesItem.goods.no);
                 var $btnDiv = $('<div></div>').addClass('action-buttons pull-right');
 
-                var propertyArr = [["商品品类:", v.salesItem.goods.category, "grey"], ["商品颜色:", v.salesItem.color.name, "grey"], ["商品规格:", v.salesItem.format.info, "grey"], ["售价:", v.salesItem.selling, "blue"], ["折扣价:", v.salesItem.disPrice, "blue"], ["折让价:", v.salesItem.price, "blue"], ["数量:", v.num, "blue"], ["总价:", v.total, "blue"], ["原结算方式:", v.salesItem.rawCtype == 0 ? "底价" : "点位", "red"], ["原结算值:", v.salesItem.rawCvalue, "blue"], ["结算方式:", v.salesItem.ctype == 0 ? "底价" : "点位", "red"], ["结算值:", v.salesItem.cvalue, "blue"]];
+                var propertyArr = [["商品品类:", v.salesItem.goods.category, "grey"], ["商品颜色:", v.salesItem.color.name, "grey"], ["商品规格:", v.salesItem.format.info, "grey"], ["售价:", v.salesItem.selling, "blue"], ["折扣价:", v.salesItem.disPrice, "blue"], ["折让价:", v.salesItem.price, "blue"], ["数量:", v.num, "blue"], ["总价:", v.total, "blue"], ["原结算方式:", (constant.data().price.ctype.keys[v.salesItem.rawCtype] || "-"), "red"], ["原结算值:", v.salesItem.rawCvalue, "blue"], ["结算方式:", (constant.data().price.ctype.keys[v.salesItem.ctype] || "-"), "red"], ["结算值:", v.salesItem.cvalue, "blue"]];
 
                 // 如果是套餐明细，添加标识
                 if (isPackage) {

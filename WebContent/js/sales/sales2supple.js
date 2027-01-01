@@ -112,7 +112,7 @@ jQuery(function() {
                     sales.items.totals.val(allInputVal);
                 });
 
-                var propertyArr = [["商品品类:", v.goods.category, "grey"], ["商品颜色:", v.color.name, "grey"], ["商品规格:", v.format.info, "grey"], ["售价:", v.selling, "blue"], ["折扣价:", v.disPrice, "blue"], ["折让价:", v.price, "blue"], ["数量:", v.num, "blue"], ["总价:", v.total, "blue"], ["类型:", v.priceType == "0" ? "正价" : "特价", "red"], ["备注:", v.comment, "grey"]];
+                var propertyArr = [["商品品类:", v.goods.category, "grey"], ["商品颜色:", v.color.name, "grey"], ["商品规格:", v.format.info, "grey"], ["售价:", v.selling, "blue"], ["折扣价:", v.disPrice, "blue"], ["折让价:", v.price, "blue"], ["数量:", v.num, "blue"], ["总价:", v.total, "blue"], ["类型:", (constant.data().price.type.keys[v.priceType] || "-"), "red"], ["备注:", v.comment, "grey"]];
 
                 $.each(propertyArr, function(index, value) {
 

@@ -661,7 +661,7 @@ $(function () {
                 list: res.paging.data
             }, function (v) {
 
-                v.type = v.type == "0" ? "商品" : "套餐";
+                v.type = constant.data().goodsPool.type.keys[v.type];
                 v.accessoriesType = v.accessoriesType == null ? {
                     "accessoriesType": ""
                 } : v.accessoriesType;

@@ -98,7 +98,7 @@ jQuery(function($) {
         name: "类型 ",
         prop: function(v) {
 
-            return v.type == "0" ? "商品" : "套餐";
+            return constant.data().goodsPool.type.keys[v.type];
         },
         clazz: "red"
     }, {
@@ -121,7 +121,7 @@ jQuery(function($) {
         name: "状态 ",
         prop: function(v) {
 
-            return v.status == "0" ? "启用" : "禁用";
+            return constant.data().common.status.keys[v.status];
         },
         clazz: "red"
     },{

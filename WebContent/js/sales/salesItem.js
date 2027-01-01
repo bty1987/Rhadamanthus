@@ -118,7 +118,7 @@ $(function() {
                 // 仅装修详情页(decoration4detail主材节点,dompany=dompany且pageType=detail)入口隐藏售价/折扣价/折让价/结算值/结算方式,其余入口(含decoration4account/销售列表/活动页)显示
                 var priceHide = salesItem.dompany == "dompany" && salesItem.type == "detail" ? "hide" : "";
 
-                var propertyArr = [["商品品类:", v.goods.category, "grey"], ["商品颜色:", v.color.name, "grey"], ["商品规格:", v.format.info, "grey"], ["售价:", v.selling, "blue", priceHide], ["折扣价:", v.disPrice, "blue", priceHide], ["折让价:", v.price, "blue", priceHide], ["数量:", v.num, "blue itemnum"], ["总价:", v.total, "blue"], ["结算值:", v.cvalue, "blue", priceHide], ["结算方式:", v.ctype == 0 ? "底价" : "点位", "red", priceHide], ["类型:", v.priceType == "0" ? "正价" : "特价", "red"]];
+                var propertyArr = [["商品品类:", v.goods.category, "grey"], ["商品颜色:", v.color.name, "grey"], ["商品规格:", v.format.info, "grey"], ["售价:", v.selling, "blue", priceHide], ["折扣价:", v.disPrice, "blue", priceHide], ["折让价:", v.price, "blue", priceHide], ["数量:", v.num, "blue itemnum"], ["总价:", v.total, "blue"], ["结算值:", v.cvalue, "blue", priceHide], ["结算方式:", (constant.data().price.ctype.keys[v.ctype] || "-"), "red", priceHide], ["类型:", (constant.data().price.type.keys[v.priceType] || "-"), "red"]];
 
                 // 如果是套餐明细，添加标识
                 if (isPackage) {

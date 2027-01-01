@@ -106,7 +106,7 @@ $(function() {
 
         com.focusPage("#statusSelCheck").html(constant.personel().user.status.datas[$userInfo.user.status].value);
         com.focusPage("#employWaySelCheck").html(com.checkNull(constant.personel().userInfo.employWay.datas[$userInfo.employWay].value, "无"));
-        com.focusPage("#employTypeSelCheck").html(com.checkNull($userInfo.employType == 0 ? "正式" : "试用", "无"));
+        com.focusPage("#employTypeSelCheck").html(com.checkNull(constant.personel().userInfo.employType.keys[$userInfo.employType], "无"));
         com.focusPage("#recommendManCheck").html(com.checkNull($userInfo.recommendMan, "无"));
         com.focusPage("#entryTimeCheck").html(com.checkNull($userInfo.entryTime, "无"));
         com.focusPage("#employTimeCheck").html(com.checkNull($userInfo.employTime, "无"));
@@ -125,7 +125,7 @@ $(function() {
 
         com.focusPage("#hometownPlaceCheck").html(com.checkNull($userInfo.hometownPlace, "无"));
         com.focusPage("#rankCheck").html(com.checkNull($userInfo.rank, "无"));
-        com.focusPage("#formSelCheck").html($userInfo.form == 0 ? "产值" : "非产值");
+        com.focusPage("#formSelCheck").html(constant.personel().userInfo.form.keys[$userInfo.form]);
 
         if (userView.isExpert == true) {
             com.focusPage("#palaryCheck").html(com.checkNull($userInfo.palary, "无"));

@@ -41,13 +41,7 @@ Condition.addupRule("salary", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "标准"
-            }, {
-                key: "1",
-                value: "装修款"
-            }],
+            listPath: constant.salary().withhold.type.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -205,19 +199,7 @@ Condition.addupRule("salary", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "通过"
-            }, {
-                key: "2",
-                value: "驳回"
-            }, {
-                key: "3",
-                value: "撤销"
-            }],
+            listPath: constant.salary().salary.status.datas,
             keyPath: "key",
             valuePath: "value"
         }

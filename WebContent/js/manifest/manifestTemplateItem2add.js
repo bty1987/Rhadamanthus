@@ -63,9 +63,9 @@ $(function(){
                 [v.category, 'grey'],
                 [v.brand, 'grey'],
                 [v.measurementUnit, 'grey'],
-                [v.type==0 ? "商品" : "套餐", 'red'],
+                [constant.data().goods.type.keys[v.type], 'red'],
                 [v.pieceNum, 'blue'],
-                [v.status=="0" ? "启用" : "禁用" , 'red']
+                [constant.data().common.status.keys[v.status] , 'red']
             ];
             
             $.each(propertyArr, function (i, v) {

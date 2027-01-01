@@ -58,7 +58,7 @@ jQuery(function($) {
         name: "结算类型",
         prop: function(v) {
 
-            return v.ctype == "0" ? "底价" : "点位";
+            return constant.data().price.ctype.keys[v.ctype];
         },
         clazz: "red"
     }, {
@@ -71,7 +71,7 @@ jQuery(function($) {
         name: "结算值",
         prop: function(v) {
 
-            return v.type == "0" ? "正价" : "特价";
+            return constant.data().price.type.keys[v.type];
         },
         clazz: "red"
     }];

@@ -48,7 +48,7 @@ $(function(){
             var $contentWrap = $('<div></div>').addClass('line-wrap  content col4');
             var propertyArr = [
                 v.workplan.name,
-                v.workplan.status=="0"?"启用":"禁用",
+                constant.data().common.status.keys[v.workplan.status],
                 v.workplan.workshop.name,
                 v.workplan.comment
             ];

@@ -164,7 +164,7 @@ jQuery(function($) {
             field: "atttype",
             name: "业务类型",
             prop: function(v) {
-                return v.atttype == 0 ? "装修" : "主材";
+                return constant.payment().paytran.atttype.keys[v.atttype];
             },
             clazz: "red"
         }, {

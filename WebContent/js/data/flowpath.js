@@ -29,10 +29,7 @@ jQuery(function($) {
     flowpath.btns.withdrawBtn.bindClick(saveData);
     flowpath.btns.updateBtn.bindClick(updateData);
 
-    var statusMap = {
-        "0": "启用",
-        "1": "禁用"
-    };
+    var statusMap = constant.data().common.status.keys;
 
     var lineprops = (function() {
 

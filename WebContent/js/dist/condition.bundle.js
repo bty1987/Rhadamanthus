@@ -1324,19 +1324,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "初始"
-            }, {
-                "key": "1",
-                "value": "处理"
-            }, {
-                "key": "2",
-                "value": "完结"
-            }, {
-                "key": "3",
-                "value": "关闭"
-            }],
+            listPath: constant.customer().complaint.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -1352,16 +1340,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "标准"
-            }, {
-                "key": "1",
-                "value": "重大"
-            }, {
-                "key": "2",
-                "value": "危机"
-            }],
+            listPath: constant.customer().complain.complainType.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -2007,13 +1986,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "保修"
-            }, {
-                "key": "1",
-                "value": "投诉"
-            }],
+            listPath: constant.customer().revisit.type.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -2547,13 +2520,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: {},
-            listPath: [{
-                "key": "0",
-                "value": "启用"
-            }, {
-                "key": "1",
-                "value": "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -2798,13 +2765,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "保修"
-            }, {
-                "key": "1",
-                "value": "投诉"
-            }],
+            listPath: constant.customer().revisit.type.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -3555,16 +3516,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "全部"
-            }, {
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -3953,7 +3905,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: 0, value: "启用"}, {key: 1, value: "禁用"}],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -4229,13 +4181,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "优惠"
-            }, {
-                key: "1",
-                value: "标准"
-            }],
+            listPath: constant.data().category.isCoupon.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -4251,13 +4197,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "统计"
-            }, {
-                key: "1",
-                value: "标准"
-            }],
+            listPath: constant.data().category.isCount.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -4325,13 +4265,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -5860,7 +5794,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "启用"}, {key: "1", value: "禁用"}],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -5886,7 +5820,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "启用"}, {key: "1", value: "禁用"}],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -5980,7 +5914,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "启用"}, {key: "1", value: "禁用"}],
+            listPath: constant.data().format.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -7091,13 +7025,7 @@ Condition.addupRule("information", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -7122,13 +7050,7 @@ Condition.addupRule("information", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -10377,13 +10299,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().presignItem.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -10408,13 +10324,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "启用"
-            }, {
-                key: "1",
-                value: "禁用"
-            }],
+            listPath: constant.data().common.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -10888,13 +10798,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "锁定"
-            }, ],
+            listPath: constant.quotation().selection.status.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -12012,13 +11916,7 @@ Condition.addupRule("salary", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "标准"
-            }, {
-                key: "1",
-                value: "装修款"
-            }],
+            listPath: constant.salary().withhold.type.datas,
             keyPath: "key",
             valuePath: "value"
         }
@@ -12176,19 +12074,7 @@ Condition.addupRule("salary", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "通过"
-            }, {
-                key: "2",
-                value: "驳回"
-            }, {
-                key: "3",
-                value: "撤销"
-            }],
+            listPath: constant.salary().salary.status.datas,
             keyPath: "key",
             valuePath: "value"
         }

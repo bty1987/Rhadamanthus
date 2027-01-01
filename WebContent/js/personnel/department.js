@@ -101,7 +101,7 @@ jQuery(function($) {
         }, {
             field: "isdet",
             name: "是否定岗",
-            prop: function(v) { return com.checkNull(v.isdet == 1 ? "定岗" : "开放"); },
+            prop: function(v) { return com.checkNull(constant.personel().dept.isdet.keys[v.isdet]); },
             clazz: "red"
         }, {
             field: "isPrefor",

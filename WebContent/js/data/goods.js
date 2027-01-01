@@ -496,7 +496,7 @@ $(function () {
         name: "类型 ",
         prop: function (v) {
 
-            return v.type == "0" ? "商品" : "套餐";
+            return constant.data().goods.type.keys[v.type];
         },
         clazz: "red"
     }, {
@@ -530,7 +530,7 @@ $(function () {
         name: "状态 ",
         prop: function (v) {
 
-            return v.status == "0" ? "启用" : "禁用";
+            return constant.data().common.status.keys[v.status];
         },
         clazz: "red"
     }, {
@@ -854,7 +854,7 @@ $(function () {
                 list: res.paging.data
             }, function (v) {
 
-                v.type = v.type == "0" ? "商品" : "套餐";
+                v.type = constant.data().goods.type.keys[v.type];
             });
         });
     });

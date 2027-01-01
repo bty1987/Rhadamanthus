@@ -63,7 +63,7 @@ $(function(){
                 [v.goods.category, 'grey'],
                 [v.goods.brand, 'grey'],
                 [v.goods.measurementUnit, 'grey'],
-                [v.goods.type == 0 ? "商品" : "套餐", 'red'],
+                [constant.data().goods.type.keys[v.goods.type], 'red'],
                 [v.goods.pieceNum, 'blue']
             ];
 
