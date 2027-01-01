@@ -160,7 +160,7 @@ jQuery(function($) {
         decorationContract.signets = res.signets || [];
 
         decorationContract.items.signet.bindData($.map(decorationContract.signets, function(s) {
-            return $.extend({}, s, { name: s.name + (s.provider == 2 ? "(e签宝)" : "(法大大)") });
+            return $.extend({}, s, { name: s.name + "(" + constant.data().signet.provider.keys[s.provider == 2 ? 2 : 1] + ")" });
         }), "sid", "name", false);
     });
 
@@ -309,10 +309,7 @@ jQuery(function($) {
         name: "签约厂商",
         prop: "provider",
         clazz: "red",
-        dataset: {
-            1: "法大大",
-            2: "e签宝"
-        },
+        dataset: constant.data().signet.provider.keys,
         show: function(v) {
 
             return v.provider = v.provider == 2 ? 2 : 1;
@@ -737,7 +734,7 @@ jQuery(function($) {
         });
 
         if (signet && signet.provider != null && decorationContract.contractProvider != null && signet.provider != decorationContract.contractProvider) {
-            com.showAlert(com.warning, "所选印章为" + (signet.provider == 2 ? "e签宝" : "法大大") + "印章, 与该合同签约厂商不一致, 请选择同厂商印章");
+            com.showAlert(com.warning, "所选印章为" + constant.data().signet.provider.keys[signet.provider == 2 ? 2 : 1] + "印章, 与该合同签约厂商不一致, 请选择同厂商印章");
             return;
         }
 
@@ -864,7 +861,7 @@ jQuery(function($) {
         });
 
         decorationContract.items.signet.bindData($.map(matched, function(s) {
-            return $.extend({}, s, { name: s.name + (s.provider == 2 ? "(e签宝)" : "(法大大)") + (s.grade ? "[" + s.grade + "级]" : "") });
+            return $.extend({}, s, { name: s.name + "(" + constant.data().signet.provider.keys[s.provider == 2 ? 2 : 1] + ")" + (s.grade ? "[" + s.grade + "级]" : "") });
         }), "sid", "name", false);
 
         if (matched.length == 0) {

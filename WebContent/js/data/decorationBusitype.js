@@ -4,11 +4,6 @@ jQuery(function($) {
 
         dbid: null,
 
-        isMember: {
-            datas: [{key: 0, value: "通用"}, {key: 1, value: "会员"}],
-            keys: {"0": "通用", "1": "会员"}
-        },
-
         btns: {
             addDecorationBusitypeBtn: com.focusPage("#addDecorationBusitypeBtn").on("click", saveData)
         },
@@ -33,7 +28,7 @@ jQuery(function($) {
     decorationBusitype.items.outside.bindData(constant.data().decorationBusitype.outside.datas, "key", "value");
     decorationBusitype.items.isRefer.bindData(constant.data().decorationBusitype.isRefer.datas, "key", "value");
     decorationBusitype.items.isAward.bindData(constant.data().decorationBusitype.isAward.datas, "key", "value");
-    decorationBusitype.items.isMember.bindData(decorationBusitype.isMember.datas, "key", "value");
+    decorationBusitype.items.isMember.bindData(constant.data().decorationBusitype.isMember.datas, "key", "value");
     decorationBusitype.items.type.bindData(constant.data().decorationBusitype.type.datas, "key", "value");
 
     var seacher = new Searcher();
@@ -77,7 +72,7 @@ jQuery(function($) {
         name: "会员标识",
         prop: "isMember",
         clazz: "red",
-        dataset: decorationBusitype.isMember.keys
+        dataset: constant.data().decorationBusitype.isMember.keys
     }, {
         field: "type",
         name: "类型",

@@ -122,14 +122,14 @@ $(function() {
         name: "关联标识",
         prop: function(v) {
 
-            return v.relateFlag == 1 ? "必须关联" : "自由";
+            return constant.data().quotationVersion.relateFlag.keys[v.relateFlag == 1 ? 1 : 0];
         },
         clazz: "red"
     }, {
         field: "split",
         name: "拆单",
         prop: "split",
-        dataset: { 0: "未拆单", 1: "已拆单" },
+        dataset: constant.data().quotationVersion.split.keys,
         clazz: "orange"
     }, {
         field: "offset",

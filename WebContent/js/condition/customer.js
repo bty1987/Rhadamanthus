@@ -1308,16 +1308,7 @@
         dataSource: {
             url: null,
             postData: {},
-            listPath: [{
-                "key": "0",
-                "value": "城区→公司"
-            }, {
-                "key": "1",
-                "value": "城区→部门"
-            }, {
-                "key": "2",
-                "value": "城区→设计师"
-            }],
+            listPath: Constant().datas("customer", "customerCityProperRule", "type"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -1410,28 +1401,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "反馈"
-            }, {
-                "key": "1",
-                "value": "投诉"
-            }, {
-                "key": "2",
-                "value": "报修"
-            }, {
-                "key": "3",
-                "value": "维修"
-            }, {
-                "key": "4",
-                "value": "建议"
-            }, {
-                "key": "5",
-                "value": "表扬"
-            }, {
-                "key": "6",
-                "value": "退款"
-            }],
+            listPath: Constant().datas("customer", "customerAfterSales", "type"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -1466,16 +1436,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "普通"
-            }, {
-                "key": "1",
-                "value": "重要"
-            }, {
-                "key": "2",
-                "value": "紧急"
-            }],
+            listPath: Constant().datas("customer", "customerAfterSales", "priority"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -1491,40 +1452,7 @@
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "初始"
-            }, {
-                "key": "1",
-                "value": "已接收"
-            }, {
-                "key": "2",
-                "value": "已派工"
-            }, {
-                "key": "3",
-                "value": "处理中"
-            }, {
-                "key": "4",
-                "value": "待确认"
-            }, {
-                "key": "5",
-                "value": "已完成"
-            }, {
-                "key": "6",
-                "value": "已关闭"
-            }, {
-                "key": "7",
-                "value": "已取消"
-            }, {
-                "key": "8",
-                "value": "已挂起"
-            }, {
-                "key": "9",
-                "value": "已升级"
-            }, {
-                "key": "10",
-                "value": "已重开"
-            }],
+            listPath: Constant().datas("customer", "customerAfterSales", "status"),
             keyPath: "key",
             valuePath: "value"
         }

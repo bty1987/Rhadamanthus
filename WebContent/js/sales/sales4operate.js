@@ -3,7 +3,7 @@ $(function() {
     // 销售单高权限操作记录(只读): 数据源=sales.salesoperate, 由系统动作写入(废单/恢复/完结/反付款/归属/活动标记/删明细/明细结算改)
     // 按钮"记录"经 salesfunction(pageBtn.operate)配置显隐; 查询接口 querySalesOperateBySid 按 sales.sid 固定条件
 
-    var salesOperateType = { 1: "废单", 2: "恢复", 3: "完结", 4: "反付款", 5: "归属变更", 6: "活动标记", 7: "删明细", 8: "明细结算改" };
+    var salesOperateType = constant.sales().salesOperate.type.keys;
 
     var sales = params.sales.sales;
 

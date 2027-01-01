@@ -343,7 +343,7 @@ $(function() {
         name: "拆单",
         prop: "split",
         clazz: "orange",
-        dataset: { 0: "未拆单", 1: "已拆单" },
+        dataset: constant.quotation().normtion.split.keys,
         show: function(v) {
 
             return v.split == 1;
@@ -353,7 +353,7 @@ $(function() {
         name: "锁定状态",
         prop: "lockStatus",
         clazz: "red",
-        dataset: { 0: "未锁定", 1: "已锁定" }
+        dataset: constant.quotation().normtion.lockStatus.keys
     }];
 
     searcher.line("decoration.orderId", normprops, cardbtns).render();

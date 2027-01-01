@@ -72,7 +72,7 @@ $(function() {
         name: "配送",
         // 配送执行线四态: 0自配送/1需配送/2已分配/3已到货(扫码确认, 与status单据流两条线)
         prop: function (v) {
-            return v.assignFlag == 1 ? "需配送" : (v.assignFlag == 2 ? "已分配" : (v.assignFlag == 3 ? "已到货" : "自配"));
+            return constant.inventory().accessories.assignFlag.keys[v.assignFlag || 0];
         },
         clazz: "grey"
     }, {

@@ -218,7 +218,7 @@ $(function () {
         com.post(api.inventory.pagePurchase, $.extend({}, params.purchasePostData, {"paging.noPage": 1}), function (res) {
 
             $.each(res.paging.data, function (i, v) {
-                v.balanceStatus = (v.balanceStatus == "0" ? "初始" : "已结算");
+                v.balanceStatus = constant.inventory().purchase.balanceStatus.keys[v.balanceStatus];
                 v.status = (v.status == "0" ? "初始" : (v.status == "1" ? "部分入库" : "全部入库"));
             });
 

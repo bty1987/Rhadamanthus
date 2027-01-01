@@ -39,6 +39,7 @@ jQuery(function($) {
     signet.status = constant.data().signet.status.keys;
     signet.type = constant.data().signet.type.keys;
     signet.items.type.bindData(constant.data().signet.type.datas, "key", "value");
+    signet.items.provider.bindData(constant.data().signet.provider.datas, "key", "value", "默认(按公司路由)");
 
     // 等级=装修单等级字典(decoration.grade), 空值项"不限制"=任何装修单可用
     signet.grade = constant.decoration().decoration.grade.keys;
@@ -128,10 +129,7 @@ jQuery(function($) {
         field: "provider",
         name: "厂商",
         prop: "provider",
-        dataset: {
-            1: "法大大",
-            2: "e签宝"
-        },
+        dataset: constant.data().signet.provider.keys,
         clazz: "grey",
         show: function(v) {
 

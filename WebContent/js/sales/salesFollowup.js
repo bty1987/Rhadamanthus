@@ -4,17 +4,17 @@ jQuery(function($) {
     // 入口: 装修单详情"售前跟单"页签[新增跟单](params.sales.followupMode='pre' + orderId) / 销售单列表行按钮"跟单"(followupMode='post' + sid + sales行)
     // post信息条品类/品牌取销售单自身字段,配送进度=querySalesDeliveryItem最大状态; 删除=仅记录人可见(服务端370038硬闸)
 
-    // 跟单枚举字典(本页内联,不依赖共享utils)——与后端 SalesPreFollowupPO/SalesPostFollowupPO 常量一一对应(照sales4operate.js字典先例)
+    // 跟单枚举字典, 与后端 SalesPreFollowupPO/SalesPostFollowupPO 常量一一对应
     var salesFollowupDict = {
         pre: {
             label: "售前跟单",
-            items: {0: "意向沟通", 1: "品牌到店", 2: "方案比价", 9: "其他"},
-            ways: {0: "电话", 1: "微信", 2: "到店接待", 3: "上门", 9: "其他"}
+            items: constant.sales().salesPreFollowup.item.keys,
+            ways: constant.sales().salesPreFollowup.way.keys
         },
         post: {
             label: "售后跟单",
-            items: {0: "配送协调", 1: "安装服务", 2: "客户回访", 3: "投诉处理", 9: "其他"},
-            ways: {0: "电话", 1: "微信", 2: "上门", 9: "其他"}
+            items: constant.sales().salesPostFollowup.item.keys,
+            ways: constant.sales().salesPostFollowup.way.keys
         }
     };
 

@@ -875,7 +875,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "未拆单"}, {key: "1", value: "已拆单"}],
+            listPath: Constant().datas("quotation", "normtion", "split"),
             keyPath: "key",
             valuePath: "value"
         }

@@ -2101,7 +2101,7 @@ jQuery(function($) {
 
         var $liLine = $('<li></li>').addClass('item-orange clearfix');
         var $h3 = $('<h3></h3>').addClass('oid');
-        var $small = $('<small></small>').addClass('blue').html((v.type == 1 ? '对公' : '对私') + ' - ' + (v.name || '---')).appendTo($h3);
+        var $small = $('<small></small>').addClass('blue').html(constant.customer().customerAccount.type.keys[v.type == 1 ? 1 : 0] + ' - ' + (v.name || '---')).appendTo($h3);
         var $ulProperty = $('<ul></ul>').addClass('list-unstyled fl-inline-list clearfix');
         var $divBtnWrap = $('<div></div>').addClass('pull-right action-buttons');
 

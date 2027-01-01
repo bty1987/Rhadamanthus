@@ -11,6 +11,7 @@ $(function () {
 
     userRequire.userRequireItems.backVisitContent = com.focusPage("#backVisitContent");//需求内容
     userRequire.userRequireItem.type = com.focusPage("#type");//类型
+    userRequire.userRequireItem.type.bindData(constant.personel().userRequire.type.datas, "key", "value");
     userRequire.userRequireItem.status = com.focusPage("status");//状态
 
     userRequire.modal.on('hide.bs.modal', function (e) {
@@ -19,16 +20,8 @@ $(function () {
     });
 
     // 状态/类型映射
-    var statusMap = {
-        "0": "初始",
-        "1": "通过",
-        "2": "拒绝",
-        "3": "完成"
-    };
-    var typeMap = {
-        "0": "招聘",
-        "1": "培训"
-    };
+    var statusMap = constant.personel().userRequire.status.keys;
+    var typeMap = constant.personel().userRequire.type.keys;
 
     var lineprops = (function() {
 

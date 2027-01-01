@@ -320,10 +320,10 @@ Condition.addupRule("data", {
             op: "eq",
             validate: null
         },
-        dataSource: {// 字面量选项: 与 normtionIndex 拆单列同口径
+        dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "未拆单"}, {key: "1", value: "已拆单"}],
+            listPath: Constant().datas("data", "quotationVersion", "split"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -1893,7 +1893,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: {},
-            listPath: [{key: 0, value: "通用"}, {key: 1, value: "会员"}],
+            listPath: Constant().datas("data", "decorationBusitype", "isMember"),
             keyPath: "key",
             valuePath: "value"
         }

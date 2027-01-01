@@ -41,8 +41,10 @@ jQuery(function($) {
         }
     };
 
-    var nodeTypeMap = { 1: "串行", 2: "并签", 3: "或签", 4: "会签" };
-    var ruleMap = { 0: "指定人", 1: "直属上级", 2: "部门负责人", 3: "角色", 4: "自选", 5: "表达式" };
+    var nodeTypeMap = constant.approval().approvalFlowNode.nodeType.keys;
+    var ruleMap = constant.approval().approvalFlowNode.approverRule.keys;
+
+    flow.items.rejectStrategy.bindData(constant.approval().approvalFlowNode.rejectStrategy.datas, "key", "value");
 
     // 会签时显示比例输入
     flow.items.nodeType.on("change", function() {

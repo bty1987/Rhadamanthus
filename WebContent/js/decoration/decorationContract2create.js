@@ -29,7 +29,7 @@ jQuery(function($) {
         authLabel: function(provider) {
 
             var status = addDecorationContract.customerAuth[provider];
-            var name = provider == 2 ? "e签宝" : "法大大";
+            var name = constant.data().signet.provider.keys[provider == 2 ? 2 : 1];
 
             if (status === undefined || status === null) return name + " 未注册";
             if (status == 0) return name + " 注册未实名";

@@ -56,7 +56,8 @@ var NormtionSplit = (function () {
     }
 
     function timeTypeNames() {
-        return { normtype: { 1: "附加" }, type: { 0: "报价", 1: "拓展", 2: "增减", 3: "定额" } };
+        var c = constant.quotation().normtimeItem;
+        return { normtype: c.normtype.keys, type: c.type.keys };
     }
 
     // atttype!=0 为扣减行, 数值前加负号提示
@@ -891,7 +892,7 @@ var NormtionSplit = (function () {
                 com.focusPage('#lockNormtionBtn span').text(locked ? '解锁定额单' : '锁定定额单');
                 com.focusPage('#lockNormtionBtn i').toggleClass('icon-lock', !locked).toggleClass('icon-unlock', locked);
                 com.focusPage('#lockNormtionBtn').toggleClass('btn-danger', !locked).toggleClass('btn-success', locked);
-                com.focusPage('#splitLockStatus').text(locked ? '已锁定' : '未锁定');
+                com.focusPage('#splitLockStatus').text(constant.quotation().normtion.lockStatus.keys[locked ? 1 : 0]);
                 com.focusPage('#normSplitBox').toggleClass('norm-locked', locked);
             }
 

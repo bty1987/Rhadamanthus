@@ -15,7 +15,7 @@ jQuery(function($) {
         5: "<span class='label label-default'>超时</span>"
     };
 
-    var nodeTypeMap = { 1: "串行", 2: "并签", 3: "或签", 4: "会签" };
+    var nodeTypeMap = constant.approval().approvalFlowNode.nodeType.keys;
 
     // ===== 加载待办列表(表格) =====
     function loadTodoList() {

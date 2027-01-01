@@ -8,7 +8,7 @@ jQuery(function($) {
 
         editFlag: false,
 
-        types: ["对私", "对公"],
+        types: constant.customer().customerAccount.type.keys,
 
         defaultsArr: ["否", "是"],
 

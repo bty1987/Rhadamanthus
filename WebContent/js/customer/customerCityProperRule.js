@@ -27,16 +27,7 @@ $(function() {
     var TYPE_USER_INT = 2; // 城区→设计师
 
     // 绑定类型下拉框
-    customerCityProperRule.items.type.bindData([{
-        key: TYPE_COMPANY_INT,
-        value: "城区→公司"
-    }, {
-        key: TYPE_DEPT_INT,
-        value: "城区→部门"
-    }, {
-        key: TYPE_USER_INT,
-        value: "城区→设计师"
-    }], "key", "value", true);
+    customerCityProperRule.items.type.bindData(constant.customer().customerCityProperRule.type.datas, "key", "value", true);
 
     // 绑定状态下拉框
     customerCityProperRule.items.status.bindData([{
@@ -143,11 +134,7 @@ $(function() {
             name: "类型",
             prop: "type",
             clazz: "red",
-            dataset: {
-                "0": "城区→公司",
-                "1": "城区→部门",
-                "2": "城区→设计师"
-            }
+            dataset: constant.customer().customerCityProperRule.type.keys
         },
         "city": {
             fieId: "city.name",

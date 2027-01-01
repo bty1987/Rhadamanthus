@@ -39,146 +39,20 @@ jQuery(function($) {
         searcher: null
     };
 
-    var types = [{
-        key: 0,
-        value: "反馈"
-    }, {
-        key: 1,
-        value: "投诉"
-    }, {
-        key: 2,
-        value: "报修"
-    }, {
-        key: 3,
-        value: "维修"
-    }, {
-        key: 4,
-        value: "建议"
-    }, {
-        key: 5,
-        value: "表扬"
-    }, {
-        key: 6,
-        value: "退款"
-    }];
+    var types = constant.customer().customerAfterSales.type.datas;
 
     var sources = [{
         key: 0,
         value: "手工"
     }];
 
-    var priorities = [{
-        key: 0,
-        value: "普通"
-    }, {
-        key: 1,
-        value: "重要"
-    }, {
-        key: 2,
-        value: "紧急"
-    }];
+    var priorities = constant.customer().customerAfterSales.priority.datas;
 
-    var statuses = [{
-        key: 0,
-        value: "初始"
-    }, {
-        key: 1,
-        value: "已接收"
-    }, {
-        key: 2,
-        value: "已派工"
-    }, {
-        key: 3,
-        value: "处理中"
-    }, {
-        key: 4,
-        value: "待确认"
-    }, {
-        key: 5,
-        value: "已完成"
-    }, {
-        key: 6,
-        value: "已关闭"
-    }, {
-        key: 7,
-        value: "已取消"
-    }, {
-        key: 8,
-        value: "已挂起"
-    }, {
-        key: 9,
-        value: "已升级"
-    }, {
-        key: 10,
-        value: "已重开"
-    }];
+    var statuses = constant.customer().customerAfterSales.status.datas;
 
-    var recordTypes = [{
-        key: 0,
-        value: "创建"
-    }, {
-        key: 1,
-        value: "接收"
-    }, {
-        key: 2,
-        value: "派工"
-    }, {
-        key: 3,
-        value: "处理"
-    }, {
-        key: 4,
-        value: "转交"
-    }, {
-        key: 5,
-        value: "完成"
-    }, {
-        key: 6,
-        value: "关闭"
-    }, {
-        key: 7,
-        value: "取消"
-    }, {
-        key: 8,
-        value: "挂起"
-    }, {
-        key: 9,
-        value: "升级"
-    }, {
-        key: 10,
-        value: "重开"
-    }, {
-        key: 11,
-        value: "备注"
-    }];
+    var recordTypes = constant.customer().customerAfterSalesRecord.type.datas;
 
-    var refTypes = [{
-        key: 0,
-        value: "反馈"
-    }, {
-        key: 1,
-        value: "反馈投诉"
-    }, {
-        key: 2,
-        value: "反馈维修"
-    }, {
-        key: 3,
-        value: "老维修"
-    }, {
-        key: 4,
-        value: "维修"
-    }, {
-        key: 5,
-        value: "投诉"
-    }, {
-        key: 6,
-        value: "投诉明细"
-    }, {
-        key: 7,
-        value: "回访"
-    }, {
-        key: 8,
-        value: "调研"
-    }];
+    var refTypes = constant.customer().customerAfterSalesRef.type.datas;
 
     var operationMap = {
         receive: {

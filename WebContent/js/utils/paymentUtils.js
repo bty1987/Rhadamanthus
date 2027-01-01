@@ -1530,7 +1530,7 @@ var paymentUtils = {
             for ( var i = 0; i < signets.length; i++) {
                 var item = signets[i];
                 // 印章标注厂商并记录data-provider, 供公司签时与合同签署厂商一致性校验(存量无厂商=法大大)
-                $("<option value=" + item["sid"] + " data-provider='" + (item["provider"] || 1) + "'>" + item["name"] + (item["provider"] == 2 ? "(e签宝)" : "(法大大)") + "</option>").appendTo(id);
+                $("<option value=" + item["sid"] + " data-provider='" + (item["provider"] || 1) + "'>" + item["name"] + "(" + constant.data().signet.provider.keys[item["provider"] == 2 ? 2 : 1] + ")" + "</option>").appendTo(id);
             }
         });
     },

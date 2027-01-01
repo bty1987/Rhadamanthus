@@ -1,12 +1,6 @@
 jQuery(function($) {
 
-	// 规则类型文案(无 constant 域, 与 PO 常量对齐)
-	var ruleTypeNames = {
-		1: "签约赠",
-		2: "预存每满",
-		3: "预存阶梯",
-		4: "场外款并入"
-	};
+	var ruleTypeNames = constant.information().activityRule.ruleType.keys;
 
 	var activityRule = {
 
@@ -34,6 +28,8 @@ jQuery(function($) {
 			sort: com.focusPage("#sort", "#activityRuleModal")
 		}
 	};
+
+	activityRule.items.ruleType.bindData(constant.information().activityRule.ruleType.datas, "key", "value", "请选择");
 
 	activityRule.saveBtn.bindClick(saveData);
 

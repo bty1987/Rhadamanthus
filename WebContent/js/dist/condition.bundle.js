@@ -2495,16 +2495,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: {},
-            listPath: [{
-                "key": "0",
-                "value": "城区→公司"
-            }, {
-                "key": "1",
-                "value": "城区→部门"
-            }, {
-                "key": "2",
-                "value": "城区→设计师"
-            }],
+            listPath: Constant().datas("customer", "customerCityProperRule", "type"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -2597,28 +2588,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "反馈"
-            }, {
-                "key": "1",
-                "value": "投诉"
-            }, {
-                "key": "2",
-                "value": "报修"
-            }, {
-                "key": "3",
-                "value": "维修"
-            }, {
-                "key": "4",
-                "value": "建议"
-            }, {
-                "key": "5",
-                "value": "表扬"
-            }, {
-                "key": "6",
-                "value": "退款"
-            }],
+            listPath: Constant().datas("customer", "customerAfterSales", "type"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -2653,16 +2623,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "普通"
-            }, {
-                "key": "1",
-                "value": "重要"
-            }, {
-                "key": "2",
-                "value": "紧急"
-            }],
+            listPath: Constant().datas("customer", "customerAfterSales", "priority"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -2678,40 +2639,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "初始"
-            }, {
-                "key": "1",
-                "value": "已接收"
-            }, {
-                "key": "2",
-                "value": "已派工"
-            }, {
-                "key": "3",
-                "value": "处理中"
-            }, {
-                "key": "4",
-                "value": "待确认"
-            }, {
-                "key": "5",
-                "value": "已完成"
-            }, {
-                "key": "6",
-                "value": "已关闭"
-            }, {
-                "key": "7",
-                "value": "已取消"
-            }, {
-                "key": "8",
-                "value": "已挂起"
-            }, {
-                "key": "9",
-                "value": "已升级"
-            }, {
-                "key": "10",
-                "value": "已重开"
-            }],
+            listPath: Constant().datas("customer", "customerAfterSales", "status"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -3763,10 +3691,10 @@ Condition.addupRule("data", {
             op: "eq",
             validate: null
         },
-        dataSource: {// 字面量选项: 与 normtionIndex 拆单列同口径
+        dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "未拆单"}, {key: "1", value: "已拆单"}],
+            listPath: Constant().datas("data", "quotationVersion", "split"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -5336,7 +5264,7 @@ Condition.addupRule("data", {
         dataSource: {
             url: null,
             postData: {},
-            listPath: [{key: 0, value: "通用"}, {key: 1, value: "会员"}],
+            listPath: Constant().datas("data", "decorationBusitype", "isMember"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -7713,8 +7641,8 @@ Condition.addupRule("inventory", {
             validate: null
         },
         dataSource: {
-            // 字面量选项: 规避条件装载期常量组依赖(condition-loadtime-constant-ref教训); 配送执行线四态
-            listPath: [{key: "0", value: "自配送"}, {key: "1", value: "需配送"}, {key: "2", value: "已分配"}, {key: "3", value: "已到货"}],
+            // 配送执行线四态; 用 Constant().datas 取值, 缺字典时为空列表, 不影响整个条件文件装载
+            listPath: Constant().datas("inventory", "accessories", "assignFlag"),
             postData: {},
             keyPath: "key",
             valuePath: "value"
@@ -11106,7 +11034,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{key: "0", value: "未拆单"}, {key: "1", value: "已拆单"}],
+            listPath: Constant().datas("quotation", "normtion", "split"),
             keyPath: "key",
             valuePath: "value"
         }

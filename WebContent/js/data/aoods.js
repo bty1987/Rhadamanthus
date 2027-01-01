@@ -74,6 +74,8 @@ $(function() {
         pageType: params.urlLoadParams.type
     };
 
+    aoods.items.editDelivery.bindData(constant.data().aoods.deliveryFlag.datas, "key", "value");
+
     com.post(api.data.queryAccessoriesType, {}, function(res) {
 
         var normals = res.accessoriesTypes.filter(function(item) { return item.type == 0; });
@@ -268,7 +270,7 @@ $(function() {
         field: "deliveryFlag",
         name: "配送",
         prop: function(v) {
-            return v.deliveryFlag == 1 ? "配送" : "自配";
+            return constant.data().aoods.deliveryFlag.keys[v.deliveryFlag == 1 ? 1 : 0];
         },
         clazz: "grey"
     }, {

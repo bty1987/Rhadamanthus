@@ -172,7 +172,7 @@
         }), function(res) {
 
             $.each(res.paging.data, function(i, v) {
-                v.balanceStatus = (v.balanceStatus == "0" ? "初始" : (v.balanceStatus == "1" ? "已结算" : "已完结"));
+                v.balanceStatus = constant.inventory().purchase.balanceStatus.keys[v.balanceStatus];
                 v.status = (v.status == "0" ? "初始" : (v.status == "1" ? "部分入库" : "全部入库"));
             });
 

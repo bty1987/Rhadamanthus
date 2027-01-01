@@ -127,8 +127,8 @@ Condition.addupRule("inventory", {
             validate: null
         },
         dataSource: {
-            // 字面量选项: 规避条件装载期常量组依赖(condition-loadtime-constant-ref教训); 配送执行线四态
-            listPath: [{key: "0", value: "自配送"}, {key: "1", value: "需配送"}, {key: "2", value: "已分配"}, {key: "3", value: "已到货"}],
+            // 配送执行线四态; 用 Constant().datas 取值, 缺字典时为空列表, 不影响整个条件文件装载
+            listPath: Constant().datas("inventory", "accessories", "assignFlag"),
             postData: {},
             keyPath: "key",
             valuePath: "value"

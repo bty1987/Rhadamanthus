@@ -252,7 +252,7 @@ $(function() {
     }
 
     // 高权限操作记录(废单/恢复/完结/反付款/归属/活动标记/删明细/明细结算改, SalesOperatePO.TYPE_*)
-    var salesOperateType = { 1: "废单", 2: "恢复", 3: "完结", 4: "反付款", 5: "归属变更", 6: "活动标记", 7: "删明细", 8: "明细结算改" };
+    var salesOperateType = constant.sales().salesOperate.type.keys;
 
     com.post(api.sales.querySalesOperateBySid, {
         "sales.sid": salesInventory.sid
