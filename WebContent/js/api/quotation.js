@@ -1862,6 +1862,22 @@ $.extend(api, {
                 args: ["normoodItem.normnum", "normoodItem.storenum", "normriceItem.trannum", "normriceItem.salary", "normriceItem.num"]
             }
         },
+        // 手动补建定额单(装修单没有定额单时)
+        createNormtion: {
+            url: "createNormtion.do"
+        },
+        // 整单只更新工费定额
+        makeNormtionForNormrice: {
+            url: "makeNormtionForNormrice.do"
+        },
+        // 整单只更新材料定额
+        makeNormtionForNormood: {
+            url: "makeNormtionForNormood.do"
+        },
+        // 整单只更新工时定额
+        makeNormtionForNormtime: {
+            url: "makeNormtionForNormtime.do"
+        },
         makeNormtionForQuotation: {
             url: "makeNormtionForQuotation.do",
             type: "update",

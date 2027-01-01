@@ -821,12 +821,8 @@ var QuotationDetail = (function() {
         },
         makeNormtionForQuotation: function() {
 
-            // 已拆单的定额单不能按基础数据重新生成(后端200139同样拦截), 按钮置灰提示
-            if (params.quotation.quotation && params.quotation.quotation.split == 1) {
-                com.focusPage('#makeQuotation').prop('disabled', true).attr('title', '已拆单, 不能按基础数据重新生成');
-            }
-
-            com.focusPage('#makeQuotation').click(function() {
+            // 已拆单也可更新: 后端保留已有明细的数量与确认状态, 只刷新单价/系数/节点/材料等内容
+            function make(makeApi) {
 
                 var params = {
                     "normtion.qid": quo.quotationId,
@@ -837,15 +833,33 @@ var QuotationDetail = (function() {
                     "normtion.mriceTotal": 0
                 };
 
-                com.post(api.quotation.makeNormtion, params, function() {
+                com.post(makeApi, params, function() {
 
                     com.focusPage("#normoodItem1").html('');
                     com.focusPage("#normriceItem1").html('');
                     com.focusPage("#normtimeItem1").html('');
 
                     quote.makeNormtion();
-                });
 
+                    com.showAlert(com.info, "定额更新成功");
+                });
+            }
+
+            com.focusPage('#makeQuotation').click(function() {
+
+                make(api.quotation.makeNormtion);
+            });
+
+            // 只更新其中一类, 另外两类明细不动
+            $.each([["#makeNormrice", "工费", api.quotation.makeNormtionForNormrice], ["#makeNormood", "材料", api.quotation.makeNormtionForNormood], ["#makeNormtime", "工时", api.quotation.makeNormtionForNormtime]], function(i, v) {
+
+                com.focusPage(v[0]).click(function() {
+
+                    com.showConfirm("确认按基础数据更新" + v[1] + "定额？未拆单的定额单会重算" + v[1] + "数量, 已拆单的保留数量", function() {
+
+                        make(v[2]);
+                    });
+                });
             });
         },
 

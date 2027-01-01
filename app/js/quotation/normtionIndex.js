@@ -2,8 +2,8 @@
  *  配置：queryQuotationFunctionRight(depage,7)；默认 pageNormtion；
  *  行操作：查看（normtionPart，传 orderId+quotation）、状态 updateNormtionForStatus。 */
 app.ready(function () {
-layui.use(['table', 'laypage', 'form', 'jquery'], function () {
-    var table = layui.table, laypage = layui.laypage, form = layui.form, $ = layui.jquery;
+layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
+    var layer = layui.layer, table = layui.table, laypage = layui.laypage, form = layui.form, $ = layui.jquery;
     quotationCommon.ensureApiStubs();
     var qc = quotationCommon;
     var urlLoad = qc.ctx('urlLoadParams') || {};
@@ -51,6 +51,24 @@ layui.use(['table', 'laypage', 'form', 'jquery'], function () {
         } else if (obj.event === 'status' && hasBtn('btnStatus')) {
             app.post(api.quotation.updateNormtionForStatus, { 'normtion.nid': v.nid, 'normtion.status': v.status == 0 ? 1 : 0 }, function () { query(state.page); });
         }
+    });
+
+    // 补建定额单: 老数据装修单没有定额单时手动创建, 建好后可选择立即生成明细
+    $('#btnCreate').on('click', function () {
+        layer.prompt({ title: '请输入装修单号', maxlength: 50 }, function (value, index) {
+            var orderId = $.trim(value);
+            if (!orderId) return;
+            layer.close(index);
+            app.post(api.quotation.createNormtion, { 'normtion.orderId': orderId }, function () {
+                query(1);
+                app.showConfirm('定额单创建成功, 是否立即按报价/拓展/增减生成定额明细?', function () {
+                    app.post(api.quotation.makeNormtion, { 'normtion.orderId': orderId }, function () {
+                        app.showAlert(app.success, '定额生成成功');
+                        query(1);
+                    });
+                });
+            });
+        });
     });
 
     $('#btnSearch').on('click', function () { query(1); });

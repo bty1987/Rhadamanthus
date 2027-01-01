@@ -5,8 +5,8 @@
  * 数据链: queryQuotationFunctionAreaByQuotationId(区骨架+报价项) + queryExtensionByOrderId/queryExtensionItemByEid(拓展项)
  *         + queryAddReduceByOrderId/queryAddReduceItemByAddReduceId(增减项) + queryNormxxxItem(明细, 已滤禁用行)
  * 写链: updateNormriceItemForNum / updateNormoodItemForNum / updateNormtimeItemForNum (数量千倍换算走 tranargs)
- * 拆单锁: 进入本页即调 splitNormtion 置 normtion.split=1, 之后 makeNormtion 不再覆盖已有定额行(整单重算拒绝, 已有来源跳过, 新拓展/增减照常生成);
- *         回退拆单(unsplitNormtion, 强权限)后才可重新按基础数据生成.
+ * 拆单锁: 进入本页即调 splitNormtion 置 normtion.split=1, 之后手动更新(makeNormtion 及工费/材料/工时三个单项接口)只刷新非工程量内容, 保留数量与确认状态;
+ *         放线/付款等自动入口仍跳过已有来源, 新拓展/增减照常生成; 回退拆单(unsplitNormtion, 强权限)后才会按基础数据重算数量.
  *       工费项(type=3)已确认行改数量后端自动回退待确认重走确认流.
  */
 var NormtionSplit = (function () {

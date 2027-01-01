@@ -276,6 +276,38 @@ public class NormtionAction extends BaseListAction {
 		return SUCCESS;
 	}
 
+	@Action(value = "makeNormtionForNormrice", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String makeNormtionForNormrice() throws FLException {
+
+		normtionService.makeNormtionForNormrice(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
+	@Action(value = "makeNormtionForNormood", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String makeNormtionForNormood() throws FLException {
+
+		normtionService.makeNormtionForNormood(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
+	@Action(value = "createNormtion", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String createNormtion() throws FLException {
+
+		normtionService.createNormtion(normtion, queryUserId(), queryCompany());
+
+		return SUCCESS;
+	}
+
+	@Action(value = "makeNormtionForNormtime", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
+	public String makeNormtionForNormtime() throws FLException {
+
+		normtionService.makeNormtionForNormtime(normtion, queryUserId());
+
+		return SUCCESS;
+	}
+
 	@Action(value = "makeNormtionForQuotation", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String makeNormtionForQuotation() throws FLException {
 

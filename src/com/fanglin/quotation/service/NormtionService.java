@@ -69,6 +69,15 @@ public interface NormtionService {
 
 	public int makeNormtion(NormtionVO normtionVO, String userId) throws FLException;
 
+	// 整单只更新工费定额(报价+拓展+增减), 其余两类不动
+	public int makeNormtionForNormrice(NormtionVO normtionVO, String userId) throws FLException;
+
+	// 整单只更新材料定额(报价+拓展+增减), 其余两类不动
+	public int makeNormtionForNormood(NormtionVO normtionVO, String userId) throws FLException;
+
+	// 整单只更新工时定额(报价+拓展+增减), 其余两类不动
+	public int makeNormtionForNormtime(NormtionVO normtionVO, String userId) throws FLException;
+
 	public int makeNormtion(NormtionVO normtionVO, Short schedule, String userId) throws FLException;
 
 	public int makeNormtion(NormtionVO normtionVO, ExtensionVO extensionVO, Short schedule, String userId) throws FLException;
@@ -87,6 +96,9 @@ public interface NormtionService {
 	public int printNormtion(NormtionVO normtionVO) throws FLException;
 
 	public int addNormtion(NormtionVO normtionVO, String userId) throws FLException;
+
+	// 手动补建定额单(老数据装修单没有定额单时使用): 只建单不生成明细, 已有定额单报错
+	public int createNormtion(NormtionVO normtionVO, String userId, int company) throws FLException;
 
 	public int updateNormtionForStatus(NormtionVO normtionVO, String userId) throws FLException;
 

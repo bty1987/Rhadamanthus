@@ -59,4 +59,7 @@ public interface NormoodItemDao extends Dao<NormoodItemPO> {
 
 	public int rejectNormoodItem(int index, long qid, long ngiid);
 
+	// 只禁用某来源的待确认行(已拆单时用, 已确认行保留)
+	public int disableNormoodItemForInit(int index, long qid, long sid, short type);
+
 }

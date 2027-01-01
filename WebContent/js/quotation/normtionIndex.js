@@ -358,6 +358,40 @@ $(function() {
 
     searcher.line("decoration.orderId", normprops, cardbtns).render();
 
+    // 补建定额单: 老数据装修单没有定额单时手动创建, 建好后可选择立即生成明细
+    com.focusPage("#createNormtionBtn").click(function() {
+
+        layer.prompt({
+            title: "请输入装修单号",
+            maxlength: 50
+        }, function(value, index) {
+
+            var orderId = $.trim(value);
+
+            if (!orderId) return;
+
+            layer.close(index);
+
+            com.post(api.quotation.createNormtion, {
+                "normtion.orderId": orderId
+            }, function() {
+
+                searcher.doSearch();
+
+                com.showConfirm("定额单创建成功, 是否立即按报价/拓展/增减生成定额明细？", function() {
+
+                    com.post(api.quotation.makeNormtion, {
+                        "normtion.orderId": orderId
+                    }, function() {
+
+                        com.showAlert(com.info, "定额生成成功");
+                        searcher.doSearch();
+                    });
+                });
+            });
+        });
+    });
+
     function getConfig(page, type) {
 
         var pageConfig = {

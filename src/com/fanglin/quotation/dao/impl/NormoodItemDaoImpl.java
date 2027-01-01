@@ -194,4 +194,13 @@ public class NormoodItemDaoImpl extends DaoImpl<NormoodItemPO> implements Normoo
 		return session().createSQLQuery(sql).setLong("qid", qid).setLong("ngiid", ngiid).setShort("status", NormoodItemPO.STATUS_REJECTED_INT).executeUpdate();
 	}
 
+	@Override
+	public int disableNormoodItemForInit(int index, long qid, long sid, short type) {
+
+		String sql = "update quotation." + NormoodItemPO.tableName(index) + " set status = :status where qid = :qid and sid = :sid and type = :type and status = :init";
+		session().createSQLQuery(sql).setShort("status", NormoodItemPO.STATUS_DISABLED_INT).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("init", NormoodItemPO.STATUS_INIT_INT).executeUpdate();
+
+		return 0;
+	}
+
 }

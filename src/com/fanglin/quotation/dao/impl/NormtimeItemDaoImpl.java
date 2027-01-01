@@ -135,4 +135,13 @@ public class NormtimeItemDaoImpl extends DaoImpl<NormtimeItemPO> implements Norm
 		return session().createSQLQuery(sql).setLong("qid", qid).setLong("areaId", areaId).setShort("typeQuota", NormtimeItemPO.TYPE_QUOTA_INT).setShort("status", NormtimeItemPO.STATUS_CONFIRMED_INT).setShort("init", NormtimeItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
 	}
 
+	@Override
+	public int disableNormtimeItemForInit(long qid, long sid, short type) {
+
+		String sql = "update quotation.normtimeitem set status = :status where qid = :qid and sid = :sid and type = :type and status = :init";
+		session().createSQLQuery(sql).setShort("status", NormtimeItemPO.STATUS_DISABLED_INT).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("init", NormtimeItemPO.STATUS_INIT_INT).executeUpdate();
+
+		return 0;
+	}
+
 }

@@ -41,4 +41,7 @@ public interface NormtimeItemDao extends Dao<NormtimeItemPO> {
 	// 功能区确认: 功能区内全部来源项目(type!=3)工时明细 INIT->CONFIRMED(批量)
 	public int confirmNormtionItemByArea(long qid, long areaId, String confirmer);
 
+	// 只禁用某来源的待确认行(已拆单时用, 已确认行保留)
+	public int disableNormtimeItemForInit(long qid, long sid, short type);
+
 }

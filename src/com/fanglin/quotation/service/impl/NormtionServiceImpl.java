@@ -13,15 +13,19 @@ package com.fanglin.quotation.service.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fanglin.decoration.dao.DecorationDao;
+import com.fanglin.decoration.po.DecorationPO;
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.data.common.vo.ConstructionNodeVO;
@@ -84,6 +88,13 @@ import com.fanglin.utils.Paging;
 @Transactional(readOnly = true)
 public class NormtionServiceImpl implements NormtionService {
 
+	// 定额明细类别: 工费/材料/工时
+	private static final String ITEMTYPE_RICE_STR = "rice";
+
+	private static final String ITEMTYPE_OOD_STR = "ood";
+
+	private static final String ITEMTYPE_TIME_STR = "time";
+
 	private static final Logger logger = LoggerFactory.getLogger(NormtionServiceImpl.class);
 
 	@Autowired
@@ -127,6 +138,9 @@ public class NormtionServiceImpl implements NormtionService {
 
 	@Autowired
 	private SystemConfigDao systemConfigDao;
+
+	@Autowired
+	private DecorationDao decorationDao;
 
 	@Override
 	public void pageNormtion(Paging paging, List<Filter> filters, Integer company) throws FLException {
@@ -661,25 +675,62 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int makeNormtion(NormtionVO normtionVO, String userId) throws FLException {
+		return makeNormtionForAll(normtionVO, null, userId);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int makeNormtionForNormrice(NormtionVO normtionVO, String userId) throws FLException {
+		return makeNormtionForAll(normtionVO, ITEMTYPE_RICE_STR, userId);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int makeNormtionForNormood(NormtionVO normtionVO, String userId) throws FLException {
+		return makeNormtionForAll(normtionVO, ITEMTYPE_OOD_STR, userId);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int makeNormtionForNormtime(NormtionVO normtionVO, String userId) throws FLException {
+		return makeNormtionForAll(normtionVO, ITEMTYPE_TIME_STR, userId);
+	}
+
+	// 本次生成是否包含该类明细: itemType 为 null 表示工费/材料/工时全部生成
+	private static boolean isMake(String itemType, String target) {
+		return itemType == null || itemType.equals(target);
+	}
+
+	// 整单重算(报价+拓展+增减): itemType 限定只重算工费/材料/工时其中一类, 其余两类明细不动; null=三类全部
+	// 已拆单(keepNum): 拆单改的是工程量, 故保留已有明细的数量与确认状态, 只刷新单价/系数/节点/材料等非工程量内容;
+	// 基础数据新增的明细按来源数量生成(待确认), 已移除的只清理待确认行, 已确认行保留
+	private int makeNormtionForAll(NormtionVO normtionVO, String itemType, String userId) throws FLException {
+
+		boolean makeRice = isMake(itemType, ITEMTYPE_RICE_STR);
+		boolean makeOod = isMake(itemType, ITEMTYPE_OOD_STR);
+		boolean makeTime = isMake(itemType, ITEMTYPE_TIME_STR);
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
 		checkLocked(normtionPO);
 
-		// 拆单锁: 已拆单的定额单不允许按基础数据整单重新生成(手动入口明确拒绝)
-		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
-			throw new FLException(200139, "定额单已拆单, 不能按基础数据重新生成");
+		boolean keepNum = normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT;
+
+		// 拆单版本首次生成报价项后即落拆单锁, 只生成一类时放线等自动入口会因已拆单跳过, 另外两类漏生成, 故首次须整单生成
+		if (!keepNum && itemType != null && isSplitVersion(quotationDao.get(normtionVO.getQid()))) {
+			throw new FLException(200187, "拆单版本的报价首次须整单生成定额, 不能单独更新");
 		}
 
-		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid());
-		normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid());
-		normtimeItemDao.disabledNormtimeItem(normtionVO.getQid());
+		// 已拆单时由各来源自行禁用待确认行, 不做整单禁用(否则丢失确认状态)
+		if (makeOod && !keepNum) normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid());
+		if (makeRice && !keepNum) normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid());
+		if (makeTime && !keepNum) normtimeItemDao.disabledNormtimeItem(normtionVO.getQid());
 
 		normoodItemDao.flush();
 
 		// 拆单版本首次整单生成: 报价项生成后即落锁, 拓展/增减旧行(已禁用)若保留会被锁定分支判为"已生成"而跳过, 再被下方自清理删除;
 		// 故先清掉, 由后续步骤按新来源重新生成
-		if (isSplitVersion(quotationDao.get(normtionVO.getQid()))) {
+		if (!keepNum && isSplitVersion(quotationDao.get(normtionVO.getQid()))) {
 			for (short type : new short[] { NormoodItemPO.TYPE_EXPAND_INT, NormoodItemPO.TYPE_ADDCUT_INT }) {
 				normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), type, NormoodItemPO.STATUS_DISABLED_INT);
 				normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), type, NormriceItemPO.STATUS_DISABLED_INT);
@@ -689,12 +740,12 @@ public class NormtionServiceImpl implements NormtionService {
 
 		normtionVO.setOrderId(normtionPO.getOrderId());
 
-		makeNormtion(normtionVO, null, userId);
+		makeNormtionForQuotation(normtionVO, null, itemType, keepNum, userId);
 
 		List<ExtensionPO> extensionPOs = extensionDao.queryExtensionByOrderId(normtionPO.getOrderId());
 
 		for (ExtensionPO extensionPO : extensionPOs) {
-			makeNormtion(normtionVO, new ExtensionVO(extensionPO.getEid()), null, userId);
+			makeNormtionForExtension(normtionVO, new ExtensionVO(extensionPO.getEid()), null, itemType, keepNum, userId);
 		}
 
 		List<AddReducePO> addReducePOs = addReduceDao.queryAddReduceByOrderId(normtionPO.getOrderId());
@@ -703,7 +754,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 			// 全部增减单参与重算: 材料创建即生成(不看提交状态, 未提交草稿也生成);
 			// 工费/工时深度由 makeNormtion(arId) 内部按付款/开工费口径自查
-			makeNormtion(normtionVO, new AddReduceVO(addReducePO.getArId()), null, userId);
+			makeNormtionForAddReduce(normtionVO, new AddReduceVO(addReducePO.getArId()), null, itemType, keepNum, userId);
 		}
 
 		// 🔴 时序守卫: 清理 delete 前必须先 flush —— 复活行的 update(内存status=0)延迟到此刻才发SQL,
@@ -712,15 +763,15 @@ public class NormtionServiceImpl implements NormtionService {
 		normriceItemDao.flush();
 		// 重算自清理: 回收本次与历史的 DISABLED 旧明细(仅 type 0/1/2; QUOTA 附加项不参与重算永不清理),
 		// 镜像未开工单分支的删除三连先例 —— 活跃报价每次重算后零死行残留, 存量随重算逐步消化
-		normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT, NormoodItemPO.STATUS_DISABLED_INT);
-		normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_EXPAND_INT, NormoodItemPO.STATUS_DISABLED_INT);
-		normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_ADDCUT_INT, NormoodItemPO.STATUS_DISABLED_INT);
-		normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT, NormriceItemPO.STATUS_DISABLED_INT);
-		normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_EXPAND_INT, NormriceItemPO.STATUS_DISABLED_INT);
-		normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_ADDCUT_INT, NormriceItemPO.STATUS_DISABLED_INT);
-		normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT, NormtimeItemPO.STATUS_DISABLED_INT);
-		normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_EXPAND_INT, NormtimeItemPO.STATUS_DISABLED_INT);
-		normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_ADDCUT_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+		if (makeOod) normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT, NormoodItemPO.STATUS_DISABLED_INT);
+		if (makeOod) normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_EXPAND_INT, NormoodItemPO.STATUS_DISABLED_INT);
+		if (makeOod) normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_ADDCUT_INT, NormoodItemPO.STATUS_DISABLED_INT);
+		if (makeRice) normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT, NormriceItemPO.STATUS_DISABLED_INT);
+		if (makeRice) normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_EXPAND_INT, NormriceItemPO.STATUS_DISABLED_INT);
+		if (makeRice) normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_ADDCUT_INT, NormriceItemPO.STATUS_DISABLED_INT);
+		if (makeTime) normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+		if (makeTime) normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_EXPAND_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+		if (makeTime) normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_ADDCUT_INT, NormtimeItemPO.STATUS_DISABLED_INT);
 		return 0;
 	}
 
@@ -820,11 +871,21 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int makeNormtion(NormtionVO normtionVO, Short schedule, String userId) throws FLException {
+		return makeNormtionForQuotation(normtionVO, schedule, null, false, userId);
+	}
+
+	// 材料数量以单位计量, 已拆单保留数量时单位也须保留; 基础数据单位已变的行不换定材, 避免数量与单位错配
+	private static boolean isSameUnit(NormoodItemPO normoodItemPO, NormoodPO normoodPO) {
+		return StringUtils.equals(normoodItemPO.getNormunit(), normoodPO.getNormunit()) && StringUtils.equals(normoodItemPO.getStoreunit(), normoodPO.getStoreunit());
+	}
+
+	// 报价项定额生成, itemType/keepNum 含义同 makeNormtionForAll
+	private int makeNormtionForQuotation(NormtionVO normtionVO, Short schedule, String itemType, boolean keepNum, String userId) throws FLException {
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
 		// 拆单锁: 已拆单则跳过报价项定额重算(施工流程等自动入口静默跳过, 不阻断业务)
-		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
+		if (!keepNum && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT) {
 			logger.info("makeNormtion skip: normtion split locked, qid={}", normtionPO.getQid());
 			return 0;
 		}
@@ -835,9 +896,22 @@ public class NormtionServiceImpl implements NormtionService {
 			return 0;
 		}
 
-		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT);
-		normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT);
-		normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT);
+		boolean makeRice = isMake(itemType, ITEMTYPE_RICE_STR);
+		boolean makeOod = isMake(itemType, ITEMTYPE_OOD_STR);
+		boolean makeTime = isMake(itemType, ITEMTYPE_TIME_STR);
+
+		if (makeOod) {
+			if (keepNum) normoodItemDao.disableNormoodItemForInit(normtionPO.getIndex(), normtionVO.getQid(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT);
+			else normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT);
+		}
+		if (makeRice) {
+			if (keepNum) normriceItemDao.disableNormriceItemForInit(normtionPO.getIndex(), normtionVO.getQid(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT);
+			else normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT);
+		}
+		if (makeTime) {
+			if (keepNum) normtimeItemDao.disableNormtimeItemForInit(normtionVO.getQid(), normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT);
+			else normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT);
+		}
 
 		normoodItemDao.flush();
 
@@ -845,7 +919,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 		for (QuotationFunctionAreaPO quotationFunctionAreaPO : QuotationFunctionAreaPOs) {
 
-			List<?> quotationFunctionAreaItemAOs = quotationNormoodDao.queryQuotationFunctionAreaItem(quotationFunctionAreaPO.getIndex(), quotationFunctionAreaPO.getQfaId());
+			List<?> quotationFunctionAreaItemAOs = makeOod ? quotationNormoodDao.queryQuotationFunctionAreaItem(quotationFunctionAreaPO.getIndex(), quotationFunctionAreaPO.getQfaId()) : Collections.emptyList();
 
 			for (Object quotationFunctionAreaItemAO : quotationFunctionAreaItemAOs) {
 
@@ -859,12 +933,17 @@ public class NormtionServiceImpl implements NormtionService {
 
 				if (normoodItemPO != null) {
 
-					normoodItemPO.setStatus(NormoodItemPO.STATUS_INIT_INT);
+					if (!keepNum || normoodItemPO.getStatus() == NormoodItemPO.STATUS_DISABLED_INT) normoodItemPO.setStatus(NormoodItemPO.STATUS_INIT_INT);
 
-					normoodItemPO.setNormunit(normoodPO.getNormunit());
-					normoodItemPO.setNormnum(Arith.mul(itemPO.getInitNum(), normoodPO.getNormnum()));
-					normoodItemPO.setStoreunit(normoodPO.getStoreunit());
-					normoodItemPO.setStorenum(Arith.mul(itemPO.getInitNum(), normoodPO.getStorenum()));
+					// 已拆单: 数量不动, 仅刷新定材
+					if (keepNum && isSameUnit(normoodItemPO, normoodPO)) normoodItemPO.setNoods(noodsPO);
+
+					if (!keepNum) {
+						normoodItemPO.setNormunit(normoodPO.getNormunit());
+						normoodItemPO.setNormnum(Arith.mul(itemPO.getInitNum(), normoodPO.getNormnum()));
+						normoodItemPO.setStoreunit(normoodPO.getStoreunit());
+						normoodItemPO.setStorenum(Arith.mul(itemPO.getInitNum(), normoodPO.getStorenum()));
+					}
 
 					normoodItemDao.update(normoodItemPO);
 
@@ -893,7 +972,7 @@ public class NormtionServiceImpl implements NormtionService {
 				normoodItemDao.save(normoodItemPO);
 			}
 
-			List<?> quotationFunctionAreaItemMOs = quotationNormriceDao.queryQuotationFunctionAreaItem(quotationFunctionAreaPO.getIndex(), quotationFunctionAreaPO.getQfaId(), schedule);
+			List<?> quotationFunctionAreaItemMOs = makeRice ? quotationNormriceDao.queryQuotationFunctionAreaItem(quotationFunctionAreaPO.getIndex(), quotationFunctionAreaPO.getQfaId(), schedule) : Collections.emptyList();
 
 			for (Object quotationFunctionAreaItemMO : quotationFunctionAreaItemMOs) {
 
@@ -907,7 +986,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 				if (normriceItemPO != null) {
 
-					normriceItemPO.setStatus(NormriceItemPO.STATUS_INIT_INT);
+					if (!keepNum || normriceItemPO.getStatus() == NormriceItemPO.STATUS_DISABLED_INT) normriceItemPO.setStatus(NormriceItemPO.STATUS_INIT_INT);
 
 					normriceItemPO.setConstructionNode(constructionNodePO);
 
@@ -915,7 +994,7 @@ public class NormtionServiceImpl implements NormtionService {
 					normriceItemPO.setUnit(normricePO.getUnit());
 					normriceItemPO.setTrannum(normricePO.getTrannum());
 					normriceItemPO.setSalary(normricePO.getSalary());
-					normriceItemPO.setNum(item.getInitNum());
+					if (!keepNum) normriceItemPO.setNum(item.getInitNum());
 
 					normriceItemDao.update(normriceItemPO);
 
@@ -946,7 +1025,7 @@ public class NormtionServiceImpl implements NormtionService {
 				normriceItemDao.save(normriceItemPO);
 			}
 
-			List<?> quotationFunctionAreaItemTimeMOs = quotationNormtimeDao.queryQuotationFunctionAreaItem(quotationFunctionAreaPO.getIndex(), quotationFunctionAreaPO.getQfaId(), schedule);
+			List<?> quotationFunctionAreaItemTimeMOs = makeTime ? quotationNormtimeDao.queryQuotationFunctionAreaItem(quotationFunctionAreaPO.getIndex(), quotationFunctionAreaPO.getQfaId(), schedule) : Collections.emptyList();
 
 			for (Object quotationFunctionAreaItemTimeMO : quotationFunctionAreaItemTimeMOs) {
 
@@ -960,7 +1039,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 				if (normtimeItemPO != null) {
 
-					normtimeItemPO.setStatus(NormtimeItemPO.STATUS_INIT_INT);
+					if (!keepNum || normtimeItemPO.getStatus() == NormtimeItemPO.STATUS_DISABLED_INT) normtimeItemPO.setStatus(NormtimeItemPO.STATUS_INIT_INT);
 
 					normtimeItemPO.setConstructionNode(constructionNodePO);
 
@@ -968,7 +1047,7 @@ public class NormtionServiceImpl implements NormtionService {
 					normtimeItemPO.setUnit(normtimePO.getUnit());
 					normtimeItemPO.setTrannum(normtimePO.getTrannum());
 					normtimeItemPO.setWorkdays(normtimePO.getWorkdays().intValue());
-					normtimeItemPO.setNum(item.getInitNum());
+					if (!keepNum) normtimeItemPO.setNum(item.getInitNum());
 
 					normtimeItemDao.update(normtimeItemPO);
 
@@ -1005,9 +1084,9 @@ public class NormtionServiceImpl implements NormtionService {
 		normoodItemDao.flush();
 		normriceItemDao.flush();
 		// 重算自清理: 回收本来源(OFFER)的 DISABLED 旧明细(工费/材料/工时)
-		normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT, NormoodItemPO.STATUS_DISABLED_INT);
-		normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT, NormriceItemPO.STATUS_DISABLED_INT);
-		normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+		if (makeOod) normoodItemDao.deleteNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), NormoodItemPO.TYPE_OFFER_INT, NormoodItemPO.STATUS_DISABLED_INT);
+		if (makeRice) normriceItemDao.deleteNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), NormriceItemPO.TYPE_OFFER_INT, NormriceItemPO.STATUS_DISABLED_INT);
+		if (makeTime) normtimeItemDao.deleteNormtimeItem(normtionVO.getQid(), NormtimeItemPO.TYPE_OFFER_INT, NormtimeItemPO.STATUS_DISABLED_INT);
 
 		// 报价项首次生成完成即按版本配置落拆单锁(后续拓展/增减为新来源, 锁定状态下照常生成)
 		syncSplitFromVersion(quotationDao.get(normtionVO.getQid()), normtionPO, userId);
@@ -1018,22 +1097,40 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int makeNormtion(NormtionVO normtionVO, ExtensionVO extensionVO, Short schedule, String userId) throws FLException {
+		return makeNormtionForExtension(normtionVO, extensionVO, schedule, null, false, userId);
+	}
+
+	// 拓展单定额生成, itemType/keepNum 含义同 makeNormtionForAll
+	private int makeNormtionForExtension(NormtionVO normtionVO, ExtensionVO extensionVO, Short schedule, String itemType, boolean keepNum, String userId) throws FLException {
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
 		// 拆单锁/定额单锁定: 已生成过定额的拓展单跳过(保留手改数量), 新拓展单照常生成新行
-		if ((normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT || normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT) && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT) > 0) {
+		if (!keepNum && (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT || normtionPO.getLockStatus() == NormtionPO.LOCK_STATUS_LOCKED_INT) && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT) > 0) {
 			logger.info("makeNormtion skip: normtion split or locked, qid={}, eid={}", normtionPO.getQid(), extensionVO.getEid());
 			return 0;
 		}
 
-		normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT);
-		normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormriceItemPO.TYPE_EXPAND_INT);
-		normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), extensionVO.getEid(), NormtimeItemPO.TYPE_EXPAND_INT);
+		boolean makeRice = isMake(itemType, ITEMTYPE_RICE_STR);
+		boolean makeOod = isMake(itemType, ITEMTYPE_OOD_STR);
+		boolean makeTime = isMake(itemType, ITEMTYPE_TIME_STR);
+
+		if (makeOod) {
+			if (keepNum) normoodItemDao.disableNormoodItemForInit(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT);
+			else normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT);
+		}
+		if (makeRice) {
+			if (keepNum) normriceItemDao.disableNormriceItemForInit(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormriceItemPO.TYPE_EXPAND_INT);
+			else normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormriceItemPO.TYPE_EXPAND_INT);
+		}
+		if (makeTime) {
+			if (keepNum) normtimeItemDao.disableNormtimeItemForInit(normtionVO.getQid(), extensionVO.getEid(), NormtimeItemPO.TYPE_EXPAND_INT);
+			else normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), extensionVO.getEid(), NormtimeItemPO.TYPE_EXPAND_INT);
+		}
 
 		normoodItemDao.flush();
 
-		List<?> extensionItemAOs = quotationNormoodDao.queryExtensionItem(extensionVO.getEid());
+		List<?> extensionItemAOs = makeOod ? quotationNormoodDao.queryExtensionItem(extensionVO.getEid()) : Collections.emptyList();
 
 		for (Object extensionItemAO : extensionItemAOs) {
 
@@ -1047,18 +1144,20 @@ public class NormtionServiceImpl implements NormtionService {
 
 			if (normoodItemPO != null) {
 
-				normoodItemPO.setStatus(NormoodItemPO.STATUS_INIT_INT);
+				if (!keepNum || normoodItemPO.getStatus() == NormoodItemPO.STATUS_DISABLED_INT) normoodItemPO.setStatus(NormoodItemPO.STATUS_INIT_INT);
 
 				// 复用已有行时同步刷新来源归属(功能区/报价项/定材/增扣), 与新建行口径一致
 				normoodItemPO.setAreald(itemPO.getQuotationFunctionArea().getQfaId());
 				normoodItemPO.setQiid(itemPO.getQiid());
-				normoodItemPO.setNoods(noodsPO);
+				if (!keepNum || isSameUnit(normoodItemPO, normoodPO)) normoodItemPO.setNoods(noodsPO);
 				normoodItemPO.setAtttype(Arrays.asList(ExtensionItemPO.TYPE_ADD_DATA_INT, ExtensionItemPO.TYPE_ADD_CUSTOM_INT, ExtensionItemPO.TYPE_ADD_QUOTE_INT).contains(itemPO.getType()) ? NormoodItemPO.ATTTYPE_COLLECTION_INT : NormoodItemPO.ATTTYPE_SUB_INT);
 
-				normoodItemPO.setNormunit(normoodPO.getNormunit());
-				normoodItemPO.setNormnum(Arith.mul(itemPO.getInitnum(), normoodPO.getNormnum()));
-				normoodItemPO.setStoreunit(normoodPO.getStoreunit());
-				normoodItemPO.setStorenum(Arith.mul(itemPO.getInitnum(), normoodPO.getStorenum()));
+				if (!keepNum) {
+					normoodItemPO.setNormunit(normoodPO.getNormunit());
+					normoodItemPO.setNormnum(Arith.mul(itemPO.getInitnum(), normoodPO.getNormnum()));
+					normoodItemPO.setStoreunit(normoodPO.getStoreunit());
+					normoodItemPO.setStorenum(Arith.mul(itemPO.getInitnum(), normoodPO.getStorenum()));
+				}
 
 				normoodItemDao.update(normoodItemPO);
 
@@ -1092,7 +1191,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normoodItemDao.save(normoodItemPO);
 		}
 
-		List<?> extensionItemMOs = quotationNormriceDao.queryExtensionItem(extensionVO.getEid(), schedule);
+		List<?> extensionItemMOs = makeRice ? quotationNormriceDao.queryExtensionItem(extensionVO.getEid(), schedule) : Collections.emptyList();
 
 		for (Object extensionItemMO : extensionItemMOs) {
 
@@ -1106,7 +1205,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 			if (normriceItemPO != null) {
 
-				normriceItemPO.setStatus(NormriceItemPO.STATUS_INIT_INT);
+				if (!keepNum || normriceItemPO.getStatus() == NormriceItemPO.STATUS_DISABLED_INT) normriceItemPO.setStatus(NormriceItemPO.STATUS_INIT_INT);
 
 				// 复用已有行时同步刷新来源归属(功能区/报价项/增扣), 与新建行口径一致
 				normriceItemPO.setAreald(itemPO.getQuotationFunctionArea().getQfaId());
@@ -1119,7 +1218,7 @@ public class NormtionServiceImpl implements NormtionService {
 				normriceItemPO.setUnit(normricePO.getUnit());
 				normriceItemPO.setTrannum(normricePO.getTrannum());
 				normriceItemPO.setSalary(normricePO.getSalary());
-				normriceItemPO.setNum(itemPO.getInitnum());
+				if (!keepNum) normriceItemPO.setNum(itemPO.getInitnum());
 
 				normriceItemDao.update(normriceItemPO);
 
@@ -1155,7 +1254,7 @@ public class NormtionServiceImpl implements NormtionService {
 			normriceItemDao.save(normriceItemPO);
 		}
 
-		List<?> extensionItemTimeMOs = quotationNormtimeDao.queryExtensionItem(extensionVO.getEid(), schedule);
+		List<?> extensionItemTimeMOs = makeTime ? quotationNormtimeDao.queryExtensionItem(extensionVO.getEid(), schedule) : Collections.emptyList();
 
 		for (Object extensionItemTimeMO : extensionItemTimeMOs) {
 
@@ -1169,7 +1268,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 			if (normtimeItemPO != null) {
 
-				normtimeItemPO.setStatus(NormtimeItemPO.STATUS_INIT_INT);
+				if (!keepNum || normtimeItemPO.getStatus() == NormtimeItemPO.STATUS_DISABLED_INT) normtimeItemPO.setStatus(NormtimeItemPO.STATUS_INIT_INT);
 
 				// 复用已有行时同步刷新来源归属(功能区/报价项/增扣), 与新建行口径一致
 				normtimeItemPO.setAreald(itemPO.getQuotationFunctionArea().getQfaId());
@@ -1182,7 +1281,7 @@ public class NormtionServiceImpl implements NormtionService {
 				normtimeItemPO.setUnit(normtimePO.getUnit());
 				normtimeItemPO.setTrannum(normtimePO.getTrannum());
 				normtimeItemPO.setWorkdays(normtimePO.getWorkdays().intValue());
-				normtimeItemPO.setNum(itemPO.getInitnum());
+				if (!keepNum) normtimeItemPO.setNum(itemPO.getInitnum());
 
 				normtimeItemDao.update(normtimeItemPO);
 
@@ -1223,9 +1322,9 @@ public class NormtionServiceImpl implements NormtionService {
 		normoodItemDao.flush();
 		normriceItemDao.flush();
 		// 重算自清理: 只回收本拓展单(sid=eid)的 DISABLED 旧明细, 不波及同报价下其他拓展单(整单重算逐单处理时, 未轮到的拓展单行须保留以便复用)
-		normoodItemDao.deleteNormoodItemBySource(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT, NormoodItemPO.STATUS_DISABLED_INT);
-		normriceItemDao.deleteNormriceItemBySource(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormriceItemPO.TYPE_EXPAND_INT, NormriceItemPO.STATUS_DISABLED_INT);
-		normtimeItemDao.deleteNormtimeItemBySource(normtionVO.getQid(), extensionVO.getEid(), NormtimeItemPO.TYPE_EXPAND_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+		if (makeOod) normoodItemDao.deleteNormoodItemBySource(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormoodItemPO.TYPE_EXPAND_INT, NormoodItemPO.STATUS_DISABLED_INT);
+		if (makeRice) normriceItemDao.deleteNormriceItemBySource(normtionPO.getIndex(), normtionVO.getQid(), extensionVO.getEid(), NormriceItemPO.TYPE_EXPAND_INT, NormriceItemPO.STATUS_DISABLED_INT);
+		if (makeTime) normtimeItemDao.deleteNormtimeItemBySource(normtionVO.getQid(), extensionVO.getEid(), NormtimeItemPO.TYPE_EXPAND_INT, NormtimeItemPO.STATUS_DISABLED_INT);
 
 		return 0;
 	}
@@ -1233,6 +1332,11 @@ public class NormtionServiceImpl implements NormtionService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public int makeNormtion(NormtionVO normtionVO, AddReduceVO addReduceVO, Short schedule, String userId) throws FLException {
+		return makeNormtionForAddReduce(normtionVO, addReduceVO, schedule, null, false, userId);
+	}
+
+	// 增减单定额生成, itemType/keepNum 含义同 makeNormtionForAll
+	private int makeNormtionForAddReduce(NormtionVO normtionVO, AddReduceVO addReduceVO, Short schedule, String itemType, boolean keepNum, String userId) throws FLException {
 
 		NormtionPO normtionPO = resolveNormtion(normtionVO, userId);
 
@@ -1248,7 +1352,7 @@ public class NormtionServiceImpl implements NormtionService {
 		// 拆单锁: 已拆单时跳过材料重算(保护手改数量); 但付款/开工费到达且工费尚未生成的, 单独补生成工费/工时段(不动材料)
 		boolean salaryBackfill = false;
 
-		if (normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT) > 0) {
+		if (!keepNum && normtionPO.getSplit() == NormtionPO.SPLIT_LOCKED_INT && normtionDao.countNormItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT) > 0) {
 
 			if (salaryStage && normriceItemDao.countNormriceItemBySource(normtionPO.getIndex(), normtionPO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT) == 0) {
 				salaryBackfill = true;
@@ -1259,17 +1363,28 @@ public class NormtionServiceImpl implements NormtionService {
 			}
 		}
 
-		if (!salaryBackfill) {
-			normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
+		// 材料: 补生成工费时不动; 工费/工时: 付款(或开工费)后才生成
+		boolean makeRice = salaryStage && isMake(itemType, ITEMTYPE_RICE_STR);
+		boolean makeOod = !salaryBackfill && isMake(itemType, ITEMTYPE_OOD_STR);
+		boolean makeTime = salaryStage && isMake(itemType, ITEMTYPE_TIME_STR);
+
+		if (makeOod) {
+			if (keepNum) normoodItemDao.disableNormoodItemForInit(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
+			else normoodItemDao.disableNormoodItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT);
 		}
 
 		// 工费/工时未到付款(或开工费)阶段: 不 disable 不生成, 保留既有行(驳回开工费回退场景不误删已生成数据)
-		if (salaryStage) {
-			normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT);
-			normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
+		if (makeRice) {
+			if (keepNum) normriceItemDao.disableNormriceItemForInit(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT);
+			else normriceItemDao.disabledNormriceItem(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT);
 		}
 
-		if (!salaryBackfill) {
+		if (makeTime) {
+			if (keepNum) normtimeItemDao.disableNormtimeItemForInit(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
+			else normtimeItemDao.disabledNormtimeItem(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT);
+		}
+
+		if (makeOod) {
 
 		normoodItemDao.flush();
 
@@ -1287,18 +1402,20 @@ public class NormtionServiceImpl implements NormtionService {
 
 			if (normoodItemPO != null) {
 
-				normoodItemPO.setStatus(NormoodItemPO.STATUS_INIT_INT);
+				if (!keepNum || normoodItemPO.getStatus() == NormoodItemPO.STATUS_DISABLED_INT) normoodItemPO.setStatus(NormoodItemPO.STATUS_INIT_INT);
 
 				// 复用已有行时同步刷新来源归属(功能区/报价项/定材/增扣), 与新建行口径一致
 				normoodItemPO.setAreald(itemPO.getQuotationFunctionArea().getQfaId());
 				normoodItemPO.setQiid(itemPO.getQiid());
-				normoodItemPO.setNoods(noodsPO);
+				if (!keepNum || isSameUnit(normoodItemPO, normoodPO)) normoodItemPO.setNoods(noodsPO);
 				normoodItemPO.setAtttype(Arrays.asList(AddReduceItemPO.TYPE_COMMON_QUOTATION_INT, AddReduceItemPO.TYPE_CUSTOM_QUOTATION_INT).contains(itemPO.getType()) ? NormoodItemPO.ATTTYPE_COLLECTION_INT : NormoodItemPO.ATTTYPE_SUB_INT);
 
-				normoodItemPO.setNormunit(normoodPO.getNormunit());
-				normoodItemPO.setNormnum(Arith.mul(itemPO.getInitnum(), normoodPO.getNormnum()));
-				normoodItemPO.setStoreunit(normoodPO.getStoreunit());
-				normoodItemPO.setStorenum(Arith.mul(itemPO.getInitnum(), normoodPO.getStorenum()));
+				if (!keepNum) {
+					normoodItemPO.setNormunit(normoodPO.getNormunit());
+					normoodItemPO.setNormnum(Arith.mul(itemPO.getInitnum(), normoodPO.getNormnum()));
+					normoodItemPO.setStoreunit(normoodPO.getStoreunit());
+					normoodItemPO.setStorenum(Arith.mul(itemPO.getInitnum(), normoodPO.getStorenum()));
+				}
 
 				normoodItemDao.update(normoodItemPO);
 
@@ -1334,7 +1451,7 @@ public class NormtionServiceImpl implements NormtionService {
 		}
 
 		// 工费段: 付款(或开工费)准入通过才生成; 未到阶段保持现状(不 disable 不生成)
-		if (salaryStage) {
+		if (makeRice) {
 
 		List<?> addReduceItemMOs = quotationNormriceDao.queryAddReduceItem(addReduceVO.getArId(), schedule);
 
@@ -1350,7 +1467,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 			if (normriceItemPO != null) {
 
-				normriceItemPO.setStatus(NormriceItemPO.STATUS_INIT_INT);
+				if (!keepNum || normriceItemPO.getStatus() == NormriceItemPO.STATUS_DISABLED_INT) normriceItemPO.setStatus(NormriceItemPO.STATUS_INIT_INT);
 
 				// 复用已有行时同步刷新来源归属(功能区/报价项/增扣), 与新建行口径一致
 				normriceItemPO.setAreald(itemPO.getQuotationFunctionArea().getQfaId());
@@ -1363,7 +1480,7 @@ public class NormtionServiceImpl implements NormtionService {
 				normriceItemPO.setUnit(normricePO.getUnit());
 				normriceItemPO.setTrannum(normricePO.getTrannum());
 				normriceItemPO.setSalary(normricePO.getSalary());
-				normriceItemPO.setNum(itemPO.getInitnum());
+				if (!keepNum) normriceItemPO.setNum(itemPO.getInitnum());
 
 				normriceItemDao.update(normriceItemPO);
 
@@ -1401,7 +1518,7 @@ public class NormtionServiceImpl implements NormtionService {
 		}
 
 		// 工时段: 与工费同口径(付款/开工费后生成)
-		if (salaryStage) {
+		if (makeTime) {
 
 		List<?> addReduceItemTimeMOs = quotationNormtimeDao.queryAddReduceItem(addReduceVO.getArId(), schedule);
 
@@ -1417,7 +1534,7 @@ public class NormtionServiceImpl implements NormtionService {
 
 			if (normtimeItemPO != null) {
 
-				normtimeItemPO.setStatus(NormtimeItemPO.STATUS_INIT_INT);
+				if (!keepNum || normtimeItemPO.getStatus() == NormtimeItemPO.STATUS_DISABLED_INT) normtimeItemPO.setStatus(NormtimeItemPO.STATUS_INIT_INT);
 
 				// 复用已有行时同步刷新来源归属(功能区/报价项/增扣), 与新建行口径一致
 				normtimeItemPO.setAreald(itemPO.getQuotationFunctionArea().getQfaId());
@@ -1430,7 +1547,7 @@ public class NormtionServiceImpl implements NormtionService {
 				normtimeItemPO.setUnit(normtimePO.getUnit());
 				normtimeItemPO.setTrannum(normtimePO.getTrannum());
 				normtimeItemPO.setWorkdays(normtimePO.getWorkdays().intValue());
-				normtimeItemPO.setNum(itemPO.getInitnum());
+				if (!keepNum) normtimeItemPO.setNum(itemPO.getInitnum());
 
 				normtimeItemDao.update(normtimeItemPO);
 
@@ -1472,9 +1589,9 @@ public class NormtionServiceImpl implements NormtionService {
 		normoodItemDao.flush();
 		normriceItemDao.flush();
 		// 重算自清理: 只回收本增减单(sid=arId)的 DISABLED 旧明细, 不波及同报价下其他增减单
-		normoodItemDao.deleteNormoodItemBySource(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT, NormoodItemPO.STATUS_DISABLED_INT);
-		normriceItemDao.deleteNormriceItemBySource(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT, NormriceItemPO.STATUS_DISABLED_INT);
-		normtimeItemDao.deleteNormtimeItemBySource(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT, NormtimeItemPO.STATUS_DISABLED_INT);
+		if (isMake(itemType, ITEMTYPE_OOD_STR)) normoodItemDao.deleteNormoodItemBySource(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormoodItemPO.TYPE_ADDCUT_INT, NormoodItemPO.STATUS_DISABLED_INT);
+		if (isMake(itemType, ITEMTYPE_RICE_STR)) normriceItemDao.deleteNormriceItemBySource(normtionPO.getIndex(), normtionVO.getQid(), addReduceVO.getArId(), NormriceItemPO.TYPE_ADDCUT_INT, NormriceItemPO.STATUS_DISABLED_INT);
+		if (isMake(itemType, ITEMTYPE_TIME_STR)) normtimeItemDao.deleteNormtimeItemBySource(normtionVO.getQid(), addReduceVO.getArId(), NormtimeItemPO.TYPE_ADDCUT_INT, NormtimeItemPO.STATUS_DISABLED_INT);
 
 		return 0;
 	}
@@ -1558,6 +1675,32 @@ public class NormtionServiceImpl implements NormtionService {
 		normtionDao.update(normtionPO);
 
 		return 0;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public int createNormtion(NormtionVO normtionVO, String userId, int company) throws FLException {
+
+		String orderId = normtionVO == null ? null : StringUtils.trimToNull(normtionVO.getOrderId());
+
+		DecorationPO decorationPO = orderId == null ? null : decorationDao.queryDecorationByOrderId(orderId);
+
+		// 列表按公司隔离, 其他公司的装修单同样按不存在处理
+		if (decorationPO == null || decorationPO.getCompany() != company) {
+			throw new FLException(140013, "装修单不存在");
+		}
+
+		QuotationPO quotationPO = quotationDao.queryQuotationForDefaultByOrderId(decorationPO.getOrderId());
+
+		if (quotationPO == null) {
+			throw new FLException(200003, "报价不存在");
+		}
+
+		if (normtionDao.queryNormtion(quotationPO.getOrderId(), quotationPO.getQid()) != null) {
+			throw new FLException(200188, "该装修单已有定额单, 无需创建");
+		}
+
+		return addNormtion(new NormtionVO(quotationPO.getOrderId(), quotationPO.getQid()), userId);
 	}
 
 	@Override

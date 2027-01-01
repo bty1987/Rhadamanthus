@@ -213,6 +213,18 @@ layui.use(['table', 'form', 'layer', 'element', 'jquery'], function () {
         });
     });
 
+    // —— 只更新其中一类, 另外两类明细不动 ——
+    $.each([['#btnMakeNormrice', '工费', api.quotation.makeNormtionForNormrice], ['#btnMakeNormood', '材料', api.quotation.makeNormtionForNormood], ['#btnMakeNormtime', '工时', api.quotation.makeNormtionForNormtime]], function (i, v) {
+        $(v[0]).on('click', function () {
+            app.showConfirm('确认按基础数据更新' + v[1] + '定额? 未拆单的定额单会重算' + v[1] + '数量, 已拆单的保留数量', function () {
+                app.post(v[2], { 'normtion.qid': quotationId, 'normtion.orderId': orderId }, function () {
+                    app.showAlert(app.success, v[1] + '定额更新成功');
+                    load();
+                });
+            });
+        });
+    });
+
     $('#btnBack').on('click', function () {
         app.showConfirm('当前页面存在重要数据,是否进行当前操作', function () {
             app.switchPage(app.params.historyPage || api.index.normIndex.url);

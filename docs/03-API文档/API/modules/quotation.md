@@ -7495,6 +7495,61 @@
 |------|------|
 | `normtimes` | List<NormtimeVO> |
 
+##### `更新` makeNormtionForNormrice
+
+整单只更新工费定额（报价 + 拓展 + 增减），其余两类和定额附加项不动。已拆单的定额单保留数量与确认状态，只刷新非工程量内容。定额单已锁定报 200185，拆单版本首次生成报 200187。
+
+- **接口**: `makeNormtionForNormrice.do`
+- **方法**: `makeNormtionForNormrice()`
+
+**入参:**
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `normtion.qid` | Long | 报价ID（须为默认报价），不传则按 `normtion.orderId` 取默认报价 |
+| `normtion.orderId` | String | 装修单号 |
+
+##### `更新` makeNormtionForNormood
+
+整单只更新材料定额（报价 + 拓展 + 增减），其余两类和定额附加项不动。已拆单的定额单保留数量与确认状态，只刷新非工程量内容。定额单已锁定报 200185，拆单版本首次生成报 200187。
+
+- **接口**: `makeNormtionForNormood.do`
+- **方法**: `makeNormtionForNormood()`
+
+**入参:**
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `normtion.qid` | Long | 报价ID（须为默认报价），不传则按 `normtion.orderId` 取默认报价 |
+| `normtion.orderId` | String | 装修单号 |
+
+##### `更新` makeNormtionForNormtime
+
+整单只更新工时定额（报价 + 拓展 + 增减），其余两类和定额附加项不动。已拆单的定额单保留数量与确认状态，只刷新非工程量内容。定额单已锁定报 200185，拆单版本首次生成报 200187。
+
+- **接口**: `makeNormtionForNormtime.do`
+- **方法**: `makeNormtionForNormtime()`
+
+**入参:**
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `normtion.qid` | Long | 报价ID（须为默认报价），不传则按 `normtion.orderId` 取默认报价 |
+| `normtion.orderId` | String | 装修单号 |
+
+##### `新增` createNormtion
+
+手动补建定额单，用于老数据装修单没有定额单的情况。按默认报价建单，只建单不生成明细，明细另调 `makeNormtion.do`。装修单不存在或不属于当前公司报 140013，没有默认报价报 200003，已有定额单报 200188。
+
+- **接口**: `createNormtion.do`
+- **方法**: `createNormtion()`
+
+**入参:**
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `normtion.orderId` | String | 装修单号（必填） |
+
 ##### `新增` makeNormtion
 
 - **接口**: `makeNormtion.do`

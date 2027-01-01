@@ -202,4 +202,13 @@ public class NormriceItemDaoImpl extends DaoImpl<NormriceItemPO> implements Norm
 		return session().createSQLQuery(sql).setLong("qid", qid).setLong("areaId", areaId).setShort("typeQuota", NormriceItemPO.TYPE_QUOTA_INT).setShort("status", NormriceItemPO.STATUS_CONFIRMED_INT).setShort("init", NormriceItemPO.STATUS_INIT_INT).setString("confirmer", confirmer).executeUpdate();
 	}
 
+	@Override
+	public int disableNormriceItemForInit(int index, long qid, long sid, short type) {
+
+		String sql = "update quotation." + NormriceItemPO.tableName(index) + " set status = :status where qid = :qid and sid = :sid and type = :type and status = :init";
+		session().createSQLQuery(sql).setShort("status", NormriceItemPO.STATUS_DISABLED_INT).setLong("qid", qid).setLong("sid", sid).setShort("type", type).setShort("init", NormriceItemPO.STATUS_INIT_INT).executeUpdate();
+
+		return 0;
+	}
+
 }
