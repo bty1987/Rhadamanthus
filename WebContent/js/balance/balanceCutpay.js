@@ -224,7 +224,7 @@ $(function() {
         name: "类型",
         prop: "type",
         clazz: "red",
-        dataset: constant.balance().balanceCutpay.type.keys,
+        dataset: $.extend({}, constant.balance().balanceDccount.type.keys, constant.balance().balanceCutpay.type.keys),
     }, {
         fieId: "status",
         name: "状态",
@@ -346,7 +346,7 @@ $(function() {
             options = {
                 "balanceCutpay.name": balanceCutpay.items.name.val(),
                 "balanceCutpay.belonger.userId": com.typeahead("belonger"),
-                "balanceCutpay.type": constant.balance().balanceCutpay.TYPE_CUTPAY_INT,
+                "balanceCutpay.type": constant.balance().balanceDccount.TYPE_CUTPAY_INT,
                 "balanceCutpay.money": balanceCutpay.items.money.val(),
                 "balanceCutpay.comment": balanceCutpay.items.comment.val(),
                 "balanceCutpay.path": balanceCutpay.items.path.val(),
@@ -373,7 +373,7 @@ $(function() {
             "balanceCutpay.balance.bid": balanceCutpay.bid,
             "balanceCutpay.bcid": balanceCutpay.bcid,
             "balanceCutpay.name": balanceCutpay.deductName,
-            "balanceCutpay.type": constant.balance().balanceCutpay.TYPE_UNCUTPAY_INT,
+            "balanceCutpay.type": constant.balance().balanceDccount.TYPE_UNCUTPAY_INT,
             "balanceCutpay.money": balanceCutpay.items.deductMoney.val(),
             "balanceCutpay.comment": balanceCutpay.items.deductComment.val(),
         };
@@ -395,7 +395,7 @@ $(function() {
 
         var options = {
             "balanceCutpay.name": balanceCutpay.items.name.val(),
-            "balanceCutpay.type": constant.balance().balanceCutpay.TYPE_CUTPAY_INT,
+            "balanceCutpay.type": constant.balance().balanceDccount.TYPE_CUTPAY_INT,
             "balanceCutpay.atttype": balanceCutpay.items.atttype.val(),
             'balanceCutpay.belonger.userId': com.typeahead("belonger"),
             "balanceCutpay.money": balanceCutpay.items.money.val(),
@@ -425,7 +425,7 @@ $(function() {
 
         var options = {
             "balanceCutpay.name": balanceCutpay.items.balanceCutpayName.val(),
-            "balanceCutpay.type": constant.balance().balanceCutpay.TYPE_CUTPAY_INT,
+            "balanceCutpay.type": constant.balance().balanceDccount.TYPE_CUTPAY_INT,
             "balanceCutpay.money": balanceCutpay.items.balanceCutpayMoney.val(),
             "balanceCutpay.comment": balanceCutpay.items.balanceCutpayComment.val(),
             "balanceCutpay.dccount.bdid": balanceCutpay.items.balanceDccountName.val()

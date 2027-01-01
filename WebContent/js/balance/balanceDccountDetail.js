@@ -65,7 +65,7 @@ $(function() {
         name: "类型",
         prop: "type",
         clazz: "red",
-        dataset: constant.balance().balanceCutpay.type.keys,
+        dataset: $.extend({}, constant.balance().balanceDccount.type.keys, constant.balance().balanceCutpay.type.keys),
     }, {
         fieId: "comment",
         name: "说明",
@@ -92,7 +92,7 @@ $(function() {
         var options = {
             "balanceCutpay.dccount.bdid" : balanceDccountDetail.bdid,
             "balanceCutpay.name": balanceDccountDetail.items.name.val(),
-            "balanceCutpay.type": constant.balance().balanceCutpay.TYPE_CUTPAY_INT,
+            "balanceCutpay.type": constant.balance().balanceDccount.TYPE_CUTPAY_INT,
             "balanceCutpay.money": balanceDccountDetail.items.money.val(),
             "balanceCutpay.comment": balanceDccountDetail.items.comment.val(),
         };
