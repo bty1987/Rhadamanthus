@@ -1726,28 +1726,7 @@ Condition.addupRule("customer", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "0",
-                "value": "初始"
-            }, {
-                "key": "1",
-                "value": "初审"
-            }, {
-                "key": "2",
-                "value": "提交"
-            }, {
-                "key": "3",
-                "value": "确认"
-            }, {
-                "key": "4",
-                "value": "审批"
-            }, {
-                "key": "5",
-                "value": "绑定"
-            }, {
-                "key": "6",
-                "value": "拒绝"
-            }],
+            listPath: Constant().datas("customer", "customerOrigine", "status"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -3152,16 +3131,7 @@ Condition.addupRule("construction", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "1",
-                "value": "申请放线"
-            }, {
-                "key": "3",
-                "value": "放线失败"
-            }, {
-                "key": "2",
-                "value": "放线成功"
-            }],
+            listPath: Constant().datas("construction", "drawLine", "status"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -6663,16 +6633,7 @@ Condition.addupRule("decoration", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "1",
-                "value": "申请量尺"
-            }, {
-                "key": "3",
-                "value": "量尺失败"
-            }, {
-                "key": "2",
-                "value": "量尺成功"
-            }],
+            listPath: Constant().datas("decoration", "measure", "status"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -10186,7 +10147,7 @@ Condition.addupRule("quotation", {
         }
     },
     "presignProduce-status": {
-        label: "类型",
+        label: "状态",
         type: "select",
         submitConfig: {
             name: "status",
@@ -10196,13 +10157,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "发布"
-            }],
+            listPath: Constant().datas("data", "presignProduce", "status"),
             keyPath: "key",
             valuePath: "value"
         }
@@ -11906,19 +11861,7 @@ Condition.addupRule("salary", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "通过"
-            }, {
-                key: "2",
-                value: "拒绝"
-            }, {
-                key: "3",
-                value: "撤销"
-            }],
+            listPath: Constant().datas("salary", "salary", "status"),
             keyPath: "key",
             valuePath: "value"
         }

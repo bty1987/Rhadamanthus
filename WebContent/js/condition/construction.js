@@ -390,16 +390,7 @@ Condition.addupRule("construction", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "1",
-                "value": "申请放线"
-            }, {
-                "key": "3",
-                "value": "放线失败"
-            }, {
-                "key": "2",
-                "value": "放线成功"
-            }],
+            listPath: Constant().datas("construction", "drawLine", "status"),
             keyPath: "key",
             valuePath: "value"
         }

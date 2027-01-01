@@ -33,7 +33,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'costRate', title: '工程增项成本比例', width: 130 },
             { field: 'mostRate', title: '主材增项成本比例', width: 130 },
             { field: 'activityPrice', title: '浮动额', width: 90, templet: function (d) { return qc.money(d.activityPrice); } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '初始', 1: '发布' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
             { title: '操作', width: 320, toolbar: '#rowToolbar', fixed: 'right' } ]] });
 
     function query(pg) {

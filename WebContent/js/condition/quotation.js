@@ -27,7 +27,7 @@ Condition.addupRule("quotation", {
         }
     },
     "presignProduce-status": {
-        label: "类型",
+        label: "状态",
         type: "select",
         submitConfig: {
             name: "status",
@@ -37,13 +37,7 @@ Condition.addupRule("quotation", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "发布"
-            }],
+            listPath: Constant().datas("data", "presignProduce", "status"),
             keyPath: "key",
             valuePath: "value"
         }

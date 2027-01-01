@@ -762,16 +762,7 @@ Condition.addupRule("decoration", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                "key": "1",
-                "value": "申请量尺"
-            }, {
-                "key": "3",
-                "value": "量尺失败"
-            }, {
-                "key": "2",
-                "value": "量尺成功"
-            }],
+            listPath: Constant().datas("decoration", "measure", "status"),
             keyPath: "key",
             valuePath: "value"
         }

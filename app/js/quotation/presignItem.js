@@ -40,7 +40,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'produceProfitRate', title: '利润率', width: 80, templet: function (d) { return d.presignProduce ? d.presignProduce.profitRate : ''; } },
             { field: 'produceCostRate', title: '工程增项成本比例', width: 130, templet: function (d) { return d.presignProduce ? d.presignProduce.costRate : ''; } },
             { field: 'produceMostRate', title: '主材增项成本比例', width: 130, templet: function (d) { return d.presignProduce ? d.presignProduce.mostRate : ''; } },
-            { field: 'produceStatus', title: '产品状态', width: 90, templet: function (d) { return d.presignProduce ? qc.badge({ 0: '初始', 1: '发布' }, d.presignProduce.status) : ''; } }
+            { field: 'produceStatus', title: '产品状态', width: 90, templet: function (d) { return d.presignProduce ? qc.badge({ 0: '启用', 1: '禁用' }, d.presignProduce.status) : ''; } }
         ];
         cols = [head.concat(cols[0].slice(1))];
         $('#addArea').hide();

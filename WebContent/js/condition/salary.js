@@ -103,19 +103,7 @@ Condition.addupRule("salary", {
         dataSource: {
             url: null,
             postData: null,
-            listPath: [{
-                key: "0",
-                value: "初始"
-            }, {
-                key: "1",
-                value: "通过"
-            }, {
-                key: "2",
-                value: "拒绝"
-            }, {
-                key: "3",
-                value: "撤销"
-            }],
+            listPath: Constant().datas("salary", "salary", "status"),
             keyPath: "key",
             valuePath: "value"
         }
