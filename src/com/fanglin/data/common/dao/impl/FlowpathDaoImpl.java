@@ -42,6 +42,8 @@ public class FlowpathDaoImpl extends DaoImpl<FlowpathPO> implements FlowpathDao 
 
 			if ("status".equals(filter.getField())) {
 				query.add(Restrictions.eq("status", Short.valueOf(filter.getData())));
+			} else if ("name".equals(filter.getField()) || "no".equals(filter.getField())) {
+				query.add(query.getCriterion(filter.getField(), filter.getData(), filter.getOp()));
 			}
 		}
 	}

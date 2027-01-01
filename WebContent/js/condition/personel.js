@@ -277,7 +277,7 @@ Condition.addupRule("personel", {
         type: "text",
         submitConfig: {
             name: "name",
-            op: "eq",
+            op: "cn",
             validate: null
         }
     },

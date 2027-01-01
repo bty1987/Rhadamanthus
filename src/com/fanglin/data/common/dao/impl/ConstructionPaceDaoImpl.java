@@ -53,6 +53,8 @@ public class ConstructionPaceDaoImpl extends DaoImpl<ConstructionPacePO> impleme
 
 			if (ConstructionPacePO.COLUMN_NAME_STR.equals(field)) {
 				query.add(query.getCriterion(ConstructionPacePO.COLUMN_NAME_STR, String.valueOf(filter.getData()), filter.getOp()));
+			} else if ("typeness".equals(field)) {
+				query.add(Restrictions.eq("typeness", Short.valueOf(filter.getData())));
 			}
 		}
 	}

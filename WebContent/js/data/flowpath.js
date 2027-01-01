@@ -80,7 +80,7 @@ jQuery(function($) {
     })();
 
     var searcher = new Searcher();
-    searcher.set("condList", "pagenation", "resultList", api.data.pageFlowpath, null, ["data-flowpath-status"], "flowpathPostData", null, false, buttons);
+    searcher.set("condList", "pagenation", "resultList", api.data.pageFlowpath, null, ["data-flowpath-name", "data-flowpath-no", "data-flowpath-status"], "flowpathPostData", null, false, buttons);
     searcher.line("name", lineprops, linebtns).render();
 
     function saveData() {

@@ -4100,6 +4100,38 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "brandPool-category": {
+        label: "品类",
+        type: "select",
+        submitConfig: {
+            name: "category.cid",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: api.data.queryCategory,
+            postData: {},
+            listPath: "categorys",
+            keyPath: "cid",
+            valuePath: "name"
+        }
+    },
+    "brandPool-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().common.status.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "brandPool-name": {
         label: "名称",
         type: "text",
@@ -5402,6 +5434,15 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    "assistance-name": {
+        label: "名称",
+        type: "text",
+        submitConfig: {
+            name: "name",
+            op: "cn",
+            validate: null
+        }
+    },
     "assistance-status": {
         label: "状态",
         type: "select",
@@ -5563,12 +5604,61 @@ Condition.addupRule("data", {
             valuePath: "value"
         }
     },
+    // 工程进度/工期共用: -1通用 + decoration.typeness全量
+    "construction-typeness": {
+        label: "业务类型",
+        type: "select",
+        submitConfig: {
+            name: "typeness",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: [{ key: "-1", value: "通用" }].concat(constant.decoration().decoration.typeness.datas),
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+    "label-type": {
+        label: "类型",
+        type: "select",
+        submitConfig: {
+            name: "type",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().label.type.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
+    "label-status": {
+        label: "状态",
+        type: "select",
+        submitConfig: {
+            name: "status",
+            op: "eq",
+            validate: null
+        },
+        dataSource: {
+            url: null,
+            postData: null,
+            listPath: constant.data().common.status.datas,
+            keyPath: "key",
+            valuePath: "value"
+        }
+    },
     "constructionPace-name": {
         label: "名称",
         type: "text",
         submitConfig: {
             name: "name",
-            op: "eq",
+            op: "cn",
             validate: null
         }
     },
@@ -5603,6 +5693,24 @@ Condition.addupRule("data", {
         submitConfig: {
             name: "bankNo",
             op: "eq",
+            validate: null
+        }
+    },
+    "flowpath-name": {
+        label: "名称",
+        type: "text",
+        submitConfig: {
+            name: "name",
+            op: "cn",
+            validate: null
+        }
+    },
+    "flowpath-no": {
+        label: "编号",
+        type: "text",
+        submitConfig: {
+            name: "no",
+            op: "cn",
             validate: null
         }
     },
@@ -9796,7 +9904,7 @@ Condition.addupRule("personel", {
         type: "text",
         submitConfig: {
             name: "name",
-            op: "eq",
+            op: "cn",
             validate: null
         }
     },

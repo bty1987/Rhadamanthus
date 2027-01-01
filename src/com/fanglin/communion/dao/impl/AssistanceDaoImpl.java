@@ -67,6 +67,8 @@ public class AssistanceDaoImpl extends DaoImpl<AssistancePO> implements Assistan
 				query.timeranges("createTime", data);
 			} else if ("status".equals(field)) {
 				query.add(query.getCriterion("status", Short.valueOf(data), op));
+			} else if ("name".equals(field)) {
+				query.add(query.getCriterion("name", data, op));
 			}
 		}
 	}

@@ -34,6 +34,8 @@ public class LabelDaoImpl extends DaoImpl<LabelPO> implements LabelDao {
 				
 				if(field.equals("name")){
 					query.add(query.getCriterion("name", data, op));
+				} else if("type".equals(field) || "status".equals(field)){
+					query.add(Restrictions.eq(field, Short.valueOf(data)));
 				}
 			}
 		}

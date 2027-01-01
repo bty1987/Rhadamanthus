@@ -59,7 +59,7 @@ $(function() {
     var searcher = new Searcher();
 
     searcher.base("condList", "pagenation", "resultList", api.data.pageBrandPool);
-    searcher.condition(["data-brandPool-name"]);
+    searcher.condition(["data-brandPool-name", "data-brandPool-category", "data-brandPool-status"]);
     searcher.history("brandPoolPostData");
 
     searcher.button([{

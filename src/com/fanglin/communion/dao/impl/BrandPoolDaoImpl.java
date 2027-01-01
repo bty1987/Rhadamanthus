@@ -47,6 +47,10 @@ public class BrandPoolDaoImpl extends DaoImpl<BrandPoolPO> implements BrandPoolD
 
 			if ("name".equals(field)) {
 				query.add(query.getCriterion("name", data, op));
+			} else if ("category.cid".equals(field)) {
+				query.add(Restrictions.eq("category.cid", Long.valueOf(data)));
+			} else if ("status".equals(field)) {
+				query.add(Restrictions.eq("status", Short.valueOf(data)));
 			}
 		}
 	}
