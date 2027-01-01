@@ -20,17 +20,18 @@ class Exporter(Util):
         self.list = []
         self.size = 400
 
+        # 常量统一在 SQL 侧走 communion.kv 翻译, IFNULL 兜底防键缺失/NULL 单元格下游处理报错
         self.colum = u"""
             a.no,
             a.name,
             a.format,
-            communion.kv('information', 'awardstock', 'type', a.type),
-            communion.kv('information', 'awardstock', 'storeroom', a.storeroom),
-            communion.kv('information', 'awardstock', 'subtype', a.subtype),
-            communion.kv('information', 'awardstock', 'isStock', a.isStock),
+            IFNULL(communion.kv('information', 'awardstock', 'type', a.type), ''),
+            IFNULL(communion.kv('information', 'awardstock', 'storeroom', a.storeroom), ''),
+            IFNULL(communion.kv('information', 'awardstock', 'subtype', a.subtype), ''),
+            IFNULL(communion.kv('information', 'awardstock', 'isStock', a.isStock), ''),
             a.num,
             a.content,
-            communion.kv('information', 'awardstock', 'status', a.status)
+            IFNULL(communion.kv('information', 'awardstock', 'status', a.status), '')
         """
 
         self.SQL_QUERY = u"""
@@ -43,18 +44,11 @@ class Exporter(Util):
                 %s
         """
 
-    def company(self, columnCompany, company):
-
-        if company != 0:
-            companyString = u"AND %s = %s" % (columnCompany, company)
-        else:
-            companyString = u" "
-
-        return companyString
-
     def sqler(self, company):
 
-        return self.SQL_QUERY % ("%s", self.company("a.company", company))
+        companyString = u"" if company == 0 else u"AND a.company = %s" % company
+
+        return self.SQL_QUERY % ("%s", companyString)
 
     def rower(self, row):
 
@@ -79,11 +73,11 @@ class Exporter(Util):
 if __name__ == '__main__':
 
     """
-        导出奖品库存脚本说明:
-        根据查询条件,以分页拿数据的方式导出奖品库存;并上传到文件服务器中,可从任务页面上点击下载即可;
-        当该脚本执行出现异常时,将跟新进度为失败并记录到log文件中上传至文件服务器中;
+        导出奖品库存脚本说明(简化版):
+        分页导出奖品库存并上传文件服务器; 常量列(type/storeroom/subtype/isStock/status)由 SQL 侧 communion.kv 翻译,
+        不再使用本地字典映射(旧写法键缺失即报错);
 
-        1.参数说明参数要对应
+        1.参数说明:
             1.pid         information.plan的主键;
             2.args        预留参数(当前未使用,占位必传);
             3.company     公司cid, 0为全部

@@ -136,7 +136,7 @@ class Util(Constant):
         tmppath = tempfile.gettempdir()
 
         if info and len(info) >= 0:
-            filename = info[0][0].replace('(', '-').replace(')', '') + '-' + info[0][1].replace('/', '')
+            filename = (info[0][0] or u'').replace('(', '-').replace(')', '') + '-' + (info[0][1] or u'').replace('/', '')
 
         xlspath = u"%s/%s.xls" % (tmppath, filename)
         zippath = u"%s/%s.zip" % (tmppath, filename)
@@ -172,7 +172,7 @@ class Util(Constant):
         tmppath = tempfile.gettempdir()
 
         if info and len(info) >= 0:
-            filename = info[0][0].replace('(', '-').replace(')', '') + '-' + info[0][1].replace('/', '')
+            filename = (info[0][0] or u'').replace('(', '-').replace(')', '') + '-' + (info[0][1] or u'').replace('/', '')
 
         xlsxpath = u"%s/%s.xlsx" % (tmppath, filename)
         zippath = u"%s/%s.zip" % (tmppath, filename)
