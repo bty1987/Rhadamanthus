@@ -1,213 +1,104 @@
-<div id="fl-statement"></div>
+<style>
+	#decorationBelongApply .belong-wrap { overflow-x: auto; }
+	#decorationBelongApply .belong-table { min-width: 760px; margin-bottom: 10px; }
+	#decorationBelongApply .belong-table td { vertical-align: middle; }
+	#decorationBelongApply .belong-table .belong-no { margin-left: 8px; }
+	#decorationBelongApply .belong-table .belong-rate { width: 90px; text-align: right; }
+	#decorationBelongApply .belong-table .belong-rate.belong-error { border-color: #f53f3f !important; }
+	#decorationBelongApply .belong-table input[type=radio] { width: 16px; height: 16px; margin: 0; vertical-align: middle; }
+	#decorationBelongApply .belong-add { display: flex; flex-wrap: wrap; gap: 10px; }
+	#decorationBelongApply .belong-add .belong-field { flex: 1 1 180px; position: relative; }
+	#decorationBelongApply .belong-add .belong-field-rate { flex: 0 1 120px; }
+	#decorationBelongApply .belong-add input { width: 100%; }
+	#decorationBelongApply .belong-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e5e6eb; }
+	#decorationBelongApply .belong-footer #belongTip { flex: 1; }
+	#approveModal .belong-compare { display: flex; gap: 16px; margin: 0 0 16px; padding: 12px; background: #f7f8fa; }
+	#approveModal .belong-compare > div { flex: 1; }
+	#approveModal .belong-compare > span { align-self: center; }
+	#approveModal #changeReason { width: 100%; }
+</style>
 
-<div class="row">
-	<div class="col-xs-12">
+<div id="decorationBelongApply">
+	<div class="page-header">
+		<h1><span id="belongTitle"></span> <small><span id="belongOrderId"></span>，审批通过后生效，并通知相关人员</small></h1>
+	</div>
 
-		<div class="col-xs-12 col-md-4">
-			<div class="widget-box transparent">
-				<div class="widget-header">
-					<h4><strong data-i18n="page.decoration.title.belong">归属信息</strong></h4>
-				</div>
+	<div class="belong-wrap">
+		<table class="table table-hover belong-table">
+			<thead>
+				<tr>
+					<th data-i18n="page.decoration.label.userName">人员姓名</th>
+					<th data-i18n="page.decoration.label.dept">部门</th>
+					<th data-i18n="page.decoration.label.region">分区</th>
+					<th class="align-right" data-i18n="page.decoration.label.allocRate">分配比例</th>
+					<th data-i18n="page.decoration.label.isDefault">是否默认</th>
+					<th>操作</th>
+				</tr>
+			</thead>
+			<tbody id="belongResultList"></tbody>
+		</table>
+	</div>
 
-				<div class="widget-body">
-					<div class="widget-main">
-						<div class="row">
-							<div class="col-md-12">
-								<form id="addUserModal" class="form-horizontal">
-									<input type="text" id="belongDeptId" class="hide">
-									<input type="text" id="belongRegionId" class="hide">
-									<input type="text" id="belongDept" class="hide">
-									<input type="text" id="belongRegion" class="hide">
-									<input type="text" id="belongUser" class="hide">
-										
-									<div class="form-group">
-										<label for="belongUserId" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.userName">人员姓名</label>
-										<div class="col-md-9">
-											<input type="text" class="col-xs-10 col-sm-7 v_typeahead v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual" id="belongUserId" placeholder="请输入人员" data-i18n-ph="page.decoration.ph.person">
-										</div>
-									</div>
-									<div class="space-4"></div>
-									
-									<div class="form-group">
-										<label class="col-sm-3 control-label no-padding-right" for="belongRate" data-i18n="page.decoration.label.allocRate">分配比例</label>
-										<div class="col-sm-9">
-											<input type="text" class="col-xs-10 col-sm-7 v_required v_float_3" data-toggle="popover" data-trigger='manual' id="belongRate" maxlength="5"/>
-										</div>
-									</div>
+	<form id="addUserModal" class="belong-add" autocomplete="off">
+		<div class="belong-field"><input type="text" id="belongUserId" class="v_typeahead v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual" placeholder="请输入人员" data-i18n-ph="page.decoration.ph.person"></div>
+		<div class="belong-field"><input type="text" id="deptId" class="v_typeahead v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual" placeholder="请输入部门" data-i18n-ph="page.decoration.ph.dept"></div>
+		<div class="belong-field"><input type="text" id="regionId" class="v_typeahead v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual" placeholder="请输入分区" data-i18n-ph="page.decoration.ph.region"></div>
+		<div class="belong-field belong-field-rate"><input type="text" id="belongRate" class="v_required v_float_3" data-toggle="popover" data-placement="bottom" data-trigger="manual" maxlength="5" placeholder="比例 0~1"></div>
+		<button type="button" id="appendUserBtn" class="btn btn-sm btn-default"><span data-i18n="page.decoration.btn.add">添加</span></button>
+	</form>
 
-									<div class="form-group">
-										<label for="deptId" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.dept">部门</label>
-										<div class="col-md-9">
-											<input type="text" class="col-xs-10 col-sm-7 v_typeahead v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual" id="deptId" placeholder="请输入部门" data-i18n-ph="page.decoration.ph.dept">
-										</div>
-									</div>
-									<div class="space-4"></div>
-
-									<div class="form-group">
-										<label for="regionId" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.region">分区</label>
-										<div class="col-md-9">
-											<input type="text" class="col-xs-10 col-sm-7 v_typeahead v_required" data-toggle="popover" data-placement="bottom" data-trigger="manual" id="regionId" placeholder="请输入分区" data-i18n-ph="page.decoration.ph.region">
-										</div>
-									</div>
-									<div class="space-4"></div>
-
-									<div class="space-4"></div>
-									<div class="form-group">
-										<label class="col-sm-3 control-label no-padding-right" for="isPresentGraduate" data-i18n="page.decoration.label.isDefault">是否默认</label>
-										<div class="col-sm-9">
-											<input type="checkbox" id="defaultFlag"  class="col-sm-7 col-xs-10 ace ace-switch ace-switch-5"/>
-											<span class="lbl isOrNot"></span>
-										</div>
-									</div>
-									<div class="space-4"></div>
-								</form>
-							</div>
-
-							<div class="col-md-12 hr hr-16"></div>
-							<div class="col-md-12 center">
-								<div class="col-md-12 ">
-									<div class="ui-pg-div">
-										<button id="appendUserBtn" class="btn btn-minier btn-pink">
-											<i class="icon-pencil"></i>
-                                            <span data-i18n="page.decoration.btn.add">添加</span>
-										</button>
-										<button id="applyApprovalBtn" class="btn btn-minier btn-primary">
-											<i class="icon-save"></i>
-                                            <span data-i18n="page.decoration.btn.submitApply">提交申请</span>
-										</button>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
-		<div class="col-xs-12 col-md-8">
-			<div class="well">
-				<h4 class="green smaller lighter" data-i18n="page.decoration.label.changeReason">描述</h4>
-				<div>
-					<p>分配归属信息时,所有分配人的分配比率的和必须是1,否则无法保存。</p>
-					<p>分配归属信息时,必须有一个默认归属用户,否则无法保存。</p>
-					<p>当装修单的归属信息通过审批时,您的修改才会真的起作用,并以消息的方式通知相关人员。</p>
-				</div>
-			</div>
-			<div class="widget-container-span ui-sortable"> 
-				<div class="widget-box transparent">
-					<div class="widget-header">
-						<h3>
-							<strong data-i18n="page.decoration.title.belong">归属信息</strong>
-						</h3>
-					</div>
-					<div class="widget-body">
-						<div class="widget-body-inner">
-							<ul id="belongResultList" class="item-list fl-table-list ui-sortable"></ul>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+	<div class="belong-footer">
+		<span id="belongTip"></span>
+		<button type="button" id="resetBelongBtn" class="btn btn-sm btn-default">恢复原归属</button>
+		<button type="button" id="applyApprovalBtn" class="btn btn-sm btn-primary"><span data-i18n="page.decoration.btn.submitApply">提交申请</span></button>
 	</div>
 </div>
 
 <div class="modal fade" id="approveModal" tabindex="-1">
 	<div class="modal-dialog">
 		<div class="modal-content">
-     			<div class="modal-header">
-       			<button type="button" class="close" data-dismiss="modal"><span>&times;</span><span class="sr-only">Close</span></button>
-       			<h4 class="modal-title" id="myModalLabel" data-i18n="page.decoration.title.modifyApply">修改申请</h4>
-     			</div>
-     			<div class="modal-body">
-	      		<form class="form-horizontal">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal"><span>&times;</span><span class="sr-only">Close</span></button>
+				<h4 class="modal-title" data-i18n="page.decoration.title.modifyApply">修改申请</h4>
+			</div>
+			<div class="modal-body">
+				<div class="belong-compare">
+					<div><div class="grey">原归属</div><div id="belongBefore"></div></div>
+					<span>→</span>
+					<div><div class="grey">变更后</div><div id="belongAfter"></div></div>
+				</div>
+
+				<form class="form-horizontal">
 					<div class="form-group">
 						<label class="col-sm-3 control-label no-padding-right orange" for="changeReason" data-i18n="page.decoration.label.changeReason">描述</label>
 						<div class="col-sm-9">
-							<textarea id="changeReason" maxlength="128" class="col-xs-10 col-sm-6 v_required" rows="3" data-toggle="popover" data-trigger='manual'></textarea>
+							<textarea id="changeReason" maxlength="128" class="v_required" rows="3" data-toggle="popover" data-trigger="manual"></textarea>
 						</div>
 					</div>
-					<div class="space-4"></div>
-					
+
 					<div class="form-group" id="approveGroup">
-						<label for="approveManSel" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.approver">审批人</label>
+						<label class="col-sm-3 control-label no-padding-right orange" data-i18n="page.decoration.label.approver">审批人</label>
 						<div class="col-sm-9">
-							<div id="approveManSel" class="col-xs-10 col-sm-6 ">
-							</div>
+							<div id="approveManSel"></div>
 						</div>
 					</div>
-					<div class="space-4"></div>
-                    
-                    <div class="form-group">
-                        <label for="dingApprove" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.dingSync">钉钉同步</label>
-                        <div class="col-sm-9"><input class="ace ace-switch ace-switch-5" type="checkbox" id="dingApprove">
-                            <span class="lbl status-lbl"></span>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="wechatApprove" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.wechatSync">企业微信同步</label>
-                        <div class="col-sm-9"><input class="ace ace-switch ace-switch-5" type="checkbox" id="wechatApprove" disabled="disabled">
-                            <span class="lbl status-lbl"></span>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="larkApprove" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.larkSync">飞书同步</label>
-                        <div class="col-sm-9"><input class="ace ace-switch ace-switch-5" type="checkbox" id="larkApprove" disabled="disabled">
-                            <span class="lbl status-lbl"></span>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="fenxApprove" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.fenxSync">纷享同步</label>
-                        <div class="col-sm-9"><input class="ace ace-switch ace-switch-5" type="checkbox" id="fenxApprove" disabled="disabled">
-                            <span class="lbl status-lbl"></span>
-                        </div>
-                    </div>
-					
+
+					<div class="form-group">
+						<label for="dingApprove" class="col-sm-3 control-label no-padding-right" data-i18n="page.decoration.label.dingSync">钉钉同步</label>
+						<div class="col-sm-9">
+							<input class="ace ace-switch ace-switch-5" type="checkbox" id="dingApprove">
+							<span class="lbl status-lbl"></span>
+						</div>
+					</div>
 				</form>
-     			</div>
+			</div>
 			<div class="modal-footer">
-				<button type="button" id="submitApproveBtn" class="btn btn-primary" data-i18n="page.decoration.title.modifyApply">修改申请</button>
-	        	<button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
-	      	</div>
-   		</div>
- 		</div>
- 	</div>
- 	
- 	<div class="modal fade" id="updateModal" tabindex="-1">
-       <div class="modal-dialog">
-           <div class="modal-content">
-               <div class="modal-header">
-                   <button type="button" class="close" data-dismiss="modal"><span>&times;</span><span class="sr-only">Close</span></button>
-                   <h4 class="modal-title" id="myModalLabel" data-i18n="msg.modify">修改</h4>
-               </div>
-               <div class="modal-body">
-                   <form class="form-horizontal">
-                       <div class="form-group">
-	                    <label class="col-sm-3 control-label no-padding-right" for="updateBelongRate" data-i18n="page.decoration.label.allocRate">分配比例</label>
-	                    <div class="col-sm-9">
-	                        <input type="text" id="updateBelongRate" class="col-xs-10 col-sm-6 v_required v_float_3" data-toggle="popover" data-trigger='manual' maxlength="5"/>
-	                    </div>
-	                </div>
-	                <div class="space-4"></div>
-	                <div class="form-group">
-	                    <label class="col-sm-3 control-label no-padding-right" for="updateDefaultFlag" data-i18n="page.decoration.label.isDefault">是否默认</label>
-	                    <div class="col-sm-9">
-	                        <input type="checkbox" id="updateDefaultFlag" class="col-sm-7 col-xs-10 ace ace-switch ace-switch-5"/>
-							<span class="lbl isOrNot"></span>
-	                    </div>
-	                </div>
-	                <div class="space-4"></div>
-                   </form>
-               </div>
-               <div class="modal-footer">
-                   <button type="button" id="updateBelongBtn" class="btn btn-primary" data-i18n="msg.modify">修改</button>
-                   <button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
-               </div>
-           </div>
-       </div>
-   </div>
+				<button type="button" id="submitApproveBtn" class="btn btn-primary" data-i18n="page.decoration.btn.submitApply">提交申请</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal" data-i18n="msg.cancel">取消</button>
+			</div>
+		</div>
+	</div>
+</div>
 
 <script type="text/javascript">
 	$.loadScript(['js/utils/approvalUtils.js','js/decoration/decorationBelong.js']);

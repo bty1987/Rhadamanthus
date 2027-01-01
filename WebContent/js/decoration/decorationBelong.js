@@ -1,51 +1,51 @@
 jQuery(function($) {
 
     var decorationBelong = {
-        type: null,
 
-        orderId: null,
+        // 归属类型: 0设计 1业务
+        type: params.decoration.orderBelongType,
 
-        decorationBelongs: null,
+        orderId: params.decoration.orderId,
+
+        // 原归属及调整后的归属: {userId, currentName, did, department, brid, region, rate, defaultFlag}, rate 为输入的文本
+        originals: [],
+        belongs: [],
+
+        // 添加栏当前选中的人员
+        user: null,
 
         items: {
             changeReason: com.focusPage("#changeReason"),
-            updateBelongRate: com.focusPage("#updateBelongRate"),
-
-            defaultFlag: com.focusPage("#defaultFlag"),
-            updateDefaultFlag: com.focusPage("#updateDefaultFlag"),
+            dingApprove: com.focusPage("#dingApprove", "#approveModal")
+        },
+        add: {
+            belongUserId: com.focusPage("#belongUserId"),
+            deptId: com.focusPage("#deptId"),
+            regionId: com.focusPage("#regionId"),
+            belongRate: com.focusPage("#belongRate")
         },
         modals: {
-            approveModal: com.focusPage("#approveModal"),
-            updateModal: com.focusPage("#updateModal")
+            approveModal: com.focusPage("#approveModal")
         },
         btns: {
             appendUserBtn: com.focusPage("#appendUserBtn"),
+            resetBelongBtn: com.focusPage("#resetBelongBtn"),
             applyApprovalBtn: com.focusPage("#applyApprovalBtn"),
-            updateBelongBtn: com.focusPage("#updateBelongBtn"),
-            submitApproveBtn: com.focusPage("#submitApproveBtn"),
+            submitApproveBtn: com.focusPage("#submitApproveBtn")
         },
 
-        lastEditId: -1,
-
-        original: "",
+        resultList: com.focusPage("#belongResultList"),
+        tip: com.focusPage("#belongTip")
     };
 
-    com.focusPage('#fl-statement').statement("装修归属", "归属信息");
+    com.focusPage("#belongTitle", "#decorationBelongApply").text(decorationBelong.type == 0 ? "设计归属变更" : "业务归属变更");
+    com.focusPage("#belongOrderId", "#decorationBelongApply").text(decorationBelong.orderId);
 
     decorationBelong.modals.approveModal.on('hide.bs.modal', function(e) {
 
         com.cleanItems(decorationBelong.items);
         com.closeTip();
     });
-
-    decorationBelong.modals.updateModal.on('hide.bs.modal', function(e) {
-
-        com.cleanItems(decorationBelong.items);
-        com.closeTip();
-    });
-
-    decorationBelong.orderId = params.decoration.orderId;
-    decorationBelong.type = params.decoration.orderBelongType;
 
     com.initTypeahead('belongUserId', api.personel.queryUserByPinyin, "pinyinName", {
         "user.status": 0,
@@ -56,17 +56,19 @@ jQuery(function($) {
             return false;
         }
 
+        decorationBelong.user = null;
+
         com.post(api.personel.queryUserByUserId, {
             "user.userId": key
         }, function(res) {
 
-            com.focusPage("#belongUser").val(res.user.currentName);
-            com.focusPage("#belongDept").val(res.user.dept.name);
-            com.focusPage("#belongRegion").val(res.user.dept.fatherDept.name);
-            com.focusPage("#belongDeptId").val(res.user.dept.no);
-            com.focusPage("#belongRegionId").val(res.user.dept.fatherDept.no);
-            com.updateTypeahead("deptId", res.user.dept.did, res.user.dept.name);
-            com.updateTypeahead("regionId", res.user.dept.fatherDept.did, res.user.dept.fatherDept.name);
+            var dept = res.user.dept || {};
+            var region = dept.fatherDept || {};
+
+            decorationBelong.user = res.user;
+
+            com.updateTypeahead("deptId", dept.did, dept.name);
+            com.updateTypeahead("regionId", region.did, region.name);
         });
 
         return value;
@@ -80,54 +82,238 @@ jQuery(function($) {
         "dept.type.dtid": decorationBelong.type != 0 ? 3 : 1
     }, 'deptList', 'did', 'name', null);
 
-    decorationBelong.items.defaultFlag.switchBtn("isOrNot");
-    decorationBelong.items.updateDefaultFlag.switchBtn("isOrNot");
+    decorationBelong.btns.appendUserBtn.on("click", appendUser);
+    decorationBelong.btns.submitApproveBtn.on("click", submitApprove);
 
-    decorationBelong.btns.applyApprovalBtn.on("click", applyApproval);
+    decorationBelong.btns.resetBelongBtn.on("click", function() {
 
-    decorationBelong.btns.appendUserBtn.on("click", function(event) {
+        decorationBelong.belongs = copyBelongs(decorationBelong.originals);
 
-        if (com.validate("addUserModal"))
-            return false;
-
-        var addRow = {};
-
-        addRow.belonger = {};
-        addRow.department = {};
-        addRow.region = {};
-        addRow.belonger.userId = com.typeahead("belongUserId");
-        addRow.belonger.currentName = com.focusPage("#belongUser").val();
-        addRow.department.name = com.focusPage("#deptId").val();
-        addRow.region.name = com.focusPage("#regionId").val();
-        addRow.rate = com.focusPage("#belongRate").val();
-        addRow.department.did = com.typeahead("deptId");
-        addRow.region.did = com.typeahead("regionId");
-        addRow.defaultFlag = com.focusPage("#defaultFlag").prop("checked") ? 1 : 0;
-
-        if (addRow.rate < 0 || addRow.rate > 1) {
-            com.showTip(com.focusPage("#belongRate"), "分配比例输入错误 , 为0到1之间的小数", "right");
-            return false;
-        }
-
-        var belongInfos = com.focusPage('.item-orange', "#belongResultList");
-
-        for ( var i = 0; i < belongInfos.length; i++) {
-            var $v = $(belongInfos[i]);
-
-            if ($v.attr('belongUserId') == addRow.belonger.userId) {
-                com.showAlert(com.warning, "员工编号(" + addRow.belonger.userId + ")已存在不能重复添加");
-                return false;
-            }
-        }
-
-        com.focusPage('#belongResultList').append(displayFunc(addRow));
-
-        changeItem();
-
-        return false;
+        renderBelongs();
     });
 
-    decorationBelong.btns.submitApproveBtn.on("click", function() {
+    decorationBelong.btns.applyApprovalBtn.on("click", function() {
+
+        if (checkBelongs()) {
+            return false;
+        }
+
+        renderCompare(com.focusPage("#belongBefore"), decorationBelong.originals);
+        renderCompare(com.focusPage("#belongAfter"), decorationBelong.belongs);
+
+        approvalUtils.initqueryApprovalUser("approveManSel", 3);
+
+        decorationBelong.modals.approveModal.modal("show");
+    });
+
+    com.post(api.decoration.queryDecorationBelong, {
+        "decorationBelong.orderId": decorationBelong.orderId,
+        "decorationBelong.type": decorationBelong.type,
+        "decorationBelong.status": 0
+
+    }, function(res) {
+
+        decorationBelong.originals = $.map(res.decorationBelongs || [], function(v) {
+
+            var department = v.department || {};
+            var region = v.region || {};
+
+            return {
+                userId: v.belonger.userId,
+                currentName: v.belonger.currentName,
+                did: department.did,
+                department: department.name,
+                brid: region.did,
+                region: region.name,
+                rate: String(v.rate),
+                defaultFlag: v.defaultFlag == 1 ? 1 : 0
+            };
+        });
+
+        decorationBelong.belongs = copyBelongs(decorationBelong.originals);
+
+        renderBelongs();
+    });
+
+    function copyBelongs(belongs) {
+
+        return $.map(belongs, function(v) {
+            return $.extend({}, v);
+        });
+    }
+
+    // 比例转为千分整数, 避免小数累加误差; 格式不正确返回 NaN
+    function parseRate(rate) {
+
+        return /^(0(\.\d{1,3})?|1(\.0{1,3})?)$/.test(rate) ? Math.round(rate * 1000) : NaN;
+    }
+
+    // 校验调整后的归属, 返回不能提交的原因, 可提交返回空串
+    function checkBelongs() {
+
+        var total = 0;
+        var defaultCount = 0;
+
+        $.each(decorationBelong.belongs, function(i, v) {
+
+            total += parseRate(v.rate);
+            defaultCount += v.defaultFlag;
+        });
+
+        if (isNaN(total)) {
+            return "分配比例须为0到1之间，最多三位小数";
+        }
+
+        if (total != 1000) {
+            return "比例合计 " + total / 1000 + "，" + (total < 1000 ? "还差 " + (1000 - total) / 1000 : "超出 " + (total - 1000) / 1000);
+        }
+
+        if (defaultCount != 1) {
+            return "请选择一名默认归属人";
+        }
+
+        if (belongKey(decorationBelong.belongs) == belongKey(decorationBelong.originals)) {
+            return "归属未变更";
+        }
+
+        return "";
+    }
+
+    // 归属内容标识, 用于比较是否有变更(与顺序无关)
+    function belongKey(belongs) {
+
+        return $.map(belongs, function(v) {
+            return [v.userId, v.did, v.brid, parseRate(v.rate), v.defaultFlag].join();
+        }).sort().join(";");
+    }
+
+    function renderTip() {
+
+        var message = checkBelongs();
+
+        decorationBelong.tip.text(message || "比例合计 1，可以提交").toggleClass("red", message != "" && message != "归属未变更").toggleClass("green", message == "").toggleClass("grey", message == "归属未变更");
+        decorationBelong.btns.applyApprovalBtn.prop("disabled", message != "");
+    }
+
+    function renderBelongs() {
+
+        decorationBelong.resultList.empty();
+
+        $.each(decorationBelong.belongs, function(i, v) {
+            addBelongRow(v);
+        });
+
+        if (!decorationBelong.belongs.length) {
+            $("<td colspan='6'></td>").addClass("center grey").text("暂无归属人员").appendTo($("<tr></tr>").appendTo(decorationBelong.resultList));
+        }
+
+        renderTip();
+    }
+
+    function addBelongRow(v) {
+
+        var $tr = $("<tr></tr>").appendTo(decorationBelong.resultList);
+
+        $("<td></td>").text(v.currentName).append($("<span></span>").addClass("blue belong-no").text(v.userId)).appendTo($tr);
+        $("<td></td>").text(v.department || "-").appendTo($tr);
+        $("<td></td>").text(v.region || "-").appendTo($tr);
+
+        $("<input type='text' maxlength='5' />").addClass("belong-rate").val(v.rate).appendTo($("<td></td>").addClass("align-right").appendTo($tr)).on("input", function() {
+
+            v.rate = $.trim($(this).val());
+
+            $(this).toggleClass("belong-error", isNaN(parseRate(v.rate)));
+
+            renderTip();
+        });
+
+        $("<input type='radio' name='belongDefault' />").prop("checked", v.defaultFlag == 1).appendTo($("<td></td>").appendTo($tr)).on("change", function() {
+
+            $.each(decorationBelong.belongs, function(i, belong) {
+                belong.defaultFlag = belong === v ? 1 : 0;
+            });
+
+            renderTip();
+        });
+
+        $("<button type='button'></button>").addClass("btn btn-minier btn-danger").text("移除").appendTo($("<td></td>").appendTo($tr)).on("click", function() {
+
+            decorationBelong.belongs.splice($.inArray(v, decorationBelong.belongs), 1);
+
+            renderBelongs();
+        });
+    }
+
+    function appendUser() {
+
+        if (com.validate("addUserModal")) {
+            return false;
+        }
+
+        var userId = com.typeahead(decorationBelong.add.belongUserId);
+        var rate = $.trim(decorationBelong.add.belongRate.val());
+
+        if (!decorationBelong.user || decorationBelong.user.userId != userId) {
+            com.showAlert(com.warning, "人员信息未加载完成, 请重新选择人员");
+            return false;
+        }
+
+        if (isNaN(parseRate(rate))) {
+            com.showTip(decorationBelong.add.belongRate, "分配比例输入错误 , 为0到1之间的小数", "top");
+            return false;
+        }
+
+        var exists = $.grep(decorationBelong.belongs, function(v) {
+            return v.userId == userId;
+        });
+
+        if (exists.length) {
+            com.showAlert(com.warning, "员工编号(" + userId + ")已存在不能重复添加");
+            return false;
+        }
+
+        decorationBelong.belongs.push({
+            userId: userId,
+            currentName: decorationBelong.user.currentName,
+            did: com.typeahead(decorationBelong.add.deptId),
+            department: decorationBelong.add.deptId.val(),
+            brid: com.typeahead(decorationBelong.add.regionId),
+            region: decorationBelong.add.regionId.val(),
+            rate: rate,
+            defaultFlag: 0
+        });
+
+        decorationBelong.user = null;
+
+        $.each(decorationBelong.add, function(k, $v) {
+            com.cleanTypeahead($v);
+        });
+
+        renderBelongs();
+    }
+
+    function renderCompare($container, belongs) {
+
+        $container.empty();
+
+        $.each(belongs, function(i, v) {
+            $("<div></div>").text(v.currentName + " " + v.rate + (v.defaultFlag == 1 ? "（默认）" : "")).appendTo($container);
+        });
+
+        if (!belongs.length) {
+            $container.text("无");
+        }
+    }
+
+    // 归属说明, 用于钉钉审批表单
+    function belongText(belongs) {
+
+        return $.map(belongs, function(v) {
+            return "编号:" + v.userId + ", 姓名: " + v.currentName + ", 部门: " + v.department + ", 分区:" + v.region + ", 比例:" + v.rate + "\n";
+        }).join("");
+    }
+
+    function submitApprove() {
 
         if (com.validate("approveModal")) {
             return false;
@@ -140,57 +326,33 @@ jQuery(function($) {
             return false;
         }
 
-        var options = {};
+        var message = checkBelongs();
 
-        var num = 0;
-        var rate = 0;
-        var defaultCount = 0;
-
-        var current = "";
-
-        $.each(com.focusPage('.item-orange', "#belongResultList"), function(i, v) {
-
-            var $v = $(v);
-
-            var info = $v.data();
-
-            var $belongRate = utils.changeTwoDecimal($v.attr('belongrate'));
-            var $defaultFlag = $v.attr('defaultflag');
-
-            options["approvalDecorationBelongItems[" + num + "].orderId"] = decorationBelong.orderId;
-            options["approvalDecorationBelongItems[" + num + "].userId"] = $v.attr("belongUserId");
-            options["approvalDecorationBelongItems[" + num + "].bdid"] = $v.attr("deptId");
-            options["approvalDecorationBelongItems[" + num + "].brid"] = $v.attr("regionId");
-            options["approvalDecorationBelongItems[" + num + "].rate"] = $belongRate;
-            options["approvalDecorationBelongItems[" + num + "].defaultFlag"] = $defaultFlag;
-
-            current += "编号:" + info.belonger.userId + ", 姓名: " + info.belonger.currentName + ", 部门: " + info.department.name + ", 分区:" + info.region.name + ", 比例:" + $belongRate + "\n";
-
-            if ($defaultFlag == 1) {
-                defaultCount++;
-            }
-
-            rate += parseFloat($belongRate);
-            ++num;
-        });
-
-        if (rate != 1) {
-            com.showAlert(com.warning, "分配比例的和必须是1");
-            return false;
-        }
-
-        if (defaultCount != 1) {
-            com.showAlert(com.warning, "必须有一个是默认归属用户");
+        if (message) {
+            com.showAlert(com.warning, message);
             return false;
         }
 
         var comment = decorationBelong.items.changeReason.val();
 
-        options["approvalDecorationBelong.orderId"] = decorationBelong.orderId;
-        options["approvalDecorationBelong.belongType"] = decorationBelong.type;
+        var options = {
+            "approvalDecorationBelong.orderId": decorationBelong.orderId,
+            "approvalDecorationBelong.belongType": decorationBelong.type,
+            "approval.receiver.userId": receiverId,
+            "approval.comment": comment
+        };
 
-        options["approval.receiver.userId"] = receiverId;
-        options["approval.comment"] = comment;
+        $.each(decorationBelong.belongs, function(i, v) {
+
+            var prefix = "approvalDecorationBelongItems[" + i + "].";
+
+            options[prefix + "orderId"] = decorationBelong.orderId;
+            options[prefix + "userId"] = v.userId;
+            options[prefix + "bdid"] = v.did;
+            options[prefix + "brid"] = v.brid;
+            options[prefix + "rate"] = parseRate(v.rate) / 1000;
+            options[prefix + "defaultFlag"] = v.defaultFlag;
+        });
 
         var decoration = null;
 
@@ -211,10 +373,10 @@ jQuery(function($) {
             "value": decoration.orderId
         }, {
             "name": "原归属",
-            "value": decorationBelong.original
+            "value": belongText(decorationBelong.originals)
         }, {
             "name": "现归属",
-            "value": current
+            "value": belongText(decorationBelong.belongs)
         }, {
             "name": "备注",
             "value": comment
@@ -229,142 +391,9 @@ jQuery(function($) {
         com.post(api.approval.submitApprovalForDecorationBelong, options, function(res) {
 
             com.showAlert(com.info, "操作成功");
-            com.closePopover();
+
+            decorationBelong.modals.approveModal.modal("hide");
         });
-
-        com.focusPage("#approveModal").modal("hide");
-    });
-
-    decorationBelong.btns.updateBelongBtn.on('click', function() {
-
-        if (com.validate("updateModal")) {
-            return false;
-        }
-
-        var rate = com.focusPage('#updateBelongRate').val();
-        var flag = com.focusPage("#updateDefaultFlag").prop("checked");
-
-        if (rate < 0 || rate > 1) {
-            com.showTip(com.focusPage('#updateBelongRate'), "分配比例输入错误 , 为0到1之间的小数", "right");
-            return false;
-        }
-
-        var $e = com.focusPage('#' + decorationBelong.belongUserId);
-
-        $e.attr('belongrate', rate);
-        $e.attr('defaultflag', flag ? 1 : 0);
-
-        $e.find('li :eq(7)').text(rate);
-        $e.find('li :eq(9)').text(com.isOrNotType[flag]);
-
-        com.focusPage('#updateModal').modal('hide');
-    });
-
-    function displayFunc(v) {
-
-        var $liLine = $('<li></li>').addClass('item-orange clearfix');
-        var $h4 = $('<h4></h4>').addClass('oid').append($('<b></b>').html(v.belonger.currentName));
-        var $ulProperty = $('<ul></ul>').addClass('list-unstyled fl-inline-list clearfix');
-        var $ulStyle = $('<ul></ul>').addClass('list-unstyled fl-inline-list clearfix');
-        var $divBtnBlock = $('<div></div>').addClass('clearfix col-sm-12');
-        var $divBtnWrap = $('<div></div>').addClass('pull-right action-buttons');
-
-        var $btnUpdate = $('<a></a>').addClass('btn btn-minier btn-warning').html('修改');
-        var $btnDel = $('<a></a>').addClass('btn btn-minier btn-danger').html('删除');
-
-        $liLine.data(v);
-
-        var propertyArr = [["员工编号:", v.belonger.userId, "grey"], ["所属部门:", v.department.name, "grey"], ["所属大区:", v.region.name, "grey"], ["分配比例:", v.rate, "blue"], ["默认:", v.defaultFlag == 1 ? '是' : '否', "red"]];
-
-        $.each(propertyArr, function(index, value) {
-
-            var $liProperty = $('<li></li>');
-            $('<strong></strong>').html(value[0]).appendTo($liProperty);
-            $('<b></b>').html(value[1]).addClass(value[2]).appendTo($liProperty);
-            $liProperty.appendTo($ulProperty);
-        });
-
-        $btnUpdate.click(function() {
-
-            updateBelong(v.belonger.userId);
-        });
-
-        $btnDel.click(function() {
-
-            deleteBelong(v.belonger.userId);
-        });
-
-        $divBtnWrap.append($btnUpdate).append($btnDel).appendTo($h4);
-
-        $liLine.attr('id', v.belonger.userId).attr('belongUserId', v.belonger.userId).attr('belongRate', v.rate).attr('defaultFlag', v.defaultFlag).attr('deptId', v.department.did).attr('regionId', v.region.did);
-        $liLine.append($h4).append($ulProperty).append($ulStyle).append($divBtnBlock);
-
-        return $liLine;
     }
-
-    function updateBelong(belongUserId) {
-
-        decorationBelong.belongUserId = belongUserId;
-
-        var $info = com.focusPage('#' + belongUserId);
-
-        if ($info.attr('defaultflag') == 1) {
-            com.focusPage("#updateDefaultFlag").prop("checked", "checked");
-        } else {
-            com.focusPage("#updateDefaultFlag").removeAttr("checked");
-        }
-
-        com.focusPage('#updateBelongRate').val($info.attr('belongrate'));
-
-        com.focusPage("#updateModal").attr('userId', belongUserId);
-
-        com.focusPage('#updateModal').modal('show');
-    }
-
-    function deleteBelong(id) {
-
-        com.focusPage('#' + id).remove();
-    }
-
-    function changeItem() {
-
-        com.cleanTypeahead('belongUserId');
-        com.cleanTypeahead('deptId');
-        com.cleanTypeahead('regionId');
-        com.focusPage('#belongRate').val(0);
-    }
-
-    function applyApproval() {
-
-        com.cleanItems(decorationBelong.items);
-
-        approvalUtils.initqueryApprovalUser("approveManSel", 3);
-
-        com.focusPage("#approveModal").modal("show");
-    }
-
-    com.post(api.decoration.queryDecorationBelong, {
-        "decorationBelong.orderId": decorationBelong.orderId,
-        "decorationBelong.type": decorationBelong.type,
-        "decorationBelong.status": 0
-
-    }, function(res) {
-
-        var $resultList = com.focusPage('#belongResultList').html('');
-        var decorationBelongs = res.decorationBelongs;
-
-        if (decorationBelongs && decorationBelongs.length > 0) {
-            $.each(decorationBelongs, function(i, v) {
-
-                decorationBelong.original += "编号:" + v.belonger.userId + ", 姓名: " + v.belonger.currentName + ", 部门: " + v.department.name + ", 分区:" + v.region.name + ", 比例:" + v.rate + "\n";
-
-                $resultList.append(displayFunc(v));
-            });
-        } else {
-            var $zone = $('<div></div>').addClass('dropzone dz-clickable').css('margin', '20px').css('border', '0px').appendTo($resultList);
-            var $mesg = $('<div></div>').addClass('dz-default dz-message').appendTo($zone);
-            var $span = $('<span></span>').text('无可用数据提供').appendTo($mesg);
-        }
-    });
 
 });
