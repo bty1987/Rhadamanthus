@@ -393,18 +393,15 @@
                 }
 
                 if (_areaType == constant.quotation().quotetionFunctionArea.TYPE_FUNCTIONAREA_TOTAL_INT) {
-                    _undisPrice = $this.attr('data-total') ? $this.attr('data-total') : 0; // 非折扣总价格
-                    _dtotalfee = $this.attr('data-total') ? $this.attr('data-total') : 0; // 格式化折扣后的总价格
-                    _unachePrice = 0;
+                    _undisPrice = utils.accAdd(_undisPrice, $this.attr('data-total') ? $this.attr('data-total') : 0); // 非折扣总价格
+                    _dtotalfee = utils.accAdd(_dtotalfee, $this.attr('data-total') ? $this.attr('data-total') : 0); // 格式化折扣后的总价格
                 }
 
                 if (_areaType == constant.quotation().quotetionFunctionArea.TYPE_COST_INT) {
-                    _costPrice = $this.attr('data-total') ? $this.attr('data-total') : 0;
+                    _costPrice = utils.accAdd(_costPrice, $this.attr('data-total') ? $this.attr('data-total') : 0);
                 }
 
                 if (_areaType == constant.quotation().quotetionFunctionArea.TYPE_ACHIEVEMENT_INT) {
-                    _unachePrice = $this.attr('data-total') ? $this.attr('data-total') : 0;
-
                     sum = parseFloat($this.attr('data-undisPrice')); // 非折扣总价格
                     sumdp = parseFloat($this.attr('data-disPrice')); // 折扣总价格
                     sumd = parseFloat($this.attr('data-desTotalprice')); // 折扣后总价格
@@ -530,7 +527,7 @@
 
             var _areaType = $domain.attr("data-areaType");
 
-            if (_areaType == constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT || _areaType == constant.quotation().quotetionFunctionArea.TYPE_COST_INT || _areaType == constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT) {
+            if (_areaType == constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT || _areaType == constant.quotation().quotetionFunctionArea.TYPE_COST_INT || _areaType == constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT || _areaType == constant.quotation().quotetionFunctionArea.TYPE_ACHIEVEMENT_INT) {
 
                 var $arr = com.focusPage('.fl-quo-item.item:not([data-del-sign="1"])', $domain);
 
@@ -587,7 +584,7 @@
                     });
                 }
 
-                _domanFees = sumd;
+                _domanFees = utils.accAdd(sumd, rtem); // 综合项目功能区显示综合项总额
             }
 
             if (_areaType == constant.quotation().quotetionFunctionArea.TYPE_FUNCTIONAREA_TOTAL_INT) {
@@ -636,8 +633,7 @@
 
             var _num = parseFloat($quote.find('.num .cell-wrap').text());
             var _unitprice = parseFloat($quote.find('.unitprice .cell-wrap').text());
-            var _discountFlag = $quote.find('.discountprice').attr('data-discount'); // 1打折, 0不打折
-            var _discountprice = utils.changeThrDecimal(utils.accMul(_unitprice, (_discountFlag == constant.quotation().quotetionFunctionAreaItem.DISCOUNT_DISCOUNT_INT ? utils.accDiv(quo.basicParams['quotetion.discount'], 10) : 1)));
+            var _discountprice = _unitprice; // 满减无法换算到报价项, 报价项固定按10折(与打开页面时一致)
 
             var _discount = $quote.find('.discountprice').attr('data-discount');// 1打折,0不打折
 
@@ -666,6 +662,13 @@
             var _dtaxfee = quo.basicParams["quotetion.taxPrice"];
             var _dtaxRate = quo.basicParams["quotetion.taxRate"];
             var _dtaxDiscount = quo.basicParams["quotetion.taxDiscount"];
+
+            var _rtemPrice = 0; // 综合项目总额, 不参与折扣
+
+            com.focusPage('.widget-box[data-areaType="' + constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT + '"]', '#functionAreaDetailList').each(function() {
+
+                _rtemPrice = utils.accAdd(_rtemPrice, parseFloat($(this).attr('data-rtemPrice')) || 0);
+            });
 
             var _discount = utils.accDiv(discount, 10);
 
@@ -763,7 +766,7 @@
                     _dtaxfee = utils.changeThrDecimal(utils.accMul(utils.accAdd(utils.accAdd(utils.accAdd(_undisPrice, _disPrice), _dtransfee), _dmanagefee), _dtaxRate));
                 }
 
-                var _ddtotal = utils.changeThrDecimal(utils.accAdd(utils.accAdd(utils.accAdd(utils.accAdd(_undisPrice, _disPrice), _dtransfee), _dmanagefee), _dtaxfee));
+                var _ddtotal = utils.changeThrDecimal(utils.accAdd(_rtemPrice, utils.accAdd(utils.accAdd(utils.accAdd(utils.accAdd(_undisPrice, _disPrice), _dtransfee), _dmanagefee), _dtaxfee)));
 
                 if (v.base && v.base != 0) {
 
@@ -782,7 +785,7 @@
                     var servePayment = utils.changeThrDecimal(utils.accMul(materialPrice, utils.accDiv(quo.scales[v.typeness] ? parseFloat(quo.scales[v.typeness]) : quo.paymentType.rate ? quo.paymentType.rate : 0, 100)));
 
                     // 满减折后总额 //折后工程总额=(工程总额-余数)*折扣 + (余数) + 管理费
-                    var _projectPrice = utils.changeTwoDecimal(utils.accAdd(utils.accAdd(utils.accAdd(utils.accMul(utils.accSub(_totalProject, _balance), utils.accDiv(v.discount, 10)), _balance), _ddmanagefee), _ddtaxfee));
+                    var _projectPrice = utils.changeTwoDecimal(utils.accAdd(_rtemPrice, utils.accAdd(utils.accAdd(utils.accAdd(utils.accMul(utils.accSub(_totalProject, _balance), utils.accDiv(v.discount, 10)), _balance), _ddmanagefee), _ddtaxfee)));
                     var $_total = utils.changeTwoDecimal(utils.accAdd(_projectPrice, utils.accAdd(servePayment, utils.accAdd(materialPrice, servicePrice))));
 
                     var halfPriceDiv = $('<div></div>').addClass('fl-quo-cal-item');
@@ -819,7 +822,7 @@
 
                     var servePayment = utils.changeThrDecimal(utils.accMul(materialPrice, utils.accDiv(quo.scales[v.typeness] ? parseFloat(quo.scales[v.typeness]) : quo.paymentType.rate ? quo.paymentType.rate : 0, 100)));
 
-                    var _projectPrice = utils.changeThrDecimal(utils.accAdd(utils.accAdd(utils.accAdd(utils.accAdd(utils.accMul(_disPrice, _discount), _undisPrice), _ddtransfee), _ddmanagefee), _ddtaxfee));
+                    var _projectPrice = utils.changeThrDecimal(utils.accAdd(_rtemPrice, utils.accAdd(utils.accAdd(utils.accAdd(utils.accAdd(utils.accMul(_disPrice, _discount), _undisPrice), _ddtransfee), _ddmanagefee), _ddtaxfee)));
                     var $_total = utils.changeTwoDecimal(utils.accAdd(_projectPrice, utils.accAdd(servePayment, utils.accAdd(materialPrice, servicePrice))));
 
                     var halfPacksDiv = $('<div></div>').addClass('fl-quo-cal-item');
@@ -1358,8 +1361,17 @@
                     com.focusPage('[data-qfaid="' + $domain.attr('data-qfaid') + '"]', '#functionAreaSumList').remove();
                 }, function(res) {
 
+                    com.showAlert(com.error, res.errorMsg);
+
                     $itemlist.removeAttr('data-del-sign');
                     $domain.removeAttr('data-del-sign');
+
+                    $.each(items, function(i, $quote) {
+
+                        quote.cacsedeUpdateItem($quote);
+                    });
+
+                    quote.cacsedeUpdateCpItem(items);
                     quo.calculateQuoFees();
                 }, null, false);
             });
@@ -1367,6 +1379,8 @@
 
         // 复制功能区
         copyDomain: function($domain) {
+
+            var that = this;
 
             com.showConfirm("是否确定要复制功能区", function() {
 
@@ -1378,7 +1392,7 @@
 
                 com.post(api.quotation.copyQuotetionFunctionArea, _params, function(data) {
 
-                    com.showSuccess("功能区复制成功");
+                    com.showAlert(com.info, "功能区复制成功");
 
                     // 复用 saveDomainTemplete 的局部刷新逻辑
                     var $aimDomains = com.focusPage('.widget-box', '#functionAreaDetailList');
@@ -1408,15 +1422,6 @@
                             $dmoney.appendTo(com.focusPage('#functionAreaSumList'));
                         } else {
                             $dmoney.insertAfter(com.focusPage('#functionAreaSumList > div').eq(_index - 1));
-                        }
-
-                        // 如果功能区有报价项，也插入到详情列表中
-                        if (v.quotetionFunctionAreaItems && v.quotetionFunctionAreaItems.length) {
-                            $.each(v.quotetionFunctionAreaItems, function(index, j) {
-
-                                // 创建报价项 DOM
-                                var $newItem = painter.createQuote(index + 1, j).appendTo($newDomain.find('.fl-quo-list.list'));
-                            });
                         }
 
                         // 重新计算报价费用
@@ -2428,6 +2433,8 @@
 
             var that = this;
 
+            domain.nowEditDomain = $domain; // 防止误用上次编辑的功能区
+
             $domain.find('.fl-quo-input').insertAfter($domain.find('.fl-quo-list.list')).addClass('hide');
 
             // , 参数 : qfaiIds[n] , 报价项Id列表 ;
@@ -2437,6 +2444,7 @@
             var _params = {};
 
             if (!$quos.length) {
+                com.showAlert(com.warning, "请先勾选要删除的报价项");
                 return false;
             }
 
@@ -2485,6 +2493,7 @@
                         $(v).parents('li.fl-quo-item.item').remove();
                     });
 
+                    quote.sortQuote($domain);
                     com.focusPage('[data-qfaid="' + domain.nowEditDomain.attr('data-qfaid') + '"]', '#functionAreaSumList').find('label.no-padding-left').text(_fee);
 
                 }, function(res) {
@@ -2518,7 +2527,7 @@
             var _qid = $quote.find('input[type="checkbox"]').val();
             var _params = {};
 
-            domain.nowEditDomain = $quote.parents('.widget-box');
+            var $domain = domain.nowEditDomain = $quote.parents('.widget-box');
             domain.nowEditDomain.find('.fl-quo-input').insertAfter(domain.nowEditDomain.find('.fl-quo-list.list')).addClass('hide');
 
             if (!_qid) {
@@ -2530,7 +2539,7 @@
                 that.cacsedeUpdateItem($quote);
                 that.cacsedeUpdateCpItem([$quote]);
 
-                $quote.remove();
+                $quote.hide(); // 服务端删除成功后再移除, 失败时恢复显示
 
                 var _fee = quo.calculateDomainFees(domain.nowEditDomain);
 
@@ -2545,12 +2554,16 @@
 
                 com.post(api.quotation.deleteQuotetionFunctionAreaItem, _params, function(res) {
 
+                    $quote.remove();
+                    quote.sortQuote($domain);
                 }, function(res) {
 
-                    $quote.removeAttr("data-del-sign");
+                    com.showAlert(com.error, res.errorMsg);
+
+                    $quote.removeAttr("data-del-sign").show();
                     that.cacsedeUpdateItem($quote);
                     that.cacsedeUpdateCpItem([$quote]);
-                    quo.calculateDomainFees(domain.nowEditDomain);
+                    com.focusPage('[data-qfaid="' + $domain.attr('data-qfaid') + '"]', '#functionAreaSumList').find('label.no-padding-left').text(quo.calculateDomainFees($domain));
                     quo.calculateQuoFees();
                 }, false);
             }
@@ -3129,8 +3142,13 @@
             var oldformula = $item.find('.cell.formula .cell-wrap').text();
             var oldNum = $item.find('.cell.num .cell-wrap').text();
 
+            var $arrow = $item.find('.cell.num .icon-circle-arrow-up').detach();
+
             $item.find('.cell.formula .cell-wrap').text(num);
             $item.find('.cell.num .cell-wrap').text(num);
+
+            // 先按新工程量计算价格, 保证提交的总价是更新后的
+            quo.calculateNowQuoteItem(num, $widget.attr('data-areaType'), $item);
 
             // 从 $item 元素及其子元素中获取完整的参数信息
             var qiid = $item.attr('data-qiid');
@@ -3183,10 +3201,6 @@
                 // 保存当前项的 data-count-num，避免被 cacsedeUpdateItem 重置
                 var originalCountNum = $item.attr('data-count-num');
 
-                // 重新计算报价项价格属性（更新 data-totalprice 等）
-                var areaType = $widget.attr('data-areaType');
-                quo.calculateNowQuoteItem(num, areaType, $item);
-
                 // 定额工时联动更新（会重置 data-count-num，需要恢复）
                 quote.cacsedeUpdateItem($item);
 
@@ -3200,8 +3214,16 @@
                 quote.cacsedeUpdateCpItem([$item]);
                 quo.calculateQuoFees();
 
-                // 移除更新工程量按钮（下次参数变更时重新添加）
-                $item.find('.num .icon-circle-arrow-up').remove();
+                // 更新工程量按钮已移除（下次参数变更时重新添加）
+                $arrow.remove();
+            }, function(res) {
+
+                com.showAlert(com.error, res.errorMsg);
+
+                // 恢复原工程量, 保留更新按钮便于重试
+                $item.find('.cell.formula .cell-wrap').text(oldformula);
+                $item.find('.cell.num .cell-wrap').text(oldNum).append($arrow);
+                quo.calculateNowQuoteItem(oldNum, $widget.attr('data-areaType'), $item);
             });
         },
 
@@ -3224,16 +3246,17 @@
 
             var btnShow = [constant.quotation().quotetionFunctionArea.TYPE_MANAGEMENT_INT, constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT].indexOf(dv.type) == -1;
 
+            // 提示, 图标, 是否显示, 按钮文字, 是否分组首个
             var _btnSet = {
-                "$btnEdit": ["编辑功能区", '<i class="bigger-125 icon-pencil blue"></i>', btnShow],
-                "$btnParam": ["功能区参数", '<i class="bigger-125 icon-list-alt green"></i>', btnShow],
-                "$btnAdd": ["添加工程项", '<i class="bigger-125 icon-plus purple"></i>', dv.type != constant.quotation().quotetionFunctionArea.TYPE_MANAGEMENT_INT],
-                "$btnSet": ["自定义报价项", '<i class="bigger-125  icon-plus-sign purple"></i>', btnShow],
-                "$btnHistory": ["历史报价项", '<i class="bigger-125 icon-star green"></i>', btnShow],
-                "$btnDelQuo": ["批量删除报价项", '<i class="bigger-125 icon-remove pink"></i>', btnShow],
-                "$btnCopyDomain": ["复制功能区", '<i class="bigger-125 icon-copy orange"></i>', btnShow],
-                "$btnDelDomain": ["删除功能区", '<i class="bigger-125 icon-trash red"></i>', btnShow],
-                "$btnFold": ["折叠", '<i class="bigger-125 icon-chevron-up" functionindexdata="1" id="oneChevron_1"></i>', true]
+                "$btnAdd": ["添加工程项", '<i class="icon-plus"></i>', dv.type != constant.quotation().quotetionFunctionArea.TYPE_MANAGEMENT_INT, "添加工程项"],
+                "$btnSet": ["自定义报价项", '<i class="icon-plus-sign"></i>', btnShow, "自定义项"],
+                "$btnHistory": ["历史报价项", '<i class="icon-star"></i>', btnShow, "历史项"],
+                "$btnParam": ["功能区参数", '<i class="icon-list-alt"></i>', btnShow, "参数", true],
+                "$btnEdit": ["编辑功能区", '<i class="icon-pencil"></i>', btnShow, "编辑"],
+                "$btnCopyDomain": ["复制功能区", '<i class="icon-copy"></i>', btnShow, "复制"],
+                "$btnDelQuo": ["批量删除报价项", '<i class="icon-remove"></i>', btnShow, "批量删除", true],
+                "$btnDelDomain": ["删除功能区", '<i class="icon-trash"></i>', btnShow, "删除功能区"],
+                "$btnFold": ["折叠", '<i class="icon-chevron-up" functionindexdata="1" id="oneChevron_1"></i>', true, "", true]
             };
             var sum = 0, sumdp = 0, sumd = 0, cost = 0, unache = 0, cons = 0, coms = 0, rtem = 0;
 
@@ -3277,9 +3300,7 @@
 
                 $btns[k] = $('<a></a>').attr({
                     "href": "javascript:void(0)",
-                }).css({
-                    "padding-left": "5px"
-                }).append(v[1]).appendTo($dtoolbar).mouseenter(function() {
+                }).addClass(v[4] ? 'quo-group' : '').addClass(k == '$btnDelQuo' || k == '$btnDelDomain' ? 'quo-danger' : '').append(v[1]).append(v[3] ? $('<span></span>').text(v[3]) : null).appendTo($dtoolbar).mouseenter(function() {
 
                     com.showTip(this, v[0], "top");
                 });
@@ -3290,22 +3311,31 @@
             });
 
             var _lineSet = [];
-            _lineSet.push(["line", "0"]);
-            _lineSet.push(["formula", "数量"]);
-            _lineSet.push(["num", "数量"]);
+            var isManage = dv.type == constant.quotation().quotetionFunctionArea.TYPE_MANAGEMENT_INT;
+
+            $domain.toggleClass('quo-manage', isManage);
+
+            _lineSet.push(["line", "序号"]);
             _lineSet.push(["name", "名称"]);
-            _lineSet.push(["type", "类型"]);
-            _lineSet.push(["unit", "单位"]);
-            _lineSet.push(["worktype", "工种"]);
-            _lineSet.push(["worktype", "价格"]);
-            _lineSet.push(["worktype", "价格"]);
-            _lineSet.push(["worktype", "价格"]);
-            _lineSet.push(["btns", "功能", {
-                "width": "100px"
-            }]);
+
+            if (isManage) {
+                _lineSet.push(["type", "类型"]);
+                _lineSet.push(["quo-right", "比例"]);
+                _lineSet.push(["quo-right", "金额"]);
+            } else {
+                _lineSet.push(["quo-formula", "计算公式"]);
+                _lineSet.push(["quo-right", "数量"]);
+                _lineSet.push(["type", "类型"]);
+                _lineSet.push(["unit", "单位"]);
+                _lineSet.push(["worktype", "工种"]);
+                _lineSet.push(["quo-right", "单价"]);
+                _lineSet.push(["quo-right", "小计"]);
+            }
+
+            _lineSet.push(["btns", "操作"]);
 
             var $ul = $('<ul></ul>').addClass('fl-quo-list');
-            var $li = $('<li></li>').addClass('fl-quo-item').appendTo($ul);
+            var $li = $('<li></li>').addClass('fl-quo-item quo-head').appendTo($ul);
 
             $.each(_lineSet, function(i, v) {
 
@@ -3322,7 +3352,7 @@
 
             $dbodyInner.append($input).append($list).appendTo($dbody);
 
-            $domain.append($dhead).append(dv.type == constant.quotation().quotetionFunctionArea.TYPE_MANAGEMENT_INT ? null : $ul).append($dbody);
+            $domain.append($dhead).append($ul).append($dbody);
             
             var param = dv.quotetionFunctionAreaParam ? dv.quotetionFunctionAreaParam : {
                 "girth": 0,
@@ -3629,41 +3659,33 @@
 
                 $btnDel = $('<a></a>').attr({
                     "href": "javascript:void(0)"
-                }).css({
-                    "padding-left": "5px"
-                }).append('<i class="bigger-125 icon-remove pink"></i>').mouseenter(function() {
+                }).addClass('quo-danger').append('<i class="bigger-125 icon-remove pink"></i><span>删除</span>').mouseenter(function() {
 
                     com.showTip(this, "删除报价项", "top");
                 });
 
                 $btnInfo = $('<a></a>').attr({
                     "href": "javascript:void(0)"
-                }).css({
-                    "padding-left": "5px"
-                }).append('<i class="bigger-125 icon-search"></i>').mouseenter(function() {
+                }).addClass('quo-text').append('<i class="bigger-125 icon-search"></i><span>说明</span>').mouseenter(function() {
 
                     com.showTip(this, "报价信息", "top");
                 });
 
                 $up = $('<a></a>').attr({
                     "href": "javascript:void(0)"
-                }).css({
-                    "padding-left": "5px"
-                }).append('<i class="icon-arrow-up bigger-110"></i>').mouseenter(function() {
+                }).addClass('quo-text').append('<i class="icon-arrow-up bigger-110"></i><span>上移</span>').mouseenter(function() {
 
                     com.showTip(this, "向上", "top");
                 });
 
                 $down = $('<a></a>').attr({
                     "href": "javascript:void(0)"
-                }).css({
-                    "padding-left": "5px"
-                }).append('<i class="icon-arrow-down bigger-110"></i>').mouseenter(function() {
+                }).addClass('quo-text').append('<i class="icon-arrow-down bigger-110"></i><span>下移</span>').mouseenter(function() {
 
                     com.showTip(this, "向下", "top");
                 });
 
-                $btnCellWrap.append($btnDel).append($btnInfo).append($up).append($down);
+                $btnCellWrap.append($btnInfo).append($up).append($down).append($btnDel);
 
                 if (qv.qfaiId) {
                     $up.find("i").addClass("green");
@@ -4036,6 +4058,48 @@
         }
     };
 
+    // 左侧信息栏固定在顶栏与左下角按钮区之间: 标题和总价始终可见, 中间内容滚动; 仅处理布局, 不涉及金额
+    var side = {
+
+        MIN_HEIGHT: 260,
+
+        layout: function() {
+
+            var $side = com.focusPage('#quotetionSide');
+
+            if (!$side.length || !$side.is(':visible')) // 切换到其他标签页
+                return false;
+
+            var $btns = com.focusPage('#quotetionBtns').css('width', $side.outerWidth());
+            var $navbar = $('#navbar');
+            var top = ($navbar.is(':visible') && $navbar.css('position') == 'fixed' ? $navbar.outerHeight() : 0) + 8;
+            // 左栏在页面顶部时的初始位置, 保证滚动前后都不会被按钮区遮挡
+            var natural = $side.parent().get(0).getBoundingClientRect().top + $(window).scrollTop() + ($('#fl-container').scrollTop() || 0);
+            var height = $btns.get(0).getBoundingClientRect().top - Math.max(top, natural) - 8;
+            var fixed = $(window).width() >= 992 && height >= side.MIN_HEIGHT;
+
+            $side.toggleClass('quo-sticky', fixed).css({
+                "top": fixed ? top : '',
+                "max-height": fixed ? height : '',
+                "padding-bottom": fixed ? '' : $btns.outerHeight() + 16
+            });
+
+            com.focusPage('#functionAreaDetailList').find('.widget-box').css('scroll-margin-top', top);
+        },
+
+        init: function() {
+
+            // 点击功能区名称, 定位到右侧对应明细
+            com.focusPage('#functionAreaSumList').on('click', '> div', function() {
+
+                com.focusPage('.widget-box[data-qfaid="' + $(this).attr('data-qfaId') + '"]', '#functionAreaDetailList').get(0).scrollIntoView();
+            });
+
+            $(window).off('resize.quotetionPart').on('resize.quotetionPart', side.layout);
+            side.layout();
+        }
+    };
+
     // standalone直开时无上层报价管理页: 隐藏返回按钮且不绑跳转
     if (document.getElementById("standalonePane")) {
         com.focusPage('#detailBckBtn').hide();
@@ -4217,7 +4281,7 @@
                             sumdp = parseFloat($domain.attr('data-disPrice')); // 功能区打折项折前总价
                             sumd = parseFloat($domain.attr('data-desTotalprice')); // 功能区折后总价
 
-                            painter.createDomainMoney(utils.changeThrDecimal(sum), v).appendTo(com.focusPage('#functionAreaSumList'));
+                            painter.createDomainMoney(utils.changeThrDecimal(sumd), v).appendTo(com.focusPage('#functionAreaSumList'));
 
                             _disPrice = utils.changeThrDecimal(utils.accAdd(_disPrice, sumdp)); // 功能区打折项总价相加
                             _undisPrice = utils.changeThrDecimal(utils.accAdd(_undisPrice, sum)); // 功能区非打折项总价相加
@@ -4231,7 +4295,7 @@
                             unache = parseFloat($domain.attr('data-unachePrice'));
                             rtem = parseFloat($domain.attr('data-rtemPrice'));
 
-                            painter.createDomainMoney(utils.changeThrDecimal(sum), v).appendTo(com.focusPage('#functionAreaSumList'));
+                            painter.createDomainMoney(utils.changeThrDecimal(utils.accAdd(sum, rtem)), v).appendTo(com.focusPage('#functionAreaSumList'));
 
                             _disPrice = utils.changeThrDecimal(utils.accAdd(_disPrice, sumdp));
                             _undisPrice = utils.changeThrDecimal(utils.accAdd(_undisPrice, sum));
@@ -4271,7 +4335,7 @@
 
                     if (_taxDiscount == constant.data().quotationVersion.TAX_DISCOUNT_INT) {
                         _taxfee = utils.changeThrDecimal(utils.accMul(utils.accAdd(utils.accAdd(utils.accAdd(_disPrice, _undisPrice), _transfee), _managefee), _taxRate));
-                        _dtaxfee = _taxfee;
+                        _dtaxfee = utils.changeThrDecimal(utils.accMul(_taxfee, _manageDiscount)); // 与 calculateQuoFees 一致
                     }
 
                     _total = utils.accAdd(_rtemPrice, utils.accAdd(utils.accAdd(utils.accAdd(utils.accAdd(_disPrice, _undisPrice), _transfee), _managefee), _taxfee)); // 未计算车运费之前的总价格+车运费+管理费=(未打折的总价格)
@@ -4289,7 +4353,7 @@
 
                     converyanceCost.find('.num .cell-wrap').text(_dtransfee);// 显示到生成项目 车运费(未折扣的车运费)
                     manageCost.find('.num .cell-wrap').text(_dmanagefee);// 显示到生成项目 管理费(未折扣的管理费)
-                    taxCost.find('.num .cell-wrap').text(_dtaxfee);// 显示到生成项目 税金(未折扣的管理费)
+                    taxCost.find('.num .cell-wrap').text(_taxfee);// 显示到生成项目 税金(未折扣的税金), 与 calculateQuoFees 一致
 
                     com.focusPage('#costPrice').text(utils.changeThrDecimal(_costPrice));
                     com.focusPage('#sumquoSumMoney').text(utils.changeThrDecimal(_total));
@@ -4316,6 +4380,7 @@
             quo.init();
             domain.init();
             quote.init();
+            side.init();
         }
     };
 

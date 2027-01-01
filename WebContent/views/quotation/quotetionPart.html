@@ -1,67 +1,102 @@
 <!-- standalone: true -->
+<style type="text/css">
+/* 原报价明细页, 仅作用于本页 */
+#quotetionPart .quo-sticky { position: sticky; display: flex; flex-direction: column; }
+#quotetionPart .quo-sticky > .widget-box, #quotetionPart .quo-sticky .widget-body, #quotetionPart .quo-sticky .widget-main { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; }
+#quotetionPart .quo-sticky .widget-header { flex: none; }
+#quotetionPart .quo-sticky .quo-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+#quotetionSide .quo-title { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; }
+#quotetionSide .quo-title h4 { margin: 0; padding: 0; line-height: 24px; float: none; word-break: break-all; }
+#quotetionSide .widget-main { padding: 8px 0; }
+#quotetionSide .quo-line, #functionAreaSumList > div { display: flex; justify-content: space-between; align-items: baseline; float: none; width: auto; padding: 3px 12px; font-size: 13px; }
+#quotetionSide .quo-line label, #functionAreaSumList > div label { float: none; width: auto; margin: 0; padding: 0; font-size: 13px; }
+#quotetionSide .quo-line label:last-child { text-align: right; margin-left: 12px; word-break: break-all; }
+#quotetionSide .quo-block { flex: none; padding: 6px 0; }
+#quotetionSide .quo-block + .quo-block, #functionAreaSumList { border-top: 1px solid rgba(128, 128, 128, .25); }
+#functionAreaSumList { padding: 6px 0; }
+#functionAreaSumList > div { cursor: pointer; border-left: 2px solid transparent; }
+#functionAreaSumList > div label { cursor: pointer; }
+#functionAreaSumList > div:hover { background: rgba(128, 128, 128, .08); }
+#quotetionSide .quo-sum { border-top: 1px solid rgba(128, 128, 128, .25); }
+#quotetionSide .quo-total label { font-size: 16px; font-weight: 600; }
 
-<div class="page-content">
+/* 左下角按钮: 位置不变, 宽度跟随左栏, 按钮按文字宽度显示 */
+#quotetionBtns .col-md-12 { padding: 0; }
+#quotetionBtns .btn { float: left; width: auto; min-width: 92px; margin-right: 2px; }
+
+#functionAreaDetailList.quo-detail { width: auto; }
+#functionAreaDetailList.quo-detail .widget-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; height: auto; min-height: 36px; padding: 4px 0; }
+#functionAreaDetailList.quo-detail .widget-header h5 { float: none; margin: 0; padding: 0; line-height: 24px; }
+#functionAreaDetailList.quo-detail .widget-toolbar { float: none; margin-left: auto; padding: 0; line-height: 24px; }
+#functionAreaDetailList.quo-detail .widget-toolbar:before { display: none; }
+#functionAreaDetailList.quo-detail .widget-toolbar > a { display: inline-block; margin-left: 10px; padding: 0; font-size: 12px; color: var(--fl-primary, #428bca); white-space: nowrap; }
+#functionAreaDetailList.quo-detail .widget-toolbar > a > i { margin-right: 3px; font-size: 13px; color: inherit !important; }
+#functionAreaDetailList.quo-detail .widget-toolbar > a.quo-group { padding-left: 10px; border-left: 1px solid rgba(128, 128, 128, .35); line-height: 14px; }
+#functionAreaDetailList.quo-detail a.quo-danger { color: var(--fl-danger, #d15b47); }
+
+#functionAreaDetailList.quo-detail .fl-quo-item { display: grid; grid-template-columns: 34px minmax(130px, 1fr) 96px 68px 60px 42px 46px 70px 82px 152px; height: auto; min-height: 36px; border-bottom: 1px solid rgba(128, 128, 128, .2); }
+#functionAreaDetailList.quo-detail .fl-quo-item .discountprice { display: none; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell { margin: 0; padding: 5px 4px; border: 0; justify-content: flex-start; text-align: left; font-size: 13px; order: 3; min-width: 0; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell .cell-wrap { width: auto; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.line { order: 1; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.name { order: 2; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.num, #functionAreaDetailList.quo-detail .fl-quo-item .cell.price { justify-content: flex-end; text-align: right; }
+#functionAreaDetailList.quo-detail .quo-head .cell { order: 0 !important; }
+#functionAreaDetailList.quo-detail .quo-head .cell.quo-right { justify-content: flex-end; text-align: right; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.type { padding-left: 12px; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.btns { padding-left: 10px; padding-right: 0; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.btns .cell-wrap { white-space: nowrap; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.btns label { margin: 0 4px 0 0; }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.btns a { margin-right: 8px; font-size: 12px; color: var(--fl-primary, #428bca); }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.btns a.quo-danger { margin-right: 0; color: var(--fl-danger, #d15b47); }
+#functionAreaDetailList.quo-detail .fl-quo-item .cell.btns a > i.grey + span { color: #aaa; }
+#functionAreaDetailList.quo-detail .item .cell.btns a.quo-text > i, #functionAreaDetailList.quo-detail .item .cell.btns a.quo-danger > i { display: none; }
+#functionAreaDetailList.quo-detail .item .cell.name, #functionAreaDetailList.quo-detail .item .cell.name .cell-wrap { color: inherit; }
+#functionAreaDetailList.quo-detail .quo-head { background: rgba(128, 128, 128, .08); }
+#functionAreaDetailList.quo-detail .quo-head .cell { font-weight: 600; }
+#functionAreaDetailList.quo-detail .item .cell.name.blue .cell-wrap:after { content: "打折"; display: inline-block; margin-left: 6px; padding: 0 4px; font-size: 12px; line-height: 18px; color: var(--fl-primary, #428bca); background: rgba(66, 139, 202, .12); border-radius: 2px; }
+#functionAreaDetailList.quo-detail .item .cell.formula { cursor: text; }
+#functionAreaDetailList.quo-detail .item .cell.formula .cell-wrap { min-width: 76px; min-height: 24px; padding: 2px 6px; line-height: 18px; border: 1px solid rgba(128, 128, 128, .3); border-radius: 3px; }
+#functionAreaDetailList.quo-detail .item .cell.formula:hover .cell-wrap { border-color: var(--fl-primary, #428bca); }
+#functionAreaDetailList.quo-detail .icon-circle-arrow-up { margin-left: 4px; cursor: pointer; }
+/* 管理费用: 名称/类型/比例/金额 */
+#functionAreaDetailList.quo-detail .quo-manage .fl-quo-item { grid-template-columns: 34px minmax(130px, 1fr) 90px 90px 110px 152px; }
+#functionAreaDetailList.quo-detail .quo-manage .cell.undefined, #functionAreaDetailList.quo-detail .quo-manage .cell.unit, #functionAreaDetailList.quo-detail .quo-manage .cell.worktype, #functionAreaDetailList.quo-detail .quo-manage .cell.discountprice, #functionAreaDetailList.quo-detail .quo-manage .cell.totalprice-discount { display: none; }
+#functionAreaDetailList.quo-detail .quo-manage .cell.num { order: 4; }
+#functionAreaDetailList.quo-detail .quo-manage .cell.btns { order: 5; }
+#functionAreaDetailList.quo-detail .quo-manage .item .cell.name.blue .cell-wrap:after { display: none; }
+
+#functionAreaDetailList .fl-quo-input { padding: 0 4px; background: #E4EFC9; }
+#functionAreaDetailList .fl-quo-input input { width: 100%; height: 26px; padding: 2px 6px; }
+</style>
+
+<div class="page-content" id="quotetionPart">
     <div class="row">
         <div class="col-xs-12">
-            <div class="col-xs-12 col-md-3">
-                <div class="widget-box  transparent">
-                    <div class="widget-header">
-	                    <div class="form-group col-md-12">
-	                        <h4 id="quotetionName" class="col-md-8" data-i18n="page.quotation.label.grade">高档</h4>
-	                        <button id="orderIdBtn" class="btn btn-minier pull-right" style="margin-top: 10px;margin-bottom: 10px;">
-	                            <span data-i18n="page.quotation.label.orderNo">装修单号</span>
-	                        </button>
-                        </div>
+            <!-- 左侧信息栏: 可用高度由脚本按顶栏和左下角按钮区计算 -->
+            <div class="col-xs-12 col-md-3" id="quotetionSide">
+                <div class="widget-box transparent">
+                    <div class="widget-header quo-title">
+                        <h4 id="quotetionName" data-i18n="page.quotation.label.grade">高档</h4>
+                        <button id="orderIdBtn" class="btn btn-minier"><span data-i18n="page.quotation.label.orderNo">装修单号</span></button>
                     </div>
-
                     <div class="widget-body">
                         <div class="widget-main">
-                            <div class="row">
-								<div class="col-md-12">
-									<div class="form-group">
-										<label class=" col-md-4 no-padding-right" data-i18n="page.quotation.label.orderNo">装修单号</label>
-										<label id=orderId class="col-md-8 no-padding-left">-</label>
-									</div>
-									<div class="form-group">
-										<label class=" col-md-4 no-padding-right" data-i18n="page.quotation.label.buildingAddress">楼盘地址</label>
-										<label id="address" class="col-md-8 no-padding-left">-</label>
-									</div>
-									<div class="form-group">
-										<label class=" col-md-4 no-padding-right" data-i18n="page.quotation.label.quotationVersion">报价版本</label>
-										<label id="version" class="col-md-8 no-padding-left">-</label>
-									</div>
-								</div>
-                                <div class="col-md-12 hr hr-14"></div>
+                            <div class="quo-block">
+                                <div class="quo-line"><label data-i18n="page.quotation.label.orderNo">装修单号</label><label id="orderId">-</label></div>
+                                <div class="quo-line"><label data-i18n="page.quotation.label.buildingAddress">楼盘地址</label><label id="address">-</label></div>
+                                <div class="quo-line"><label>装修单版本</label><label id="version">-</label></div>
+                                <div class="quo-line"><label data-i18n="page.quotation.label.quotationVersion">报价版本</label><label id="quotetionVersion">-</label></div>
+                            </div>
+                            <div class="quo-scroll">
                                 <div id="functionAreaSumList"></div>
-                                <div class="col-md-12 hr hr-14"></div>
-                                <div class="col-md-12">
-                                
-                                    <div class="form-group">
-                                        <label class=" col-md-6 no-padding-right" data-i18n="page.quotation.label.quotationVersion">报价版本</label>
-                                        <label id="quotetionVersion" class="col-md-6 no-padding-left">0.00</label>
-                                    </div>
-                                
-                                	<div class="form-group">
-                                        <label class=" col-md-6 no-padding-right">优惠总额</label>
-                                        <label id="costPrice" class="col-md-6 no-padding-left">0.00</label>
-                                    </div>
-                                    <div class="form-group hide">
-                                        <label class="col-md-6 no-padding-right" data-i18n="page.quotation.label.tax">税金</label>
-                                        <label id="taxPrices" class="col-md-6 no-padding-left">0.00</label>
-                                    </div>
-                                    <div class="form-group">
-                                        <label class=" col-md-6  no-padding-right" data-i18n="page.quotation.label.totalPriceLabel">总价:</label>
-                                        <label id="sumquoSumMoney" class=" col-md-4  no-padding-left">0.00</label>
-                                    </div>
-                                    <div class="form-group hide">
-                                        <label class=" col-md-6  no-padding-right" data-i18n="page.quotation.label.discountLabel">折扣:</label>
-                                        <label id="sumquoDiscount" class=" col-md-4  no-padding-left">10.0</label>
-                                    </div>
-                                    <div class="form-group hide">
-                                        <label class="col-md-6 no-padding-right">折扣价:</label>
-                                        <label id="sumquoDiscountMoney" class="col-md-6 no-padding-left">0.00</label>
-                                    </div>
-                                </div>
+                            </div>
+                            <div class="quo-block quo-sum">
+                                <div class="quo-line"><label>优惠总额</label><label id="costPrice">0.00</label></div>
+                                <div class="quo-line hide"><label data-i18n="page.quotation.label.tax">税金</label><label id="taxPrices">0.00</label></div>
+                                <div class="quo-line hide"><label>折扣</label><label id="sumquoDiscount">10.0</label></div>
+                                <div class="quo-line hide"><label>折扣价</label><label id="sumquoDiscountMoney">0.00</label></div>
+                                <div class="quo-line quo-total"><label>总价</label><label id="sumquoSumMoney">0.00</label></div>
                             </div>
                         </div>
                     </div>
@@ -69,7 +104,7 @@
             </div>
 
             <!--左下角按钮-->
-            <div class="col-xs-12 col-md-3" style="position:fixed; bottom:10px; background-color: white;">
+            <div id="quotetionBtns" class="col-xs-12 col-md-3" style="position:fixed; bottom:10px; background-color: white;">
                 <div class="col-md-12">
                     <div class="col-md-12">
                         <div class="ui-pg-div">
@@ -136,7 +171,7 @@
             <!--右边表格-->
             <div class="col-xs-12 col-md-9" style="border-width: 0 0 0 1px;border-style: solid; border-color: #c1c1c1;">
                 <div class="row clearfix">
-                    <div class="col-xs-12" id="functionAreaDetailList"></div>
+                    <div class="col-xs-12 quo-detail" id="functionAreaDetailList"></div>
                 </div>
             </div>
 
