@@ -1682,7 +1682,8 @@
 
                                     if (rt.type == constant.data().quotationRtem.TYPE_CMPREH_INT && cpWidget.length) {
                                         rtem["qfaid"] = cpWidget.attr("data-qfaid");
-                                        rtem["type"] = constant.quotation().quotetionFunctionAreaItem.TYPE_COMMON_INT;
+                                        // 综合功能区按项目库类型转换计费口径(复用工程量路径 quoItemType): 成本→COST/非业绩→UNACHE/自定义→CUSTOM, 其余COMMON——成本/非业绩项不计管理费税金总额(超优包案)
+                                        rtem["type"] = quote.quoItemType(rt.target.type, constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT);
                                         rtem["areaType"] = constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT;
                                         rtem["index"] = cpIndex + 1;
                                     } else if (rt.type == constant.data().quotationRtem.TYPE_CMPREH_INT && !cpWidget.length) {
@@ -2856,7 +2857,8 @@
 
                     if (v.type == constant.data().quotationRtem.TYPE_CMPREH_INT && cpWidget.length) {
                         _quortval["qfaid"] = cpWidget.attr("data-qfaid");
-                        _quortval["type"] = constant.quotation().quotetionFunctionAreaItem.TYPE_COMMON_INT;
+                        // 综合功能区按项目库类型转换计费口径(复用工程量路径 quoItemType): 成本→COST/非业绩→UNACHE/自定义→CUSTOM, 其余COMMON——成本/非业绩项不计管理费税金总额(超优包案)
+                        _quortval["type"] = quote.quoItemType(v.target.type, constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT);
                         _quortval["areaType"] = constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT;
 
                         quote.addQuoteRtem(_quortval);
