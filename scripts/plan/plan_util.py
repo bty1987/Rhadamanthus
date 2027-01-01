@@ -136,7 +136,9 @@ class Util(Constant):
         tmppath = tempfile.gettempdir()
 
         if info and len(info) >= 0:
-            filename = (info[0][0] or u'').replace('(', '-').replace(')', '') + '-' + (info[0][1] or u'').replace('/', '')
+            taskName = (info[0][0] or u'').replace('(', '-').replace(')', '')
+            planArgs = (info[0][1] or u'').replace('/', '')
+            filename = u'-'.join([x for x in (taskName, planArgs) if x]) or filename
 
         xlspath = u"%s/%s.xls" % (tmppath, filename)
         zippath = u"%s/%s.zip" % (tmppath, filename)
@@ -172,7 +174,9 @@ class Util(Constant):
         tmppath = tempfile.gettempdir()
 
         if info and len(info) >= 0:
-            filename = (info[0][0] or u'').replace('(', '-').replace(')', '') + '-' + (info[0][1] or u'').replace('/', '')
+            taskName = (info[0][0] or u'').replace('(', '-').replace(')', '')
+            planArgs = (info[0][1] or u'').replace('/', '')
+            filename = u'-'.join([x for x in (taskName, planArgs) if x]) or filename
 
         xlsxpath = u"%s/%s.xlsx" % (tmppath, filename)
         zippath = u"%s/%s.zip" % (tmppath, filename)
