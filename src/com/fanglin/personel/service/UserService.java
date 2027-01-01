@@ -19,6 +19,7 @@ import com.fanglin.personel.vo.UserContractVO;
 import com.fanglin.personel.vo.UserEducationVO;
 import com.fanglin.personel.vo.UserInfoVO;
 import com.fanglin.personel.vo.UserOperationVO;
+import com.fanglin.personel.vo.UserTypeVO;
 import com.fanglin.personel.vo.UserVO;
 import com.fanglin.system.vo.ModuleVO;
 import com.fanglin.utils.Paging;
@@ -34,6 +35,13 @@ public interface UserService {
 	public List<UserBaseVO> queryUserByPinyin(String pinyinName, UserVO userVO, DepartmentTypeVO departmentType, Integer company) throws FLException;
 
 	List<UserBaseVO> queryUserByPinyin(String pinyinName, UserVO userVO, DepartmentTypeVO departmentType, Integer company, Boolean all) throws FLException;
+
+	/**
+	 * 按人员类型联想查询
+	 *
+	 * @param types 人员类型: 0人员 1厂商 4驻店, 空则只查人员; 多个时每种类型各取前10条, 按传入顺序返回
+	 */
+	public List<UserTypeVO> queryUserByPinyin(String pinyinName, UserVO userVO, DepartmentTypeVO departmentType, Integer company, Boolean all, List<Short> types) throws FLException;
 
 	public List<UserBaseVO> queryUserByUids(List<Integer> uids) throws FLException;
 

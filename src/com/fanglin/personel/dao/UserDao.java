@@ -24,6 +24,14 @@ public interface UserDao extends Dao<UserPO> {
 
 	public List<UserPO> pageUserByPinyin(Paging paging, String pinyin, Short status, Integer company, Integer dtid, Integer did, Integer rid);
 
+	/**
+	 * 按人员类型联想查询
+	 *
+	 * @param type 人员类型, 见 UserPO.TYPE_*_INT
+	 * @param sort 是否按拼音排序
+	 */
+	public List<UserPO> pageUserByPinyin(Paging paging, String pinyin, Short status, Integer company, Integer dtid, Integer did, Integer rid, short type, boolean sort);
+
 	public List<UserPO> pageUserByMid(Paging paging, List<Filter> filters, Integer mid, Integer company);
 
 	public UserPO queryUserByLoginId(String loginId);

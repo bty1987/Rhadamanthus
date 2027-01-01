@@ -1513,6 +1513,8 @@
 
 - `pinyin` (String): 员工名拼音
 
+- `types` (List): 人员类型 , 0人员 1厂商 4驻店 , 传参如 `types[0]=0&types[1]=4` ; 不传只查人员 ; 传多个时每种类型各取前10条 , 按传入顺序返回 , 名称后标注类型 ; 其他类型返回 190017
+
 ```json
 {
     "pinyin": "yuangong"
@@ -1521,7 +1523,7 @@
 
 **Returns:**
 
-- `autoFillKeyValue` (List): 键值列表 , 每条数据类型 `keyValue` , 键为员工编号 , 值为员工现用名
+- `autoFillKeyValue` (List): 键值列表 , 每条数据类型 `keyValue` , 键为员工编号 , 值为员工现用名-部门 , `type` 为人员类型
 - `autoFillList` (List): 员工现用名列表 , 每条数据类型String
 
 ```json

@@ -14,9 +14,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,6 +70,7 @@ import com.fanglin.personel.vo.UserContractVO;
 import com.fanglin.personel.vo.UserEducationVO;
 import com.fanglin.personel.vo.UserInfoVO;
 import com.fanglin.personel.vo.UserOperationVO;
+import com.fanglin.personel.vo.UserTypeVO;
 import com.fanglin.personel.vo.UserVO;
 import com.fanglin.system.dao.CompanyDao;
 import com.fanglin.system.dao.RoleDao;
@@ -331,6 +334,31 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public List<UserBaseVO> queryUserByPinyin(String pinyinName, UserVO userVO, DepartmentTypeVO departmentType, Integer company, Boolean all) throws FLException {
+		return new ArrayList<UserBaseVO>(queryUserByPinyin(pinyinName, userVO, departmentType, company, all, null));
+	}
+
+	@Override
+	public List<UserTypeVO> queryUserByPinyin(String pinyinName, UserVO userVO, DepartmentTypeVO departmentType, Integer company, Boolean all, List<Short> types) throws FLException {
+
+		Set<Short> userTypes = new LinkedHashSet<Short>();
+
+		if (types != null) {
+			for (Short type : types) {
+
+				if (type == null) continue;
+
+				// 其余类型(如2机器/集成服务账号)不对联想接口开放
+				if (type != UserPO.TYPE_USER_INT && type != UserPO.TYPE_SUPPLIER_INT && type != UserPO.TYPE_INSTORER_INT) {
+					throw new FLException(190017, "人员类型不支持");
+				}
+
+				userTypes.add(type);
+			}
+		}
+
+		if (userTypes.isEmpty()) {
+			userTypes.add(UserPO.TYPE_USER_INT);
+		}
 
 		CompanyPO companyPO = null;
 
@@ -342,9 +370,7 @@ public class UserServiceImpl implements UserService {
 			company = null;
 		}
 
-		List<UserBaseVO> userBaseVOs = new ArrayList<UserBaseVO>();
-
-		Paging paging = new Paging(0, 10);
+		List<UserTypeVO> userTypeVOs = new ArrayList<UserTypeVO>();
 
 		if (userVO.getStatus() == null) {
 			userVO.setStatus(UserPO.STATUS_ONJOB_INT);
@@ -368,13 +394,23 @@ public class UserServiceImpl implements UserService {
 			rid = userVO.getDept().getFatherDept().getDid();
 		}
 
-		List<UserPO> userPOs = userDao.pageUserByPinyin(paging, pinyinName, userVO.getStatus(), company, dtid, did, rid);
+		// 分类型各查一次, 避免条数上限被某一类型占满
+		for (Short type : userTypes) {
 
-		for (UserPO userPO : userPOs) {
-			userBaseVOs.add(new UserBaseVO(new DutyVO(), new DepartmentVO(new DepartmentVO())).ptv(userPO, companyPO.getName()));
+			List<UserPO> userPOs = userDao.pageUserByPinyin(new Paging(0, 10), pinyinName, userVO.getStatus(), company, dtid, did, rid, type, userTypes.size() > 1);
+
+			for (UserPO userPO : userPOs) {
+
+				UserTypeVO userTypeVO = new UserTypeVO(new DutyVO(), new DepartmentVO(new DepartmentVO()));
+
+				userTypeVO.ptv(userPO, companyPO.getName());
+				userTypeVO.setType(type);
+
+				userTypeVOs.add(userTypeVO);
+			}
 		}
 
-		return userBaseVOs;
+		return userTypeVOs;
 	}
 
 	@Override

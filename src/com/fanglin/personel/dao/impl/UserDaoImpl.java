@@ -55,6 +55,11 @@ public class UserDaoImpl extends DaoImpl<UserPO> implements UserDao {
 
 	@Override
 	public List<UserPO> pageUserByPinyin(Paging paging, String pinyin, Short status, Integer company, Integer dtid, Integer did, Integer rid) {
+		return pageUserByPinyin(paging, pinyin, status, company, dtid, did, rid, UserPO.TYPE_USER_INT, false);
+	}
+
+	@Override
+	public List<UserPO> pageUserByPinyin(Paging paging, String pinyin, Short status, Integer company, Integer dtid, Integer did, Integer rid, short type, boolean sort) {
 
 		PagingQuery<UserPO> query = pagingQuery(paging, UserPO.class);
 
@@ -62,11 +67,15 @@ public class UserDaoImpl extends DaoImpl<UserPO> implements UserDao {
 			query.add(Restrictions.eq("company", company));
 		}
 
-		query.add(Restrictions.eq("type", UserPO.TYPE_USER_INT));
+		query.add(Restrictions.eq("type", type));
 
 		query.alias("role", "role");
 		query.alias("dept", "dept");
-		query.alias("dept.type", "dept.type");
+
+		// 厂商/驻店的部门可能未设部门类型, 仅在按部门类型筛选时才关联, 避免被内连接滤掉
+		if (type == UserPO.TYPE_USER_INT || dtid != 0) {
+			query.alias("dept.type", "dept.type");
+		}
 
 		if (StringUtils.isNotEmpty(pinyin)) {
 
@@ -95,6 +104,10 @@ public class UserDaoImpl extends DaoImpl<UserPO> implements UserDao {
 
 		if (status != 3) {
 			query.add(Restrictions.eq("status", status));
+		}
+
+		if (sort) {
+			query.asc("pinYin");
 		}
 
 		return query.list();

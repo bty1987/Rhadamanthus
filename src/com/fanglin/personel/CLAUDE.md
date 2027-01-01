@@ -90,8 +90,8 @@ Response: { userInfo: {...} }
 
 // 根据拼音查询用户
 GET/POST /queryUserByPinyin.do
-Request: { pinyinName, user, departmentType, company }
-Response: { autoFillKeyValue: [...], autoFillList: [...] }
+Request: { pinyinName, user, departmentType, types: [0人员, 1厂商, 4驻店] }  // types 不传只查人员
+Response: { autoFillKeyValue: [{key, value, type}], autoFillList: [...] }
 
 // 根据UID列表查询用户
 GET/POST /queryUserByUids.do

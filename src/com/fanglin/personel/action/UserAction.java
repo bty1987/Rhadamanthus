@@ -10,6 +10,7 @@
 package com.fanglin.personel.action;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -24,12 +25,15 @@ import com.fanglin.common.vo.KeyValueVO;
 import com.fanglin.communion.vo.DepartmentTypeVO;
 import com.fanglin.core.action.BaseListAction;
 import com.fanglin.core.interceptor.FLException;
+import com.fanglin.personel.po.UserPO;
 import com.fanglin.personel.service.UserService;
 import com.fanglin.personel.vo.UserBaseVO;
 import com.fanglin.personel.vo.UserContractVO;
 import com.fanglin.personel.vo.UserEducationVO;
 import com.fanglin.personel.vo.UserInfoVO;
+import com.fanglin.personel.vo.UserKeyValueVO;
 import com.fanglin.personel.vo.UserOperationVO;
+import com.fanglin.personel.vo.UserTypeVO;
 import com.fanglin.personel.vo.UserVO;
 import com.fanglin.system.vo.ModuleVO;
 import com.fanglin.utils.SystemConfig;
@@ -78,6 +82,8 @@ public class UserAction extends BaseListAction {
 	private DepartmentTypeVO departmentType;
 
 	private List<Integer> uids;
+
+	private List<Short> types; // 人员类型: 0人员 1厂商 4驻店
 
 	private List<UserContractVO> userContracts;
 
@@ -159,7 +165,29 @@ public class UserAction extends BaseListAction {
 	@Action(value = "queryUserByPinyin", results = { @Result(name = "success", type = "json", params = { "ignoreHierarchy", "false" }) }, params = { "contentType", "text/html" })
 	public String queryUserByPinyin() throws FLException {
 
-		packageUserName(userService.queryUserByPinyin(pinyinName, user, departmentType, queryCompany(), true));
+		// 同时查多种类型时在名称后标注类型
+		boolean showType = types != null && new HashSet<Short>(types).size() > 1;
+
+		for (UserTypeVO userTypeVO : userService.queryUserByPinyin(pinyinName, user, departmentType, queryCompany(), true, types)) {
+
+			UserKeyValueVO keyValueVO = new UserKeyValueVO();
+
+			StringBuffer value = new StringBuffer();
+			value.append(userTypeVO.getCurrentName());
+			value.append("-");
+			value.append(userTypeVO.getDept().getName());
+
+			if (showType) {
+				value.append(userTypeVO.getType() == UserPO.TYPE_SUPPLIER_INT ? "（厂商）" : userTypeVO.getType() == UserPO.TYPE_INSTORER_INT ? "（驻店）" : "（人员）");
+			}
+
+			keyValueVO.setKey(userTypeVO.getUserId());
+			keyValueVO.setValue(value.toString());
+			keyValueVO.setType(userTypeVO.getType());
+
+			getAutoFillKeyValue().add(keyValueVO);
+			getAutoFillList().add(userTypeVO.getCurrentName());
+		}
 
 		return SUCCESS;
 	}
@@ -514,6 +542,14 @@ public class UserAction extends BaseListAction {
 
 	public void setUids(List<Integer> uids) {
 		this.uids = uids;
+	}
+
+	public List<Short> getTypes() {
+		return types;
+	}
+
+	public void setTypes(List<Short> types) {
+		this.types = types;
 	}
 
 	public List<UserContractVO> getUserContracts() {
