@@ -8,8 +8,8 @@
 <div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">名称</label><div class="layui-input-inline"><input type="text" name="name" data-op="cn" placeholder="活动名称" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type" data-op="eq"><option value="">全部</option><option value="0">满赠</option><option value="1">满返</option><option value="2">满抵</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">有效</option><option value="1">无效</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="information.activity.type" name="type" data-op="eq"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="information.activity.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i>添加</button></div>
     </div></form></div>
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>
@@ -19,8 +19,8 @@
         <div class="layui-form-item"><label class="layui-form-label">名称<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="name" placeholder="活动名称" class="layui-input v_required" lay-verify="required"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">开始时间</label><div class="layui-input-inline"><input type="text" name="startTime" id="startTime" placeholder="yyyy-MM-dd" class="layui-input"></div>
             <label class="layui-form-label">结束时间</label><div class="layui-input-inline"><input type="text" name="endTime" id="endTime" placeholder="yyyy-MM-dd" class="layui-input"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="0">满赠</option><option value="1">满返</option><option value="2">满抵</option></select></div>
-            <label class="layui-form-label">活动类型</label><div class="layui-input-inline"><select name="atttype"><option value="0">活动</option><option value="1">奖品</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="information.activity.type" name="type"></select></div>
+            <label class="layui-form-label">活动类型</label><div class="layui-input-inline"><select data-dict="information.activity.atttype" name="atttype"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">倍数</label><div class="layui-input-inline"><input type="text" name="multiple" placeholder="倍数" class="layui-input v_float"></div>
             <label class="layui-form-label">有效天数</label><div class="layui-input-inline"><input type="text" name="validays" placeholder="天数" class="layui-input v_int"></div>
             <label class="layui-form-label">兑换率</label><div class="layui-input-inline"><input type="text" name="exchange" placeholder="兑换率" class="layui-input v_float"></div></div>

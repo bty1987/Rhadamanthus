@@ -3,7 +3,7 @@
  *
  * 提供：
  *   - constructionCommon.ENUM：施工域枚举（对齐生产库 communion.constant module='construction'，
- *     旧页面经 constant.construction() 同步加载，新页面统一内置，值与线上一致）
+ *     旧页面经 constant.construction() 同步加载，新页面经 app.dict 取自字典；字典没有的仍写在本文件）
  *   - constructionCommon.SURVEY：客户问卷题型常量（画像页用，module='customer' clazz='survey'）
  *   - constructionCommon.badge(map, key, colorFn)：状态徽章（'<\/span>' 转义写法）
  *   - constructionCommon.buildFilters($form)：构造 filters[N].{field,data,op}
@@ -25,56 +25,56 @@ window.constructionCommon = (function () {
     // ==================== 枚举（值来自生产库 communion.constant, module='construction'） ====================
     var ENUM = {
         // 工程单结算状态 construction.balance
-        balance: { 0: '未结算', 1: '已结算', 2: '结算驳回' },
+        balance: app.dict('construction.construction.balance'),
         // 辅料控制 construction.isAccessory
-        isAccessory: { 0: '开启', 1: '锁定' },
+        isAccessory: app.dict('construction.construction.isAccessory'),
         // 分配状态 construction.isIssue / constructionInfo.isIssue
-        isIssue: { 0: '未分配', 1: '已分配' },
+        isIssue: app.dict('construction.construction.isIssue'),
         // 施工状态 construction.process
-        process: { 0: '未完工', 1: '竣工交付' },
+        process: app.dict('construction.construction.process'),
         // 终止状态 construction.terminalStatus
-        terminalStatus: { 0: '无', 1: '瓦工终止', 2: '木工终止', 3: '油工终止' },
+        terminalStatus: app.dict('construction.construction.terminalStatus'),
         // 验证标识 accessory.isCheckup / constructionAccessory.isCheckup
-        isCheckup: { 0: '验证', 1: '通过' },
+        isCheckup: app.dict('construction.constructionAccessory.isCheckup'),
         // 施工日志 constructionDiary.atttype / isUpload
-        diaryAtttype: { 1: '进场', 2: '离场' },
+        diaryAtttype: app.dict('construction.constructionDiary.atttype'),
         diaryIsUpload: { 0: '否', 1: '是' },
         // 工程信息 constructionInfo.handoverStatus / isCeremony / isCheck / isHovel / isKey / isIssue
-        handoverStatus: { 0: '未交接', 1: '已交接', 2: '不验证' },
+        handoverStatus: app.dict('construction.constructionInfo.handoverStatus'),
         isCeremony: { 0: '有', 1: '无' },
-        isCheck: { 0: '未验证', 1: '已分配' },
-        isHovel: { 0: '公司', 1: '客户' },
-        isKey: { 0: '工程中心', 1: '客户' },
+        isCheck: app.dict('construction.constructionInfo.isCheck'),
+        isHovel: app.dict('construction.constructionInfo.isHovel'),
+        isKey: app.dict('construction.constructionInfo.isKey'),
         // 施工进度 constructionSchedule.status / planStatus / additemStatus
-        scheduleStatus: { 0: '初始', 1: '开工', 2: '完工', 3: '工费' },
-        planStatus: { 0: '标准', 1: '预估' },
-        additemStatus: { 0: '无', 1: '待审' },
+        scheduleStatus: app.dict('construction.constructionSchedule.status'),
+        planStatus: app.dict('construction.constructionSchedule.planStatus'),
+        additemStatus: app.dict('construction.constructionSchedule.additemStatus'),
         // 主材计划 materialPlan.type / action / anchor / status / autoStatus
-        materialPlanType: { 0: '品类', 1: '品牌' },
-        materialPlanAction: { 0: '下单', 1: '配送', 2: '到货' },
-        materialPlanAnchor: { 0: '计划开工', 1: '计划完工', 2: '实际开工', 3: '实际完工' },
-        materialPlanStatus: { 0: '未完成', 1: '已完成', 2: '已取消' },
-        materialPlanAutoStatus: { 0: '未履约', 1: '已下单', 2: '已配送', 3: '已到货' },
+        materialPlanType: app.dict('construction.materialPlan.type'),
+        materialPlanAction: app.dict('construction.materialPlan.action'),
+        materialPlanAnchor: app.dict('construction.materialPlan.anchor'),
+        materialPlanStatus: app.dict('construction.materialPlan.status'),
+        materialPlanAutoStatus: app.dict('construction.materialPlan.autoStatus'),
         // 进离场状态（constructionSchedule.workStatus）
         workStatus: { 0: '初始', 1: '进场', 2: '离场' },
         // 款项验证（constructionSchedule.checkout）
-        checkout: { 0: '验证', 1: '通过' },
+        checkout: app.dict('construction.constructionAccessory.isCheckup'),
         // 投诉 customerServiceComplaint.levelDict / status / typeDict
-        complaintLevel: { 0: '标准', 1: '重要' },
-        complaintStatus: { 0: '未处理', 1: '已处理' },
-        complaintType: { 0: '装修', 1: '主材' },
+        complaintLevel: app.dict('construction.customerServiceComplaint.levelDict'),
+        complaintStatus: app.dict('construction.customerServiceComplaint.status'),
+        complaintType: app.dict('construction.customerServiceComplaint.typeDict'),
         // 回访 customerServiceBackVisit.backVisitTypeData
-        backVisitType: { 0: '标准', 1: '重要' },
+        backVisitType: app.dict('construction.customerServiceBackVisit.backVisitTypeData'),
         // 放线 drawLine.status
-        drawLineStatus: { 0: '排队', 1: '申请放线', 2: '成功放线', 3: '失败放线' },
+        drawLineStatus: app.dict('construction.drawLine.status'),
         // 画像类型 constructionProfile.type / drawlineProfile.type
-        profileType: { 1: '需求', 2: '材料', 3: '交接', 4: '标签' },
+        profileType: app.dict('construction.constructionProfile.type'),
         // 质检 qualiter.status
         qualiterStatus: { 0: '初始' },
         // 装修单侧常用枚举（展示用，同 decorationCommon）
-        decorationStatus: { 0: '初始', 1: '定金', 2: '预签', 3: '签约', 4: '重签', 5: '废单', 6: '终止', 7: '决算', 8: '完工', 22: '审批中', 23: '审批中', 32: '可终止', 33: '可终止' },
-        typeness: { 0: '半包', 1: '整装', 2: '半价', 3: '满减', 4: '减上捡', 5: '达额减', 6: '新满减', 7: '局改', 8: '全翻', 9: '全案', 10: '新达额减', 11: '满额减', 12: '新配减', 13: '精装房', 14: '新满减', 15: '新惠减' },
-        designStatus: { 0: '初始', 1: '设计中', 2: '已完成', 11: '微改', 21: '大改' },
+        decorationStatus: app.dict('decoration.decoration.status'),
+        typeness: app.dict('decoration.decoration.typeness'),
+        designStatus: app.dict('decoration.decoration.designStatus'),
         houseType: { '期房': '期房', '现房': '现房' }
     };
 

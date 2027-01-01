@@ -9,7 +9,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     state.userId = getUrlParam('userId');
     state.uid = getUrlParam('uid');
 
-    var statusMap = { 0: '初始', 1: '有效', 2: '失效', 3: '归档', 4: '已签' };
+    var statusMap = app.dict('personel.userContract.status');
     function stStatus(d) {
         var cls = { 0: 'layui-bg-blue', 1: 'layui-bg-green', 2: 'layui-bg-gray', 3: 'layui-bg-cyan', 4: 'layui-bg-orange' };
         return '<span class="layui-badge ' + (cls[d.status] != null ? cls[d.status] : '') + '">' + (statusMap[d.status] != null ? statusMap[d.status] : '---') + '<\/span>';

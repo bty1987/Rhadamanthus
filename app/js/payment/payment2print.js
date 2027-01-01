@@ -43,7 +43,7 @@ layui.use(['jquery'], function () {
     var pending = 0; var done = 0;
     function maybeClose() { done++; if (done == pending) { html += '<\/tbody><\/table>' + foot(); $('#receiptList').html(html); } }
     if (ptype.indexOf('0') >= 0) { pending++; app.post(api.payment.pagePayment, { 'paging.noPage': 1, 'filters[0].field': 'decoration.orderId', 'filters[0].data': dec.orderId, 'filters[0].op': 'eq', 'filters[1].field': 'status', 'filters[1].data': 0, 'filters[1].op': 'ne' }, function (res) {
-        var APT = { 1: '合同额', 2: '主材额' }; var AT = { 0: '提款', 1: '收款' };
+        var APT = app.dict('payment.advancePayment.paymentType'); var AT = app.dict('payment.advancePayment.type');
         (res.paging.data || []).forEach(function (v) { v._typeName = (APT[v.paymentType] || '') + ' ' + (AT[v.type] || ''); var r = pushChannels(v, ''); html += r.rows; if (v.type == 1 && v.paymentType == 1) sums.project = app.utils.accAdd(sums.project, parseFloat(v.cash) + parseFloat(v.bank) + parseFloat(v.checkv)); if (v.type == 1 && v.paymentType == 2) sums.material = app.utils.accAdd(sums.material, parseFloat(v.cash) + parseFloat(v.bank) + parseFloat(v.checkv)); if (v.type == 0) sums.refund = app.utils.accAdd(sums.refund, parseFloat(v.cash) + parseFloat(v.bank) + parseFloat(v.checkv)); });
         maybeClose();
     }); }
@@ -52,11 +52,11 @@ layui.use(['jquery'], function () {
         maybeClose();
     }); }
     if (ptype.indexOf('3') >= 0) { pending++; app.post(api.payment.pageSalesPayment, { 'paging.noPage': 1, 'filters[0].field': 'sales.orderId', 'filters[0].data': dec.orderId, 'filters[0].op': 'eq' }, function (res) {
-        (res.paging.data || []).forEach(function (v) { v._typeName = (v.sales ? v.sales.no : '') + ' ' + ({ 0: '定金', 1: '补款', 2: '全额' }[v.type] || ''); v._receipt = v.salesReceipt || {}; var r = pushChannels(v, 'salesReceipt.'); html += r.rows; sums.material = app.utils.accAdd(sums.material, parseFloat(v.referMoney)); });
+        (res.paging.data || []).forEach(function (v) { v._typeName = (v.sales ? v.sales.no : '') + ' ' + (app.dict('payment.salespayment.type')[v.type] || ''); v._receipt = v.salesReceipt || {}; var r = pushChannels(v, 'salesReceipt.'); html += r.rows; sums.material = app.utils.accAdd(sums.material, parseFloat(v.referMoney)); });
         maybeClose();
     }); }
     if (ptype.indexOf('4') >= 0) { pending++; app.post(api.payment.pageServicePayment, { 'paging.noPage': 1, 'filters[0].field': 'decoration.orderId', 'filters[0].data': dec.orderId, 'filters[0].op': 'eq' }, function (res) {
-        (res.paging.data || []).forEach(function (v) { v._typeName = ({ 0: '服务费', 1: '预付款' }[v.type] || ''); v._receipt = v.serviceReceipt || {}; var r = pushChannels(v, 'serviceReceipt.'); html += r.rows; sums.project = app.utils.accAdd(sums.project, parseFloat(v.serviceMoney)); });
+        (res.paging.data || []).forEach(function (v) { v._typeName = '服务费 ' + (app.dict('payment.servicePayment.type')[v.type] || ''); v._receipt = v.serviceReceipt || {}; var r = pushChannels(v, 'serviceReceipt.'); html += r.rows; sums.project = app.utils.accAdd(sums.project, parseFloat(v.serviceMoney)); });
         maybeClose();
     }); }
     if (pending === 0) { html += '<\/tbody><\/table>' + foot(); $('#receiptList').html(html); }

@@ -23,7 +23,7 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
             { field: 'costPrice', title: '工程成本', width: 100, templet: function (d) { return qc.money(d.costPrice); } },
             { field: 'mostPrice', title: '主材成本', width: 100, templet: function (d) { return qc.money(d.mostPrice); } },
             { field: 'activityPrice', title: '浮动额', width: 100, templet: function (d) { return qc.money(d.activityPrice); } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('data.presignPrice.status'), d.status); } },
             { title: '操作', width: 220, toolbar: '#rowToolbar' } ]] });
 
     function query(pg) {

@@ -8,12 +8,12 @@ layui.use(['form', 'layer', 'laydate', 'jquery'], function () {
     var isEdit = !!userId;
 
     var getProp = { '0': true, '1': false, 'true': 0, 'false': 1 };
-    var politicalMap = [{ key: 0, value: '群众' }, { key: 1, value: '党员' }, { key: 2, value: '团员' }, { key: 3, value: '民主党派' }];
+    var politicalMap = app.dictList('personel.userInfo.political');
     var rankSeqMap = [{ key: 'S', value: 'S' }, { key: 'A', value: 'A' }, { key: 'B', value: 'B' }, { key: 'C', value: 'C' }, { key: 'D', value: 'D' }];
     var rankLvlMap = [{ key: '1', value: '1' }, { key: '2', value: '2' }, { key: '3', value: '3' }];
-    var formMap = [{ key: 0, value: '产值' }, { key: 1, value: '非产值' }];
-    var householdMap = [{ key: 0, value: '城镇' }, { key: 1, value: '农村' }];
-    var statusMap = [{ key: 0, value: '在职' }, { key: 1, value: '离职' }, { key: 2, value: '休假' }, { key: 3, value: '其他' }];
+    var formMap = app.dictList('personel.userInfo.form');
+    var householdMap = app.dictList('personel.userInfo.householdType');
+    var statusMap = app.dictList('personel.user.status');
 
     app.bindData($('#userForm [name="political"]'), politicalMap, 'key', 'value', true, function () { form.render('select'); });
     app.bindData($('#userForm [name="rank_sequence"]'), rankSeqMap, 'key', 'value', true, function () { form.render('select'); });

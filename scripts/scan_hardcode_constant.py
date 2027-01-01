@@ -19,7 +19,7 @@
 快照可能落后于线上, 建议先取线上字典再用 --dict 比对:
   curl -X POST -d constant.status=0 <主服务地址>/queryConstant.do -o live.json
 
-用法: python3 scripts/scan_hardcode_constant.py [--kind map] [--level SAME] [--path quotation] [--dict live.json] [--all] [--summary]
+用法: python3 scripts/scan_hardcode_constant.py [--kind map] [--level SAME] [--path quotation] [--dict live.json] [--app] [--all] [--summary]
 行内加注释 constant-ignore 可跳过该行。
 """
 import argparse
@@ -177,8 +177,8 @@ def classify(groups, module, hint, d, default):
     return 'NONE', []
 
 
-def files():
-    for top, ext in (('WebContent/js', '.js'), ('WebContent/views', '.html')):
+def files(app=False):
+    for top, ext in ((('app/js', '.js'), ('app/views', '.html')) if app else (('WebContent/js', '.js'), ('WebContent/views', '.html'))):
         for base, dirs, names in os.walk(os.path.join(ROOT, top)):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
             for n in sorted(names):
@@ -192,6 +192,7 @@ def main():
     ap.add_argument('--level', choices=['SAME', 'VALUE', 'DIFF', 'NONE', 'YESNO'])
     ap.add_argument('--path', help='只看路径包含该文字的文件')
     ap.add_argument('--dict', help='queryConstant.do 返回结果的 JSON 文件, 代替仓库里的字典快照')
+    ap.add_argument('--app', action='store_true', help='扫描手机端 app/, 默认扫描电脑端 WebContent/')
     ap.add_argument('--all', action='store_true', help='连同 YESNO 一起列出')
     ap.add_argument('--summary', action='store_true', help='只输出汇总')
     a = ap.parse_args()
@@ -199,7 +200,7 @@ def main():
     if len(groups) < 100:
         sys.exit('字典快照解析异常, 仅 %d 组' % len(groups))
     stat = collections.Counter()
-    for path in files():
+    for path in files(a.app):
         rel = os.path.relpath(path, ROOT)
         if a.path and a.path not in rel:
             continue

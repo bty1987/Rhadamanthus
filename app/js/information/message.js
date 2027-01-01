@@ -4,8 +4,10 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
 
-    function typeB(d) { return d.type == 0 ? '<span class="layui-badge layui-bg-blue">系统</span>' : '<span class="layui-badge layui-bg-cyan">个人</span>'; }
-    function stB(d) { return d.status == 0 ? '<span class="layui-badge layui-bg-gray">未读</span>' : '<span class="layui-badge layui-bg-green">已读</span>'; }
+    var TYPE = app.dict('information.message.type'), STATUS = app.dict('information.message.status');
+    var TYPE_PERSONEL = 4; // 个人消息
+    function typeB(d) { return '<span class="layui-badge ' + (d.type == TYPE_PERSONEL ? 'layui-bg-cyan' : 'layui-bg-blue') + '">' + (TYPE[d.type] || '---') + '<\/span>'; }
+    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (STATUS[d.status] || '---') + '<\/span>'; }
 
     initTable(); query(1);
     function initTable() {
@@ -35,7 +37,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         app.post(api.information.sendMessage, {
             'message.receiver.userId': $('#editForm [name="receiverUserId"]').val(),
             'message.contents': $('#editForm [name="contents"]').val(),
-            'message.type': 1
+            'message.type': TYPE_PERSONEL
         }, function () { app.showAlert(app.success, '发送成功'); layer.close(state.editIndex); state.editIndex = null; query(state.page); });
     }
     function markRead(mids) {

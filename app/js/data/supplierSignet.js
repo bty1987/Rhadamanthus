@@ -5,7 +5,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'upload', 'jquery'], function ()
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
     var F = ['ssid','no','name','corporation','taxNo','address','phone','bankName','bankNo','keyword','type','path'];
     app.uploadImage({ elem: '#btnUpload', done: function (res) { $('#path').val(res.resUrl || ''); } });
-    var ST = { 0: '初始化', 1: '已注册', 2: '已认证', 3: '已签章', 4: '已确认', 5: '已作废' };
+    var ST = app.dict('data.signet.status');
     function stB(d) { var c = ''; switch (d.status) { case 0: c = 'layui-bg-gray'; break; case 3: c = 'layui-bg-green'; break; case 5: c = 'layui-bg-red'; break; default: c = 'layui-bg-blue'; } return '<span class="layui-badge ' + c + '">' + (ST[d.status] || d.status) + '<\/span>'; }
     initTable(); query(1);
     function initTable() {

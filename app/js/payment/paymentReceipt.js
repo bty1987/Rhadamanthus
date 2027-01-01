@@ -7,7 +7,7 @@ layui.use(['jquery'], function () {
     var $ = layui.jquery;
     var ctx = app.params.payment || {};
     if (!ctx.pid) { $('#receipt').html('<p style="text-align:center;">缺少收款信息</p>'); return; }
-    var PAYMENT_TYPE = { 1: '合同预付款', 2: '主材预付款' };
+    var PAYMENT_TYPE = app.dict('payment.advancePayment.paymentType');
     var company = { drganization: { name: '' }, srganization: { name: '' } };
     app.post(api.payment.queryPaymentByPaymentId, { 'payment.pid': ctx.pid }, function (res) {
         var payment = res.payment || {};

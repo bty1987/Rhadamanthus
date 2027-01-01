@@ -18,7 +18,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
             cache.rows = [];
             (res.workflowPlans || []).forEach(function (it, i) {
                 cache.currentWfids.push(it.workflow.wfid);
-                cache.rows.push({ __idx: i, wfid: it.workflow.wfid, name: it.workflow.name, status: it.workflow.status == 0 ? '启用' : '禁用', bound: true });
+                cache.rows.push({ __idx: i, wfid: it.workflow.wfid, name: it.workflow.name, status: it.workflow.status == 0 ? app.dict('production.workflow.status')[0] : app.dict('production.workflow.status')[1], bound: true });
             });
             loadWorkflows();
         });

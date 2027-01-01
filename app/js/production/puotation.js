@@ -17,7 +17,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
                 { field: 'createTime', title: '创建时间', width: 160 },
                 { field: 'discount', title: '折让', width: 90 },
                 { field: 'total', title: '总价', width: 110, templet: function (d) { return app.formatMoney(d.total); } },
-                { field: 'status', title: '状态', width: 100, templet: function (d) { var c = d.status == 0 ? 'layui-bg-gray' : 'layui-bg-green'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '未使用' : '正使用') + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 100, templet: function (d) { var c = d.status == 0 ? 'layui-bg-gray' : 'layui-bg-green'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('production.puotation.status')[0] : app.dict('production.puotation.status')[1]) + '<\/span>'; } },
                 { field: 'comment', title: '说明', minWidth: 140 },
                 { title: '操作', width: 480, toolbar: '#rowToolbar', fixed: 'right' } ]] });
         table.on('tool(resultTable)', function (obj) { handleEvent(obj.event, obj.data); });

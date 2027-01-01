@@ -9,7 +9,7 @@
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">主材单号</label><div class="layui-input-inline"><input class="layui-input" name="material.no" data-op="cn"></div></div>
         <div class="layui-inline"><label class="layui-form-label">装修单号</label><div class="layui-input-inline"><input class="layui-input" name="material.decoration.orderId" data-op="cn"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status"><option value="">全部</option><option value="0">初始</option><option value="1">已付款</option><option value="3">已确认</option><option value="4">已结算</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="payment.materialPayment.status" name="status"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="button" class="layui-btn layui-btn-primary" id="btnBack"><i class="layui-icon layui-icon-return"></i>返回</button></div>
     </div></form></div>
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>

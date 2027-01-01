@@ -80,8 +80,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             btns: ['pass', 'refuse']
         }
     };
-    var statusName = { 0: '初始', 1: '已确认', 2: '已审批', 3: '已拒绝', 4: '已撤销' };
-    var statusColor = { 0: 'layui-bg-orange', 1: 'layui-bg-cyan', 2: 'layui-bg-green', 3: 'layui-bg-red', 4: 'layui-bg-gray' };
+    var statusName = app.dict('approval.approval.status');
+    var statusColor = { 0: 'layui-bg-orange', 1: 'layui-bg-green', 2: 'layui-bg-red', 3: 'layui-bg-cyan', 5: 'layui-bg-blue', 6: 'layui-bg-blue', 7: 'layui-bg-red' };
 
     // 拉配置（兼容旧后端 right 数据，失败则用本地 cfgMap 兜底）
     app.post(api.right.queryApprovalFunctionRight, { 'approvalFunctionRight.name': state.depage }, function (res) {

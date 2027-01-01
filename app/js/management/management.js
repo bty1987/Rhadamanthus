@@ -16,7 +16,7 @@ layui.use(['laydate', 'form', 'layer', 'jquery'], function () {
 
     // ==================== 内置枚举 ====================
     // 装修单状态（对齐生产库 constant module='decoration'，同 decoration-common.js）
-    var decorationStatusMap = { 0: '初始', 1: '定金', 2: '预签', 3: '签约', 4: '重签', 5: '废单', 6: '终止', 7: '决算', 8: '完工', 22: '审批中', 23: '审批中', 32: '可终止', 33: '可终止' };
+    var decorationStatusMap = app.dict('decoration.decoration.status');
 
     // ==================== 日期/时间选择 ====================
     laydate.render({ elem: '#orderDate', format: 'yyyy-MM-dd' });

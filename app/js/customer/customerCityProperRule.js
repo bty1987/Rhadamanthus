@@ -6,8 +6,8 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     customerCommon.ensureApiStubs();
-    var TYPE_MAP = { 0: '城区→公司', 1: '城区→部门', 2: '城区→设计师' };
-    var STATUS_MAP = { 0: '启用', 1: '禁用' };
+    var TYPE_MAP = app.dict('customer.customerCityProperRule.type');
+    var STATUS_MAP = app.dict('data.common.status');
     var state = { page: 1, rows: 10, total: 0, editIndex: null, userUid: null };
 
     // 公司（atttype=1）/ 业务类型 / 城市

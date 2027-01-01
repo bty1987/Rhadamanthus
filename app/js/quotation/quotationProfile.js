@@ -14,7 +14,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'orderId', title: '装修单号', width: 110 },
             { field: 'creater', title: '创建人', width: 100, templet: function (d) { return d.creater ? d.creater.currentName : ''; } },
             { field: 'createTime', title: '创建时间', width: 165 },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '初始', 1: '启用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('customer.survey.status'), d.status); } },
             { field: 'type', title: '用途', width: 90, templet: function (d) { return qc.badge(qc.ENUM.quotationProfileType, d.type); } },
             { title: '操作', width: 90, toolbar: '#rowToolbar' } ]] });
 

@@ -29,7 +29,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'functionAreaType', title: '类型', width: 90 },
             { field: 'total', title: '总价', width: 100, templet: function (d) { return qc.money(d.total); } },
             { field: 'functionAreaOrder', title: '排序', width: 70 },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('data.functionArea.status'), d.status); } },
             { title: '操作', width: 360, toolbar: '#rowToolbar', fixed: 'right' } ]] });
 
     function query(pg) {

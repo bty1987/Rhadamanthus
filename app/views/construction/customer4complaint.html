@@ -16,9 +16,9 @@
         <form class="layui-form" id="complaintForm">
             <div class="layui-form-item"><label class="layui-form-label">装修单号</label><div class="layui-input-inline"><input class="layui-input" id="orderId" disabled></div></div>
             <div class="layui-form-item"><label class="layui-form-label">客户名</label><div class="layui-input-inline"><input class="layui-input" id="customerName" disabled></div></div>
-            <div class="layui-form-item"><label class="layui-form-label">等级</label><div class="layui-input-inline"><select id="complaintLevel"><option value="0">标准</option><option value="1">重要</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">等级</label><div class="layui-input-inline"><select data-dict="construction.customerServiceComplaint.levelDict" id="complaintLevel"></select></div></div>
             <div class="layui-form-item"><label class="layui-form-label">时间</label><div class="layui-input-inline"><input class="layui-input" id="complaintTime" placeholder="yyyy-MM-dd"></div></div>
-            <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select id="complaintType"><option value="0">装修</option><option value="1">主材</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="construction.customerServiceComplaint.typeDict" id="complaintType"></select></div></div>
             <div class="layui-form-item layui-form-text"><label class="layui-form-label">备注</label><div class="layui-input-block"><textarea id="complaintDes" class="layui-textarea" placeholder="备注"></textarea></div></div>
         </form>
     </div>

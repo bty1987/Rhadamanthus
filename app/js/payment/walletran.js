@@ -4,7 +4,7 @@ app.ready(function () {
 layui.use(['table', 'jquery'], function () {
     var table = layui.table, $ = layui.jquery;
     var ctx = app.params.payment || {};
-    var TYPE = { 0: '充值', 1: '提现', 2: '消费', 3: '转账', 4: '退款' };
+    var TYPE = app.dict('payment.walletran.type');
     var STATUS = { 0: '初始', 1: '成功', 2: '失败', 3: '审批中' };
     function tpB(d) { return TYPE[d.type] || '-'; }
     function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }

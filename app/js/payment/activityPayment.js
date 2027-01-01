@@ -6,8 +6,8 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '定金', 1: '补款', 2: '全额' };
-    var STATUS = { 0: '初始', 1: '已付款' };
+    var TYPE = app.dict('payment.activityPayment.paymentType');
+    var STATUS = app.dict('payment.activityPayment.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
     function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     laydate.render({ elem: '#createTime' });
@@ -47,7 +47,7 @@ layui.use(['table', 'laypage', 'laydate', 'layer', 'jquery'], function () {
         var html = '<div class="layui-form" style="padding:20px;" id="addForm">'
             + '<div class="layui-form-item"><label class="layui-form-label">会员号</label><div class="layui-input-block"><input class="layui-input" name="mno" data-rule="required"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">订单号</label><div class="layui-input-block"><input class="layui-input" name="orderId"></div></div>'
-            + '<div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="type"><option value="0">定金</option><option value="1">补款</option><option value="2">全额</option></select></div></div>'
+            + '<div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="type">' + $.map(app.dictList('payment.activityPayment.paymentType'), function (v) { return '<option value="' + v.key + '">' + v.value + '</option>'; }).join('') + '</select></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">品牌</label><div class="layui-input-block"><input class="layui-input" name="brand"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">金额</label><div class="layui-input-block"><input class="layui-input" name="money" data-rule="required"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">备注</label><div class="layui-input-block"><input class="layui-input" name="comment"></div></div>'

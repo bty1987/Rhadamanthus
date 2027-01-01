@@ -7,8 +7,8 @@
 <body><div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">结算单号</label><div class="layui-input-inline"><input type="text" name="balance.no" data-op="cn" placeholder="结算单号" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="balance.type"><option value="">全部</option><option value="1">应付款</option><option value="2">应收款</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="balance.status"><option value="">全部</option><option value="0">初始</option><option value="1">结算</option><option value="2">付款</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="balance.balance.type" name="balance.type"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="balance.balance.status" name="balance.status"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">品牌</label><div class="layui-input-inline"><input type="text" name="brand.name" data-op="cn" placeholder="品牌" class="layui-input" autocomplete="off"></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
     </div></form></div>

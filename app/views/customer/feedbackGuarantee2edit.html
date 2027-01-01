@@ -23,34 +23,16 @@
                 </div>
                 <label class="layui-form-label">渠道</label>
                 <div class="layui-input-inline" style="width:150px;">
-                    <select name="source" id="e_source" lay-filter="sourceFilter">
-                        <option value="0">400电话</option><option value="1">媒体平台</option>
-                        <option value="2">到店来访</option><option value="3">监理上报</option>
-                        <option value="4">员工上报</option><option value="5">客户回访</option>
-                        <option value="6">ERP小程序</option><option value="7">工商</option>
-                        <option value="8">消协</option><option value="9">上门拜访</option>
-                        <option value="10">315</option><option value="11">平台私聊</option>
-                        <option value="12">第三方平台</option>
-                    </select>
+                    <select data-dict="customer.feedbackGuarantee.source" name="source" id="e_source" lay-filter="sourceFilter"></select>
                 </div>
                 <div class="layui-input-inline" id="es_upgradeSource" style="display:none;width:140px;">
-                    <select name="upgradeSource">
-                        <option value="0">无</option><option value="1">315公众平台</option>
-                        <option value="2">抖音</option><option value="3">小红书</option>
-                        <option value="4">黑猫</option><option value="5">大众点评</option>
-                        <option value="6">上门</option><option value="7">超时</option>
-                    </select>
+                    <select data-dict="customer.feedbackGuarantee.upgradeSource" name="upgradeSource"></select>
                 </div>
             </div>
             <div class="layui-form-item">
                 <label class="layui-form-label">客户类型</label>
                 <div class="layui-input-inline" style="width:150px;">
-                    <select name="cutomerType">
-                        <option value="0">终身保修客户</option><option value="1">过保客户</option>
-                        <option value="2">收费客户</option><option value="3">关系客户</option>
-                        <option value="4">核查确认</option><option value="5">二手房主</option>
-                        <option value="6">保修2年</option><option value="7">保修5年</option>
-                    </select>
+                    <select data-dict="customer.feedbackGuarantee.cutomerType" name="cutomerType"></select>
                 </div>
                 <label class="layui-form-label">报修日期</label>
                 <div class="layui-input-inline" style="width:130px;">
@@ -79,10 +61,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">维修结果</label>
                 <div class="layui-input-inline" style="width:110px;">
-                    <select name="repairResult">
-                        <option value="0">待修</option><option value="1">完工</option>
-                        <option value="2">撤销</option><option value="3">无</option>
-                    </select>
+                    <select data-dict="customer.feedbackGuarantee.repairResult" name="repairResult"></select>
                 </div>
             </div>
             <div class="layui-form-item layui-form-text">

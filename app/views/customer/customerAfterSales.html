@@ -28,38 +28,22 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">类型</label>
                     <div class="layui-input-inline">
-                        <select name="type" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">反馈</option><option value="1">投诉</option>
-                            <option value="2">报修</option><option value="3">维修</option>
-                            <option value="4">建议</option><option value="5">表扬</option>
-                            <option value="6">退款</option>
-                        </select>
+                        <select data-dict="customer.customerAfterSales.type" name="type" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">优先级</label>
                     <div class="layui-input-inline">
-                        <select name="priority" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">普通</option>
-                            <option value="1">重要</option>
-                            <option value="2">紧急</option>
-                        </select>
+                        <select data-dict="customer.customerAfterSales.priority" name="priority" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">状态</label>
                     <div class="layui-input-inline">
-                        <select name="status" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">初始</option><option value="1">已接收</option>
-                            <option value="2">已派工</option><option value="3">处理中</option>
-                            <option value="4">待确认</option><option value="5">已完成</option>
-                            <option value="6">已关闭</option><option value="7">已取消</option>
-                            <option value="8">已挂起</option><option value="9">已升级</option>
-                            <option value="10">已重开</option>
-                        </select>
+                        <select data-dict="customer.customerAfterSales.status" name="status" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -83,20 +67,11 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-inline" style="width:130px;">
-                    <select name="type" lay-verify="required">
-                        <option value="0">反馈</option><option value="1">投诉</option>
-                        <option value="2">报修</option><option value="3">维修</option>
-                        <option value="4">建议</option><option value="5">表扬</option>
-                        <option value="6">退款</option>
-                    </select>
+                    <select data-dict="customer.customerAfterSales.type" name="type" lay-verify="required"></select>
                 </div>
                 <label class="layui-form-label">优先级<span class="app-req">*</span></label>
                 <div class="layui-input-inline" style="width:110px;">
-                    <select name="priority" lay-verify="required">
-                        <option value="0">普通</option>
-                        <option value="1">重要</option>
-                        <option value="2">紧急</option>
-                    </select>
+                    <select data-dict="customer.customerAfterSales.priority" name="priority" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">
@@ -185,13 +160,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="refType" lay-verify="required">
-                        <option value="0">反馈</option><option value="1">反馈投诉</option>
-                        <option value="2">反馈维修</option><option value="3">老维修</option>
-                        <option value="4">维修</option><option value="5">投诉</option>
-                        <option value="6">投诉明细</option><option value="7">回访</option>
-                        <option value="8">调研</option>
-                    </select>
+                    <select data-dict="customer.customerAfterSalesRef.type" name="refType" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">

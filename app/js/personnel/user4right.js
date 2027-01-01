@@ -4,7 +4,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, advanceIndex: null, roleIndex: null, companyIndex: null, advanceUserId: null, currentUid: null, companyChecks: [] };
 
-    var statusMap = { 0: '在职', 1: '离职', 2: '休假', 3: '其他' };
+    var statusMap = app.dict('personel.user.status');
     function stStatus(d) { var cls = { 0: 'layui-bg-green', 1: 'layui-bg-gray', 2: 'layui-bg-orange', 3: 'layui-bg-blue' }; return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>'; }
 
     app.post(api.system.queryRole, { timestamp: Date.now() }, function (res) {
@@ -164,7 +164,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     function openStatusRight(d) {
         app.post(api.right.queryDecorationStatusRightByUserId, { 'user.userId': d.userId }, function (resRight) {
             var sel = {}; $.each(resRight.statuses || [], function (i, s) { sel[s] = true; });
-            var statusList = [{ key: '-1', value: '全部' }, { key: '0', value: '初始' }, { key: '1', value: '已签' }, { key: '2', value: '审核' }, { key: '3', value: '派单' }, { key: '4', value: '开工' }, { key: '5', value: '完工' }];
+            var statusList = [{ key: '-1', value: '全部' }].concat(app.dictList('decoration.decoration.status'));
             var html = '<div id="moduleTree">';
             $.each(statusList, function (i, s) { html += '<label style="display:inline-block;margin:4px 12px;"><input type="checkbox" name="module" value="' + s.key + '"' + (sel[s.key] ? ' checked' : '') + '> <span>' + s.value + '<\/span><\/label>'; });
             html += '</div>';

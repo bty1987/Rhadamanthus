@@ -5,8 +5,8 @@ app.ready(function () {
 layui.use(['form', 'layer', 'jquery'], function () {
     var form = layui.form, layer = layui.layer, $ = layui.jquery;
     var flow = { data: (parent.app.params.approvalFlow) || (app.params.approvalFlow) || null, nodes: [], editIndex: null };
-    var nodeTypeMap = { 1: '串行', 2: '并签', 3: '或签', 4: '会签' };
-    var ruleMap = { 0: '指定人', 1: '直属上级', 2: '部门负责人', 3: '角色', 4: '自选', 5: '表达式' };
+    var nodeTypeMap = app.dict('approval.approvalFlowNode.nodeType');
+    var ruleMap = app.dict('approval.approvalFlowNode.approverRule');
 
     form.on('select(nodeType)', function (data) { var isRatio = data.value == 4; $('#ratioWrap, #ratioLabel').toggle(isRatio); });
 

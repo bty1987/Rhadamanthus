@@ -20,7 +20,7 @@
         <div class="layui-inline"><label class="layui-form-label">装修单号</label><div class="layui-input-inline"><input name="decoration.orderId" data-op="eq" class="layui-input" placeholder="装修单号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">楼盘</label><div class="layui-input-inline"><input name="decoration.village.no" data-op="eq" class="layui-input" placeholder="楼盘编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">设计师</label><div class="layui-input-inline"><input name="decoration.designer.userId" data-op="eq" class="layui-input" placeholder="设计师编号"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type" data-op="eq"><option value="">全部</option><option value="0">增项</option><option value="1">减项</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="quotation.extension.type" name="type" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="button" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
     </div></form></div>
     <div class="app-table" style="padding:0 15px;"><table id="resultTable" lay-filter="resultTable"></table></div>
@@ -31,8 +31,8 @@
         <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button>
     </script>
     <div id="editBox" style="display:none;padding:20px 30px;">
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select id="extensionType"><option value="0">增项</option><option value="1">减项</option></select></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">业务类型</label><div class="layui-input-inline"><select id="extensionAtttype"><option value="0">通用</option><option value="1">置换</option><option value="2">赋能</option><option value="3">报价</option><option value="4">活动</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="quotation.extension.type" id="extensionType"></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">业务类型</label><div class="layui-input-inline"><select data-dict="quotation.extension.atttype" id="extensionAtttype"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">说明</label><div class="layui-input-inline" style="width:320px;"><input id="extensionDes" class="layui-input"></div></div>
     </div>
 </div>

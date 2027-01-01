@@ -4,7 +4,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
     var quoteTypes = [], units = [];
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
     function qtype(d) { return d.quoteType ? d.quoteType.name : ''; }
     function uprice(d) { return app.formatMoney(d.unitprice); }
     initTable(); loadOpts(); query(1);

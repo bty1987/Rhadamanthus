@@ -5,10 +5,10 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var PTYPE = { 0: '合同预付款', 1: '主材预付款', 2: '装修款', 3: '销售款', 4: '服务款' };
-    var STATUS = { 0: '初始', 1: '有效', 2: '已签', 3: '归档', 4: '失效' };
+    var PTYPE = app.dict('payment.receipt.paymentType');
+    var STATUS = app.dict('payment.paymentContract.status');
     function ptB(d) { return PTYPE[d.paymentType] || '-'; }
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 3 ? 'layui-bg-green' : d.status == 4 ? 'layui-bg-red' : d.status == 2 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 3 || d.status == 4 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : d.status == 1 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     var signets = [];
     app.post(api.data.querySignet, {}, function (res) { signets = res.signets || []; });
     laydate.render({ elem: '#createTime' });

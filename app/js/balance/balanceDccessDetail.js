@@ -7,7 +7,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var bdid = (app.params.balance && app.params.balance.bdid) || '';
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
     var TYPE_CUTPAY = 0;
-    var TYPE = { 0: '扣款', 1: '抵扣' };
+    var TYPE = app.dict('balance.balanceDccount.type');
     initTable(); query(1);
 
     function initTable() {

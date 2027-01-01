@@ -4,7 +4,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, form = layui.form, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, createIndex: null, updateIndex: null };
-    var STATUS = { 0: '初始', 1: '锁定', 3: '结算' };
+    var STATUS = app.dict('balance.balanceSales.status');
     var STATUS_INIT = 0, STATUS_UNLOCK = 1;
     initTable(); query(1);
 

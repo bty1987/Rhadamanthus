@@ -26,15 +26,8 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">状态</label>
                     <div class="layui-input-inline">
-                        <select name="status" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">启用</option>
-                            <option value="1">停止(个人)</option>
-                            <option value="2">停止(部门)</option>
-                            <option value="3">停止(分区)</option>
-                            <option value="4">失效</option>
-                            <option value="5">停止(管理)</option>
-                        </select>
+                        <select data-dict="customer.customerUserRule.status" data-keys="0,1,2,3,4,5" name="status" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">

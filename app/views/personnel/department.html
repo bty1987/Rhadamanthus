@@ -11,9 +11,9 @@
 <div class="app-search">
 <form class="layui-form" id="searchForm" lay-filter="searchForm"><div class="layui-form-item">
 <div class="layui-inline"><label class="layui-form-label">部门名称</label><div class="layui-input-inline"><input type="text" name="name" data-op="cn" placeholder="部门名称" class="layui-input" autocomplete="off"></div></div>
-<div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">启用</option><option value="1">禁用</option></select></div></div>
+<div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="personel.dept.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
 <div class="layui-inline"><label class="layui-form-label">部门类型</label><div class="layui-input-inline"><select name="type" data-op="eq"><option value="">全部</option></select></div></div>
-<div class="layui-inline"><label class="layui-form-label">是否定岗</label><div class="layui-input-inline"><select name="isdet" data-op="eq"><option value="">全部</option><option value="0">开放</option><option value="1">定岗</option></select></div></div>
+<div class="layui-inline"><label class="layui-form-label">是否定岗</label><div class="layui-input-inline"><select data-dict="personel.dept.isdet" name="isdet" data-op="eq"><option value="">全部</option></select></div></div>
 <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i>添加</button></div>
 </div></form>
 </div>
@@ -29,7 +29,7 @@
 <div class="layui-form-item"><label class="layui-form-label">金蝶编号</label><div class="layui-input-block"><input type="text" name="kino" placeholder="" class="layui-input"></div></div>
 <div class="layui-form-item"><label class="layui-form-label">金蝶名称</label><div class="layui-input-block"><input type="text" name="kiname" placeholder="" class="layui-input"></div></div>
 <div class="layui-form-item"><label class="layui-form-label">管理人员</label><div class="layui-input-block"><input type="text" name="manager.userId" placeholder="" class="layui-input"></div></div>
-<div class="layui-form-item"><label class="layui-form-label">是否定岗</label><div class="layui-input-block"><select name="isdet"><option value="0">开放</option><option value="1">定岗</option></select></div></div>
+<div class="layui-form-item"><label class="layui-form-label">是否定岗</label><div class="layui-input-block"><select data-dict="personel.dept.isdet" name="isdet"></select></div></div>
 <div class="layui-form-item"><label class="layui-form-label">人员上限</label><div class="layui-input-block"><input type="text" name="limit" placeholder="" class="layui-input"></div></div>
 <div class="layui-form-item"><label class="layui-form-label">code</label><div class="layui-input-block"><input type="text" name="code" placeholder="" class="layui-input"></div></div>
 <div class="layui-form-item"><label class="layui-form-label">描述</label><div class="layui-input-block"><textarea name="comment" placeholder="" class="layui-textarea"></textarea></div></div>

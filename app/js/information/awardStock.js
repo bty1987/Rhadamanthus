@@ -4,10 +4,15 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, opIndex: null, editId: null, opFlag: null, opId: null };
 
-    var TYPE_MAP = { 0: '物品', 1: '券', 2: '红包' };
-    var SUBTYPE_MAP = { 0: '其他', 1: '采购' };
-    var ROOM_MAP = { 0: '主库', 1: '分库' };
-    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    var TYPE_MAP = app.dict('information.awardStock.type');
+    var SUBTYPE_MAP = app.dict('information.awardStock.subtype');
+    var ROOM_MAP = app.dict('information.awardStock.storeroom');
+    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (d.status == 0 ? app.dict('information.awardStock.status')[0] : app.dict('information.awardStock.status')[1]) + '<\/span>'; }
+
+    // 出入库子类同一组字典, 与电脑端一致: 偶数为入库, 奇数为出库
+    $.each(app.dictList('information.awardRecord.subtype'), function (i, v) {
+        $('#opForm [name="' + (v.key % 2 == 0 ? 'awardRecordSubtype' : 'awardRecordSubtypeOut') + '"]').append($('<option>').val(v.key).text(v.value));
+    });
 
     initTable(); query(1);
     function initTable() {

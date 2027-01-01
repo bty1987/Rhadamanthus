@@ -4,7 +4,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, advanceIndex: null, editId: null };
     var cache = { types: [], brands: [], units: [], brandMap: {} };
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
     function calcB(d) { if (d.calcType == 1) return '<span class="layui-badge layui-bg-blue">点位<\/span>'; if (d.calcType == 0) return '<span class="layui-badge layui-bg-orange">底价<\/span>'; return '-'; }
     function calcV(d) { return d.calcType == 1 ? d.point : d.calcType == 0 ? d.base : ''; }
     initTable(); loadOpts(); query(1);

@@ -4,8 +4,8 @@ layui.use(['table', 'laypage', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
 
-    var STOP_MAP = { 0: '正常', 1: '客户挂断', 2: '客服挂断', 3: '未接通' };
-    var REC_MAP = { 0: '本地', 1: '云端' };
+    var STOP_MAP = app.dict('information.phoneCall.stopReason');
+    var REC_MAP = app.dict('information.phoneCall.recordType');
 
     initTable(); query(1);
     function initTable() {

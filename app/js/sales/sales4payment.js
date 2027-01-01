@@ -7,7 +7,7 @@ layui.use(['table', 'layer', 'jquery'], function () {
     var ctx = (app.params.sales && app.params.sales.sales) || {};
     var sType = (app.params.sales && app.params.sales.type) || 'sales';
     var state = { returnIndex: null, curSid: null };
-    var PAY = { 2: '定金', 3: '补款', 5: '补款退', 7: '定金退', 8: '不退' };
+    var PAY = app.dict('payment.materialPayment.paymentType');
     initTable(); query();
 
     function initTable() {

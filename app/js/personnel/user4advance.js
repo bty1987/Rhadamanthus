@@ -4,7 +4,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, advanceIndex: null, roleIndex: null, companyIndex: null, advanceUserId: null, currentUid: null, companyChecks: [] };
 
-    var statusMap = { 0: '在职', 1: '离职', 2: '休假', 3: '其他' };
+    var statusMap = app.dict('personel.user.status');
     function stStatus(d) { var cls = { 0: 'layui-bg-green', 1: 'layui-bg-gray', 2: 'layui-bg-orange', 3: 'layui-bg-blue' }; return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>'; }
 
     app.post(api.system.queryRole, { timestamp: Date.now() }, function (res) {

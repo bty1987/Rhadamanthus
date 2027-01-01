@@ -11,7 +11,7 @@
         <div class="layui-inline"><label class="layui-form-label">楼号</label><div class="layui-input-inline"><input name="decoration.house.houseNumber" data-op="cn" class="layui-input" placeholder="楼号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">设计师</label><div class="layui-input-inline"><input name="decoration.designer.userId" data-op="eq" class="layui-input" placeholder="设计师编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">工程状态</label><div class="layui-input-inline"><select name="decoration.projectStatus" data-op="eq"><option value="">全部</option><option value="0">初始</option><option value="1">开工</option><option value="2">完工</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">施工状态</label><div class="layui-input-inline"><select name="construction.process" data-op="eq"><option value="">全部</option><option value="0">未完工</option><option value="1">竣工交付</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">施工状态</label><div class="layui-input-inline"><select data-dict="construction.construction.process" name="construction.process" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">开工时间</label><div class="layui-input-inline"><input name="construction.startTime.range" data-op="between" id="startTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><label class="layui-form-label">完工时间</label><div class="layui-input-inline"><input name="construction.endTime.range" data-op="between" id="endTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="button" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
@@ -22,9 +22,9 @@
 
     <div id="constructionInfoBox" style="display:none;padding:20px 30px;">
         <form class="layui-form" id="constructionInfoForm">
-            <div class="layui-form-item"><label class="layui-form-label">铲墙</label><div class="layui-input-inline"><select id="ishovel"><option value="0">公司</option><option value="1">客户</option></select></div></div>
-            <div class="layui-form-item"><label class="layui-form-label">交付钥匙</label><div class="layui-input-inline"><select id="iskey"><option value="0">工程中心</option><option value="1">客户</option></select></div></div>
-            <div class="layui-form-item"><label class="layui-form-label">开工仪式</label><div class="layui-input-inline"><select id="isCeremony"><option value="0">有</option><option value="1">无</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">铲墙</label><div class="layui-input-inline"><select data-dict="construction.constructionInfo.isHovel" id="ishovel"></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">交付钥匙</label><div class="layui-input-inline"><select data-dict="construction.constructionInfo.isKey" id="iskey"></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">开工仪式</label><div class="layui-input-inline"><select data-dict="construction.constructionInfo.isCeremony" id="isCeremony"></select></div></div>
             <div class="layui-form-item"><label class="layui-form-label">工期</label><div class="layui-input-inline"><input class="layui-input" id="timeLimit" placeholder="工期(天)"></div></div>
             <div class="layui-form-item"><label class="layui-form-label">验收时间</label><div class="layui-input-inline"><input class="layui-input" id="finishTime" readonly placeholder="yyyy-MM-dd"></div></div>
             <div class="layui-form-item"><label class="layui-form-label">交钥匙时间</label><div class="layui-input-inline"><input class="layui-input" id="keyTime" readonly placeholder="yyyy-MM-dd"></div></div>
@@ -41,7 +41,7 @@
     </div>
     <div id="updateTerminalStatusBox" style="display:none;padding:20px 30px;">
         <form class="layui-form" id="updateTerminalStatusForm">
-            <div class="layui-form-item"><label class="layui-form-label">终止状态</label><div class="layui-input-inline"><select id="terminalStatus"><option value="0">无</option><option value="1">瓦工终止</option><option value="2">木工终止</option><option value="3">油工终止</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">终止状态</label><div class="layui-input-inline"><select data-dict="construction.construction.terminalStatus" id="terminalStatus"></select></div></div>
         </form>
     </div>
 </div>

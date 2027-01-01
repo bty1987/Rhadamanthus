@@ -19,7 +19,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         app.post(api.communion.queryDepartmentType, {}, function (res) {
             app.bindData($('#editForm [name="dtid"]'), res.departmentTypes, 'dtid', 'name', true, function () { form.render('select'); triggerDept(); });
         }, null, false);
-        app.bindData($('#editForm [name="status"]'), [{key:0,value:'在职'},{key:1,value:'离职'},{key:2,value:'休假'},{key:3,value:'其他'}], 'key', 'value', true, function () { form.render('select'); });
+        app.bindData($('#editForm [name="status"]'), app.dictList('personel.user.status'), 'key', 'value', true, function () { form.render('select'); });
     }
 
     function triggerDept() {

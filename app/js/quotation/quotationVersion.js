@@ -86,7 +86,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         app.post(api.quotation.pageQuotationItem, { 'paging.noPage': 1, 'filters[0].field': 'versionId', 'filters[0].data': v.no, 'filters[0].op': 'eq' }, function (res) {
             var data = (res.paging || {}).data || [];
             $.each(data, function (i, item) {
-                item.discount = item.discount == 0 ? '不打折' : '打折';
+                item.discount = item.discount == 0 ? app.dict('quotation.quotationFunctionAreaItem.discount')[0] : app.dict('quotation.quotationFunctionAreaItem.discount')[1];
                 item.status = E.versionStatus[item.status] != null ? E.versionStatus[item.status] : item.status;
             });
             table.exportFile('resultTable', data, 'csv', '报价项');

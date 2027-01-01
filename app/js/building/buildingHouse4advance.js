@@ -5,7 +5,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, laydate = layui.laydate, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, curHsid: null, curType: null, bindIdx: null, belongIdx: null, keyerIdx: null };
-    var STATUS = { 0: '待审核', 1: '签约', 2: '失效', 3: '通过', 4: '驳回' };
+    var STATUS = app.dict('building.building.status');
 
     laydate.render({ elem: '#signingTime' });
     initTable(); query(1);

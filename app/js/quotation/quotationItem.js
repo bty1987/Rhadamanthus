@@ -43,7 +43,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'no', title: '编号', width: 100, templet: function (d) { return itemNo(d); } },
             { field: 'alias', title: '别名', width: 100 },
             { field: 'version', title: '版本', width: 110, templet: function (d) { return d.version ? d.version.name : ''; } },
-            { field: 'type', title: '业务', width: 70, templet: function (d) { return { 0: '标准', 1: '自定义', 2: '车运', 3: '管理', 4: '不计', 5: '成本', 6: '非业绩', 7: '隐藏', 8: '税金', 9: '综合' }[d.type] != null ? { 0: '标准', 1: '自定义', 2: '车运', 3: '管理', 4: '不计', 5: '成本', 6: '非业绩', 7: '隐藏', 8: '税金', 9: '综合' }[d.type] : d.type; } },
+            { field: 'type', title: '业务', width: 70, templet: function (d) { return app.dict('quotation.quotetionFunctionAreaItem.type')[d.type] != null ? app.dict('quotation.quotetionFunctionAreaItem.type')[d.type] : d.type; } },
             { field: 'category', title: '类型', width: 100, templet: function (d) { return d.category ? d.category.name : ''; } },
             { field: 'classification', title: '分类', width: 90, templet: function (d) { return d.classification ? d.classification.name : ''; } },
             { field: 'bigCategory', title: '大类', width: 90, templet: function (d) { return d.bigCategory ? d.bigCategory.name : ''; } },
@@ -55,7 +55,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'subPrice', title: '退减价', width: 90, templet: function (d) { return qc.money(d.subPrice); } },
             pageType == 'finance' ? { field: 'cost', title: '成本', width: 90, templet: function (d) { return qc.money(d.cost); } } : { field: 'achePrice', title: '业绩额', width: 90, templet: function (d) { return qc.money(d.achePrice); } },
             { field: 'discount', title: '打折', width: 80, templet: function (d) { return qc.badge({ 0: '不打折', 1: '打折' }, d.discount); } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('data.common.status'), d.status); } },
             { field: 'comment', title: '说明', minWidth: 130 },
             { title: '操作', width: 340, toolbar: '#rowToolbar', fixed: 'right' } ]] });
 
@@ -269,8 +269,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         app.post(api.quotation.pageQuotationItem, $.extend({}, qc.buildFilters($('#searchForm')), { 'paging.noPage': 1 }), function (res) {
             var data = (res.paging || {}).data || [];
             $.each(data, function (i, v) {
-                v.discount = v.discount == 0 ? '不打折' : '打折';
-                v.status = v.status == 0 ? '启用' : '禁用';
+                v.discount = v.discount == 0 ? app.dict('quotation.quotationFunctionAreaItem.discount')[0] : app.dict('quotation.quotationFunctionAreaItem.discount')[1];
+                v.status = v.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1];
                 v.no = itemNo(v);
             });
             table.exportFile('resultTable', data, 'csv', '报价项');

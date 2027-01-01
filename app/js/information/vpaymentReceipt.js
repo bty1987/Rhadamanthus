@@ -10,7 +10,7 @@ layui.use(['table', 'jquery'], function () {
         if (p && p.vpayment) vrid = p.vpayment.vrid;
     } catch (e) {}
 
-    var TYPE_MAP = { 0: '定金', 1: '诚意金', 2: '活动款', 3: '其他' };
+    var TYPE_MAP = app.dict('information.vpayment.type');
 
     if (vrid) {
         app.post(api.information.queryVpaymentByVrid, { 'vpayment.vreceipt.vrid': vrid }, function (res) {

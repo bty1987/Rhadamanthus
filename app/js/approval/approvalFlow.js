@@ -6,7 +6,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
     // 业务类型映射(对应 ApprovalPO.APPROVAL_TYPE_*)
-    var businessTypeMap = {
+    // 字典优先; 字典尚缺的审批类型用本地名称兜底
+    var businessTypeMap = $.extend({
         1: '客户信息', 2: '小区', 3: '装修归属', 4: '报价折扣', 5: '装修退款',
         6: '主材退款', 7: '主材外部退款', 8: '装修活动', 9: '主材全款',
         10: '销售退款', 11: '清单DB', 12: '销售折扣', 13: '人事',
@@ -14,7 +15,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         19: '装修终审', 20: '客户来源变更', 21: '客户机会', 22: '报价优惠',
         23: '优惠', 24: '装饰合同', 25: '客户机会停用', 26: '预付款提现',
         100: '通用审批'
-    };
+    }, app.dict('approval.approval.type'));
     initTable(); query(1);
 
     function initTable() {

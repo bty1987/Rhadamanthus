@@ -12,8 +12,8 @@ layui.use(['table', 'laypage', 'layer', 'upload', 'jquery'], function () {
     else if (pageType == 'bsupplier') listApi = api.sales.pageSalesBalanceForSupplier;
     else if (pageType == 'bpompany') listApi = api.sales.pageSalesBalanceForPompany;
     else if (pageType.indexOf('allowance') != -1) listApi = api.sales.pageSalesBalanceForCheck;
-    var STATUS = { 0: '初始', 1: '预结', 2: '厂商结算', 3: '平台结算', 4: '已结算' };
-    var ONETYPE = { 0: '销售', 1: '退货' };
+    var STATUS = app.dict('sales.salesBalance.status');
+    var ONETYPE = app.dict('sales.salesBalance.onetype');
     initTable(); query(1);
 
     function initTable() {
@@ -32,7 +32,7 @@ layui.use(['table', 'laypage', 'layer', 'upload', 'jquery'], function () {
                 { field: 'pbalance', title: '平台结算', width: 110, templet: function (d) { return app.formatMoney(d.pbalance); } },
                 { field: 'coupon', title: '券', width: 90, templet: function (d) { return app.formatMoney(d.coupon); } },
                 { field: 'rate', title: '系数', width: 90 },
-                { field: 'status', title: '状态', width: 100, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status >= 4 ? 'layui-bg-green' : d.status == 0 ? 'layui-bg-gray' : 'layui-bg-blue'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 100, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status == 2 ? 'layui-bg-green' : d.status == 0 ? 'layui-bg-gray' : 'layui-bg-blue'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { field: 'deliverStatus', title: '配送', width: 90 },
                 { field: 'verifyStatus', title: '审核', width: 90 },
                 { field: 'confirmStatus', title: '确认', width: 90 },

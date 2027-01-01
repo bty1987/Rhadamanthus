@@ -7,9 +7,9 @@ layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0, balanceIndex: null, curBalance: null };
     var STATUS_ENABLE_CHECK = 3;
     var ISPAY_NOTPAY = 0;
-    var TYPE = { 1: '应付款', 2: '应收款' };
-    var STATUS = { 0: '初始', 1: '结算', 2: '付款' };
-    var SALE_STATUS = { 0: '初始', 1: '锁定', 2: '确认', 3: '结算', 4: '已结算' };
+    var TYPE = app.dict('balance.balance.type');
+    var STATUS = app.dict('balance.balance.status');
+    var SALE_STATUS = app.dict('balance.balanceSales.status');
     initTable(); query(1);
     // 预加载出纳账户列表（balanceForm 的 cccount 用）
     app.post(api.balance.queryBalanceAccountForTeller, {}, function (res) {

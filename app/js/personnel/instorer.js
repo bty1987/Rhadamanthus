@@ -3,7 +3,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, currentUid: null };
-    var STATUS = { 0: '在职', 1: '离职', 2: '停薪留职' };
+    var STATUS = app.dict('personel.user.status');
 
     loadInit();
     initTable(); query(1);
@@ -12,7 +12,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         app.post(api.communion.queryDepartmentType, {}, function (res) {
             app.bindData($('#editForm [name="dtid"]'), res.departmentTypes, 'dtid', 'name', true, function () { form.render('select'); triggerDept(); });
         }, null, false);
-        app.bindData($('#editForm [name="status"]'), [{key:0,value:'在职'},{key:1,value:'离职'},{key:2,value:'停薪留职'}], 'key', 'value', true, function () { form.render('select'); });
+        app.bindData($('#editForm [name="status"]'), app.dictList('personel.user.status'), 'key', 'value', true, function () { form.render('select'); });
     }
 
     function triggerDept() {

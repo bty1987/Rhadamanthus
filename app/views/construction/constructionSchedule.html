@@ -12,9 +12,9 @@
         <div class="layui-inline"><label class="layui-form-label">设计师</label><div class="layui-input-inline"><input name="decoration.designer.userId" data-op="eq" class="layui-input" placeholder="设计师编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">监理</label><div class="layui-input-inline"><input name="constructionSchedule.construction.supervisor.userId" data-op="eq" class="layui-input" placeholder="监理编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">工程状态</label><div class="layui-input-inline"><select name="decoration.projectStatus" data-op="eq"><option value="">全部</option><option value="0">初始</option><option value="1">开工</option><option value="2">完工</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">进度状态</label><div class="layui-input-inline"><select name="constructionSchedule.status" data-op="eq"><option value="">全部</option><option value="0">初始</option><option value="1">开工</option><option value="2">完工</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">预估状态</label><div class="layui-input-inline"><select name="constructionSchedule.planStatus" data-op="eq"><option value="">全部</option><option value="0">标准</option><option value="1">预估</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">附加项状态</label><div class="layui-input-inline"><select name="constructionSchedule.additemStatus" data-op="eq"><option value="">全部</option><option value="0">无</option><option value="1">待审</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">进度状态</label><div class="layui-input-inline"><select data-dict="construction.constructionSchedule.status" data-keys="0,1,2" name="constructionSchedule.status" data-op="eq"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">预估状态</label><div class="layui-input-inline"><select data-dict="construction.constructionSchedule.planStatus" name="constructionSchedule.planStatus" data-op="eq"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">附加项状态</label><div class="layui-input-inline"><select data-dict="construction.constructionSchedule.additemStatus" name="constructionSchedule.additemStatus" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">创建时间</label><div class="layui-input-inline"><input name="constructionSchedule.createTime.range" data-op="between" id="createTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><label class="layui-form-label">开工时间</label><div class="layui-input-inline"><input name="constructionSchedule.startTime.range" data-op="between" id="startTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><label class="layui-form-label">完工时间</label><div class="layui-input-inline"><input name="constructionSchedule.endTime.range" data-op="between" id="endTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
@@ -50,7 +50,7 @@
     <div id="planSalaryBox" style="display:none;padding:20px 30px;">
         <form class="layui-form" id="planSalaryForm">
             <div class="layui-form-item"><label class="layui-form-label">预估工费</label><div class="layui-input-inline"><input class="layui-input" id="planSalary"></div></div>
-            <div class="layui-form-item"><label class="layui-form-label">预估状态</label><div class="layui-input-inline"><select id="planStatus" lay-ignore class="layui-input"><option value="1">预估</option><option value="0">标准</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">预估状态</label><div class="layui-input-inline"><select data-dict="construction.constructionSchedule.planStatus" data-keys="1,0" id="planStatus" lay-ignore class="layui-input"></select></div></div>
         </form>
     </div>
 </div>

@@ -7,7 +7,7 @@ layui.use(['table', 'laypage', 'layer', 'upload', 'form', 'jquery'], function ()
     var pageType = (app.params.urlLoadParams && app.params.urlLoadParams.depage) || '';
     var state = { page: 1, rows: 10, total: 0, createIndex: null, updateIndex: null, picIndex: null, curBsid: null };
     var listApi = pageType == 'supplier' ? api.balance.pageBalanceSalesForSupplier : api.balance.pageBalanceSales;
-    var STATUS = { 0: '初始', 1: '锁定', 2: '确认', 3: '结算', 4: '已结算' };
+    var STATUS = app.dict('balance.balanceSales.status');
     var STATUS_INIT = 0, STATUS_UNLOCK = 1, STATUS_AFFIRM = 2, STATUS_ENABLE_CHECK = 3;
     initTable(); query(1);
 

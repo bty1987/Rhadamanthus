@@ -23,7 +23,7 @@ window.contractCommon = (function () {
     // ==================== 枚举（对齐生产库 communion.constant） ====================
     var ENUM = {
         // 签单类型 decoration.typeness
-        typeness: { 0: '半包', 1: '整装', 2: '半价', 3: '满减', 4: '减上捡', 5: '达额减', 6: '新满减', 7: '局改', 8: '全翻', 9: '全案', 10: '新达额减', 11: '满额减', 12: '新配减', 13: '精装房', 14: '新满减', 15: '新惠减' },
+        typeness: app.dict('decoration.decoration.typeness'),
         // 订单类型 decoration.type
         type: { 0: '半包,装修单,不包括主材单', 1: '整装,装修+主材单', 2: '满减,主材配比,装修打折' },
         // 房屋类型 houseClass
@@ -35,7 +35,7 @@ window.contractCommon = (function () {
         // 图纸提供方式 decorationPicture.type
         decorationPictureType: { 0: '纸质', 1: '电子' },
         // 户口类型 personel.userInfo.householdType
-        householdType: { 0: '农村', 1: '城镇' },
+        householdType: app.dict('personel.userInfo.householdType'),
         // 选材类型 quotation.selectionItem.type（对齐 CONSTANTS.md）
         selectionType: { 0: '报价项', 1: '拓展增', 2: '拓展减', 3: '增减增', 4: '增减减', 5: '选材项', 13: '增减增下拨', 14: '增减减不退', 30: '报价项补量', 31: '拓展增补量', 32: '拓展减补量', 33: '增减增补量', 34: '增减减补量' },
         // 厂商合同下拉（对齐 personel.contract.*，值即展示文本）

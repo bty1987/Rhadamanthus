@@ -12,7 +12,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
 
     if (state.activityName) $('#activityName').val(state.activityName);
 
-    var TYPE_MAP = { 0: '券', 1: '物品', 2: '红包' };
+    var TYPE_MAP = app.dict('information.activityItem.type');
 
     initTable();
     if (state.aid) query();

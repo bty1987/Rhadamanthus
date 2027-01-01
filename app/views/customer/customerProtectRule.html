@@ -16,14 +16,8 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">类型</label>
                     <div class="layui-input-inline">
-                        <select name="type" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">面积</option>
-                            <option value="1">预付</option>
-                            <option value="2">设计</option>
-                            <option value="3">定金</option>
-                            <option value="4">岗位</option>
-                        </select>
+                        <select data-dict="customer.customerProtectRule.type" name="type" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -41,11 +35,8 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">状态</label>
                     <div class="layui-input-inline">
-                        <select name="status" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">有效</option>
-                            <option value="1">失效</option>
-                        </select>
+                        <select data-dict="customer.customerProtectRule.status" name="status" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -74,13 +65,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="type" lay-filter="typeFilter" lay-verify="required">
-                        <option value="0">面积</option>
-                        <option value="1">预付</option>
-                        <option value="2">设计</option>
-                        <option value="3">定金</option>
-                        <option value="4">岗位</option>
-                    </select>
+                    <select data-dict="customer.customerProtectRule.type" name="type" lay-filter="typeFilter" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item" id="uppvalDiv">

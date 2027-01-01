@@ -18,11 +18,11 @@ layui.use(['layer', 'form', 'laydate', 'jquery'], function () {
     var data = null;
     var info = null;
 
-    var DECORATION_STATUS = { 0: '初始', 1: '定金', 2: '预签', 3: '签约', 4: '重签', 5: '废单', 6: '终止', 7: '决算', 8: '完工', 20: '待审中', 30: '可终止', 32: '预签可终止', 33: '签约可终止' };
-    var QUOTATION_STATUS = { 0: '初始', 1: '锁定', 2: '审批' };
-    var QUOTATION_ATTSTATUS = { 1: '提交', 2: '审核', 3: '完成' };
-    var CONTRACT_STATUS = { 0: '待签', 1: '已签', 2: '无效', 3: '归档' };
-    var PROTATION_STATUS = { 0: '初始', 2: '锁定', 3: '审批' };
+    var DECORATION_STATUS = app.dict('decoration.decoration.status');
+    var QUOTATION_STATUS = app.dict('quotation.quotation.status');
+    var QUOTATION_ATTSTATUS = app.dict('quotation.quotation.attstatus');
+    var CONTRACT_STATUS = app.dict('payment.paymentContract.status');
+    var PROTATION_STATUS = app.dict('quotation.protation.status');
     var PAYMENT_STATUS = ['未付款', '已付款', '已确认', '审批中', '历史'];
 
     $('#pageTitle').text(mode == 'presign' ? '预签准备' : '签约准备');

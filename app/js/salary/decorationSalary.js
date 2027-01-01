@@ -6,11 +6,11 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, belong: false };
 
-    var TYPE_MAP = { 0: '提成', 1: '扣款' };
-    var ATTTYPE_MAP = { 0: '设计', 1: '业务', 2: '经理' };
-    var STAGE_MAP = { 0: '全部', 1: '首提', 2: '中提', 3: '尾提' };
-    var STATUS_MAP = { 0: '初始', 1: '通过', 2: '驳回', 3: '撤销' };
-    var TYPENESS_MAP = { 0: '半包', 1: '全包', 2: '大包', 3: '清单', 4: '半包(主材)', 5: '半包(辅料)' };
+    var TYPE_MAP = app.dict('salary.decorationSalary.type');
+    var ATTTYPE_MAP = app.dict('salary.decorationSalary.atttype');
+    var STAGE_MAP = app.dict('salary.decorationSalary.stage');
+    var STATUS_MAP = app.dict('salary.salary.status');
+    var TYPENESS_MAP = app.dict('decoration.decoration.typeness');
     var belongUserId = (app.params.userInfo && app.params.userInfo.user) ? app.params.userInfo.user.userId : '';
 
     laydate.render({ elem: '#createTime', range: '~' });

@@ -5,10 +5,10 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '全部退', 1: '部分退' };
-    var STATUS = { 0: '初始', 1: '已推送', 2: '已确认' };
+    var TYPE = app.dict('sales.refunds.type');
+    var STATUS = app.dict('sales.refunds.status');
     var AFFIRM = { 0: '否', 1: '是', 2: '审批中' };
-    function stB(d) { var s = STATUS[d.status] != null ? STATUS[d.status] : ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] != null ? STATUS[d.status] : ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     function afB(d, v) { var val = v == null ? d : v; var s = AFFIRM[val] != null ? AFFIRM[val] : '-'; return s; }
     initTable(); query(1);
 

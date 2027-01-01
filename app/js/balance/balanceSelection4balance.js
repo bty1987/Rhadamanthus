@@ -6,9 +6,9 @@ layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0, balanceIndex: null, curBalance: null };
     var STATUS_ENABLE_CHECK = 3;
     var ISPAY_NOTPAY = 0;
-    var TYPE = { 1: '应付款', 2: '应收款' };
-    var STATUS = { 0: '初始', 1: '结算', 2: '付款' };
-    var SALE_STATUS = { 0: '初始', 1: '锁定', 2: '待审', 3: '审核' };
+    var TYPE = app.dict('balance.balance.type');
+    var STATUS = app.dict('balance.balance.status');
+    var SALE_STATUS = app.dict('balance.balanceSelection.status');
     initTable(); query(1);
     app.post(api.balance.queryBalanceAccountForTeller, {}, function (res) {
         app.bindData($('#balanceForm [name="cccount"]'), res.balanceAccountes || [], 'baid', 'name');

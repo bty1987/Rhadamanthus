@@ -8,7 +8,7 @@ layui.use(['table', 'layer', 'jquery'], function () {
     var sales = ctxSales.sales || {};
     var flag = app.params.flag || 'sales';
     var rid = app.params.rid;
-    var TYPE = { 0: '全部退', 1: '部分退' };
+    var TYPE = app.dict('sales.refunds.type');
     initTables(); loadRefunds(); loadItems();
 
     function initTables() {
@@ -37,9 +37,9 @@ layui.use(['table', 'layer', 'jquery'], function () {
                 { field: 'price', title: '折让价', width: 100, templet: function (d) { return app.formatMoney(d.salesItem && d.salesItem.price); } },
                 { field: 'num', title: '数量', width: 80 },
                 { field: 'total', title: '总价', width: 100, templet: function (d) { return app.formatMoney(d.total); } },
-                { field: 'rawCtype', title: '原结算方式', width: 110, templet: function (d) { return d.salesItem && d.salesItem.rawCtype == 0 ? '底价' : '点位'; } },
+                { field: 'rawCtype', title: '原结算方式', width: 110, templet: function (d) { return d.salesItem && d.salesItem.rawCtype == 0 ? app.dict('data.price.ctype')[0] : app.dict('data.price.ctype')[1]; } },
                 { field: 'rawCvalue', title: '原结算值', width: 100, templet: function (d) { return app.formatMoney(d.salesItem && d.salesItem.rawCvalue); } },
-                { field: 'ctype', title: '结算方式', width: 100, templet: function (d) { return d.salesItem && d.salesItem.ctype == 0 ? '底价' : '点位'; } },
+                { field: 'ctype', title: '结算方式', width: 100, templet: function (d) { return d.salesItem && d.salesItem.ctype == 0 ? app.dict('data.price.ctype')[0] : app.dict('data.price.ctype')[1]; } },
                 { field: 'cvalue', title: '结算值', width: 100, templet: function (d) { return app.formatMoney(d.salesItem && d.salesItem.cvalue); } } ]] });
     }
     function loadRefunds() {

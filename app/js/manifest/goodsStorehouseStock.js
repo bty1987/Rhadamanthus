@@ -25,7 +25,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
                 { field: 'goods', title: '条形码', width: 120, templet: function (d) { return d.goods ? d.goods.barcode : ''; } },
                 { field: 'color', title: '颜色', width: 90, templet: function (d) { return d.color ? d.color.name : ''; } },
                 { field: 'format', title: '规格', width: 100, templet: function (d) { return d.format ? d.format.info : ''; } },
-                { field: 'goods', title: '类型', width: 80, templet: function (d) { return d.goods ? (d.goods.type == 0 ? '商品' : '套餐') : ''; } },
+                { field: 'goods', title: '类型', width: 80, templet: function (d) { return d.goods ? (d.goods.type == 0 ? app.dict('data.goods.type')[0] : app.dict('data.goods.type')[1]) : ''; } },
                 { field: 'num', title: '数量', width: 100, align: 'right' },
                 { title: '操作', width: 340, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) {

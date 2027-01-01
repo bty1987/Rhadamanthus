@@ -4,10 +4,10 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'jquery'], function (
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
 
-    var TYPE_MAP = { 0: '满赠', 1: '满返', 2: '满抵' };
-    var ATTTYPE_MAP = { 0: '活动', 1: '奖品' };
-    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (d.status == 0 ? '有效' : '无效') + '<\/span>'; }
-    function defB(d) { return '<span class="layui-badge ' + (d.defaults == 1 ? 'layui-bg-orange' : 'layui-bg-gray') + '">' + (d.defaults == 1 ? '默认' : '标准') + '<\/span>'; }
+    var TYPE_MAP = app.dict('information.activity.type');
+    var ATTTYPE_MAP = app.dict('information.activity.atttype');
+    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (app.dict('information.activity.status')[d.status] || '---') + '<\/span>'; }
+    function defB(d) { return '<span class="layui-badge ' + (d.defaults == 0 ? 'layui-bg-orange' : 'layui-bg-gray') + '">' + (app.dict('information.activity.defaults')[d.defaults] || '---') + '<\/span>'; }
 
     laydate.render({ elem: '#startTime' });
     laydate.render({ elem: '#endTime' });

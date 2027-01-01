@@ -5,7 +5,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
     var F = ['mmId', 'materialModelNo', 'materialModelName', 'materialTypeId', 'materialBrandId', 'measurementUnitId', 'materialUnitPrice', 'materialPurchasePrice', 'discount'];
     var cache = { types: [], brands: [], units: [], brandMap: {} };
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
     initTable(); loadOpts(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,

@@ -39,7 +39,7 @@ layui.use(['table', 'layer', 'jquery'], function () {
         $('#editForm [name="mid"]').val(d.mid);
         $('#editForm [name="isLeaf"]').val(d.isLeaf);
         $('#editForm [name="packageName"]').val(d.packageName);
-        $('#editForm [name="calcType"]').val(d.calcType == '0' ? '底价' : '点位');
+        $('#editForm [name="calcType"]').val(d.calcType == '0' ? app.dict('data.price.ctype')[0] : app.dict('data.price.ctype')[1]);
         $('#editForm [name="value"]').val(d.prePoint);
         editIndex = layer.open({ type: 1, title: '结算值 - ' + d.name, content: $('#editBox'), area: ['520px', 'auto'] });
     }

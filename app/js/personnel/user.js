@@ -13,9 +13,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             app.bindData($('#simpleForm [name="dtid"]'), res.departmentTypes, 'dtid', 'name', true, function () { form.render('select'); });
             triggerDeptChange();
         }, null, false);
-        app.bindData($('#simpleForm [name="status"]'), [
-            { key: 0, value: '在职' }, { key: 1, value: '离职' }, { key: 2, value: '休假' }, { key: 3, value: '其他' }
-        ], 'key', 'value', false, function () { form.render('select'); });
+        app.bindData($('#simpleForm [name="status"]'), app.dictList('personel.user.status'), 'key', 'value', false, function () { form.render('select'); });
     }
 
     function triggerDeptChange() {
@@ -32,7 +30,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     $('#simpleForm [name="dtid"]').on('change', triggerDeptChange);
 
     function stStatus(d) {
-        var map = { 0: '在职', 1: '离职', 2: '休假', 3: '其他' };
+        var map = app.dict('personel.user.status');
         var cls = { 0: 'layui-bg-green', 1: 'layui-bg-gray', 2: 'layui-bg-orange', 3: 'layui-bg-blue' };
         return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (map[d.status] != null ? map[d.status] : '---') + '<\/span>';
     }

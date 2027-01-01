@@ -8,10 +8,10 @@
 <div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline">
-            <select name="type" data-op="eq"><option value="">全部</option><option value="0">系统</option><option value="1">个人</option></select>
+            <select data-dict="information.message.type" name="type" data-op="eq"><option value="">全部</option></select>
         </div></div>
         <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline">
-            <select name="status" data-op="eq"><option value="">全部</option><option value="0">未读</option><option value="1">已读</option></select>
+            <select data-dict="information.message.status" name="status" data-op="eq"><option value="">全部</option></select>
         </div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i>发消息</button><button type="button" class="layui-btn layui-btn-warm" id="btnRead">标记已读</button></div>
     </div></form></div>

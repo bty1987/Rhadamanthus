@@ -9,7 +9,7 @@
 <div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">采购单号</label><div class="layui-input-inline"><input type="text" name="no" data-op="cn" placeholder="采购单号" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">初始</option><option value="1">部分入库</option><option value="2">全部入库</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="inventory.purchase.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnBatchin"><i class="layui-icon layui-icon-add-1"></i>批量入库</button></div>
     </div></form></div>
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>

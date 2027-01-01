@@ -7,10 +7,10 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '定金', 1: '补款', 2: '全额', 3: '退货', 4: '全退', 5: '券退', 6: '定金退' };
-    var STATUS = { 0: '初始', 1: '已付款', 3: '已确认', 4: '已结算' };
+    var TYPE = app.dict('payment.salespayment.type');
+    var STATUS = app.dict('payment.salesPayment.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 4 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,

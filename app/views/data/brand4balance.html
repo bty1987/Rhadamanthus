@@ -11,7 +11,7 @@
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>
     <div id="editBox" style="display:none; padding:20px;"><form class="layui-form" id="editForm">
         <div class="layui-form-item"><label class="layui-form-label">名称<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="name" placeholder="名称" class="layui-input v_required" lay-verify="required"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">结算类型</label><div class="layui-input-inline"><select name="ctype"><option value="0">底价</option><option value="1">点位</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">结算类型</label><div class="layui-input-inline"><select data-dict="data.brandBalance.ctype" name="ctype"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">结算值</label><div class="layui-input-inline"><input type="text" name="cvalue" placeholder="结算值" class="layui-input v_float"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">说明</label><div class="layui-input-block"><textarea name="comment" placeholder="说明" class="layui-textarea"></textarea></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="reset" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>

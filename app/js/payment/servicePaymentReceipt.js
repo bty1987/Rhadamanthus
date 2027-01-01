@@ -32,7 +32,7 @@ layui.use(['jquery'], function () {
             + '<tr><td colspan="2">装修单号: ' + (dec.orderId || ctx.orderId || '') + '<\/td><td colspan="2">楼盘: ' + addr + '<\/td><\/tr>'
             + '<tr style="background:#f2f2f2;"><td style="text-align:center;width:25%;">款项<\/td><td style="text-align:center;">应收<\/td><td style="text-align:center;">结算方式<\/td><td style="text-align:center;">实收<\/td><\/tr>';
         payments.forEach(function (p) {
-            h += '<tr><td style="text-align:center;">' + ({ 0: '服务费', 1: '预付款' }[p.type] || '') + '<\/td><td style="text-align:center;">' + app.formatMoney(p.referMoney) + '<\/td><td style="text-align:center;" colspan="2"><\/td><\/tr>';
+            h += '<tr><td style="text-align:center;">' + '服务费 ' + (app.dict('payment.servicePayment.type')[p.type] || '') + '<\/td><td style="text-align:center;">' + app.formatMoney(p.referMoney) + '<\/td><td style="text-align:center;" colspan="2"><\/td><\/tr>';
         });
         items.forEach(function (it) { h += '<tr><td colspan="2"><\/td><td style="text-align:center;">' + it.way + '<\/td><td style="text-align:center;">' + app.formatMoney(it.money) + '<\/td><\/tr>'; });
         h += '<tr><td colspan="3">人民币大写: ' + cn + '<\/td><td>实收: ¥' + app.formatMoney(total) + '<\/td><\/tr>'

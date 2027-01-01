@@ -14,9 +14,9 @@
         <div class="layui-form-item"><label class="layui-form-label">控价</label><div class="layui-input-inline"><input type="text" name="purchase" placeholder="控价" class="layui-input v_float"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">售价</label><div class="layui-input-inline"><input type="text" name="selling" placeholder="售价" class="layui-input v_float"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">限价</label><div class="layui-input-inline"><input type="text" name="confine" placeholder="限价" class="layui-input v_float"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">结算类型</label><div class="layui-input-inline"><select name="ctype"><option value="0">底价</option><option value="1">点位</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">结算类型</label><div class="layui-input-inline"><select data-dict="data.price.ctype" name="ctype"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">结算值</label><div class="layui-input-inline"><input type="text" name="cvalue" placeholder="结算值" class="layui-input v_float"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="0">正价</option><option value="1">特价</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="data.price.type" data-keys="0,1" name="type"></select></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="reset" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>
     </form></div>
     <script type="text/html" id="rowToolbar"><button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button><button class="layui-btn layui-btn-xs" lay-event="enable">启用</button><button class="layui-btn layui-btn-xs layui-btn-warm" lay-event="disable">禁用</button></script>

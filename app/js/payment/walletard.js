@@ -5,10 +5,10 @@ app.ready(function () {
 layui.use(['table', 'layer', 'form', 'jquery'], function () {
     var table = layui.table, layer = layui.layer, form = layui.form, $ = layui.jquery;
     var ctx = app.params.payment || {};
-    var TYPE = { 0: '储蓄卡', 1: '信用卡' };
-    var STATUS = { 0: '正常', 1: '已解绑', 2: '已删除' };
+    var TYPE = app.dict('payment.walletard.type');
+    var STATUS = app.dict('payment.walletard.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable();
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
@@ -35,7 +35,7 @@ layui.use(['table', 'layer', 'form', 'jquery'], function () {
             + '<div class="layui-form-item"><label class="layui-form-label">卡号</label><div class="layui-input-block"><input class="layui-input" name="bankNo" data-rule="required"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">银行名</label><div class="layui-input-block"><input class="layui-input" name="bankName" data-rule="required"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">有效期</label><div class="layui-input-inline"><input class="layui-input" name="validTime" placeholder="YYYY-MM"></div><label class="layui-form-label" style="width:60px;">CVV</label><div class="layui-input-inline"><input class="layui-input" name="cvv"></div></div>'
-            + '<div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="type"><option value="0">储蓄卡</option><option value="1">信用卡</option></select></div></div>'
+            + '<div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="type">' + $.map(app.dictList('payment.walletard.type'), function (v) { return '<option value="' + v.key + '">' + v.value + '</option>'; }).join('') + '</select></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">电话</label><div class="layui-input-block"><input class="layui-input" name="mobile"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">验证码</label><div class="layui-input-inline"><input class="layui-input" name="code"></div><div class="layui-input-inline"><button type="button" class="layui-btn layui-btn-primary" id="btnCode">获取验证码</button></div></div>'
             + '</div>';

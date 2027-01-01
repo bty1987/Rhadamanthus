@@ -26,7 +26,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'moodTotal', title: '材料总额', width: 100, templet: function (d) { return qc.money(d.moodTotal); } },
             { field: 'moodPrintNum', title: '材料打印次数', width: 110 },
             { field: 'mricePriceNum', title: '工费打印次数', width: 110 },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('quotation.normtion.status'), d.status); } },
             { title: '操作', width: 160, toolbar: '#rowToolbar', fixed: 'right' } ]] });
 
     function query(pg) {

@@ -6,7 +6,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var task = { currentTaskId: null, taskIdx: null, traceIdx: null, startIdx: null, transferMode: false };
     var statusMap = { 0: ['layui-bg-orange', '待办'], 1: ['layui-bg-green', '通过'], 2: ['layui-bg-red', '拒绝'], 3: ['layui-bg-cyan', '转交'], 4: ['layui-bg-gray', '已失效'], 5: ['layui-bg-gray', '超时'] };
-    var nodeTypeMap = { 1: '串行', 2: '并签', 3: '或签', 4: '会签' };
+    var nodeTypeMap = app.dict('approval.approvalFlowNode.nodeType');
     var generalFields = [];
 
     initTable(); loadTodoList();

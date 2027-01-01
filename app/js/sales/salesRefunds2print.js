@@ -7,7 +7,7 @@ layui.use(['jquery'], function () {
     var refunds = (app.params.sales && app.params.sales.refunds) || {};
     var flag = (app.params.sales && app.params.sales.flag) || 'refund';
     var company = app.params.company || {};
-    var TYPE = { 0: '全部退', 1: '部分退' };
+    var TYPE = app.dict('sales.refunds.type');
     function start() {
         if (!data.sid) { $('#receipt').html('<p style="text-align:center;">缺少销售单信息</p>'); return; }
         app.post(api.sales.querySalesRefundsItemBySid, { 'refunds.sales.sid': data.sid }, function (res) {

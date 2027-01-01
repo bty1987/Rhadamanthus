@@ -7,10 +7,10 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '服务费', 1: '预付款' };
-    var STATUS = { 0: '初始', 1: '已付款', 3: '已确认' };
+    var TYPE = app.dict('payment.servicePayment.type');
+    var STATUS = app.dict('payment.servicePayment.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 3 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,

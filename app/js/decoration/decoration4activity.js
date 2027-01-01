@@ -57,7 +57,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
             { type: 'numbers', title: '#', width: 50 },
             { field: 'activityName', title: '活动', width: 150 },
             { field: 'activityItemName', title: '物品名称', width: 140 },
-            { field: 'type', title: '物品类型', width: 90, templet: function (d) { return { 0: '物品', 1: '券', 2: '奖券' }[d.type] != null ? { 0: '物品', 1: '券', 2: '奖券' }[d.type] : d.type; } },
+            { field: 'type', title: '物品类型', width: 90, templet: function (d) { return app.dict('information.awardStock.type')[d.type] != null ? app.dict('information.awardStock.type')[d.type] : d.type; } },
             { field: 'num', title: '数量', width: 80 },
             { field: 'money', title: '金额', width: 100, templet: function (d) { return app.formatMoney(d.money); } },
             { field: 'stateType', title: '领取类型', width: 110, templet: function (d) { return E.stateType[d.stateType] != null ? E.stateType[d.stateType] : d.stateType; } },
@@ -225,7 +225,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
             if (dup.length) return;
             applyRows.push({
                 _k: key, daiId: v.daiId, activityItemName: v.activityItemName,
-                typeName: { 0: '物品', 1: '券', 2: '奖券' }[v.type] != null ? { 0: '物品', 1: '券', 2: '奖券' }[v.type] : v.type,
+                typeName: app.dict('information.awardStock.type')[v.type] != null ? app.dict('information.awardStock.type')[v.type] : v.type,
                 num: v.num, money: v.money, stateType: v.stateType,
                 stateTypeName: E.stateType[v.stateType] != null ? E.stateType[v.stateType] : v.stateType
             });

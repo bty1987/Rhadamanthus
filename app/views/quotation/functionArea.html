@@ -18,7 +18,7 @@
         <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
         <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="assign">分配报价项</button>
         <button class="layui-btn layui-btn-xs layui-bg-purple" lay-event="category">品类</button>
-        <button class="layui-btn layui-btn-xs {{ d.status == 0 ? '' : 'layui-btn-primary' }}" lay-event="status">{{ d.status == 0 ? '启用' : '禁用' }}</button>
+        <button class="layui-btn layui-btn-xs {{ d.status == 0 ? '' : 'layui-btn-primary' }}" lay-event="status">{{ d.status == 0 ? app.dict('data.functionArea.status')[0] : app.dict('data.functionArea.status')[1] }}</button>
     </script>
 
     <div id="editBox" style="display:none;padding:20px 30px;">
@@ -28,7 +28,7 @@
             <div class="layui-form-item"><label class="layui-form-label">报价版本</label><div class="layui-input-inline"><select id="versionId"></select></div></div>
             <div class="layui-form-item"><label class="layui-form-label">功能区类型</label><div class="layui-input-inline"><select id="functionAreaType"></select></div></div>
             <div class="layui-form-item"><label class="layui-form-label">排序</label><div class="layui-input-inline"><input id="functionAreaOrder" class="layui-input" placeholder="排序"></div></div>
-            <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select id="type"><option value="0">管理</option><option value="1">工程量</option><option value="2">功能区总额</option><option value="3">不计算</option><option value="4">成本</option><option value="5">非业绩</option><option value="6">隐藏</option><option value="7">综合</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="quotation.quotationFunctionArea.type" id="type"></select></div></div>
             <div class="layui-form-item"><label class="layui-form-label">总价</label><div class="layui-input-inline"><input id="total" class="layui-input" placeholder="总价（功能区总额时填写）" disabled></div></div>
         </form>
     </div>

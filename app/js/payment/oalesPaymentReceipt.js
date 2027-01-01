@@ -33,7 +33,7 @@ layui.use(['jquery'], function () {
             + '<tr><td colspan="2">装修单号: ' + (dec.orderId || '') + '<\/td><td colspan="2">楼盘: ' + addr + '<\/td><\/tr>'
             + '<tr style="background:#f2f2f2;"><td style="text-align:center;width:25%;">外销单号<\/td><td style="text-align:center;">类型<\/td><td style="text-align:center;">应收<\/td><td style="text-align:center;">实收<\/td><\/tr>';
         payments.forEach(function (p) {
-            h += '<tr><td style="text-align:center;">' + (p.oales ? p.oales.no : '') + '<\/td><td style="text-align:center;">' + ({ 0: '定金', 1: '补款', 2: '全额' }[p.type] || '') + '<\/td><td style="text-align:center;">' + app.formatMoney(p.referMoney) + '<\/td><td style="text-align:center;"><\/td><\/tr>';
+            h += '<tr><td style="text-align:center;">' + (p.oales ? p.oales.no : '') + '<\/td><td style="text-align:center;">' + (app.dict('payment.oalesPayment.type')[p.type] || '') + '<\/td><td style="text-align:center;">' + app.formatMoney(p.referMoney) + '<\/td><td style="text-align:center;"><\/td><\/tr>';
         });
         items.forEach(function (it) { h += '<tr><td colspan="3" style="text-align:right;">' + it.way + '<\/td><td style="text-align:center;">' + app.formatMoney(it.money) + '<\/td><\/tr>'; });
         h += '<tr><td colspan="3">人民币大写: ' + cn + '<\/td><td>实收: ¥' + app.formatMoney(total) + '<\/td><\/tr>'

@@ -7,7 +7,7 @@ layui.use(['table', 'laypage', 'layer', 'laydate', 'form', 'jquery'], function (
     var pageType = (app.params.urlLoadParams && app.params.urlLoadParams.pagetype) || '';
     var ctx = (app.params.sales && app.params.sales.oales) || {};
     var state = { page: 1, rows: 10, total: 0, editIndex: null, timeIndex: null, opid: null };
-    var TYPE = { 0: '付款', 1: '退款', 2: '奖励' };
+    var TYPE = app.dict('sales.oalespay.type');
     laydate.render({ elem: '#payTime', type: 'datetime' });
     laydate.render({ elem: '#createTime2', type: 'datetime' });
     if (pageType != 'payment') $('#searchBlock').hide();

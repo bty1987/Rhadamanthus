@@ -5,9 +5,9 @@ layui.use(['table', 'jquery'], function () {
     var table = layui.table, $ = layui.jquery;
     var ctx = (window.parent && window.parent.app && window.parent.app.params.productionView) || app.params.productionView || {};
     var pid = ctx.pid;
-    var OS = { 0: '初始', 1: '审核', 2: '确认', 3: '完结', 4: '废除' };
-    var HS = { 0: '初始', 1: '采购', 2: '入库', 3: '完结', 4: '废单' };
-    var PS = { 0: '初始', 1: '完结' };
+    var OS = app.dict('production.outsource.status');
+    var HS = app.dict('production.hardware.status');
+    var PS = app.dict('production.productionPlan.status');
     initTables(); loadAll();
     function addr(d) { return d.production && d.production.house && d.production.house.village ? (d.production.house.village.name + ' ' + d.production.house.houseNumber) : ''; }
     function initTables() {

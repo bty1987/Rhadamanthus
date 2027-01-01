@@ -6,7 +6,7 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, belong: false };
 
-    var STAGE_MAP = { 0: '全部', 1: '首提', 2: '中提', 3: '尾提' };
+    var STAGE_MAP = app.dict('salary.materialSalary.stage');
     var belongUserId = (app.params.userInfo && app.params.userInfo.user) ? app.params.userInfo.user.userId : '';
 
     laydate.render({ elem: '#createTime', range: '~' });

@@ -16,7 +16,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
 
     var cols = [[ { type: 'numbers', title: '#', width: 50 },
         { field: 'name', title: '名称', width: 140, fixed: 'left' },
-        { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(E.presignItemType == null ? { 0: '启用', 1: '禁用' } : { 0: '启用', 1: '禁用' }, d.status); } },
+        { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(E.presignItemType == null ? app.dict('data.presignItem.status') : app.dict('data.presignItem.status'), d.status); } },
         { field: 'cost', title: '成本', width: 90, templet: function (d) { return qc.money(d.cost); } },
         { field: 'price', title: '价格', width: 90, templet: function (d) { return qc.money(d.price); } },
         { field: 'addPrice', title: '增补价', width: 90, templet: function (d) { return qc.money(d.addPrice); } },
@@ -25,7 +25,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         { field: 'basicNum', title: '基础量', width: 80, templet: function (d) { return qc.money(d.basicNum); } },
         { field: 'type', title: '类型', width: 80, templet: function (d) { return E.presignItemType[d.type] != null ? E.presignItemType[d.type] : d.type; } },
         { field: 'onetype', title: '一类', width: 80, templet: function (d) { return E.protationItemOneType[d.onetype] != null ? E.protationItemOneType[d.onetype] : d.onetype; } },
-        { field: 'atttype', title: '业务类型', width: 90, templet: function (d) { return { 0: '通用', 1: '工程', 2: '主材' }[d.atttype] != null ? { 0: '通用', 1: '工程', 2: '主材' }[d.atttype] : d.atttype; } },
+        { field: 'atttype', title: '业务类型', width: 90, templet: function (d) { return app.dict('data.presignItem.atttype')[d.atttype] != null ? app.dict('data.presignItem.atttype')[d.atttype] : d.atttype; } },
         { field: 'content', title: '说明', minWidth: 130 },
         { title: '操作', width: 160, toolbar: '#rowToolbar', fixed: 'right' } ]];
     if (pageType == 'presignItem') {
@@ -40,7 +40,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'produceProfitRate', title: '利润率', width: 80, templet: function (d) { return d.presignProduce ? d.presignProduce.profitRate : ''; } },
             { field: 'produceCostRate', title: '工程增项成本比例', width: 130, templet: function (d) { return d.presignProduce ? d.presignProduce.costRate : ''; } },
             { field: 'produceMostRate', title: '主材增项成本比例', width: 130, templet: function (d) { return d.presignProduce ? d.presignProduce.mostRate : ''; } },
-            { field: 'produceStatus', title: '产品状态', width: 90, templet: function (d) { return d.presignProduce ? qc.badge({ 0: '启用', 1: '禁用' }, d.presignProduce.status) : ''; } }
+            { field: 'produceStatus', title: '产品状态', width: 90, templet: function (d) { return d.presignProduce ? qc.badge(app.dict('data.presignProduce.status'), d.presignProduce.status) : ''; } }
         ];
         cols = [head.concat(cols[0].slice(1))];
         $('#addArea').hide();

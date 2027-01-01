@@ -4,9 +4,9 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
-    var TYPE = { 0: '品类', 1: '品牌' };
-    var ACTION = { 0: '下单', 1: '配送', 2: '到货' };
-    var ANCHOR = { 0: '计划开工', 1: '计划完工', 2: '实际开工', 3: '实际完工' };
+    var TYPE = app.dict('construction.materialPlan.type');
+    var ACTION = app.dict('construction.materialPlan.action');
+    var ANCHOR = app.dict('construction.materialPlan.anchor');
     var TYPE_BRAND = 1;
 
     function selOpts(dict, withEmpty) {

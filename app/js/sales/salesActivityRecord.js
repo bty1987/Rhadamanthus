@@ -6,7 +6,7 @@ layui.use(['table', 'laypage', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0 };
     var ctx = (app.params.sales && app.params.sales.salesActivityItem) || {};
     // salesActivityItem.state: 0待领取/1已领取/2已发放/3已使用/4已退款/5已作废
-    var STATE = { 0: '待领取', 1: '已领取', 2: '已发放', 3: '已使用', 4: '已退款', 5: '已作废', 6: '升级', 7: '消耗', 8: '折扣' };
+    var STATE = app.dict('sales.salesActivityItem.state');
     initTable(); query(1);
 
     function initTable() {

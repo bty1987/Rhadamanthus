@@ -5,7 +5,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     var state = { editIndex: null };
     var F = ['name','ctype','cvalue','comment'];
     table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
-        cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'name', title: '名称', minWidth: 160 }, { field: 'ctype', title: '结算类型', width: 100, templet: function (d) { return d.ctype == 0 ? '底价' : '点位'; } }, { field: 'cvalue', title: '结算值', width: 100 }, { field: 'comment', title: '说明', minWidth: 200 }, { title: '操作', width: 100, toolbar: '#rowToolbar' } ]] });
+        cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'name', title: '名称', minWidth: 160 }, { field: 'ctype', title: '结算类型', width: 100, templet: function (d) { return d.ctype == 0 ? app.dict('data.brandBalance.ctype')[0] : app.dict('data.brandBalance.ctype')[1]; } }, { field: 'cvalue', title: '结算值', width: 100 }, { field: 'comment', title: '说明', minWidth: 200 }, { title: '操作', width: 100, toolbar: '#rowToolbar' } ]] });
     table.on('tool(resultTable)', function (obj) { if (obj.event === 'del') doDel(obj.data.bbid); });
     function bid() { return $('#searchBid').val() || 0; }
     function query() { app.post(api.data.queryBrandBalance, { 'brandBalance.bid': bid() }, function (res) { table.reload('resultTable', { data: res.brandBalances || [] }); }); }

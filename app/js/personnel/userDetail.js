@@ -16,14 +16,14 @@ layui.use(['table', 'form', 'layer', 'laydate', 'jquery'], function () {
     function getDateYearSub(t) { if (!t) return ''; var d = new Date(); var mon = d.getMonth() + 1, day = d.getDate(); var curr = d.getFullYear() + '-' + (mon < 10 ? '0' + mon : mon) + '-' + (day < 10 ? '0' + day : day); return ((Date.parse(curr) - Date.parse(t)) / 86400000 / 365).toFixed(1); }
     function yn(v, t, f) { return v == 0 ? (t || '是') : (f || '否'); }
 
-    var politicalMap = { 0: '群众', 1: '党员', 2: '团员', 3: '民主党派' };
-    var educationMap = { 0: '博士', 1: '硕士', 2: '本科', 3: '大专', 4: '高中', 5: '其他' };
-    var employWayMap = { 0: '网络', 1: '推荐', 2: '招聘会', 3: '其他' };
-    var employTypeMap = { 0: '正式', 1: '试用' };
-    var insuranceTypeMap = { 0: '社保', 1: '商保' };
-    var householdMap = { 0: '城镇', 1: '农村' };
-    var levelMap = { 0: '初级', 1: '中级', 2: '高级' };
-    var statusMap = { 0: '在职', 1: '离职', 2: '休假', 3: '其他' };
+    var politicalMap = app.dict('personel.userInfo.political');
+    var educationMap = app.dict('personel.userInfo.education');
+    var employWayMap = app.dict('personel.userInfo.employWay');
+    var employTypeMap = app.dict('personel.userInfo.employType');
+    var insuranceTypeMap = app.dict('personel.userInfo.insuranceType');
+    var householdMap = app.dict('personel.userInfo.householdType');
+    var levelMap = app.dict('personel.userInfo.level');
+    var statusMap = app.dict('personel.user.status');
 
     loadUserInfo();
 
@@ -42,7 +42,7 @@ layui.use(['table', 'form', 'layer', 'laydate', 'jquery'], function () {
                 ['部门', nv(usr.dept ? usr.dept.name : ''), '职位', nv(usr.duty ? usr.duty.name : '')],
                 ['角色', nv(usr.role ? usr.role.name : ''), '状态', nv(statusMap[usr.status])],
                 ['登录名', nv(usr.loginId), '公司', nv(usr.companys)],
-                ['职级', nv(u.rank), '产值类型', nv(u.form == 0 ? '产值' : '非产值')],
+                ['职级', nv(u.rank), '产值类型', nv(u.form == 0 ? app.dict('personel.userInfo.form')[0] : app.dict('personel.userInfo.form')[1])],
                 ['是否已婚', yn(u.isMarried, '已婚', '未婚'), '是否已育', yn(u.isBirth, '已育', '未育')],
                 ['是否有房贷', yn(u.isHouseLoan, '有', '无'), '是否有车贷', yn(u.isCarLoan, '有', '无')],
                 ['驾照', yn(u.isCarID, '有', '无'), '护照', yn(u.isPassID, '有', '无')],

@@ -22,24 +22,15 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">类型</label>
                     <div class="layui-input-inline">
-                        <select name="cusType" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">公司</option>
-                            <option value="1">分区</option>
-                            <option value="2">部门</option>
-                        </select>
+                        <select data-dict="customer.customerDeptRule.type" name="cusType" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">归属类型</label>
                     <div class="layui-input-inline">
-                        <select name="cusAtttype" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">自动</option>
-                            <option value="1">人员</option>
-                            <option value="2">部门</option>
-                            <option value="3">分区</option>
-                        </select>
+                        <select data-dict="customer.customerDeptRule.atttype" name="cusAtttype" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -62,12 +53,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">归属类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="atttype" lay-verify="required">
-                        <option value="0">自动</option>
-                        <option value="1">人员</option>
-                        <option value="2">部门</option>
-                        <option value="3">分区</option>
-                    </select>
+                    <select data-dict="customer.customerDeptRule.atttype" name="atttype" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">
@@ -88,12 +74,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">聚焦</label>
                 <div class="layui-input-block">
-                    <select name="focus">
-                        <option value="0">通用</option>
-                        <option value="1">面积</option>
-                        <option value="2">部门</option>
-                        <option value="3">部门类型</option>
-                    </select>
+                    <select data-dict="customer.customerDeptRule.focus" name="focus"></select>
                 </div>
             </div>
             <div class="layui-form-item app-form-footer">

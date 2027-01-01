@@ -28,14 +28,14 @@ layui.use(['jquery'], function () {
     }
     function nv(v, def) { return (v == null || v === '') ? (def || '无') : v; }
 
-    var politicalMap = { 0: '群众', 1: '党员', 2: '团员', 3: '民主党派' };
-    var householdMap = { 0: '城镇', 1: '农村' };
-    var educationMap = { 0: '博士', 1: '硕士', 2: '本科', 3: '大专', 4: '高中', 5: '其他' };
-    var employWayMap = { 0: '网络', 1: '推荐', 2: '招聘会', 3: '其他' };
-    var employTypeMap = { 0: '正式', 1: '试用' };
-    var insuranceTypeMap = { 0: '社保', 1: '商保' };
-    var levelMap = { 0: '初级', 1: '中级', 2: '高级' };
-    var statusMap = { 0: '在职', 1: '离职', 2: '休假', 3: '其他' };
+    var politicalMap = app.dict('personel.userInfo.political');
+    var householdMap = app.dict('personel.userInfo.householdType');
+    var educationMap = app.dict('personel.userInfo.education');
+    var employWayMap = app.dict('personel.userInfo.employWay');
+    var employTypeMap = app.dict('personel.userInfo.employType');
+    var insuranceTypeMap = app.dict('personel.userInfo.insuranceType');
+    var levelMap = app.dict('personel.userInfo.level');
+    var statusMap = app.dict('personel.user.status');
 
     if (!userId) return;
     app.post(api.personel.queryUserInfoByUserId, { 'userInfo.user.userId': userId }, function (res) {
@@ -56,7 +56,7 @@ layui.use(['jquery'], function () {
             ['部门', nv(usr.dept ? usr.dept.name : ''), '职位', nv(usr.duty ? usr.duty.name : '')],
             ['部门类型', nv(usr.duty && usr.duty.departmentType ? usr.duty.departmentType.name : ''), '角色', nv(usr.role ? usr.role.name : '')],
             ['登录用户名', nv(usr.loginId), '公司', nv(usr.companys)],
-            ['职级', nv(u.rank), '产值类型', nv(u.form == 0 ? '产值' : '非产值')],
+            ['职级', nv(u.rank), '产值类型', nv(u.form == 0 ? app.dict('personel.userInfo.form')[0] : app.dict('personel.userInfo.form')[1])],
             ['是否已婚', nv(u.isMarried == 0 ? '已婚' : '未婚'), '是否已育', nv(u.isBirth == 0 ? '已育' : '未育')],
             ['是否有房贷', nv(u.isHouseLoan == 0 ? '有' : '无'), '是否有车贷', nv(u.isCarLoan == 0 ? '有' : '无')],
             ['是否有驾照', nv(u.isCarID == 0 ? '有' : '无'), '是否有护照', nv(u.isPassID == 0 ? '有' : '无')],

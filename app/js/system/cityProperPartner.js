@@ -16,7 +16,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     }
 
     function stT(d) {
-        var map = { 0: '设计师', 1: '监理', 2: '业务员' };
+        var map = app.dict('personel.cityPartner.type');
         return map[d.type] != null ? '<span class="layui-badge layui-bg-blue">' + map[d.type] + '<\/span>' : '---';
     }
     function stS(d) {

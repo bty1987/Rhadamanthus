@@ -14,7 +14,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
             cols: [[ { field: 'name', title: '品牌名称', minWidth: 160 },
-                { field: 'ctype', title: '结算类型', width: 100, templet: function (d) { return d.ctype == 1 ? '金额' : '比例'; } },
+                { field: 'ctype', title: '结算类型', width: 100, templet: function (d) { return app.dict('personel.supplierContractBrandProduct.type')[d.ctype] || '---'; } },
                 { field: 'cvalue', title: '结算值', width: 120 },
                 { title: '操作', width: 200, fixed: 'right', toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) {

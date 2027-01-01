@@ -8,7 +8,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var E = customerCommon.ENUM;
     customerCommon.ensureApiStubs();
     // personel.dept.status：0=禁用 1=启用（生产库）
-    var DEPT_STATUS = { 0: '禁用', 1: '启用' };
+    var DEPT_STATUS = app.dict('personel.dept.status');
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
 
     // 部门类型 → 部门 级联

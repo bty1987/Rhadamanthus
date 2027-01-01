@@ -9,8 +9,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var pageType = (function (k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? m[1] : ''; })('type');
     var isCompany = pageType != 'group';
     var F = ['nid','name','selling','balance','surplus'];
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
-    function cbB(d) { var c = d.calc == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.calc == 0 ? '计算' : '不计算') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
+    function cbB(d) { var c = d.calc == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.calc == 0 ? app.dict('data.noods.calc')[0] : app.dict('data.noods.calc')[1]) + '<\/span>'; }
     function refB(d) { return d.pnid > 0 ? '<span class="layui-badge layui-bg-blue">引用<\/span>' : ''; }
     initTable(); initGroupTypeahead(); query(1);
     function initTable() {

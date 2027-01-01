@@ -12,7 +12,7 @@
 <form class="layui-form" id="searchForm" lay-filter="searchForm"><div class="layui-form-item">
 <div class="layui-inline"><label class="layui-form-label">员工编号</label><div class="layui-input-inline"><input type="text" name="userId" data-op="cn" placeholder="员工编号" class="layui-input" autocomplete="off"></div></div>
 <div class="layui-inline"><label class="layui-form-label">用户名</label><div class="layui-input-inline"><input type="text" name="userName" data-op="cn" placeholder="用户名" class="layui-input" autocomplete="off"></div></div>
-<div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">在职</option><option value="1">离职</option><option value="2">停薪留职</option></select></div></div>
+<div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="personel.user.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
 <div class="layui-inline"><label class="layui-form-label">电话</label><div class="layui-input-inline"><input type="text" name="phone" data-op="cn" placeholder="电话" class="layui-input" autocomplete="off"></div></div>
 <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i>添加</button></div>
 </div></form>

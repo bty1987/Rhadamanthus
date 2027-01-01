@@ -31,15 +31,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="type" lay-filter="typeFilter" lay-verify="required">
-                        <option value="0">面积</option>
-                        <option value="1">特殊</option>
-                        <option value="2">部门</option>
-                        <option value="3">部门类型</option>
-                        <option value="4">城区</option>
-                        <option value="5">人员</option>
-                        <option value="6">面积轮训</option>
-                    </select>
+                    <select data-dict="customer.customerUserRuleItem.type" name="type" lay-filter="typeFilter" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item group-company" style="display:none;">
@@ -94,10 +86,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">状态</label>
                 <div class="layui-input-block">
-                    <select name="status">
-                        <option value="0">有效</option>
-                        <option value="1">无效</option>
-                    </select>
+                    <select data-dict="customer.customerUserRuleItem.status" name="status"></select>
                 </div>
             </div>
             <div class="layui-form-item">

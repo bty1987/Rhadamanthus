@@ -5,7 +5,7 @@
 <body><div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">装修单号</label><div class="layui-input-inline"><input name="decoration.orderId" data-op="eq" class="layui-input" placeholder="装修单号"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">排队</option><option value="1">申请量尺</option><option value="2">量尺成功</option><option value="3">量尺失败</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="decoration.measure.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">量尺时间</label><div class="layui-input-inline"><input name="actualDate" data-op="between" id="actualDate" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button></div>
     </div></form></div>

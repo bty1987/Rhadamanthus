@@ -5,7 +5,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var ATTTYPES = { 0: '合同预付款', 1: '主材预付款', 2: '装修款', 3: '销售款', 4: '服务款', 6: '外销款', '-1': '未知' };
+    var ATTTYPES = app.dict('payment.receipt.paymentType');
     function attB(d) { return ATTTYPES[d.atttype] || '-'; }
     laydate.render({ elem: '#createTime' });
     initTable(); query(1);
@@ -27,7 +27,7 @@ layui.use(['table', 'laypage', 'laydate', 'layer', 'jquery'], function () {
         var html = '<div style="padding:16px;">';
         if (v.atttype == 0) {
             app.post(api.payment.queryPaymentByArid, { 'payment.arId': v.rtid }, function (res) {
-                var p = res.payment || {}; var t = { 0: '收款', 1: '提款' }; var pt = { 1: '合同额', 2: '主材额' };
+                var p = res.payment || {}; var t = app.dict('payment.advancePayment.type'); var pt = app.dict('payment.advancePayment.paymentType');
                 html += row('装修单号', p.decoration.orderId) + row('收款类型', t[p.type]) + row(pt[p.paymentType] || '类型', app.formatMoney(p.recharge)) + receiptBlock(p);
                 html += row('收款人', p.collecter.currentName) + row('收款时间', p.collectTime) + row('确认人', p.confirmer.currentName) + row('确认时间', p.confirmTime);
                 html += '<\/div>'; layer.open({ type: 1, title: '款项信息', content: html, area: ['480px', 'auto'], btn: ['关闭'] });

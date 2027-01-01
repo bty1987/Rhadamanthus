@@ -7,7 +7,7 @@ layui.use(['table', 'layer', 'form', 'jquery'], function () {
     var ctx = (app.params.sales && app.params.sales.sales) || {};
     var dompany = app.params.sales && app.params.sales.dompany;
     var state = { sdata: {}, editIndex: null, refundIndex: null, salesItem: null, approvalType: 0 };
-    var DELIVERY = { 0: '未送', 1: '部分', 2: '已送', 3: '已确认', 4: '已完成' };
+    var DELIVERY = app.dict('sales.salesDeliveryItem.status');
     var FULLPAY_CONFIRM = 3, STATUS_WAST = 7;
     initTable(); loadSales();
 
@@ -22,7 +22,7 @@ layui.use(['table', 'layer', 'form', 'jquery'], function () {
                 { field: 'price', title: '折让价', width: 100, templet: function (d) { return app.formatMoney(d.price); } },
                 { field: 'num', title: '数量', width: 80 },
                 { field: 'total', title: '总价', width: 100, templet: function (d) { return app.formatMoney(d.total); } },
-                { field: 'ctype', title: '结算', width: 90, templet: function (d) { return d.ctype == 0 ? '底价' : '点位'; } },
+                { field: 'ctype', title: '结算', width: 90, templet: function (d) { return d.ctype == 0 ? app.dict('data.price.ctype')[0] : app.dict('data.price.ctype')[1]; } },
                 { field: 'cvalue', title: '结算值', width: 100, templet: function (d) { return app.formatMoney(d.cvalue); } },
                 { field: 'comment', title: '备注', minWidth: 140 },
                 { title: '操作', width: 140, toolbar: '#rowToolbar' } ]] });

@@ -9,7 +9,7 @@
 <div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">说明</label><div class="layui-input-inline"><input type="text" name="approval.contents" data-op="cn" placeholder="说明" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">审批状态</label><div class="layui-input-inline"><select name="approval.status"><option value="">全部</option><option value="0">初始</option><option value="1">已确认</option><option value="2">已审批</option><option value="3">已拒绝</option><option value="4">已撤销</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">审批状态</label><div class="layui-input-inline"><select data-dict="approval.approval.status" name="approval.status"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
     </div></form></div>
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>

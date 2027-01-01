@@ -19,7 +19,7 @@ layui.use(['table', 'form', 'layer', 'laydate', 'jquery'], function () {
     // 任务参数表格（按任务选择动态加载）
     table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
         cols: [[ { field: 'name', title: '参数名称', width: 160 },
-            { field: 'type', title: '类型', width: 90, templet: function (d) { return d.type == 0 ? '字段' : '条件'; } },
+            { field: 'type', title: '类型', width: 90, templet: function (d) { return d.type == 0 ? app.dict('data.taskParam.type')[0] : app.dict('data.taskParam.type')[1]; } },
             { field: 'module', title: '模块', width: 110 },
             { field: 'field', title: '字段', width: 130 },
             { field: 'comment', title: '备注', minWidth: 160 },

@@ -10,7 +10,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             cols: [[ { field: 'no', title: '编号', width: 100 }, { field: 'name', title: '部门名称', minWidth: 160 },
                 { field: 'fatherDept', title: '分区', width: 140, templet: function (d) { return d.fatherDept && d.fatherDept.name ? d.fatherDept.name : '无'; } },
                 { field: 'createTime', title: '创建时间', width: 160 },
-                { field: 'status', title: '状态', width: 90, templet: function (d) { return d.status == 0 ? '<span class="layui-badge layui-bg-green">启用</span>' : '<span class="layui-badge layui-bg-gray">禁用</span>'; } },
+                { field: 'status', title: '状态', width: 90, templet: function (d) { return '<span class="layui-badge ' + (d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (app.dict('personel.dept.status')[d.status] || '---') + '<\/span>'; } },
                 { title: '操作', width: 100, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) { if (obj.event === 'select') doSelect(obj.data); });
     }

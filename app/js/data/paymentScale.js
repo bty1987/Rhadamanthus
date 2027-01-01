@@ -4,7 +4,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { editIndex: null };
     var F = ['name','typeness','dbid','atttype','comment'];
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
     table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
         cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'name', title: '款项名称', minWidth: 160 }, { field: 'typeness', title: '类型', width: 100 }, { field: 'atttype', title: '属性类型', width: 100 }, { field: 'comment', title: '说明', minWidth: 200 }, { field: 'status', title: '状态', width: 80, templet: stB }, { title: '操作', width: 220, toolbar: '#rowToolbar' } ]] });
     table.on('tool(resultTable)', function (obj) { if (obj.event === 'enable') updSt(obj.data.psid, 0); else if (obj.event === 'disable') updSt(obj.data.psid, 1); else if (obj.event === 'del') doDel(obj.data.psid); });

@@ -6,8 +6,8 @@
 <body><div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">名称</label><div class="layui-input-inline"><input type="text" name="name" data-op="cn" placeholder="账户名称" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="">全部</option><option value="0">结算</option><option value="1">出纳</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status"><option value="">全部</option><option value="0">启用</option><option value="1">禁用</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="balance.balanceAccount.type" name="type"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="data.common.status" name="status"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
     </div></form></div>
     <div class="app-toolbar" style="margin:10px 0;">
@@ -20,7 +20,7 @@
 
     <div id="addBox" style="display:none; padding:20px;"><form class="layui-form" id="addForm">
         <div class="layui-form-item"><label class="layui-form-label">名称<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="name" class="layui-input" lay-verify="required"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-block"><select name="type" lay-verify="required"><option value="">请选择</option><option value="0">结算</option><option value="1">出纳</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-block"><select data-dict="balance.balanceAccount.type" name="type" lay-verify="required"><option value="">请选择</option></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">归属人<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="belonger" placeholder="用户ID" class="layui-input" autocomplete="off"></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnAddConfirm">确定</button><button type="button" class="layui-btn layui-btn-primary" id="btnAddCancel">取消</button></div>
     </form></div>

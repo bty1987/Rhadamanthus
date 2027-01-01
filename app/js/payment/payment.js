@@ -1,15 +1,15 @@
 /** app/js/payment/payment.js —— 预付款（合同/主材预付款账户的收款/提款/更新/确认）
  *  上下文：app.params.paymentPage = { paytype, depage?, profit? }。
- *  type: 0=提款, 1=收款。paymentType: 1=合同额, 2=主材额。status: 0=初始, 1=已付款, 2=已确认。
+ *  type: 0=提款, 1=收款。paymentType: 0=合同预付款, 2=主材预付款。status: 0=初始, 1=已付款, 2=已确认。
  *  collect/withdraw/update 三通道：payment.cash/bank/checkv，实收合计需校验（收款>0；提款=提款额；更新=原额）。 */
 app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
     var ctx = app.params.paymentPage || {};
-    var AT = { 0: '提款', 1: '收款' };
-    var APT = { 1: '合同额', 2: '主材额' };
-    var STATUS = { 0: '初始', 1: '已付款', 2: '已确认' };
+    var AT = app.dict('payment.advancePayment.type');
+    var APT = app.dict('payment.advancePayment.paymentType');
+    var STATUS = app.dict('payment.payment.status');
     function atB(d) { return AT[d.type] || '-'; }
     function apB(d) { return APT[d.paymentType] || '-'; }
     function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
@@ -60,7 +60,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
         });
     });
     $('#btnGen').on('click', function () {
-        var html = '<div class="layui-form" style="padding:20px;" id="genForm"><div class="layui-form-item"><label class="layui-form-label">装修单号</label><div class="layui-input-block"><input class="layui-input" name="orderId" data-rule="required"></div></div><div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="paymentType"><option value="1">合同额</option><option value="2">主材额</option></select></div></div><div class="layui-form-item"><label class="layui-form-label">金额</label><div class="layui-input-block"><input class="layui-input" name="money" data-rule="required"></div></div></div>';
+        var html = '<div class="layui-form" style="padding:20px;" id="genForm"><div class="layui-form-item"><label class="layui-form-label">装修单号</label><div class="layui-input-block"><input class="layui-input" name="orderId" data-rule="required"></div></div><div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="paymentType">' + $.map([0, 2], function (k) { return '<option value="' + k + '">' + app.dict('payment.advancePayment.paymentType')[k] + '</option>'; }).join('') + '</select></div></div><div class="layui-form-item"><label class="layui-form-label">金额</label><div class="layui-input-block"><input class="layui-input" name="money" data-rule="required"></div></div></div>';
         layer.open({ type: 1, title: '生成预付款', content: html, area: ['500px', 'auto'], btn: ['生成', '取消'], yes: function (i) {
             var f = {}; $('#genForm [name]').each(function () { f[$(this).attr('name')] = $.trim($(this).val()); });
             app.post(api.payment.addPayment, { 'payment.orderId': f.orderId, 'payment.paymentType': f.paymentType, 'payment.recharge': f.money }, function () { layer.close(i); app.showAlert(app.success, '生成成功'); query(state.page); });

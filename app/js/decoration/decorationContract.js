@@ -73,7 +73,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
             $.each(res.elecsignAuths || [], function (i, a) { auth[a.provider] = a.status; });
 
             function label(provider) {
-                var name = provider == 2 ? 'e签宝' : '法大大';
+                var name = provider == 2 ? app.dict('data.signet.provider')[2] : app.dict('data.signet.provider')[1];
                 var s = auth[provider];
                 if (s === undefined || s === null) return name + ' 未注册';
                 if (s == 0) return name + ' 注册未实名';

@@ -6,7 +6,7 @@
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">版本编号</label><div class="layui-input-inline"><input name="no" data-op="eq" class="layui-input" placeholder="版本编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">版本名称</label><div class="layui-input-inline"><input name="name" data-op="cn" class="layui-input" placeholder="版本名称"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type" data-op="eq"><option value="">全部</option><option value="-1">通用</option><option value="0">半包</option><option value="1">整装</option><option value="2">满减</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="data.quotationVersion.type" name="type" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="button" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
     </div></form></div>
     <div class="app-toolbar" style="padding:0 15px 10px;">
@@ -20,7 +20,7 @@
         <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="expNood">导出定额材料</button>
         <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="expRice">导出定额工费</button>
         <button class="layui-btn layui-btn-xs {{ d.defaultFlag == 1 ? '' : 'layui-btn-primary' }}" lay-event="default">默认</button>
-        <button class="layui-btn layui-btn-xs {{ d.status == 0 ? '' : 'layui-btn-primary' }}" lay-event="status">{{ d.status == 0 ? '启用' : '禁用' }}</button>
+        <button class="layui-btn layui-btn-xs {{ d.status == 0 ? '' : 'layui-btn-primary' }}" lay-event="status">{{ d.status == 0 ? app.dict('data.quotationVersion.status')[0] : app.dict('data.quotationVersion.status')[1] }}</button>
     </script>
 
     <div id="editBox" style="display:none;padding:20px 30px;">
@@ -36,7 +36,7 @@
                 <input type="radio" name="taxDiscount" id="manageTaxDiscount" value="1" title="管理税金">
                 <input type="radio" name="taxDiscount" id="totalTaxDiscount" value="2" title="总额税金">
             </div></div>
-            <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select id="type"><option value="-1">通用</option><option value="0">半包</option><option value="1">整装</option><option value="2">满减</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="data.quotationVersion.type" id="type"></select></div></div>
             <div class="layui-form-item"><label class="layui-form-label">偏移量</label><div class="layui-input-inline"><input id="offset" class="layui-input" placeholder="偏移量"></div></div>
             <div class="layui-form-item"><label class="layui-form-label">备注</label><div class="layui-input-inline"><input id="comment" class="layui-input" placeholder="备注"></div></div>
         </form>

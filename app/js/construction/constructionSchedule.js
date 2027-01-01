@@ -28,7 +28,7 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
             { field: 'orderTotalPrice', title: '合同额', width: 95, templet: function (d) { return d.decoration ? money(d.decoration.orderTotalPrice) : ''; } },
             { field: 'version', title: '报价版本', width: 90, templet: function (d) { return d.decoration && d.decoration.version ? d.decoration.version.name : ''; } },
             { field: 'buildArea', title: '面积', width: 80, templet: function (d) { return d.decoration && d.decoration.house ? d.decoration.house.buildArea : ''; } },
-            { field: 'projectStatus', title: '工程状态', width: 90, templet: function (d) { return d.decoration ? constructionCommon.badge({ 0: '初始', 1: '开工', 2: '完工' }, d.decoration.projectStatus) : ''; } },
+            { field: 'projectStatus', title: '工程状态', width: 90, templet: function (d) { return d.decoration ? constructionCommon.badge(app.dict('construction.constructionSchedule.status'), d.decoration.projectStatus) : ''; } },
             { field: 'nodeName', title: '节点', width: 90, templet: function (d) { return d.node ? d.node.name : ''; } },
             { field: 'status', title: '环节状态', width: 90, templet: function (d) { return constructionCommon.badge(E.scheduleStatus, d.status); } },
             { field: 'contractTime', title: '签约时间', width: 100, templet: function (d) { return d.decoration ? (d.decoration.contractTime || '').substring(0, 10) : ''; } },

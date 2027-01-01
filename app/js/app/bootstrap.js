@@ -56,3 +56,130 @@ app.ready = function (cb) {
         for (var i = 0; i < q.length; i++) q[i]();
     });
 };
+
+/**
+ * 字典（communion.constant）—— 页面文案统一从字典取, 不再写死
+ *
+ *   app.dict('customer.aepair.status')                 -> { 0: '初始', 1: '维修', ... }
+ *   app.dictList('personel.user.status')               -> [{ key: 0, value: '在职' }, ...]
+ *   app.dictList('personel.user.status', 'id', 'name') -> [{ id: 0, name: '在职' }, ...]
+ *   <select data-dict="customer.aepair.status">        -> 在已有选项之后按字典追加选项
+ *   <select data-dict="..." data-keys="1,2">           -> 只取指定键, 并按此顺序
+ *
+ * 加载: 首次同步拉取全量并存 localStorage; 之后每 10 分钟用版本号核对一次, 版本变了才重拉;
+ *       核对失败(网络异常、未登录)沿用本地缓存。字典缺失时返回空对象, 页面显示原值, 不报错。
+ * 注意: 本段在业务脚本之前同步执行, 供 *-common.js 在加载时直接取值, 因此不依赖 layui。
+ */
+(function () {
+    "use strict";
+
+    var STORAGE_KEY = 'fl_app_constant_v1';
+    var CHECK_INTERVAL = 10 * 60 * 1000;
+    var tree = null;
+    var warned = {};
+
+    function request(name, body) {
+        try {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', (app.config.server || '/') + name, false);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8');
+            xhr.send(body + '&authentication=' + encodeURIComponent(app.cookie.get('authentication')));
+            var res = JSON.parse(xhr.responseText);
+            return res && res.errorCode == 0 ? res : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function read() {
+        try {
+            var cache = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+            return cache && cache.rows && cache.rows.length ? cache : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function save(cache) {
+        cache.savedAt = Date.now();
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+        } catch (e) {
+            // 存储不可用时每页重新拉取
+        }
+    }
+
+    function loadRows() {
+        var cache = read();
+        var age = cache ? Date.now() - cache.savedAt : -1;
+        if (cache && age >= 0 && age < CHECK_INTERVAL) return cache.rows;
+
+        var ver = request('queryConstantVersion.do', '');
+        var version = ver ? ver.constantVersion : null;
+        if (cache && (version === null || cache.version === version)) {
+            save(cache);
+            return cache.rows;
+        }
+
+        var res = request('queryConstant.do', 'constant.status=0');
+        if (!res || !res.constants || !res.constants.length) return cache ? cache.rows : [];
+
+        var rows = [];
+        for (var i = 0; i < res.constants.length; i++) {
+            var v = res.constants[i];
+            rows.push([v.module + '.' + v.clazz + '.' + v.type, v.key, v.value]);
+        }
+        save({ version: version, rows: rows });
+        return rows;
+    }
+
+    function build() {
+        tree = {};
+        var rows = loadRows();
+        for (var i = 0; i < rows.length; i++) {
+            (tree[rows[i][0]] = tree[rows[i][0]] || {})[rows[i][1]] = rows[i][2];
+        }
+    }
+
+    app.dict = function (path) {
+        if (!tree) build();
+        if (!tree[path]) {
+            if (!warned[path] && window.console) console.warn('字典不存在: ' + path);
+            warned[path] = true;
+            return {};
+        }
+        return tree[path];
+    };
+
+    app.dictList = function (path, keyName, valueName) {
+        var map = app.dict(path), list = [];
+        var keys = Object.keys(map).sort(function (a, b) { return a - b || 0; });
+        for (var i = 0; i < keys.length; i++) {
+            var item = {};
+            item[keyName || 'key'] = /^-?(0|[1-9]\d*)$/.test(keys[i]) ? parseInt(keys[i], 10) : keys[i];
+            item[valueName || 'value'] = map[keys[i]];
+            list.push(item);
+        }
+        return list;
+    };
+
+    function fillSelects() {
+        var selects = document.querySelectorAll('select[data-dict]');
+        for (var i = 0; i < selects.length; i++) {
+            var path = selects[i].getAttribute('data-dict');
+            var only = selects[i].getAttribute('data-keys');
+            var map = app.dict(path);
+            var list = only ? only.split(',') : app.dictList(path).map(function (v) { return v.key; });
+            for (var j = 0; j < list.length; j++) {
+                if (map[list[j]] === undefined) continue;
+                var option = document.createElement('option');
+                option.value = list[j];
+                option.text = map[list[j]];
+                selects[i].appendChild(option);
+            }
+        }
+    }
+
+    // bootstrap.js 位于 body 末尾, 此时页面静态下拉已就位, 且早于 layui 表单渲染
+    fillSelects();
+})();

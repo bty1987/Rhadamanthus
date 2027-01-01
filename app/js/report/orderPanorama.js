@@ -6,11 +6,7 @@ app.ready(function () {
 layui.use(['jquery'], function () {
     var $ = layui.jquery;
 
-    var statusMap = {
-        0: '初始', 1: '定金', 2: '预签', 3: '签约', 4: '重签',
-        5: '废单', 6: '终止', 7: '决算', 8: '完工',
-        20: '待审中', 30: '可终止', 32: '预签可终止', 33: '签约可终止'
-    };
+    var statusMap = app.dict('decoration.decoration.status');
 
     var processMap = {
         '-1': '无施工记录', 0: '未完工', 1: '已完工'

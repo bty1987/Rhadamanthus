@@ -11,7 +11,7 @@
     <div id="breadcrumb"></div>
     <form class="layui-form" id="headForm" lay-filter="headForm">
         <div class="layui-form-item">
-            <div class="layui-inline"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-inline"><select name="type" lay-filter="type"><option value="1">进货</option><option value="3">出货</option></select></div></div>
+            <div class="layui-inline"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-inline"><select data-dict="inventory.manifest.createType" name="type" lay-filter="type"></select></div></div>
             <div class="layui-inline"><label class="layui-form-label">货单时间<span class="app-req">*</span></label><div class="layui-input-inline"><input type="text" name="manifestTime" id="manifestTime" placeholder="yyyy-MM-dd" class="layui-input v_required"></div></div>
             <div class="layui-inline"><label class="layui-form-label">模板</label><div class="layui-input-inline"><select name="manifestTemplate" id="manifestTemplate"><option value="">不选</option></select></div></div>
             <div class="layui-inline"><button type="button" class="layui-btn layui-btn-normal layui-btn-sm" id="btnAddStyle">按模板添加</button></div>

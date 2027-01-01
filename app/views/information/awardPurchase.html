@@ -10,7 +10,7 @@
         <div class="layui-inline"><label class="layui-form-label">物品编号</label><div class="layui-input-inline"><input type="text" name="awardStock.no" data-op="eq" placeholder="物品编号" class="layui-input" autocomplete="off"></div></div>
         <div class="layui-inline"><label class="layui-form-label">物品名称</label><div class="layui-input-inline"><input type="text" name="awardStock.name" data-op="cn" placeholder="物品名称" class="layui-input" autocomplete="off"></div></div>
         <div class="layui-inline"><label class="layui-form-label">活动名称</label><div class="layui-input-inline"><input type="text" name="activity" data-op="eq" placeholder="活动名称" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">初始化</option><option value="1">采购中</option><option value="2">已入库</option><option value="3">已结算</option><option value="4">已撤销</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="information.awardPurchase.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i>创建</button></div>
     </div></form></div>
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>

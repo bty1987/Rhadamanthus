@@ -65,7 +65,7 @@
         </div>
         <div class="layui-form-item"><label class="layui-form-label">审批人数据</label><div class="layui-input-block"><textarea name="approverData" placeholder='指定人规则填 JSON 数组,如 ["U001","U002"]' class="layui-textarea"></textarea></div></div>
         <div class="layui-form-item"><label class="layui-form-label">后置处理器</label><div class="layui-input-block"><input type="text" name="postHandler" placeholder="beanClass#methodName" class="layui-input"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">驳回策略</label><div class="layui-input-block"><select name="rejectStrategy"><option value="0">整体驳回</option><option value="1">回退上一节点</option><option value="2">回退发起人</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">驳回策略</label><div class="layui-input-block"><select data-dict="approval.approvalFlowNode.rejectStrategy" name="rejectStrategy"></select></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="saveNodeBtn">确定</button><button type="reset" class="layui-btn layui-btn-primary" id="cancelNodeBtn">取消</button></div>
     </form>
 </div>

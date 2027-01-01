@@ -9,8 +9,8 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0 };
     var STATUS_INIT = 0;
     var NEG_TYPES = [2, 4, 14];
-    var SI_TYPE = { 0: '初始', 1: '预算', 2: '退货', 3: '结算', 4: '冲减', 14: '调整' };
-    var SI_STATUS = { 0: '初始', 1: '已拆', 2: '已结', 3: '已退' };
+    var SI_TYPE = app.dict('quotation.selectionItem.type');
+    var SI_STATUS = app.dict('quotation.selectionItem.status');
     initTable(); query(1);
 
     function neg(v) { return NEG_TYPES.indexOf(v.selectionItem.type) != -1; }

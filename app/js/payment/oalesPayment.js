@@ -7,10 +7,10 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '定金', 1: '补款', 2: '全额' };
-    var STATUS = { 0: '初始', 1: '已付款', 3: '已确认' };
+    var TYPE = app.dict('payment.oalesPayment.type');
+    var STATUS = app.dict('payment.oalesPayment.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 3 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
@@ -48,7 +48,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
         } });
     }
     $('#btnAdd').on('click', function () {
-        var html = '<div class="layui-form" style="padding:20px;" id="addForm"><div class="layui-form-item"><label class="layui-form-label">装修单号</label><div class="layui-input-block"><input class="layui-input" name="orderId" data-rule="required"></div></div><div class="layui-form-item"><label class="layui-form-label">金额</label><div class="layui-input-block"><input class="layui-input" name="money" data-rule="required"></div></div><div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="type"><option value="0">定金</option><option value="1">补款</option><option value="2">全额</option></select></div></div></div>';
+        var html = '<div class="layui-form" style="padding:20px;" id="addForm"><div class="layui-form-item"><label class="layui-form-label">装修单号</label><div class="layui-input-block"><input class="layui-input" name="orderId" data-rule="required"></div></div><div class="layui-form-item"><label class="layui-form-label">金额</label><div class="layui-input-block"><input class="layui-input" name="money" data-rule="required"></div></div><div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select name="type">' + $.map(app.dictList('payment.oalesPayment.type'), function (v) { return '<option value="' + v.key + '">' + v.value + '</option>'; }).join('') + '</select></div></div></div>';
         layer.open({ type: 1, title: '添加外销款', content: html, area: ['500px', 'auto'], btn: ['添加', '取消'], yes: function (i) {
             var f = {}; $('#addForm [name]').each(function () { f[$(this).attr('name')] = $.trim($(this).val()); });
             app.post(api.payment.addOalesPayment, { 'oalesPayment.orderId': f.orderId, 'oalesPayment.referMoney': f.money, 'oalesPayment.type': f.type }, function () { layer.close(i); app.showAlert(app.success, '添加成功'); query(state.page); });

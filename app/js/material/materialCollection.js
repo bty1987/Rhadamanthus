@@ -3,7 +3,7 @@ app.ready(function () {
 layui.use(['table', 'jquery'], function () {
     var table = layui.table, $ = layui.jquery;
     var sub = app.params.materialSubOrder || {};
-    var PT = { 1: '预付款', 2: '定金', 3: '补款', 5: '补款退款' };
+    var PT = app.dict('payment.materialPayment.paymentType');
     function ptB(d) { return PT[d.paymentType] || '-'; }
     function stB(d) { var s = d.paymentStatus == 0 ? '待收款' : d.paymentStatus == 1 ? '待确认' : '已确认'; var c = d.paymentStatus == 2 ? 'layui-bg-green' : 'layui-bg-orange'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable(); query();

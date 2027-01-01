@@ -4,10 +4,10 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'upload', 'jquery'], 
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, laydate = layui.laydate, upload = layui.upload, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
 
-    var TYPE_MAP = { 1: '公告', 2: '活动' };
-    var PRIORITY_MAP = { 0: '普通', 1: '紧急' };
-    var PUBLIC_MAP = { 0: '公开', 1: '不公开', 2: '部门' };
-    function pubB(d) { return '<span class="layui-badge ' + (d.isPublic == 0 ? 'layui-bg-green' : d.isPublic == 2 ? 'layui-bg-blue' : 'layui-bg-gray') + '">' + (PUBLIC_MAP[d.isPublic] || '---') + '<\/span>'; }
+    var TYPE_MAP = app.dict('information.notice.type');
+    var PRIORITY_MAP = app.dict('information.notice.priority');
+    var PUBLIC_MAP = app.dict('information.notice.isPublic');
+    function pubB(d) { return '<span class="layui-badge ' + (d.isPublic == 0 ? 'layui-bg-green' : d.isPublic == 1 ? 'layui-bg-blue' : 'layui-bg-gray') + '">' + (PUBLIC_MAP[d.isPublic] || '---') + '<\/span>'; }
     function priB(d) { return '<span class="layui-badge ' + (d.priority == 1 ? 'layui-bg-red' : 'layui-bg-blue') + '">' + (PRIORITY_MAP[d.priority] || '普通') + '<\/span>'; }
 
     laydate.render({ elem: '#startTime' });

@@ -6,10 +6,10 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '收款', 1: '退款' };
-    var STATUS = { 0: '初始', 1: '已收款', 2: '已退款', 3: '已确认' };
+    var TYPE = app.dict('payment.proxyPayment.type');
+    var STATUS = app.dict('payment.proxyPayment.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : d.status == 3 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 3 ? 'layui-bg-red' : d.status == 1 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
         cols: [[ { type: 'checkbox', width: 50 }, { type: 'numbers', title: '#', width: 60 }, { field: 'title', title: '标题', width: 160 }, { field: 'name', title: '名称', width: 140 }, { field: 'phone', title: '电话', width: 140 }, { field: 'address', title: '地址', minWidth: 160 }, { field: 'type', title: '类型', width: 80, templet: tpB }, { field: 'referMoney', title: '应收', width: 110, templet: function (d) { return app.formatMoney(d.referMoney); } }, { field: 'realMoney', title: '实收', width: 110, templet: function (d) { return app.formatMoney(d.proxyReceipt ? d.proxyReceipt.realMoney : 0); } }, { field: 'status', title: '状态', width: 90, templet: stB }, { title: '操作', width: 160, toolbar: '#rowToolbar' } ]] });
     table.on('tool(resultTable)', function (obj) {

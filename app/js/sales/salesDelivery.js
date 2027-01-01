@@ -11,7 +11,7 @@ layui.use(['table', 'laypage', 'layer', 'laydate', 'jquery'], function () {
     else if (pageType == 'instorer') listApi = api.sales.pageSalesDeliveryItemForInstorer;
     // 公司过滤维度, 对齐老版页面映射: tran/check=装修公司(dompany), 其余=销售公司(company)
     var companyType = (pageType == 'tran' || pageType == 'check') ? 'sales.dompany' : 'company';
-    var STATUS = { 0: '初始', 1: '部分', 2: '已送', 3: '已确认', 4: '已完成' };
+    var STATUS = app.dict('sales.salesDeliveryItem.status');
     laydate.render({ elem: '#protranTime' });
     initTable(); query(1);
 

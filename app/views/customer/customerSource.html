@@ -41,36 +41,22 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">状态</label>
                     <div class="layui-input-inline">
-                        <select name="status" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">初始</option>
-                            <option value="1">失效</option>
-                            <option value="2">审批</option>
-                            <option value="3">确认</option>
-                            <option value="5">转换</option>
-                        </select>
+                        <select data-dict="customer.customerSource.status" data-keys="0,1,2,3,5" name="status" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">客户类型</label>
                     <div class="layui-input-inline">
-                        <select name="customerType" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">到店</option>
-                            <option value="1">量房</option>
-                            <option value="2">守园</option>
-                        </select>
+                        <select data-dict="customer.customerSource.customerType" name="customerType" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">装修需求</label>
                     <div class="layui-input-inline">
-                        <select name="demand" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">基装</option>
-                            <option value="1">整装</option>
-                            <option value="2">局改装</option>
-                        </select>
+                        <select data-dict="customer.customerSource.demand" name="demand" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -147,11 +133,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">意向</label>
                 <div class="layui-input-inline" style="width:110px;">
-                    <select name="intention">
-                        <option value="0">到店</option>
-                        <option value="1">量房</option>
-                        <option value="2">守园</option>
-                    </select>
+                    <select data-dict="customer.customerSource.customerType" name="intention"></select>
                 </div>
                 <label class="layui-form-label">需求价格</label>
                 <div class="layui-input-inline" style="width:110px;">

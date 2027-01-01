@@ -217,7 +217,7 @@
     <!-- 主材款收款时间修改 -->
     <div class="mgmt-box" id="materialPaymentForTimeBox"><form class="layui-form" onsubmit="return false;">
         <div class="layui-form-item"><label class="layui-form-label">主材单号</label><div class="layui-input-block"><input type="text" id="msoNoForTime" class="layui-input v_required" maxlength="15" placeholder="主材单号" autocomplete="off"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select id="materialPaymentType" class="v_required"><option value="">请选择</option><option value="2">定金</option><option value="3">补款</option><option value="4">退款</option><option value="5">补款退款</option><option value="6">券退款</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-block"><select data-dict="payment.materialPayment.paymentType" data-keys="2,3,4,5,6" id="materialPaymentType" class="v_required"><option value="">请选择</option></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">日期</label><div class="layui-input-block"><input type="text" id="materialPaymentDate" class="layui-input v_required" placeholder="yyyy-MM-dd" autocomplete="off" readonly></div></div>
         <div class="layui-form-item"><label class="layui-form-label">时间</label><div class="layui-input-block"><input type="text" id="materialPaymentTime" class="layui-input v_required" placeholder="HH:mm:ss" autocomplete="off" readonly></div></div>
         <div class="layui-form-item" style="text-align:right;"><button type="button" class="layui-btn layui-btn-primary" data-save="materialPaymentForTime">保存</button></div>

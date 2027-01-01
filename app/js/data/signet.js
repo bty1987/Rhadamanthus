@@ -5,12 +5,12 @@ layui.use(['table', 'laypage', 'form', 'layer', 'upload', 'jquery'], function ()
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
     var F = ['sid','no','name','keyword','type','provider','path'];
     app.uploadImage({ elem: '#btnUpload', done: function (res) { $('#path').val(res.resUrl || ''); } });
-    var ST = { 0: '初始化', 1: '已注册', 2: '已认证', 3: '已签章', 4: '已确认', 5: '已作废' };
+    var ST = app.dict('data.signet.status');
     function stB(d) { var c = ''; switch (d.status) { case 0: c = 'layui-bg-gray'; break; case 3: c = 'layui-bg-green'; break; case 5: c = 'layui-bg-red'; break; default: c = 'layui-bg-blue'; } return '<span class="layui-badge ' + c + '">' + (ST[d.status] || d.status) + '<\/span>'; }
     initTable(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
-            cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'no', title: '编号', width: 120 }, { field: 'name', title: '名称', minWidth: 160 }, { field: 'keyword', title: '关键字', width: 120 }, { field: 'type', title: '类型', width: 80 }, { field: 'provider', title: '厂商', width: 80, templet: function (d) { return d.provider == 2 ? 'e签宝' : '法大大'; } }, { field: 'signno', title: '标识', width: 120 }, { field: 'status', title: '状态', width: 100, templet: stB }, { title: '操作', width: 140, toolbar: '#rowToolbar' } ]] });
+            cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'no', title: '编号', width: 120 }, { field: 'name', title: '名称', minWidth: 160 }, { field: 'keyword', title: '关键字', width: 120 }, { field: 'type', title: '类型', width: 80 }, { field: 'provider', title: '厂商', width: 80, templet: function (d) { return d.provider == 2 ? app.dict('data.signet.provider')[2] : app.dict('data.signet.provider')[1]; } }, { field: 'signno', title: '标识', width: 120 }, { field: 'status', title: '状态', width: 100, templet: stB }, { title: '操作', width: 140, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) { if (obj.event === 'edit') openEdit(obj.data); else if (obj.event === 'autosign') doAutoSignAuth(obj.data); else if (obj.event === 'cancel') doCancel(obj.data.sid); });
     }
     function bF() { var p = {}, c = 0; $('#searchForm [name]').each(function () { var v = $.trim($(this).val()); if (!v) return; p['filters[' + c + '].field'] = $(this).attr('name'); p['filters[' + c + '].data'] = v; p['filters[' + c + '].op'] = $(this).attr('data-op') || 'cn'; c++; }); return p; }

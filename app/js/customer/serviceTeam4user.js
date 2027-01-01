@@ -10,7 +10,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery', 'form'], function () {
 
     if (orderId == null || orderId === '') { app.showAlert(app.warning, '缺少装修单上下文'); return; }
 
-    var TYPE_TEXT = { 0: '业务', 1: '装饰', 2: '服务', 3: '合同', 4: '销售', 99: '其他' };
+    var TYPE_TEXT = app.dict('decoration.decorationUser.type');
 
     // 角色建议: 镜像 communion.constant(decoration.decorationUser.contentRole), 库内字典调整须同步此处(app 页惯例为硬编码 ENUM 镜像)
     var ROLE_OPTIONS = ['合约专员', '拆单员', '大师班客户经理', '大师班客户管家', '前台服务咨询监理', '合同签署', '微管专员', '量房员', '主材服务管家', '主材下单员', '下单员', '主播'];

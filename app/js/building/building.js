@@ -4,7 +4,7 @@ layui.use(['table', 'laypage', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
 
-    function balBadge(d) { var cls = d.balanceStatus == 0 ? 'layui-bg-gray' : 'layui-bg-green'; var txt = d.balanceStatus == 0 ? '未结算' : '已结算'; return '<span class="layui-badge ' + cls + '">' + txt + '<\/span>'; }
+    function balBadge(d) { var cls = d.balanceStatus == 0 ? 'layui-bg-gray' : 'layui-bg-green'; var txt = app.dict('building.building.balanceStatus')[d.balanceStatus] || '---'; return '<span class="layui-badge ' + cls + '">' + txt + '<\/span>'; }
 
     initTable(); query(1);
     function initTable() {

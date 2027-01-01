@@ -21,7 +21,7 @@ layui.use(['table', 'laypage', 'layer', 'laydate', 'form', 'jquery'], function (
                 { field: 'endTime', title: '结束时间', width: 130 },
                 { field: 'cutpay', title: '总额', width: 110, templet: function (d) { return app.formatMoney(d.cutpay); } },
                 { field: 'surplus', title: '余额', width: 110, templet: function (d) { return app.formatMoney(d.surplus); } },
-                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = d.status == 0 ? '有效' : '失效'; var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = d.status == 0 ? app.dict('balance.balanceDccount.status')[0] : app.dict('balance.balanceDccount.status')[1]; var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { field: 'comment', title: '说明', minWidth: 140 },
                 { title: '操作', width: 320, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) {

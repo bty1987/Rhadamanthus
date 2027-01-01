@@ -8,7 +8,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var pageType = (app.params.urlLoadParams && app.params.urlLoadParams.pagetype) || '';
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
     var listApi = pageType == 'account' ? api.sales.pageOalesForAccount : api.sales.pageOales;
-    var STATUS = { 0: '初始', 1: '已提交', 2: '已确认', 3: '已审核', 4: '已完成', 5: '已取消', 6: '已驳回' };
+    var STATUS = app.dict('sales.oales.status');
     if (pageType == 'account') $('#btnAddWrap').hide();
     initTable(); query(1);
 
@@ -24,7 +24,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
                 { field: 'profit', title: '利润', width: 100, templet: function (d) { return app.formatMoney(d.profit); } },
                 { field: 'award', title: '奖励', width: 100, templet: function (d) { return app.formatMoney(d.award); } },
                 { field: 'threshold', title: '系数', width: 90 },
-                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status == 4 ? 'layui-bg-green' : d.status == 5 ? 'layui-bg-black' : d.status == 6 ? 'layui-bg-orange' : d.status == 0 ? 'layui-bg-gray' : 'layui-bg-blue'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status == 5 ? 'layui-bg-green' : d.status == 6 ? 'layui-bg-black' : d.status == 3 ? 'layui-bg-orange' : d.status == 0 ? 'layui-bg-gray' : 'layui-bg-blue'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { field: 'creater', title: '创建人', width: 110, templet: function (d) { return (d.creater && d.creater.currentName) || '-'; } },
                 { field: 'createTime', title: '创建时间', width: 170 },
                 { field: 'comment', title: '备注', minWidth: 140 },

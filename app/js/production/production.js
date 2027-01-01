@@ -11,7 +11,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var upholdCtx = { bid: null };
     var updateCtx = { distinguish: true, designerUserId: 0, salesmanUserId: 0, spliterUserId: 0 };
     function stB(d) {
-        var m = { 0: '初始', 1: '设计', 2: '生产', 3: '仓库', 4: '物流', 5: '运输', 6: '安装', 7: '完成', 8: '售后', 9: '完结', 10: '废单' };
+        var m = app.dict('production.production.status');
         var colors = { 0: 'layui-bg-gray', 1: 'layui-bg-blue', 2: 'layui-bg-orange', 3: 'layui-bg-cyan', 4: 'layui-bg-purple', 5: 'layui-bg-purple', 6: 'layui-bg-green', 7: 'layui-bg-green', 8: 'layui-bg-orange', 9: 'layui-bg-green', 10: 'layui-bg-red' };
         return '<span class="layui-badge ' + (colors[d.status] || 'layui-bg-gray') + '">' + (m[d.status] || '-') + '<\/span>';
     }

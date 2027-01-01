@@ -4,13 +4,13 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'upload', 'jquery'], 
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, laydate = layui.laydate, upload = layui.upload, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, simpleIndex: null, viewIndex: null, expIndex: null, loginFlag: true };
 
-    var statusMap = { 0: '在职', 1: '离职', 2: '休假', 3: '其他' };
+    var statusMap = app.dict('personel.user.status');
     function stStatus(d) { var cls = { 0: 'layui-bg-green', 1: 'layui-bg-gray', 2: 'layui-bg-orange', 3: 'layui-bg-blue' }; return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>'; }
 
     app.post(api.communion.queryDepartmentType, {}, function (res) {
         app.bindData($('#simpleForm [name="dtid"]'), res.departmentTypes, 'dtid', 'name', true, function () { form.render('select'); triggerDept(); });
     }, null, false);
-    app.bindData($('#simpleForm [name="status"]'), [{ key: 0, value: '在职' }, { key: 1, value: '离职' }, { key: 2, value: '休假' }, { key: 3, value: '其他' }], 'key', 'value', false, function () { form.render('select'); });
+    app.bindData($('#simpleForm [name="status"]'), app.dictList('personel.user.status'), 'key', 'value', false, function () { form.render('select'); });
     laydate.render({ elem: '#birthday' });
 
     function triggerDept() {

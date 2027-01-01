@@ -13,7 +13,7 @@ layui.use(['table', 'laypage', 'layer', 'laydate', 'form', 'jquery'], function (
         advance: api.sales.pageSalesForAdvance
     };
     var listApi = API_MAP[pageType] || api.sales.pageSalesForDompany;
-    var STATUS = { 0: '初始', 1: '已推送', 2: '已确认', 3: '已完成', 4: '已完结' };
+    var STATUS = app.dict('sales.sales.status');
     var FULLPAY_CONFIRM = 3;
 
     initTable(); query(1); laydate.render({ elem: '#manifestTime' });

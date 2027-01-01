@@ -22,11 +22,8 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">回访类型</label>
                     <div class="layui-input-inline">
-                        <select name="type" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">保修</option>
-                            <option value="1">投诉</option>
-                        </select>
+                        <select data-dict="customer.revisit.type" name="type" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -55,10 +52,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型</label>
                 <div class="layui-input-block">
-                    <select name="type">
-                        <option value="0">保修</option>
-                        <option value="1">投诉</option>
-                    </select>
+                    <select data-dict="customer.revisit.type" name="type"></select>
                 </div>
             </div>
             <div class="layui-form-item">
@@ -70,12 +64,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">满意度</label>
                 <div class="layui-input-block">
-                    <select name="gladness">
-                        <option value="0">初始</option>
-                        <option value="1">满意</option>
-                        <option value="2">一般</option>
-                        <option value="3">投诉</option>
-                    </select>
+                    <select data-dict="customer.revisit.status" name="gladness"></select>
                 </div>
             </div>
             <div class="layui-form-item layui-form-text">

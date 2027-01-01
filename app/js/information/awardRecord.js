@@ -4,9 +4,9 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
 
-    var TYPE_MAP = { 0: '入库', 1: '出库', 2: '盘点' };
-    var SUBTYPE_MAP = { 1: '销售出库', 2: '采购入库', 3: '其他出库', 4: '其他入库' };
-    var ONETYPE_MAP = { 0: '其他', 1: '活动', 2: '装修' };
+    var TYPE_MAP = app.dict('information.awardRecord.type');
+    var SUBTYPE_MAP = app.dict('information.awardRecord.subtype');
+    var ONETYPE_MAP = app.dict('information.awardRecord.onetype');
 
     initTable(); query(1);
     function initTable() {

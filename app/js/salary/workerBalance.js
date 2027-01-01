@@ -8,7 +8,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, transferIndex: null, addBalanceIndex: null, moneyIndex: null, toplimitIndex: null };
 
-    var STATUS_MAP = { 0: '有效', 1: '无效' };
+    var STATUS_MAP = app.dict('salary.workerBalance.status');
     var statusColor = { 0: 'layui-bg-green', 1: 'layui-bg-gray' };
     function stB(d) { return '<span class="layui-badge ' + (statusColor[d.status] || 'layui-bg-gray') + '">' + (STATUS_MAP[d.status] || '---') + '<\/span>'; }
 

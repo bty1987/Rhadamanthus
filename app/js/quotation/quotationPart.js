@@ -309,7 +309,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'unit', title: '单位', width: 70, templet: function (d) { return d.unit ? d.unit.name : ''; } },
             { field: 'workType', title: '工种', width: 90, templet: function (d) { return d.workType ? d.workType.name : ''; } },
             { field: 'unitPrice', title: '单价', width: 90, templet: function (d) { return qc.money(d.unitPrice); } },
-            { field: 'discount', title: '打折', width: 80, templet: function (d) { return d.discount == 0 ? '不打折' : '打折'; } } ]] });
+            { field: 'discount', title: '打折', width: 80, templet: function (d) { return d.discount == 0 ? app.dict('quotation.quotationFunctionAreaItem.discount')[0] : app.dict('quotation.quotationFunctionAreaItem.discount')[1]; } } ]] });
     $('#btnAddItem').on('click', function () {
         if (!areas.length) { app.showAlert(app.warning, '请先添加功能区'); return; }
         layer.open({ type: 1, title: '添加报价项（同版本）', content: $('#itemsBox'), area: ['950px', '80%'], success: function () { queryPick(1); } });
@@ -367,7 +367,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
             { field: 'functionAreaName', title: '功能区', width: 170 },
             { field: 'version', title: '版本', width: 100, templet: function (d) { return d.version ? d.version.name : ''; } },
             { field: 'total', title: '总价', width: 100, templet: function (d) { return qc.money(d.total); } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } } ]] });
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('data.common.status'), d.status); } } ]] });
     $('#btnAddCommon').on('click', function () {
         app.post(api.quotation.queryQuotationFunctionAreaForCommonByQuotationId, { 'quotation.qid': quotation.qid }, function (res) {
             table.reload('commonTable', { data: res.quotationFunctionAreas || [] });

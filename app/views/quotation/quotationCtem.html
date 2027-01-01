@@ -16,7 +16,7 @@
         <button class="layui-btn layui-btn-xs layui-btn-warm" lay-event="format">规格</button>
         <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="cormrice">工费</button>
         <button class="layui-btn layui-btn-xs" lay-event="edit">编辑</button>
-        <button class="layui-btn layui-btn-xs {{ d.status == 0 ? '' : 'layui-btn-primary' }}" lay-event="status">{{ d.status == 0 ? '启用' : '禁用' }}</button>
+        <button class="layui-btn layui-btn-xs {{ d.status == 0 ? '' : 'layui-btn-primary' }}" lay-event="status">{{ d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1] }}</button>
     </script>
     <div id="editBox" style="display:none;padding:20px 40px;">
         <div class="layui-form-item"><label class="layui-form-label">名称</label><div class="layui-input-inline"><input id="name" class="layui-input" placeholder="名称"></div></div>

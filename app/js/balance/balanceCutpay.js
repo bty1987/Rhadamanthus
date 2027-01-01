@@ -10,8 +10,8 @@ layui.use(['table', 'laypage', 'layer', 'upload', 'form', 'jquery'], function ()
     var bid = ctx.bid || '', uid = ctx.uid || '', balance = ctx.balance || {};
     var state = { page: 1, rows: 10, total: 0, bindIndex: null, deductIndex: null, createIndex: null, picIndex: null, curBcid: null };
     var listApi = url == 'cutpay' ? api.balance.pageBalanceCutpay : api.balance.queryBalanceCutpay;
-    var TYPE = { 0: '扣款', 1: '抵扣' };
-    var STATUS = { 0: '初始', 1: '绑定', 2: '抵扣' };
+    var TYPE = app.dict('balance.balanceDccount.type');
+    var STATUS = app.dict('balance.balanceCutpay.status');
     var TYPE_CUTPAY = 0, TYPE_UNCUTPAY = 1;
 
     // 切换显隐

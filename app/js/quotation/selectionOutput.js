@@ -38,7 +38,7 @@ layui.use(['jquery'], function () {
     var selection = qctx.selection || {};
     var house = decoration.house || {};
 
-    var E_ISAFFIRM = { 0: '未确认', 1: '客户确认' };
+    var E_ISAFFIRM = app.dict('quotation.selection.isAffirm');
 
     var h = '<table style="font-size:14px" width="100%" border="0" cellpadding="1" cellspacing="0"><tbody>'
         + '<tr><td colspan="8" style="font-size:20px" align="center"><b>选材明细列表<\/b><\/td><\/tr>'

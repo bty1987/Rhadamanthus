@@ -14,7 +14,7 @@
         <input type="hidden" name="atid">
         <div class="layui-form-item"><label class="layui-form-label">名称<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="name" placeholder="名称" class="layui-input v_required" lay-verify="required"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">工种ID</label><div class="layui-input-inline"><input type="text" name="workTypeId" placeholder="工种ID" class="layui-input v_int"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="0">普通</option><option value="1">分类</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="data.accessoriesType.type" name="type"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">排序</label><div class="layui-input-inline"><input type="text" name="sort" placeholder="排序" class="layui-input v_int"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">备注</label><div class="layui-input-block"><textarea name="comment" placeholder="备注" class="layui-textarea"></textarea></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="reset" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>

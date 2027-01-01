@@ -3,7 +3,7 @@
  *
  * 提供：
  *   - decorationCommon.ENUM：装修单域枚举（对齐生产库 communion.constant module='decoration'，
- *     旧页面经 constant.decoration() 同步加载，新页面统一内置，值与线上一致）
+ *     旧页面经 constant.decoration() 同步加载，新页面经 app.dict 取自字典；字典没有的仍写在本文件）
  *   - decorationCommon.badge(map, key, colorFn)：状态徽章（'<\/span>' 转义写法）
  *   - decorationCommon.buildFilters($form)：构造 filters[N].{field,data,op}
  *   - decorationCommon.dateRange(elem)：laydate 范围选择（值 "YYYY-MM-DD-YYYY-MM-DD"，对齐后端 between 拆分）
@@ -21,55 +21,55 @@ window.decorationCommon = (function () {
     // ==================== 枚举（值来自生产库 communion.constant, module='decoration'） ====================
     var ENUM = {
         // 装修单状态 decoration.status
-        status: { 0: '初始', 1: '定金', 2: '预签', 3: '签约', 4: '重签', 5: '废单', 6: '终止', 7: '决算', 8: '完工', 22: '审批中', 23: '审批中', 32: '可终止', 33: '可终止' },
+        status: app.dict('decoration.decoration.status'),
         // 签单类型 decoration.typeness
-        typeness: { 0: '半包', 1: '整装', 2: '半价', 3: '满减', 4: '减上捡', 5: '达额减', 6: '新满减', 7: '局改', 8: '全翻', 9: '全案', 10: '新达额减', 11: '满额减', 12: '新配减', 13: '精装房', 14: '新满减', 15: '新惠减' },
+        typeness: app.dict('decoration.decoration.typeness'),
         // 订单类型 decoration.type
-        type: { 0: '半包,装修单,不包括主材单', 1: '整装,装修+主材单', 2: '满减,主材配比,装修打折' },
+        type: app.dict('decoration.decoration.type'),
         // 设计状态
-        designStatus: { 0: '初始', 1: '设计中', 2: '已完成', 11: '微改', 21: '大改' },
+        designStatus: app.dict('decoration.decoration.designStatus'),
         // 确认状态
-        sourceStatus: { 0: '初始', 1: '合同方案确认', 2: '放线方案确认' },
+        sourceStatus: app.dict('decoration.decoration.sourceStatus'),
         // 保修状态
-        repairStatus: { 0: '初始', 1: '终身', 2: '转卖', 3: '免责', 4: '欠款', 5: '过保', 6: '2/5年', 7: '无保' },
+        repairStatus: app.dict('decoration.decoration.repairStatus'),
         // 内决状态
-        balanceStatus: { 0: '初始', 1: '内决' },
+        balanceStatus: app.dict('decoration.decoration.balanceStatus'),
         // 房屋现状/房屋类型
         houseType: { '期房': '期房', '现房': '现房' },
         houseClass: { '平层': '平层', '阁楼': '阁楼', '地下室': '地下室', '复式': '复式', '别墅': '别墅', '叠拼': '叠拼' },
         grade: { A: 'A', B: 'B', C: 'C' },
         // 客源/资源
-        resourceType: { 0: '咨询', 1: '量房' },
+        resourceType: app.dict('decoration.decoration.resourceType'),
         salesmanType: { '资源': '资源', '守园': '守园', '监理': '监理', '上门': '上门', '公司': '公司', '工人': '工人', '设计师': '设计师', '咨询': '咨询', '非业务人员': '非业务人员', '约访公司': '约访公司', '400渠道客源': '400渠道客源' },
         // 业务类型（busitype）
-        busitype: { 1: '市场部客源', 2: '电商信息流客源', 3: '上门咨询客源', 4: '设计返单客源', 5: '工程返单客源', 6: '电商新媒体客源', 7: '400渠道客源', 8: '其他渠道客源', 16: '渠道中介客源', 25: '主材厂商', 26: '主材自媒体', 27: '渠道芒果客源', 28: '渠道房小二客源', 33: '渠道售楼物业客源', 38: '渠道小客源' },
+        busitype: app.dict('decoration.decoration.busitype'),
         // 量房 measure.status
-        measureStatus: { 0: '排队', 1: '申请量尺', 2: '成功量尺', 3: '失败量尺' },
+        measureStatus: app.dict('decoration.measure.status'),
         // 合同 decorationContract.status
-        contractStatus: { 0: '初始', 1: '已签', 2: '失效', 3: '归档', 4: '归档本地' },
+        contractStatus: app.dict('decoration.decorationContract.status'),
         // 装修活动 decorationActivity.status
-        activityStatus: { 0: '初始', 1: '锁定' },
+        activityStatus: app.dict('decoration.decorationActivity.status'),
         // 活动物品 decorationActivityItem.status
-        activityItemStatus: { 0: '初始', 1: '失效', 2: '已领', 3: '退货', 4: '配送', 5: '未退', 6: '升级', 7: '补款', 8: '抵现', 9: '采购' },
+        activityItemStatus: app.dict('decoration.decorationActivityItem.status'),
         // 活动物品领取类型 stateType
-        stateType: { 0: '到店', 1: '定金', 2: '签单', 3: '签单抽奖', 4: '签单特批', 5: '购买', 6: '其他', 7: '升级', 8: '设计', 9: '节点活动抽奖', 10: '节点活动抽奖特批', 11: '老带新', 12: '赔偿' },
-        isStatus: { 0: '计入', 1: '不计入' },
-        isAffirm: { 0: '初始', 1: '首次确认', 2: '二次确认' },
+        stateType: app.dict('decoration.decorationActivityItem.stateType'),
+        isStatus: app.dict('decoration.decorationActivityItem.isStatus'),
+        isAffirm: app.dict('decoration.decorationActivityItem.isAffirm'),
         // 审核 auditRecord.status / audit.auditStatus / decorationAuditScale.status
-        auditRecordStatus: { 0: '初始', 1: '确认提交扣款信息', 2: '已处理', 3: '已退款' },
+        auditRecordStatus: app.dict('decoration.auditRecord.status'),
         auditStatus: { '已审批': '已审批', '未审批': '未审批' },
-        auditScaleStatus: { 0: '初始', 1: '确认', 2: '扣款', 3: '冲减' },
+        auditScaleStatus: app.dict('decoration.decorationAuditScale.status'),
         perCharge: { designer: 9, manager: 1 },
         // 服务 decorationService.status
-        serviceStatus: { 0: '初始', 1: '完成' },
+        serviceStatus: app.dict('decoration.decorationService.status'),
         // 图纸 decorationPicture.status
-        pictureStatus: { 0: '隐藏', 1: '显示', 4: '确认' },
+        pictureStatus: app.dict('decoration.decorationPicture.status'),
         // 归属 defaultFlag
-        defaultFlag: { 0: '非归属', 1: '归属' },
+        defaultFlag: app.dict('decoration.decorationbelong.defaultFlag'),
         // 装修单人员
-        isPay: { 0: '无薪', 1: '有薪' },
-        isShow: { 0: '显示', 1: '隐藏' },
-        userType: { 0: '业务', 1: '装饰', 2: '服务', 3: '合同', 4: '销售', 99: '其他' },
+        isPay: app.dict('decoration.decorationUser.isPay'),
+        isShow: app.dict('decoration.decorationUser.isShow'),
+        userType: app.dict('decoration.decorationUser.type'),
         // 工程状态（基础值，动态节点见 constructionNodes）
         projectStatus: { 0: '初始', 1: '开工', 2: '完工' },
         // 决算 decorationAccount

@@ -5,12 +5,10 @@
 <link rel="stylesheet" href="../../layui/css/layui.css"><link rel="stylesheet" href="../../css/app.css"></head>
 <body><div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
-        <div class="layui-inline"><label class="layui-form-label">维度</label><div class="layui-input-inline"><select name="type" data-op="eq">
-            <option value=""></option><option value="0">品类</option><option value="1">品牌</option>
-        </select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">动作</label><div class="layui-input-inline"><select name="action" data-op="eq">
-            <option value=""></option><option value="0">下单</option><option value="1">配送</option><option value="2">到货</option>
-        </select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">维度</label><div class="layui-input-inline"><select data-dict="construction.materialPlan.type" name="type" data-op="eq">
+            <option value=""></option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">动作</label><div class="layui-input-inline"><select data-dict="construction.materialPlan.action" name="action" data-op="eq">
+            <option value=""></option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">施工节点</label><div class="layui-input-inline"><input type="text" name="nodeName" data-op="cn" placeholder="施工节点" class="layui-input" autocomplete="off"></div></div>
         <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq">
             <option value=""></option><option value="0">启用</option><option value="1">停用</option>
@@ -20,7 +18,7 @@
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>
     <div id="pagenation" class="app-pagenation"></div>
     <div id="editBox" style="display:none; padding:20px;"><form class="layui-form" id="editForm">
-        <div class="layui-form-item"><label class="layui-form-label">维度<span class="app-req">*</span></label><div class="layui-input-inline" style="width:240px;"><select id="type" lay-filter="type"><option value="0">品类</option><option value="1">品牌</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">维度<span class="app-req">*</span></label><div class="layui-input-inline" style="width:240px;"><select data-dict="construction.materialPlan.type" id="type" lay-filter="type"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">品类<span class="app-req">*</span></label><div class="layui-input-inline" style="width:240px;"><select id="cid" lay-filter="cid"></select></div></div>
         <div class="layui-form-item" id="brandGroup"><label class="layui-form-label">品牌<span class="app-req">*</span></label><div class="layui-input-inline" style="width:240px;"><select id="bid"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">施工节点<span class="app-req">*</span></label><div class="layui-input-inline" style="width:240px;"><select id="cnid"></select></div></div>

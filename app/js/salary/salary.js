@@ -6,8 +6,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'jquery'], function (
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, belong: false };
 
-    var TYPE_MAP = { 0: '加', 1: '减' };
-    var STATUS_MAP = { 0: '初始', 1: '通过', 2: '驳回', 3: '撤销' };
+    var TYPE_MAP = app.dict('salary.salary.type');
+    var STATUS_MAP = app.dict('salary.salary.status');
     var statusColor = { 0: 'layui-bg-gray', 1: 'layui-bg-green', 2: 'layui-bg-red', 3: 'layui-bg-orange' };
     var salaryType = {}, oneType = {}, twoType = {}, thrType = [], forType = [], twoTypeMap = {};
     var belongUserId = (app.params.userInfo && app.params.userInfo.user) ? app.params.userInfo.user.userId : '';

@@ -4,11 +4,11 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
     var F = ['atid','name','workTypeId','type','sort','comment'];
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
     initTable(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
-            cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'name', title: '名称', minWidth: 160 }, { field: 'workType', title: '工种', width: 120, templet: function (d) { return d.workType ? d.workType.name : ''; } }, { field: 'type', title: '类型', width: 80, templet: function (d) { return d.type == 0 ? '普通' : '分类'; } }, { field: 'sort', title: '排序', width: 70 }, { field: 'comment', title: '备注', minWidth: 160 }, { field: 'status', title: '状态', width: 80, templet: stB }, { title: '操作', width: 220, toolbar: '#rowToolbar' } ]] });
+            cols: [[ { type: 'numbers', title: '#', width: 60 }, { field: 'name', title: '名称', minWidth: 160 }, { field: 'workType', title: '工种', width: 120, templet: function (d) { return d.workType ? d.workType.name : ''; } }, { field: 'type', title: '类型', width: 80, templet: function (d) { return app.dict('data.accessoriesType.type')[d.type] || ''; } }, { field: 'sort', title: '排序', width: 70 }, { field: 'comment', title: '备注', minWidth: 160 }, { field: 'status', title: '状态', width: 80, templet: stB }, { title: '操作', width: 220, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) { if (obj.event === 'edit') openEdit(obj.data); else if (obj.event === 'enable') updSt(obj.data.atid, 0); else if (obj.event === 'disable') updSt(obj.data.atid, 1); });
     }
     function bF() { var p = {}, c = 0; $('#searchForm [name]').each(function () { var v = $.trim($(this).val()); if (!v) return; p['filters[' + c + '].field'] = $(this).attr('name'); p['filters[' + c + '].data'] = v; p['filters[' + c + '].op'] = $(this).attr('data-op') || 'cn'; c++; }); return p; }

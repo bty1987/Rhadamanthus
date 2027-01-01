@@ -4,8 +4,8 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'form', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, form = layui.form, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '支付宝', 1: '微信', 2: '银联' };
-    var STATUS = { 0: '待处理', 1: '成功', 2: '失败' };
+    var TYPE = app.dict('payment.statement.type');
+    var STATUS = app.dict('payment.statement.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
     function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     laydate.render({ elem: '#payTime' });

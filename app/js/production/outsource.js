@@ -4,7 +4,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, endIndex: null };
-    var OS = { 0: '初始', 1: '审核', 2: '确认', 3: '完结', 4: '废除' };
+    var OS = app.dict('production.outsource.status');
     function stB(d) { var colors = { 0: 'layui-bg-gray', 1: 'layui-bg-orange', 2: 'layui-bg-cyan', 3: 'layui-bg-green', 4: 'layui-bg-red' }; return '<span class="layui-badge ' + (colors[d.status] || 'layui-bg-gray') + '">' + (OS[d.status] || '-') + '<\/span>'; }
     function pno(d) { return d.production ? d.production.pno : ''; }
     function supplier(d) { return d.supplier ? d.supplier.userName : ''; }

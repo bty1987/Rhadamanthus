@@ -6,7 +6,7 @@
 <body><div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">名称</label><div class="layui-input-inline"><input type="text" name="name" data-op="cn" placeholder="名称" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status"><option value="">全部</option><option value="0">初始</option><option value="1">锁定</option><option value="3">结算</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="balance.balanceSales.status" data-keys="0,1,3" name="status"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">等级</label><div class="layui-input-inline"><select name="grade"><option value="">全部</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button></div>
     </div></form></div>

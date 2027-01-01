@@ -4,8 +4,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
 
-    function regB(d) { return '<span class="layui-badge ' + (d.isregist == 0 ? 'layui-bg-gray' : 'layui-bg-green') + '">' + (d.isregist == 0 ? '未注册' : '已注册') + '<\/span>'; }
-    function comeB(d) { return '<span class="layui-badge ' + (d.iscome == 0 ? 'layui-bg-gray' : 'layui-bg-green') + '">' + (d.iscome == 0 ? '未到场' : '已到场') + '<\/span>'; }
+    function regB(d) { return '<span class="layui-badge ' + (d.isregist == 0 ? 'layui-bg-gray' : 'layui-bg-green') + '">' + (d.isregist == 0 ? app.dict('information.vticket.isregist')[0] : app.dict('information.vticket.isregist')[1]) + '<\/span>'; }
+    function comeB(d) { return '<span class="layui-badge ' + (d.iscome == 0 ? 'layui-bg-gray' : 'layui-bg-green') + '">' + (d.iscome == 0 ? app.dict('information.vticket.iscome')[0] : app.dict('information.vticket.iscome')[1]) + '<\/span>'; }
 
     loadVactivity();
     initTable(); query(1);

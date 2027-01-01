@@ -8,11 +8,11 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     function getUrlParam(k) { var m = location.search.match(new RegExp('[?&]' + k + '=([^&]+)')); return m ? m[1] : ''; }
     state.scbid = getUrlParam('scbid');
 
-    app.bindData($('#editForm [name="ctype"]'), [{ key: 0, value: '比例' }, { key: 1, value: '金额' }], 'key', 'value', true, function () { form.render('select'); });
-    app.bindData($('#editForm [name="type"]'), [{ key: 0, value: '类型A' }, { key: 1, value: '类型B' }], 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="ctype"]'), app.dictList('personel.supplierContractBrand.ctype'), 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="type"]'), app.dictList('personel.supplierContractService.type'), 'key', 'value', true, function () { form.render('select'); });
 
-    $('#editForm [name="ctype"]').on('change', function () {
-        if ($(this).val() === '1') $('#fType').show(); else $('#fType').hide();
+    form.on('select(ctype)', function (obj) {
+        if (obj.value === '1') $('#fType').show(); else $('#fType').hide();
     });
 
     initTable(); query();
@@ -20,7 +20,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
             cols: [[ { field: 'name', title: '名称', minWidth: 160 },
-                { field: 'ctype', title: '结算类型', width: 120, templet: function (d) { return d.ctype == 1 ? '金额' : '比例'; } },
+                { field: 'ctype', title: '结算类型', width: 120, templet: function (d) { return app.dict('personel.supplierContractBrandProduct.type')[d.ctype] || '---'; } },
                 { field: 'cvalue', title: '结算值', width: 120 },
                 { title: '操作', width: 100, fixed: 'right', toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) { if (obj.event === 'del') doDelete(obj.data); });

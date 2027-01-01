@@ -7,8 +7,8 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var STATUS = { 0: '初始', 1: '已付款', 2: '已确认', 3: '落款', 4: '已结算' };
-    function stB(d) { var s = STATUS[d.paymentStatus] || ('状态' + d.paymentStatus); var c = d.paymentStatus == 4 ? 'layui-bg-green' : d.paymentStatus == 3 ? 'layui-bg-blue' : d.paymentStatus == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    var STATUS = app.dict('payment.decorationPayment.paymentStatus');
+    function stB(d) { var s = STATUS[d.paymentStatus] || ('状态' + d.paymentStatus); var c = d.paymentStatus == 2 ? 'layui-bg-green' : d.paymentStatus == 3 ? 'layui-bg-blue' : d.paymentStatus == 1 ? 'layui-bg-orange' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable(); query(1);
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,

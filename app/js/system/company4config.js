@@ -105,8 +105,8 @@ layui.use(['table', 'form', 'layer', 'element', 'jquery'], function () {
             cols: [[ { type: 'numbers', title: '#', width: 60 },
                 { field: 'name', title: '名称', minWidth: 160 },
                 { field: 'no', title: '键值', width: 140 },
-                { field: 'type', title: '类型', width: 100, templet: function (d) { var m = { 1: '现金', 2: '银行', 3: '转账', 4: '对公账户', 5: '券' }; return m[d.type] || '---'; } },
-                { field: 'status', title: '状态', width: 80, templet: function (d) { return d.status == 0 ? '<span class="layui-badge layui-bg-green">启用<\/span>' : '<span class="layui-badge layui-bg-gray">禁用<\/span>'; } } ]] });
+                { field: 'type', title: '类型', width: 100, templet: function (d) { return app.dict('data.receiptType.type')[d.type] || '---'; } },
+                { field: 'status', title: '状态', width: 80, templet: function (d) { return '<span class="layui-badge ' + (d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (app.dict('data.receiptType.status')[d.status] || '---') + '<\/span>'; } } ]] });
         app.post(api.data.queryReceiptType, {}, function (res) {
             table.reload('receiptTypeTable', { data: res.receiptTypes || [] });
         });

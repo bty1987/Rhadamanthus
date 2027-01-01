@@ -5,10 +5,10 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var boid = (app.params.balance && app.params.balance.boid) || '';
     var state = { page: 1, rows: 10, total: 0 };
-    var ATTTYPE = { 0: '奖励', 1: '扣款', 2: '其他' };
-    var AWARDTYPE = { 0: '定额', 1: '比例' };
-    var OALES_STATUS = { 0: '初始', 1: '推送', 2: '确认', 3: '复核', 4: '完成', 5: '完结', 6: '废单' };
-    var OALES_TYPE = { 0: '销售', 1: '退货' };
+    var ATTTYPE = app.dict('sales.oales.atttype');
+    var AWARDTYPE = app.dict('sales.oales.awardType');
+    var OALES_STATUS = app.dict('sales.oales.status');
+    var OALES_TYPE = app.dict('sales.oales.type');
     initTable(); query(1);
 
     function initTable() {

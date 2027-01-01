@@ -17,7 +17,7 @@
     <div id="addBox" style="display:none; padding:20px;"><form class="layui-form" id="addForm">
         <div class="layui-form-item"><label class="layui-form-label">会员号<span class="app-req">*</span></label><div class="layui-input-inline"><input type="text" name="mno" placeholder="会员号" class="layui-input v_required" lay-verify="required"></div>
             <label class="layui-form-label">装修单号</label><div class="layui-input-inline"><input type="text" name="orderId" placeholder="装修单号" class="layui-input"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-inline"><select name="type"><option value="0">定金</option><option value="1">诚意金</option><option value="2">活动款</option><option value="3">其他</option></select></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-inline"><select data-dict="information.vpayment.type" name="type"></select></div>
             <label class="layui-form-label">品牌-品类</label><div class="layui-input-inline"><input type="text" name="brand" placeholder="品牌-品类" class="layui-input"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">金额<span class="app-req">*</span></label><div class="layui-input-inline"><input type="text" name="money" placeholder="金额" class="layui-input v_float v_required" lay-verify="required"></div>
             <label class="layui-form-label">备注</label><div class="layui-input-inline"><input type="text" name="comment" placeholder="备注" class="layui-input"></div></div>

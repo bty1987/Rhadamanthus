@@ -4,8 +4,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
 
-    var statusMap = { 0: '初始', 1: '通过', 2: '拒绝', 3: '完成' };
-    var typeMap = { 0: '招聘', 1: '培训' };
+    var statusMap = app.dict('personel.userRequire.status');
+    var typeMap = app.dict('personel.userRequire.type');
     function stStatus(d) {
         var cls = { 0: 'layui-bg-blue', 1: 'layui-bg-green', 2: 'layui-bg-red', 3: 'layui-bg-gray' };
         return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>';

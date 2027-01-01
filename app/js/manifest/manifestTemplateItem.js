@@ -16,7 +16,7 @@ layui.use(['table', 'jquery'], function () {
             { field: 'goods', title: '品类', width: 100, templet: function (d) { return d.goods ? d.goods.category : ''; } },
             { field: 'goods', title: '品牌', width: 100, templet: function (d) { return d.goods ? d.goods.brand : ''; } },
             { field: 'goods', title: '单位', width: 80, templet: function (d) { return d.goods ? d.goods.measurementUnit : ''; } },
-            { field: 'goods', title: '类型', width: 80, templet: function (d) { return d.goods ? (d.goods.type == 0 ? '商品' : '套餐') : ''; } },
+            { field: 'goods', title: '类型', width: 80, templet: function (d) { return d.goods ? (d.goods.type == 0 ? app.dict('data.goods.type')[0] : app.dict('data.goods.type')[1]) : ''; } },
             { field: 'goods', title: '件数', width: 80, align: 'right', templet: function (d) { return d.goods ? d.goods.pieceNum : ''; } },
             { title: '操作', width: 100, toolbar: '#rowToolbar' } ]] });
     table.on('tool(resultTable)', function (obj) {

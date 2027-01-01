@@ -12,9 +12,9 @@
         <div class="layui-inline"><label class="layui-form-label">设计师</label><div class="layui-input-inline"><input name="decoration.designer.userId" data-op="eq" class="layui-input" placeholder="设计师编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">监理</label><div class="layui-input-inline"><input name="constructionInfo.decoration.supervisor.userId" data-op="eq" class="layui-input" placeholder="监理编号"></div></div>
         <div class="layui-inline"><label class="layui-form-label">房屋类型</label><div class="layui-input-inline"><select name="constructionInfo.decoration.houseType" data-op="eq"><option value="">全部</option><option value="期房">期房</option><option value="现房">现房</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">设计状态</label><div class="layui-input-inline"><select name="constructionInfo.decoration.designStatus" data-op="eq"><option value="">全部</option><option value="0">初始</option><option value="1">设计中</option><option value="2">已完成</option><option value="11">微改</option><option value="21">大改</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">分配状态</label><div class="layui-input-inline"><select name="constructionInfo.isIssue" data-op="eq"><option value="">全部</option><option value="0">未分配</option><option value="1">已分配</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">验房状态</label><div class="layui-input-inline"><select name="constructionInfo.isCheck" data-op="eq"><option value="">全部</option><option value="0">未验证</option><option value="1">已分配</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">设计状态</label><div class="layui-input-inline"><select data-dict="decoration.decoration.designStatus" name="constructionInfo.decoration.designStatus" data-op="eq"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">分配状态</label><div class="layui-input-inline"><select data-dict="construction.constructionInfo.isIssue" name="constructionInfo.isIssue" data-op="eq"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">验房状态</label><div class="layui-input-inline"><select data-dict="construction.constructionInfo.isCheck" name="constructionInfo.isCheck" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">交钥匙时间</label><div class="layui-input-inline"><input name="constructionInfo.keyTime.range" data-op="between" id="keyTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><label class="layui-form-label">放线时间</label><div class="layui-input-inline"><input name="constructionInfo.drawlineTime.range" data-op="between" id="drawlineTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
         <div class="layui-inline"><label class="layui-form-label">完工时间</label><div class="layui-input-inline"><input name="constructionInfo.finishTime.range" data-op="between" id="finishTime" class="layui-input" placeholder="起始 - 结束" readonly></div></div>
@@ -47,7 +47,7 @@
     </div>
     <div id="handoverBox" style="display:none;padding:20px 30px;">
         <form class="layui-form" id="handoverForm">
-            <div class="layui-form-item"><label class="layui-form-label">交接状态</label><div class="layui-input-inline"><select id="handoverStatus"><option value="0">未交接</option><option value="1">已交接</option><option value="2">不验证</option></select></div></div>
+            <div class="layui-form-item"><label class="layui-form-label">交接状态</label><div class="layui-input-inline"><select data-dict="construction.constructionInfo.handoverStatus" id="handoverStatus"></select></div></div>
         </form>
     </div>
 </div>

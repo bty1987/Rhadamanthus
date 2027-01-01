@@ -8,7 +8,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var listApi = api.sales.pageSalesForBalance;
     if (pageType == 'predompany') listApi = api.sales.pageSalesForBalanceByDompany;
     else if (pageType == 'prepompany') listApi = api.sales.pageSalesForBalanceByPompany;
-    var STATUS = { 0: '初始', 1: '已推送', 2: '已确认', 3: '已完成', 4: '已完结' };
+    var STATUS = app.dict('sales.sales.status');
     initTable(); query(1);
 
     function initTable() {

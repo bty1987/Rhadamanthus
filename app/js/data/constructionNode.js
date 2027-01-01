@@ -6,7 +6,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null, pcnid: null, isGroupView: null };
     var F = ['cnid','name','precheck','postcheck','stacheck','fincheck','accessoryLimit','salaryLimit','salaryFloor','timeLimit','kino','kiname'];
-    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? '启用' : '禁用') + '<\/span>'; }
+    function stB(d) { var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + (d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]) + '<\/span>'; }
     function refB(d) { return d.pcnid > 0 ? '<span class="layui-badge layui-bg-blue">已关联<\/span>' : ''; }
     initTable(); initGroupTypeahead(); probeGroupView(); query(1);
     function initTable() {

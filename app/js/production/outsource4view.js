@@ -6,7 +6,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var ctx = app.params.productionOutsource || {};
     var editIndex = null, endIndex = null, editFlg = true;
-    var OS = { 0: '初始', 1: '审核', 2: '确认', 3: '完结', 4: '废除' };
+    var OS = app.dict('production.outsource.status');
     function stB(d) { var colors = { 0: 'layui-bg-gray', 1: 'layui-bg-orange', 2: 'layui-bg-cyan', 3: 'layui-bg-green', 4: 'layui-bg-red' }; return '<span class="layui-badge ' + (colors[d.status] || 'layui-bg-gray') + '">' + (OS[d.status] || '-') + '<\/span>'; }
     function pno(d) { return d.production ? d.production.pno : ''; }
     function supplier(d) { return d.supplier ? d.supplier.userName : ''; }

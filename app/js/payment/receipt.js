@@ -4,8 +4,8 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var PTYPE = { 0: '合同预付款', 1: '主材预付款', 2: '装修款', 3: '销售款', 4: '服务款', 5: '活动款', 6: '外销款' };
-    var RTYPE = { 0: '现金', 1: '刷卡', 2: '银行', 3: '分期', 4: '对公', 5: '预付款', 6: '券' };
+    var PTYPE = app.dict('payment.receipt.paymentType');
+    var RTYPE = app.dict('payment.receiptType.receiptType');
     function ptB(d) { return PTYPE[d.paymentType] || '-'; }
     function rtB(d) { return RTYPE[d.receiptType] || '-'; }
     function tpB(d) { var s = d.type == 0 ? '收款' : '退款'; var c = d.type == 0 ? 'layui-bg-green' : 'layui-bg-red'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }

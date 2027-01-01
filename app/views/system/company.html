@@ -10,7 +10,7 @@
 <div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">名称</label><div class="layui-input-inline"><input type="text" name="name" data-op="cn" placeholder="公司名" class="layui-input" autocomplete="off"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status" data-op="eq"><option value="">全部</option><option value="0">启用</option><option value="1">禁用</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="data.common.status" name="status" data-op="eq"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="reset" class="layui-btn layui-btn-primary" id="btnReset">重置</button><button type="button" class="layui-btn layui-btn-normal" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i>添加</button></div>
     </div></form></div>
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>
@@ -26,7 +26,7 @@
         <div class="layui-form-item"><label class="layui-form-label">法人</label><div class="layui-input-block"><input type="text" name="corporation" placeholder="法人" class="layui-input"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">电话</label><div class="layui-input-block"><input type="text" name="phone" placeholder="电话" class="layui-input v_phone"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">业务类型</label><div class="layui-input-block"><select name="atttype" id="atttypeSel"><option value="">请选择</option></select></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">板块</label><div class="layui-input-block"><select name="block" id="blockSel"><option value="0">装修</option><option value="1">销售</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">板块</label><div class="layui-input-block"><select data-dict="system.company.block" name="block" id="blockSel"></select></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="reset" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>
     </form></div>
     <div id="orgBox" style="display:none; padding:20px;"><form class="layui-form" id="orgForm">

@@ -35,26 +35,15 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">类型</label>
                     <div class="layui-input-inline">
-                        <select name="type" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">自动</option>
-                            <option value="1">人员</option>
-                            <option value="2">部门</option>
-                            <option value="3">分区</option>
-                        </select>
+                        <select data-dict="customer.customerChance.type" name="type" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">状态</label>
                     <div class="layui-input-inline">
-                        <select name="status" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">初始</option>
-                            <option value="1">失效</option>
-                            <option value="2">已审</option>
-                            <option value="3">确认</option>
-                            <option value="4">完成</option>
-                        </select>
+                        <select data-dict="customer.customerChance.status" name="status" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -129,11 +118,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label" id="configTitle">是否</label>
                 <div class="layui-input-block">
-                    <select name="configEvent" lay-verify="required">
-                        <option value="2">是</option>
-                        <option value="1">否</option>
-                        <option value="0">无状态</option>
-                    </select>
+                    <select data-dict="customer.customerChance.config" data-keys="2,1,0" name="configEvent" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item app-form-footer">
@@ -191,14 +176,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">订单类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="orderType" lay-verify="required">
-                        <option value="0">半包</option><option value="1">整装</option><option value="2">半价</option>
-                        <option value="3">满减</option><option value="4">减上捡</option><option value="5">达额减</option>
-                        <option value="6">新满减</option><option value="7">局改</option><option value="8">全翻</option>
-                        <option value="9">全案</option><option value="10">新达额减</option><option value="11">满额减</option>
-                        <option value="12">新配减</option><option value="13">精装房</option><option value="14">新满减</option>
-                        <option value="15">新惠减</option>
-                    </select>
+                    <select data-dict="decoration.decoration.typeness" data-keys="0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15" name="orderType" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">
@@ -219,10 +197,7 @@
                 </div>
                 <label class="layui-form-label">来源类型</label>
                 <div class="layui-input-inline" style="width:110px;">
-                    <select name="resourceType">
-                        <option value="0">咨询</option>
-                        <option value="1">量房</option>
-                    </select>
+                    <select data-dict="decoration.decoration.resourceType" name="resourceType"></select>
                 </div>
             </div>
             <div class="layui-form-item app-form-footer">
@@ -254,14 +229,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">订单类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="orderType" lay-verify="required">
-                        <option value="0">半包</option><option value="1">整装</option><option value="2">半价</option>
-                        <option value="3">满减</option><option value="4">减上捡</option><option value="5">达额减</option>
-                        <option value="6">新满减</option><option value="7">局改</option><option value="8">全翻</option>
-                        <option value="9">全案</option><option value="10">新达额减</option><option value="11">满额减</option>
-                        <option value="12">新配减</option><option value="13">精装房</option><option value="14">新满减</option>
-                        <option value="15">新惠减</option>
-                    </select>
+                    <select data-dict="decoration.decoration.typeness" data-keys="0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15" name="orderType" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">
@@ -288,10 +256,7 @@
                 </div>
                 <label class="layui-form-label">来源类型</label>
                 <div class="layui-input-inline" style="width:100px;">
-                    <select name="resourceType">
-                        <option value="0">咨询</option>
-                        <option value="1">量房</option>
-                    </select>
+                    <select data-dict="decoration.decoration.resourceType" name="resourceType"></select>
                 </div>
             </div>
             <div class="layui-form-item">

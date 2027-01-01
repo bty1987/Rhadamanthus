@@ -8,10 +8,10 @@ layui.use(['form', 'layer', 'jquery'], function () {
 
     var getProp = { '0': true, '1': false, 'true': 0, 'false': 1 };
 
-    app.bindData($('#recruitmentForm [name="employWay"]'), [{ key: 0, value: '校园招聘' }, { key: 1, value: '网络招聘' }, { key: 2, value: '内部推荐' }, { key: 3, value: '主动应聘' }, { key: 4, value: '猎头' }], 'key', 'value', true, function () { form.render('select'); });
-    app.bindData($('#recruitmentForm [name="householdType"]'), [{ key: 0, value: '农村' }, { key: 1, value: '城镇' }], 'key', 'value', true, function () { form.render('select'); });
-    app.bindData($('#recruitmentForm [name="political"]'), [{ key: 0, value: '群众' }, { key: 1, value: '团员' }, { key: 2, value: '党员' }], 'key', 'value', true, function () { form.render('select'); });
-    app.bindData($('#recruitmentForm [name="education"]'), [{ key: 0, value: '小学及以下' }, { key: 1, value: '初中' }, { key: 2, value: '中专' }, { key: 3, value: '高中' }, { key: 4, value: '大专' }, { key: 5, value: '本科' }, { key: 6, value: '研究生及以上' }], 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#recruitmentForm [name="employWay"]'), app.dictList('personel.recruitment.employWay'), 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#recruitmentForm [name="householdType"]'), app.dictList('personel.userInfo.householdType'), 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#recruitmentForm [name="political"]'), app.dictList('personel.recruitment.political'), 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#recruitmentForm [name="education"]'), app.dictList('personel.recruitment.education'), 'key', 'value', true, function () { form.render('select'); });
 
     if (!rid) return;
     app.post(api.personel.queryRecruitmentByRid, { 'recruitment.rid': rid }, function (res) {

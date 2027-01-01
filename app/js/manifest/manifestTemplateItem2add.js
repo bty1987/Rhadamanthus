@@ -15,7 +15,7 @@ layui.use(['table', 'laypage', 'jquery'], function () {
             { field: 'category', title: '品类', width: 100 },
             { field: 'brand', title: '品牌', width: 100 },
             { field: 'measurementUnit', title: '单位', width: 80 },
-            { field: 'type', title: '类型', width: 80, templet: function (d) { return d.type == 0 ? '商品' : '套餐'; } },
+            { field: 'type', title: '类型', width: 80, templet: function (d) { return d.type == 0 ? app.dict('data.goods.type')[0] : app.dict('data.goods.type')[1]; } },
             { field: 'pieceNum', title: '件数', width: 80, align: 'right' },
             { field: 'status', title: '状态', width: 80, templet: function (d) { return d.status == 0 ? '<span class="layui-badge layui-bg-green">启用<\/span>' : '<span class="layui-badge layui-bg-gray">禁用<\/span>'; } }
             ]] });

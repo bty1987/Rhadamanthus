@@ -10,8 +10,8 @@ layui.use(['table', 'laypage', 'jquery'], function () {
         if (p) state.asid = p.asid;
     } catch (e) {}
 
-    var TYPE_MAP = { 0: '入库', 1: '出库', 2: '盘点' };
-    var SUBTYPE_MAP = { 1: '销售出库', 2: '采购入库', 3: '其他出库', 4: '其他入库' };
+    var TYPE_MAP = app.dict('information.awardRecord.type');
+    var SUBTYPE_MAP = app.dict('information.awardRecord.subtype');
 
     initTable(); if (state.asid) query(1);
     function initTable() {

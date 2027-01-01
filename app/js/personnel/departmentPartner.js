@@ -10,7 +10,7 @@ layui.use(['table', 'form', 'layer', 'jquery'], function () {
 
     initTable(); query();
 
-    function stType(d) { var map = { 0: '设计师', 1: '监理', 2: '业务员' }; return map[d.type] != null ? '<span class="layui-badge layui-bg-blue">' + map[d.type] + '<\/span>' : '---'; }
+    function stType(d) { var map = app.dict('personel.userPartner.type'); return map[d.type] != null ? '<span class="layui-badge layui-bg-blue">' + map[d.type] + '<\/span>' : '---'; }
     function stStatus(d) { return d.status == 0 ? '<span class="layui-badge layui-bg-green">启用</span>' : '<span class="layui-badge layui-bg-gray">禁用</span>'; }
 
     function initTable() {

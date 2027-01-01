@@ -6,8 +6,8 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
     var PHONE_CODE = '1111';
-    var TYPE = { 0: '客户', 1: '员工' };
-    var STATUS = { 0: '初始', 1: '已绑定', 2: '已冻结' };
+    var TYPE = app.dict('payment.wallet.type');
+    var STATUS = app.dict('payment.wallet.status');
     function tpB(d) { return TYPE[d.type] || '-'; }
     function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
     initTable(); query(1);

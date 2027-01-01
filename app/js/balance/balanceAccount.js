@@ -4,7 +4,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, form = layui.form, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, addIndex: null, addrIndex: null, withdrawIndex: null };
-    var TYPE = { 0: '结算', 1: '出纳' };
+    var TYPE = app.dict('balance.balanceAccount.type');
     initTable(); query(1);
 
     function initTable() {
@@ -22,7 +22,7 @@ layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
                 { field: 'realMoney', title: '实付额', width: 110, templet: function (d) { return app.formatMoney(d.realMoney); } },
                 { field: 'surplus', title: '余额', width: 110, templet: function (d) { return app.formatMoney(d.surplus); } },
                 { field: 'type', title: '类型', width: 90, templet: function (d) { return TYPE[d.type] != null ? TYPE[d.type] : '-'; } },
-                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = d.status == 0 ? '启用' : '禁用'; var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]; var c = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { title: '操作', width: 180, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) {
             var ev = obj.event, v = obj.data;

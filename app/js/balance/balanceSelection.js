@@ -7,7 +7,7 @@ layui.use(['table', 'laypage', 'layer', 'upload', 'form', 'jquery'], function ()
     var pageType = (app.params.urlLoadParams && app.params.urlLoadParams.depage) || '';
     var state = { page: 1, rows: 10, total: 0, createIndex: null, updateIndex: null, picIndex: null, curBsid: null };
     var listApi = pageType == 'supplier' ? api.balance.pageBalanceSelectionForSupplier : api.balance.pageBalanceSelection;
-    var STATUS = { 0: '初始', 1: '锁定', 2: '待审', 3: '审核' };
+    var STATUS = app.dict('balance.balanceSelection.status');
     var STATUS_INIT = 0, STATUS_UNLOCK = 1, STATUS_WAIT = 2, STATUS_ENABLE_CHECK = 3;
     // 创建按钮仅 material 模式显示
     if (pageType != 'material') $('#btnCreate').hide();

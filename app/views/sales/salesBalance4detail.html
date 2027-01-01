@@ -9,7 +9,7 @@
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>
     <div id="editBox" style="display:none; padding:20px;"><form class="layui-form" id="editForm">
         <input type="hidden" name="siid">
-        <div class="layui-form-item"><label class="layui-form-label">结算方式</label><div class="layui-input-block"><select name="ctype"><option value="0">底价</option><option value="1">点位</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">结算方式</label><div class="layui-input-block"><select data-dict="data.price.ctype" name="ctype"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">结算值<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="cvalue" placeholder="结算值" class="layui-input" lay-verify="required"></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">确定</button><button type="button" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>
     </form></div>

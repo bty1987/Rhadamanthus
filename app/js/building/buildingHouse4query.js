@@ -6,8 +6,8 @@ layui.use(['table', 'laypage', 'jquery'], function () {
 
     // 状态徽章（提取为函数，避免内联 HTML 字符串中 </ 导致解析器歧义）
     function statusBadge(d) {
-        var cls = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray';
-        var txt = d.status == 0 ? '在售' : '已停';
+        var cls = d.status == 3 ? 'layui-bg-green' : d.status == 0 ? 'layui-bg-blue' : 'layui-bg-gray';
+        var txt = app.dict('building.building.status')[d.status] || '---';
         return '<span class="layui-badge ' + cls + '">' + txt + '<\/span>';
     }
 

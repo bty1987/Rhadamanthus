@@ -4,7 +4,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, addIndex: null, instoreIndex: null, balanceIndex: null };
 
-    var STATUS_MAP = { 0: '初始化', 1: '采购中', 2: '已入库', 3: '已结算', 4: '已撤销' };
+    var STATUS_MAP = app.dict('information.awardPurchase.status');
     function stB(d) {
         var cls = d.status == 3 ? 'layui-bg-green' : d.status == 4 ? 'layui-bg-gray' : d.status == 1 ? 'layui-bg-blue' : d.status == 2 ? 'layui-bg-orange' : 'layui-bg-red';
         return '<span class="layui-badge ' + cls + '">' + (STATUS_MAP[d.status] || '---') + '<\/span>';

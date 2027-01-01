@@ -13,13 +13,13 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var itemState = { page: 1, rows: 10, total: 0 };
 
     // 关联类型（constant.data.quotationRtem.type）
-    app.bindData($('#type'), [{ key: 0, value: '增项' }, { key: 1, value: '减项' }], 'key', 'value', false);
+    app.bindData($('#type'), app.dictList('data.quotationRtem.type'), 'key', 'value', false);
     form.render('select');
 
     table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
         cols: [[ { type: 'numbers', title: '#', width: 60 },
             { field: 'target', title: '关联报价项', width: 180, templet: function (d) { return d.target ? d.target.name : ''; } },
-            { field: 'type', title: '类型', width: 90, templet: function (d) { return { 0: '增项', 1: '减项' }[d.type] != null ? { 0: '增项', 1: '减项' }[d.type] : d.type; } },
+            { field: 'type', title: '类型', width: 90, templet: function (d) { return app.dict('data.quotationRtem.type')[d.type] != null ? app.dict('data.quotationRtem.type')[d.type] : d.type; } },
             { field: 'formula', title: '公式', width: 200, templet: function (d) { return qc.paramToFormula(d.formula); } },
             { field: 'comment', title: '说明', minWidth: 160 },
             { title: '操作', width: 90, toolbar: '#rowToolbar' } ]] });

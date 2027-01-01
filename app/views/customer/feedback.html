@@ -28,24 +28,15 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">类型</label>
                     <div class="layui-input-inline">
-                        <select name="type" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">反馈</option>
-                            <option value="1">投诉</option>
-                            <option value="2">维修</option>
-                        </select>
+                        <select data-dict="customer.feedback.status" name="type" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
                     <label class="layui-form-label">状态</label>
                     <div class="layui-input-inline">
-                        <select name="status" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">初始</option>
-                            <option value="1">接收</option>
-                            <option value="2">处理</option>
-                            <option value="3">完成</option>
-                        </select>
+                        <select data-dict="customer.feedback.feedbackStatus" name="status" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -87,11 +78,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="feedbackType" lay-verify="required">
-                        <option value="0">反馈</option>
-                        <option value="1">投诉</option>
-                        <option value="2">维修</option>
-                    </select>
+                    <select data-dict="customer.feedback.status" name="feedbackType" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item layui-form-text">

@@ -6,7 +6,7 @@ layui.use(['table', 'laypage', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0 };
     var ctx = (app.params.sales && app.params.sales.oales) || {};
     // oalesRecord.type 操作类型：0创建/1提交/2确认/3审核/4完成/5取消/6驳回
-    var TYPE = { 0: '创建', 1: '提交', 2: '确认', 3: '审核', 4: '完成', 5: '取消', 6: '驳回' };
+    var TYPE = app.dict('sales.oalesRecord.type');
     initTable(); query(1);
 
     function initTable() {

@@ -6,7 +6,7 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, belong: false };
 
-    var TYPE_MAP = { 0: '标准', 1: '装修款' };
+    var TYPE_MAP = app.dict('salary.withhold.type');
     var STATUS_MAP = { 0: '初始' };
     var belongUserId = (app.params.userInfo && app.params.userInfo.user) ? app.params.userInfo.user.userId : '';
 

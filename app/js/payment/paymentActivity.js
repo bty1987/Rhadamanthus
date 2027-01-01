@@ -5,7 +5,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'layer', 'form', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, layer = layui.layer, form = layui.form, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '合同预付款', 1: '主材预付款', 2: '装修款', 3: '销售款', 4: '服务款' };
+    var TYPE = app.dict('payment.receipt.paymentType');
     function tpB(d) { return TYPE[d.type] || '-'; }
     laydate.render({ elem: '#createTime' });
     initTable(); query(1);

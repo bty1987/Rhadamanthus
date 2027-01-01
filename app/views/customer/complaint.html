@@ -25,14 +25,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="type" lay-verify="required">
-                        <option value="0">设计</option>
-                        <option value="1">业务</option>
-                        <option value="2">工程</option>
-                        <option value="3">销售</option>
-                        <option value="4">其他</option>
-                        <option value="5">无理</option>
-                    </select>
+                    <select data-dict="customer.complaint.type" name="type" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">

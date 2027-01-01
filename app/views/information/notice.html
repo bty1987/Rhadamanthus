@@ -20,12 +20,12 @@
         <input type="hidden" name="filePath">
         <input type="hidden" name="fileName">
         <div class="layui-form-item"><label class="layui-form-label">主题<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="theme" placeholder="公告主题" class="layui-input v_required" lay-verify="required"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="1">公告</option><option value="2">活动</option></select></div>
-            <label class="layui-form-label">优先级</label><div class="layui-input-inline"><select name="priority"><option value="0">普通</option><option value="1">紧急</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="information.notice.type" name="type"></select></div>
+            <label class="layui-form-label">优先级</label><div class="layui-input-inline"><select data-dict="information.notice.priority" name="priority"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">开始时间</label><div class="layui-input-inline"><input type="text" name="startTime" id="startTime" placeholder="yyyy-MM-dd" class="layui-input"></div>
             <label class="layui-form-label">结束时间</label><div class="layui-input-inline"><input type="text" name="endTime" id="endTime" placeholder="yyyy-MM-dd" class="layui-input"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">公开</label><div class="layui-input-inline"><select name="isPublic"><option value="0">公开</option><option value="1">不公开</option><option value="2">部门</option></select></div>
-            <label class="layui-form-label">过期公开</label><div class="layui-input-inline"><select name="exPublic"><option value="0">公开</option><option value="1">不公开</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">公开</label><div class="layui-input-inline"><select data-dict="information.notice.isPublic" name="isPublic"></select></div>
+            <label class="layui-form-label">过期公开</label><div class="layui-input-inline"><select data-dict="information.notice.exPublic" name="exPublic"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">内容</label><div class="layui-input-block"><textarea name="contents" placeholder="公告内容" class="layui-textarea"></textarea></div></div>
         <div class="layui-form-item"><label class="layui-form-label">附件</label><div class="layui-input-inline"><button type="button" class="layui-btn" id="btnUpload"><i class="layui-icon layui-icon-upload"></i>上传PDF</button></div><div class="layui-input-inline"><input type="text" name="fileNameShow" readonly class="layui-input" placeholder="未上传"></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="reset" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>

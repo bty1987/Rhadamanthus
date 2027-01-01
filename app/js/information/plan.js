@@ -4,9 +4,9 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'jquery'], function (
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
 
-    var STATUS_MAP = { 0: '初始化', 1: '成功', 2: '失败', 3: '执行中', 4: '已取消' };
+    var STATUS_MAP = app.dict('information.plan.status');
     function stB(d) {
-        var cls = d.status == 1 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : d.status == 4 ? 'layui-bg-gray' : 'layui-bg-blue';
+        var cls = d.status == 2 ? 'layui-bg-green' : d.status == 3 ? 'layui-bg-red' : d.status == 1 ? 'layui-bg-gray' : 'layui-bg-blue';
         return '<span class="layui-badge ' + cls + '">' + (STATUS_MAP[d.status] || '---') + '<\/span>';
     }
 

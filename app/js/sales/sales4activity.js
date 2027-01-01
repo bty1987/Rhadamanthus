@@ -8,8 +8,8 @@ layui.use(['table', 'layer', 'form', 'element', 'jquery'], function () {
     var ctx = (app.params.sales && app.params.sales.sales) || {};
     var sType = (app.params.sales && app.params.sales.type) || '';
     var state = { editIndex: null, commentIndex: null, saiid: null, actionUrl: null, actionInfo: '', newItems: [] };
-    var STATUS = { 0: '待领取', 1: '已领取', 2: '已发放', 3: '已消耗', 4: '已退款', 5: '已作废' };
-    var TYPE = { 0: '物品', 1: '券', 2: '卡纸' };
+    var STATUS = app.dict('sales.salesActivityItem.state');
+    var TYPE = app.dict('sales.salesActivityItem.type');
     $('#orderId').val(ctx.orderId);
     initTable(); loadActivity(); queryItems();
 
@@ -23,7 +23,7 @@ layui.use(['table', 'layer', 'form', 'element', 'jquery'], function () {
                 { field: 'integral', title: '积分', width: 90 },
                 { field: 'expendPrice', title: '消耗额', width: 100, templet: function (d) { return app.formatMoney(d.expendPrice); } },
                 { field: 'discountPrice', title: '折扣额', width: 100, templet: function (d) { return app.formatMoney(d.discountPrice); } },
-                { field: 'status', title: '状态', width: 100, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status == 0 ? 'layui-bg-gray' : d.status == 4 ? 'layui-bg-orange' : d.status == 5 ? 'layui-bg-black' : 'layui-bg-green'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'state', title: '状态', width: 100, templet: function (d) { var s = STATUS[d.state] != null ? STATUS[d.state] : '-'; var c = d.state == 0 ? 'layui-bg-gray' : d.state == 3 ? 'layui-bg-orange' : d.state == 1 ? 'layui-bg-black' : 'layui-bg-green'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { field: 'comment', title: '备注', minWidth: 140 },
                 { title: '操作', width: 480, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) {

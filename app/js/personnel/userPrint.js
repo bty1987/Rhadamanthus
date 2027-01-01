@@ -11,10 +11,10 @@ layui.use(['jquery'], function () {
     function getBirthday(idCard) { if (!idCard) return ''; var b = idCard.substr(6, 8); return b.replace(/(.{4})(.{2})/, '$1-$2-'); }
     function calaAge(birth) { if (!birth) return ''; var d = new Date(birth.replace(/-/g, '/')); var n = new Date(); return n.getFullYear() - d.getFullYear() - ((n.getMonth() < d.getMonth() || (n.getMonth() == d.getMonth() && n.getDate() < d.getDate())) ? 1 : 0); }
 
-    var politicalMap = { 0: '群众', 1: '党员', 2: '团员', 3: '民主党派' };
-    var householdMap = { 0: '城镇', 1: '农村' };
-    var educationMap = { 0: '博士', 1: '硕士', 2: '本科', 3: '大专', 4: '高中', 5: '其他' };
-    var employWayMap = { 0: '网络', 1: '推荐', 2: '招聘会', 3: '其他' };
+    var politicalMap = app.dict('personel.userInfo.political');
+    var householdMap = app.dict('personel.userInfo.householdType');
+    var educationMap = app.dict('personel.userInfo.education');
+    var employWayMap = app.dict('personel.userInfo.employWay');
 
     if (!userId) { $('#reslist').html('<div style="padding:30px;color:#999;">缺少 userId 参数</div>'); return; }
 

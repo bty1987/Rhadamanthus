@@ -5,7 +5,7 @@ layui.use(['table', 'laypage', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, $ = layui.jquery;
     var bsid = (app.params.balance && app.params.balance.bsid) || '';
     var state = { page: 1, rows: 10, total: 0 };
-    var TYPE = { 0: '初始', 1: '锁定', 2: '待审', 3: '审核' };
+    var TYPE = app.dict('balance.balanceSelection.status');
     initTable(); query(1);
 
     function initTable() {

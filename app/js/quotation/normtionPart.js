@@ -86,7 +86,7 @@ layui.use(['table', 'form', 'layer', 'element', 'jquery'], function () {
             { field: 'storenum', title: '库房数量', width: 100, templet: function (d) { return qc.money(d.storenum); } },
             { field: 'storeunit', title: '库房单位', width: 90 },
             { field: 'atttype', title: '类型', width: 80, templet: function (d) { return E.normoodItemAtttype[d.atttype] != null ? E.normoodItemAtttype[d.atttype] : d.atttype; } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('quotation.normtion.status'), d.status); } },
             { title: '操作', width: 90, toolbar: '#rowToolbar' } ]] });
     var riceCols = function (isAdd) {
         return [[ { type: 'numbers', title: '#', width: 50 },
@@ -111,7 +111,7 @@ layui.use(['table', 'form', 'layer', 'element', 'jquery'], function () {
             { field: 'workdays', title: '工日', width: 80, templet: function (d) { return qc.money(d.workdays); } },
             { field: 'total', title: '总额(工时)', width: 100, templet: function (d) { var num = parseFloat(d.trannum == 0 ? 1 : d.num); var trannum = parseFloat(d.trannum == 0 ? 1 : d.trannum); return qc.money(u.changeThrDecimal(u.accMul(u.accMul(trannum, u.accMul(num, d.workdays)), d.atttype == 0 ? 1 : -1))); } },
             { field: 'atttype', title: '类型', width: 80, templet: function (d) { return E.normriceItemAtttype[d.atttype] != null ? E.normriceItemAtttype[d.atttype] : d.atttype; } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } },
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('quotation.normtion.status'), d.status); } },
             { title: '操作', width: 90, toolbar: '#rowToolbar' } ]] });
 
     if (quotationId) load();

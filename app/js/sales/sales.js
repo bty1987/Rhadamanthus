@@ -17,9 +17,9 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
         advance: api.sales.pageSalesForAdvance
     };
     var listApi = API_MAP[pageType] || api.sales.pageSales;
-    var STATUS = { 0: '初始', 1: '已推送', 2: '已确认', 3: '已完成', 4: '已完结', 5: '已废单' };
+    var STATUS = app.dict('sales.sales.status');
     var AFFIRM = { 0: '否', 1: '是', 2: '审批中' };
-    var BAL = { 0: '未结算', 1: '预结', 2: '厂商结算', 3: '平台结算', 4: '已结算' };
+    var BAL = app.dict('sales.sales.balanceStatus');
     initTable(); query(1);
 
     function initTable() {
@@ -41,7 +41,7 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
                 { field: 'coupon', title: '券', width: 90, templet: function (d) { return app.formatMoney(d.coupon); } },
                 { field: 'grade', title: '等级', width: 80 },
                 { field: 'isAffirm', title: '确认', width: 90, templet: function (d) { return AFFIRM[d.isAffirm] != null ? AFFIRM[d.isAffirm] : '-'; } },
-                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status >= 3 ? 'layui-bg-green' : d.status == 5 ? 'layui-bg-black' : d.status == 0 ? 'layui-bg-gray' : 'layui-bg-blue'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status == 5 ? 'layui-bg-green' : d.status == 4 ? 'layui-bg-black' : d.status == 0 ? 'layui-bg-gray' : 'layui-bg-orange'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { field: 'balanceStatus', title: '结算', width: 90, templet: function (d) { return BAL[d.balanceStatus] != null ? BAL[d.balanceStatus] : '-'; } },
                 { field: 'createTime', title: '创建时间', width: 170 },
                 { field: 'comment', title: '备注', minWidth: 140 },

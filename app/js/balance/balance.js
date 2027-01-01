@@ -5,9 +5,9 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, form = layui.form, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, selectList: [], addIndex: null, balanceIndex: null, curBalance: null };
-    var TYPE = { 1: '应付款', 2: '应收款' };
-    var STATUS = { 0: '初始', 1: '结算', 2: '付款' };
-    var ISPAY = { 0: '未付款', 1: '已付款' };
+    var TYPE = app.dict('balance.balance.type');
+    var STATUS = app.dict('balance.balance.status');
+    var ISPAY = app.dict('balance.balance.isPay');
     initTable(); query(1);
 
     function initTable() {
@@ -24,7 +24,7 @@ layui.use(['table', 'laypage', 'layer', 'form', 'jquery'], function () {
                 { field: 'amount', title: '金额', width: 110, templet: function (d) { return app.formatMoney(d.amount); } },
                 { field: 'cutpay', title: '扣款总额', width: 110, templet: function (d) { return app.formatMoney(d.cutpay); } },
                 { field: 'type', title: '类型', width: 90, templet: function (d) { return TYPE[d.type] != null ? TYPE[d.type] : '-'; } },
-                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status >= 2 ? 'layui-bg-green' : d.status == 1 ? 'layui-bg-blue' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
+                { field: 'status', title: '状态', width: 90, templet: function (d) { var s = STATUS[d.status] != null ? STATUS[d.status] : '-'; var c = d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { field: 'isPay', title: '付款标识', width: 90, templet: function (d) { var s = ISPAY[d.isPay] != null ? ISPAY[d.isPay] : '-'; var c = d.isPay == 1 ? 'layui-bg-green' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; } },
                 { title: '操作', width: 460, toolbar: '#rowToolbar' } ]] });
         table.on('checkbox(resultTable)', function (obj) {

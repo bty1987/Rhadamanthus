@@ -15,8 +15,8 @@ layui.use(['table', 'laypage', 'layer', 'laydate', 'form', 'jquery'], function (
         advance: api.sales.pageSalesForAdvance
     };
     var listApi = API_MAP[pageType] || api.sales.pageSalesForPompany;
-    var STATUS = { 0: '初始', 1: '已推送', 2: '已确认', 3: '已完成', 4: '已完结' };
-    var BAL = { 0: '未结算', 1: '预结', 2: '厂商结算', 3: '平台结算', 4: '已结算' };
+    var STATUS = app.dict('sales.sales.status');
+    var BAL = app.dict('sales.sales.balanceStatus');
     var FULLPAY_CONFIRM = 3;
 
     initTable(); query(1); laydate.render({ elem: '#deliveryTime' });

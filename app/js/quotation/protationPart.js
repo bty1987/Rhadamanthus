@@ -170,11 +170,11 @@ layui.use(['table', 'laypage', 'form', 'element', 'layer', 'jquery'], function (
             { field: 'name', title: '名称', width: 170 },
             { field: 'type', title: '类型', width: 80, templet: function (d) { return E.presignItemType[d.type] != null ? E.presignItemType[d.type] : d.type; } },
             { field: 'onetype', title: '一类', width: 80, templet: function (d) { return E.protationItemOneType[d.onetype] != null ? E.protationItemOneType[d.onetype] : d.onetype; } },
-            { field: 'atttype', title: '业务类型', width: 90, templet: function (d) { return { 0: '通用', 1: '工程', 2: '主材' }[d.atttype] != null ? { 0: '通用', 1: '工程', 2: '主材' }[d.atttype] : d.atttype; } },
+            { field: 'atttype', title: '业务类型', width: 90, templet: function (d) { return app.dict('data.presignItem.atttype')[d.atttype] != null ? app.dict('data.presignItem.atttype')[d.atttype] : d.atttype; } },
             { field: 'basicNum', title: '基础量', width: 85, templet: function (d) { return qc.money(d.basicNum); } },
             { field: 'price', title: '价格', width: 90, templet: function (d) { return qc.money(d.price); } },
             { field: 'cost', title: '成本', width: 90, templet: function (d) { return qc.money(d.cost); } },
-            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge({ 0: '启用', 1: '禁用' }, d.status); } } ]] });
+            { field: 'status', title: '状态', width: 80, templet: function (d) { return qc.badge(app.dict('quotation.protation.status'), d.status); } } ]] });
     $('#btnAddItem').on('click', function () {
         layer.open({ type: 1, title: '添加预签项（产品: ' + (presignProduce ? presignProduce.name : '-') + '）', content: $('#itemsBox'), area: ['950px', '80%'], success: function () { queryPick(1); } });
     });

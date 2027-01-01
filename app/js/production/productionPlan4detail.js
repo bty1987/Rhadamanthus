@@ -7,7 +7,7 @@ app.ready(function () {
 layui.use(['layer', 'jquery'], function () {
     var layer = layui.layer, $ = layui.jquery;
     var ctx = app.params.productionPlanDetail || {};
-    var STATUS = { 0: '初始', 1: '执行', 2: '完结', 3: '废除' };
+    var STATUS = app.dict('production.productionPlan.status');
     var WFSTATUS = { 0: '初始', 1: '执行', 2: '完结', 3: '废除' };
     query();
     function query() {

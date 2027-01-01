@@ -11,8 +11,8 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     if (pageType == 'supplier') listApi = api.sales.pageSalesBalanceForSupplier;
     else if (pageType == 'pompany') listApi = api.sales.pageSalesBalanceForPompany;
     else if (pageType == 'dompany') listApi = api.sales.pageSalesBalanceForDompany;
-    var STATUS = { 0: '初始', 1: '预结', 2: '厂商结算', 3: '平台结算', 4: '已结算' };
-    var ONETYPE = { 0: '销售', 1: '退货' };
+    var STATUS = app.dict('sales.salesBalance.status');
+    var ONETYPE = app.dict('sales.salesBalance.onetype');
     initTable(); query(1);
 
     function initTable() {

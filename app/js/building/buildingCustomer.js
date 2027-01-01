@@ -5,7 +5,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0, editIndex: null, editId: null };
     initTable(); query(1);
 
-    function statusBadge(d) { var cls = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; var txt = d.status == 0 ? '启用' : '禁用'; return '<span class="layui-badge ' + cls + '">' + txt + '<\/span>'; }
+    function statusBadge(d) { var cls = d.status == 0 ? 'layui-bg-green' : 'layui-bg-gray'; var txt = d.status == 0 ? app.dict('data.common.status')[0] : app.dict('data.common.status')[1]; return '<span class="layui-badge ' + cls + '">' + txt + '<\/span>'; }
     function initTable() {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true,
             cols: [[ { type: 'numbers', title: '#', width: 60 },

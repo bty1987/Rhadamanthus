@@ -4,16 +4,16 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null, enterIndex: null, picIndex: null, rid: null };
 
-    var employWayMap = { 0: '校园招聘', 1: '网络招聘', 2: '内部推荐', 3: '主动应聘', 4: '猎头' };
-    var educationMap = { 0: '小学及以下', 1: '初中', 2: '中专', 3: '高中', 4: '大专', 5: '本科', 6: '研究生及以上' };
+    var employWayMap = app.dict('personel.recruitment.employWay');
+    var educationMap = app.dict('personel.recruitment.education');
     var statusMap = { 0: '待处理', 1: '已入职', 2: '已作废', 3: '待面试', 4: '待复试', 5: '待入职', 6: '已淘汰' };
     function stStatus(d) {
         var cls = { 0: 'layui-bg-blue', 1: 'layui-bg-green', 2: 'layui-bg-gray', 3: 'layui-bg-blue', 4: 'layui-bg-orange', 5: 'layui-bg-orange', 6: 'layui-bg-red' };
         return '<span class="layui-badge ' + (cls[d.status] || '') + '">' + (statusMap[d.status] || '---') + '<\/span>';
     }
 
-    app.bindData($('#editForm [name="employWay"]'), [{ key: 0, value: '校园招聘' }, { key: 1, value: '网络招聘' }, { key: 2, value: '内部推荐' }, { key: 3, value: '主动应聘' }, { key: 4, value: '猎头' }], 'key', 'value', true, function () { form.render('select'); });
-    app.bindData($('#editForm [name="education"]'), [{ key: 0, value: '小学及以下' }, { key: 1, value: '初中' }, { key: 2, value: '中专' }, { key: 3, value: '高中' }, { key: 4, value: '大专' }, { key: 5, value: '本科' }, { key: 6, value: '研究生及以上' }], 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="employWay"]'), app.dictList('personel.recruitment.employWay'), 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="education"]'), app.dictList('personel.recruitment.education'), 'key', 'value', true, function () { form.render('select'); });
 
     loadDeptType();
     initTable(); query(1);

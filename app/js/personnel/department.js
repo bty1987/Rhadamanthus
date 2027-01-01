@@ -100,7 +100,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
 
     function doDelete(d) {
         app.showConfirm('是否确定删除该部门？', function () {
-            app.post(api.communion.updateDepartmentForStatus, { 'dept.did': d.did, 'dept.status': 1 }, function () { app.showAlert(app.success, '已禁用'); query(state.page); });
+            app.post(api.communion.updateDepartmentForStatus, { 'dept.did': d.did, 'dept.status': 0 }, function () { app.showAlert(app.success, '已禁用'); query(state.page); });
         });
     }
 

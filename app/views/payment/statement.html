@@ -6,8 +6,8 @@
 <body><div class="app-page">
     <div class="app-search"><form class="layui-form" id="searchForm"><div class="layui-form-item">
         <div class="layui-inline"><label class="layui-form-label">客户号</label><div class="layui-input-inline"><input class="layui-input" name="custNo" data-op="cn"></div></div>
-        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="">全部</option><option value="0">支付宝</option><option value="1">微信</option><option value="2">银联</option></select></div></div>
-        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select name="status"><option value="">全部</option><option value="0">待处理</option><option value="1">成功</option><option value="2">失败</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="payment.statement.type" name="type"><option value="">全部</option></select></div></div>
+        <div class="layui-inline"><label class="layui-form-label">状态</label><div class="layui-input-inline"><select data-dict="payment.statement.status" name="status"><option value="">全部</option></select></div></div>
         <div class="layui-inline"><label class="layui-form-label">付款时间</label><div class="layui-input-inline"><input class="layui-input" name="payTime" id="payTime" placeholder="YYYY-MM-DD" data-op="eq"></div></div>
         <div class="layui-inline"><button type="button" class="layui-btn" id="btnSearch"><i class="layui-icon layui-icon-search"></i>查询</button><button type="button" class="layui-btn layui-btn-primary" id="btnBack"><i class="layui-icon layui-icon-return"></i>返回</button></div>
     </div></form></div>

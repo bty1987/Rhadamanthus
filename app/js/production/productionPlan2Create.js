@@ -6,7 +6,7 @@ layui.use(['table', 'layer', 'jquery'], function () {
     var table = layui.table, layer = layui.layer, $ = layui.jquery;
     var ctx = app.params.productionPlanCreate || {};
     var createIndex = null, finishIndex = null;
-    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-gray' : 'layui-bg-green') + '">' + (d.status == 0 ? '初始' : '完结') + '<\/span>'; }
+    function stB(d) { return '<span class="layui-badge ' + (d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (app.dict('production.productionPlan.status')[d.status] || '---') + '<\/span>'; }
     function pno(d) { return d.production ? d.production.pno : ''; }
     if (ctx.status != 2) $('#btnAdd').hide();
     initTable(); query();

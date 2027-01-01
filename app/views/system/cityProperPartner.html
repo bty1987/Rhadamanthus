@@ -13,7 +13,7 @@
     <div class="app-table"><table id="resultTable" lay-filter="resultTable"></table></div>
     <div id="editBox" style="display:none; padding:20px;"><form class="layui-form" id="editForm">
         <div class="layui-form-item"><label class="layui-form-label">合作人<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="partnerName" id="partnerName" placeholder="输入拼音/姓名搜索" class="layui-input v_required" lay-verify="required" autocomplete="off"><input type="hidden" name="partnerUserId"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-block"><select name="type" id="typeSel"><option value="0">设计师</option><option value="1">监理</option><option value="2">业务员</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型<span class="app-req">*</span></label><div class="layui-input-block"><select data-dict="personel.cityPartner.type" name="type" id="typeSel"></select></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="button" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>
     </form></div>
     <script type="text/html" id="rowToolbar"><button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del">删除</button></script>

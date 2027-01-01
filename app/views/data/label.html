@@ -13,7 +13,7 @@
     <div id="editBox" style="display:none; padding:20px;"><form class="layui-form" id="editForm">
         <input type="hidden" name="lid">
         <div class="layui-form-item"><label class="layui-form-label">名称<span class="app-req">*</span></label><div class="layui-input-block"><input type="text" name="name" placeholder="名称" class="layui-input v_required" lay-verify="required"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select name="type"><option value="0">类型0</option><option value="1">类型1</option><option value="2">类型2</option><option value="3">类型3</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">类型</label><div class="layui-input-inline"><select data-dict="data.label.type" name="type"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">比例</label><div class="layui-input-inline"><input type="text" name="scale" placeholder="比例" class="layui-input v_float"></div></div>
         <div class="layui-form-item app-form-footer"><button type="button" class="layui-btn" id="btnSave">保存</button><button type="reset" class="layui-btn layui-btn-primary" id="btnCancel">取消</button></div>
     </form></div>

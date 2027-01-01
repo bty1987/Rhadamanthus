@@ -9,12 +9,12 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, $ = layui.jquery;
     customerCommon.ensureApiStubs();
-    var TYPES = { 0: '反馈', 1: '投诉', 2: '报修', 3: '维修', 4: '建议', 5: '表扬', 6: '退款' };
+    var TYPES = app.dict('customer.customerAfterSales.type');
     var SOURCES = { 0: '手工' };
-    var PRIORITIES = { 0: '普通', 1: '重要', 2: '紧急' };
-    var STATUSES = { 0: '初始', 1: '已接收', 2: '已派工', 3: '处理中', 4: '待确认', 5: '已完成', 6: '已关闭', 7: '已取消', 8: '已挂起', 9: '已升级', 10: '已重开' };
-    var RECORD_TYPES = { 0: '创建', 1: '接收', 2: '派工', 3: '处理', 4: '转交', 5: '完成', 6: '关闭', 7: '取消', 8: '挂起', 9: '升级', 10: '重开', 11: '备注' };
-    var REF_TYPES = { 0: '反馈', 1: '反馈投诉', 2: '反馈维修', 3: '老维修', 4: '维修', 5: '投诉', 6: '投诉明细', 7: '回访', 8: '调研' };
+    var PRIORITIES = app.dict('customer.customerAfterSales.priority');
+    var STATUSES = app.dict('customer.customerAfterSales.status');
+    var RECORD_TYPES = app.dict('customer.customerAfterSalesRecord.type');
+    var REF_TYPES = app.dict('customer.customerAfterSalesRef.type');
     var state = { page: 1, rows: 10, total: 0, editIndex: null, opIndex: null, refIndex: null, detailIndex: null, asid: null, operation: null, ownerId: null, opOwnerId: null };
 
     var OPERATION_MAP = {

@@ -8,7 +8,7 @@ layui.use(['table', 'jquery'], function () {
     var sbid = ctxSales.salesBalance && ctxSales.salesBalance.sbid;
     var sid = ctxSales.sales && ctxSales.sales.sid;
     // salesDeliveryItem.status: 0未送/1部分/2已送/3已确认/4已完成
-    var DELIVERY = { 0: '未送', 1: '部分', 2: '已送', 3: '已确认', 4: '已完成' };
+    var DELIVERY = app.dict('sales.salesDeliveryItem.status');
     initTable();
 
     function initTable() {
@@ -23,7 +23,7 @@ layui.use(['table', 'jquery'], function () {
                 { field: 'num', title: '数量', width: 80 },
                 { field: 'total', title: '总价', width: 100, templet: function (d) { return app.formatMoney(d.total); } },
                 { field: 'deliveryStatus', title: '配送状态', width: 100, templet: function (d) { var s = d.salesItem && d.salesItem.deliveryStatus; return s != null && DELIVERY[s] ? DELIVERY[s] : '-'; } },
-                { field: 'ctype', title: '结算方式', width: 100, templet: function (d) { return d.ctype == 0 ? '底价' : '点位'; } },
+                { field: 'ctype', title: '结算方式', width: 100, templet: function (d) { return d.ctype == 0 ? app.dict('data.price.ctype')[0] : app.dict('data.price.ctype')[1]; } },
                 { field: 'cvalue', title: '结算值', width: 100, templet: function (d) { return app.formatMoney(d.cvalue); } },
                 { field: 'comment', title: '备注', minWidth: 140, templet: function (d) { return (d.salesItem && d.salesItem.comment) || ''; } } ]] });
     }

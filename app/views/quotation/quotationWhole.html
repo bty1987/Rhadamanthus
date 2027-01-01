@@ -36,7 +36,7 @@
 
     <div id="areaBox" style="display:none;padding:20px 30px;">
         <div class="layui-form-item"><label class="layui-form-label">名称</label><div class="layui-input-inline"><input id="faName" class="layui-input"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">功能区类型</label><div class="layui-input-inline"><select id="faTypeSel"><option value="1">工程量</option><option value="2">功能区总额</option><option value="3">不计算</option><option value="4">成本</option><option value="5">非业绩</option><option value="6">隐藏</option><option value="7">综合</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">功能区类型</label><div class="layui-input-inline"><select data-dict="quotation.quotationFunctionArea.type" data-keys="1,2,3,4,5,6,7" id="faTypeSel"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">总价</label><div class="layui-input-inline"><input id="faTotal" class="layui-input" placeholder="功能区总额时填写"></div></div>
     </div>
     <div id="paramBox" style="display:none;padding:20px 40px;">
@@ -60,7 +60,7 @@
         <div class="layui-form-item"><label class="layui-form-label">数量</label><div class="layui-input-inline"><input id="num" class="layui-input" value="1"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">单位</label><div class="layui-input-inline"><input id="measurementUnit" class="layui-input"></div></div>
         <div class="layui-form-item"><label class="layui-form-label">工种</label><div class="layui-input-inline"><input id="workType" class="layui-input"></div></div>
-        <div class="layui-form-item"><label class="layui-form-label">打折</label><div class="layui-input-inline"><select id="discountSel"><option value="0">不打折</option><option value="1">打折</option></select></div></div>
+        <div class="layui-form-item"><label class="layui-form-label">打折</label><div class="layui-input-inline"><select data-dict="quotation.quotationFunctionAreaItem.discount" id="discountSel"></select></div></div>
         <div class="layui-form-item"><label class="layui-form-label">工艺说明</label><div class="layui-input-inline" style="width:320px;"><input id="content" class="layui-input"></div></div>
     </div>
     <div id="discountBox" style="display:none;padding:20px 30px;">

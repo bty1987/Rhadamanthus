@@ -16,12 +16,8 @@
                 <div class="layui-inline">
                     <label class="layui-form-label">类型</label>
                     <div class="layui-input-inline">
-                        <select name="type" data-op="eq">
-                            <option value="">全部</option>
-                            <option value="0">面积</option>
-                            <option value="1">特殊</option>
-                            <option value="2">部门</option>
-                        </select>
+                        <select data-dict="customer.customerCompanyRule.type" name="type" data-op="eq">
+                            <option value="">全部</option></select>
                     </div>
                 </div>
                 <div class="layui-inline">
@@ -56,11 +52,7 @@
             <div class="layui-form-item">
                 <label class="layui-form-label">类型<span class="app-req">*</span></label>
                 <div class="layui-input-block">
-                    <select name="type" lay-verify="required">
-                        <option value="0">面积</option>
-                        <option value="1">特殊</option>
-                        <option value="2">部门</option>
-                    </select>
+                    <select data-dict="customer.customerCompanyRule.type" name="type" lay-verify="required"></select>
                 </div>
             </div>
             <div class="layui-form-item">

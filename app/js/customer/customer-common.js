@@ -3,7 +3,7 @@
  *
  * 提供：
  *   - customerCommon.ENUM：客服域枚举（对齐生产库 communion.constant module='customer'，
- *     旧页面经 constant.customer() 同步加载，新页面统一内置，值与线上一致）
+ *     旧页面经 constant.customer() 同步加载，新页面经 app.dict 取自字典；字典没有的仍写在本文件）
  *   - customerCommon.SURVEY：客户问卷题型常量（module='customer' clazz='survey'，画像页用）
  *   - customerCommon.badge(map, key, colorFn)：状态徽章（'<\/span>' 转义写法）
  *   - customerCommon.buildFilters($form)：构造 filters[N].{field,data,op}
@@ -26,115 +26,115 @@ window.customerCommon = (function () {
     // ==================== 枚举（值来自生产库 communion.constant, module='customer'，按 clazz+type 分组） ====================
     var ENUM = {
         // 维修工单 aepair（status 工单状态 / aepairStatus 客户评价 / oneState..fivState 各工序状态）
-        aepairStatus: { 0: '初始', 1: '维修', 2: '完工', 3: '关闭' },
-        aepairGrade: { 0: '初始', 1: '满意', 2: '一般', 3: '投诉' },
-        aepairNode: { 0: '初始', 1: '维修', 2: '完工' },
+        aepairStatus: app.dict('customer.aepair.status'),
+        aepairGrade: app.dict('customer.aepair.aepairStatus'),
+        aepairNode: app.dict('customer.aepair.oneState'),
         // 维修款项 aepairPay
-        aepairPayStatus: { 0: '初始', 1: '已付款', 2: '已确认' },
-        aepairPayType: { 0: '款项', 1: '扣款', 2: '成本' },
+        aepairPayStatus: app.dict('customer.aepairPay.status'),
+        aepairPayType: app.dict('customer.aepairPay.type'),
         // 投诉（complain/complaint 两套）
-        complainGrade: { 0: '初始', 1: '满意', 2: '一般', 3: '投诉' },
-        complainStatus: { 0: '初始', 1: '处理', 2: '完结', 3: '关闭' },
-        complainType: { 0: '标准', 1: '重大', 2: '危机' },
-        complaintStatus: { 0: '初始', 1: '处理', 2: '完结', 3: '关闭' },
-        complaintType: { 0: '设计', 1: '业务', 2: '工程', 3: '销售', 4: '其他', 5: '无理' },
+        complainGrade: app.dict('customer.complain.complainStatus'),
+        complainStatus: app.dict('customer.complain.status'),
+        complainType: app.dict('customer.complain.complainType'),
+        complaintStatus: app.dict('customer.complaint.status'),
+        complaintType: app.dict('customer.complaint.type'),
         // 积分 cppoint（type 积分类型 / cppointType 操作类型）
-        cppointType: { 0: '装修', 1: '销售', 2: '运营' },
-        cppointOperateType: { 0: '积累', 1: '消耗' },
+        cppointType: app.dict('customer.cppoint.type'),
+        cppointOperateType: app.dict('customer.cppoint.cppointType'),
         // 客户 customer
-        customerStatus: { 0: '初始', 1: '认证', 2: '已认证' },
-        customerAuthStatus: { 0: '初始', 1: '认证' },
-        customerType: { 0: '个人', 1: '公司' },
+        customerStatus: app.dict('customer.customer.status'),
+        customerAuthStatus: app.dict('customer.customer.customerStatus'),
+        customerType: app.dict('customer.customer.customerType'),
         customerGradeType: { 0: '普通客户' },
         // 售后 customerAfterSales
-        afterSalesStatus: { 0: '初始', 1: '接收', 2: '分派', 3: '处理', 4: '确认', 5: '完结', 6: '关闭', 7: '取消', 8: '挂起' },
+        afterSalesStatus: app.dict('customer.customerAfterSales.status'),
         // 商机 customerChance
-        chanceStatus: { 0: '初始', 1: '失效', 2: '已审', 3: '确认', 4: '完成' },
-        chanceType: { 0: '自动', 1: '人员', 2: '部门', 3: '分区' },
-        chanceIsRead: { 0: '未读', 1: '已读' },
-        chanceIsFine: { 0: '未罚款', 1: '罚款' },
-        chanceIsCheck: { 0: '验证中', 1: '已忽略' },
-        chanceConfig: { 0: '无状态', 1: '否', 2: '是' },
+        chanceStatus: app.dict('customer.customerChance.status'),
+        chanceType: app.dict('customer.customerChance.type'),
+        chanceIsRead: app.dict('customer.customerChance.isRead'),
+        chanceIsFine: app.dict('customer.customerChance.isFine'),
+        chanceIsCheck: app.dict('customer.customerChance.isCheck'),
+        chanceConfig: app.dict('customer.customerChance.config'),
         // 公司规则 customerCompanyRule
-        companyRuleType: { 0: '面积', 1: '特殊', 2: '部门' },
+        companyRuleType: app.dict('customer.customerCompanyRule.type'),
         // 部门规则 customerDeptRule
-        deptRuleAtttype: { 0: '自动', 1: '人员', 2: '部门', 3: '分区' },
-        deptRuleFocus: { 0: '通用', 1: '面积', 2: '部门', 3: '部门类型' },
-        deptRuleType: { 0: '公司', 1: '分区', 2: '部门' },
+        deptRuleAtttype: app.dict('customer.customerDeptRule.atttype'),
+        deptRuleFocus: app.dict('customer.customerDeptRule.focus'),
+        deptRuleType: app.dict('customer.customerDeptRule.type'),
         // 客源 customerOrigine
-        originStatus: { 0: '初始', 1: '初审', 2: '提交', 3: '确认', 4: '审批', 5: '绑定', 6: '驳回' },
+        originStatus: app.dict('customer.customerOrigine.status'),
         // 保护期规则 customerProtectRule
-        protectRuleStatus: { 0: '有效', 1: '失效' },
-        protectRuleType: { 0: '面积', 1: '预付', 2: '设计', 3: '定金', 4: '岗位' },
+        protectRuleStatus: app.dict('customer.customerProtectRule.status'),
+        protectRuleType: app.dict('customer.customerProtectRule.type'),
         // 客户来源 customerSource
-        sourceStatus: { 0: '初始', 1: '失效', 2: '审批', 3: '确认', 4: '审批', 5: '转换' },
-        sourceCustomerType: { 0: '到店', 1: '量房', 2: '守园' },
-        sourceDemand: { 0: '基装', 1: '整装', 2: '局改装' },
-        sourceHouseAttr: { 0: '清水', 1: '全翻', 2: '局改' },
+        sourceStatus: app.dict('customer.customerSource.status'),
+        sourceCustomerType: app.dict('customer.customerSource.customerType'),
+        sourceDemand: app.dict('customer.customerSource.demand'),
+        sourceHouseAttr: app.dict('customer.customerSource.houseAttr'),
         // 人员规则 customerUserRule
-        userRuleStatus: { 0: '启用', 1: '停止(个人)', 2: '停止(部门)', 3: '停止(分区)', 4: '失效', 5: '停止(管理)' },
+        userRuleStatus: app.dict('customer.customerUserRule.status'),
         // 人员规则项 customerUserRuleItem
-        userRuleItemStatus: { 0: '有效', 1: '无效' },
-        userRuleItemType: { 0: '面积', 1: '特殊', 2: '部门', 3: '部门类型', 4: '城区', 5: '人员', 6: '面积轮训' },
+        userRuleItemStatus: app.dict('customer.customerUserRuleItem.status'),
+        userRuleItemType: app.dict('customer.customerUserRuleItem.type'),
         userRuleItemPriority: { 0: '1', 1: '2', 2: '3', 3: '4', 4: '5', 5: '6', 6: '7', 7: '8', 8: '9' },
-        userRuleItemIsDelete: { 0: '删除', 1: '不删除' },
-        userRuleItemIsSurplus: { 0: '减', 1: '不减' },
+        userRuleItemIsDelete: app.dict('customer.customerUserRuleItem.isDelete'),
+        userRuleItemIsSurplus: app.dict('customer.customerUserRuleItem.isSurplus'),
         // 客户群组 droup（dType 群平台 / droupType 业务类型 / droupTypes 消息类型）
-        droupStatus: { 0: '有效', 1: '无效' },
-        droupType: { 0: '客户', 1: '处理' },
-        droupBizType: { 0: '客户', 1: '装修', 2: '主材', 3: '工程', 4: '款项', 5: '其他' },
-        droupDType: { 1: '钉钉', 2: '微信' },
-        droupMsgType: { 0: '文本', 1: '图片', 2: '应用', 3: '语音' },
+        droupStatus: app.dict('customer.droup.status'),
+        droupType: app.dict('customer.droup.type'),
+        droupBizType: app.dict('customer.droup.droupType'),
+        droupDType: app.dict('customer.droup.dType'),
+        droupMsgType: app.dict('customer.droup.droupTypes'),
         // 反馈 feedback（status 来源 / feedbackStatus 处理状态）
-        feedbackStatus: { 0: '初始', 1: '接收', 2: '处理', 3: '完成' },
-        feedbackSourceType: { 0: '反馈', 1: '投诉', 2: '维修' },
+        feedbackStatus: app.dict('customer.feedback.feedbackStatus'),
+        feedbackSourceType: app.dict('customer.feedback.status'),
         // 反馈回访 feedbackBackVisit
-        backVisitPleased: { 0: '非常满意', 1: '满意', 2: '一般', 3: '不满意', 4: '非常不满意' },
-        backVisitResult: { 0: '整体待修', 1: '整体完工', 2: '确认撤销', 3: '部分完工', 4: '来电表扬' },
+        backVisitPleased: app.dict('customer.feedbackBackVisit.pleased'),
+        backVisitResult: app.dict('customer.feedbackBackVisit.result'),
         backVisitResultFlag: { 0: '是', 1: '否' },
-        backVisitPraiseType: { 0: '表扬形式①', 1: '表扬形式②' },
-        backVisitPerforFlag: { 0: '是', 1: '否', 2: '不记得' },
-        backVisitOpenWords: { 0: '方便', 1: '不方便/拒绝评价', 2: '未接一①次', 3: '未接一②次', 4: '未接一③次', 5: '超期放弃回访' },
-        backVisitContactFlag: { 0: '已解决', 1: '解决过程中' },
-        backVisitContactSoonFlag: { 0: '是', 1: '否', 2: '不记得' },
+        backVisitPraiseType: app.dict('customer.feedbackBackVisit.praiseType'),
+        backVisitPerforFlag: app.dict('customer.feedbackBackVisit.perforFlag'),
+        backVisitOpenWords: app.dict('customer.feedbackBackVisit.openWords'),
+        backVisitContactFlag: app.dict('customer.feedbackBackVisit.contactFlag'),
+        backVisitContactSoonFlag: app.dict('customer.feedbackBackVisit.contactSoonFlag'),
         // 反馈投诉 feedbackComplaint
-        complaintUrgency: { 0: '预警', 1: '一级', 2: '二级', 3: '三级' },
-        complaintUpgrade: { 0: '是（超时）', 1: '是（平台）', 2: '否' },
-        complaintSource: { 0: '平台私聊', 1: '400电话', 2: '到店投诉', 3: '内部反馈', 4: '消协/工商', 5: 'ERP小程序', 6: 'VIP服务群', 7: '调研回访', 8: '电视/电台曝光', 9: '第三方平台' },
-        complaintResults: { 0: '结案-完成', 1: '结案-撤销', 2: '协商中-方案未确定', 3: '执行中-确定方案(问题闭环)', 4: '升级-法务介入处理' },
-        complaintDeptType: { 0: '设计', 1: '主材', 2: '尺源', 3: '工程', 4: '职能', 5: '未知' },
+        complaintUrgency: app.dict('customer.feedbackComplaint.urgency'),
+        complaintUpgrade: app.dict('customer.feedbackComplaint.upgrade'),
+        complaintSource: app.dict('customer.feedbackComplaint.source'),
+        complaintResults: app.dict('customer.feedbackComplaint.results'),
+        complaintDeptType: app.dict('customer.feedbackComplaint.deptType'),
         // 反馈投诉问题分类 feedbackComplaintDept
-        complaintProblemFirstLevel: { 0: '图纸类', 1: '合同类', 2: '服务类', 3: '款项类' },
-        complaintProblemType: { 0: '图纸不满意', 1: '图纸标注错误/遗漏', 2: '图纸拖延', 3: '方案无法落地', 4: '故意漏项，增项纠纷' },
-        complaintProblemSecondary: { 0: '效果问题', 1: '标注问题', 2: '拖延问题', 3: '落地问题', 4: '漏项问题', 5: '配比问题' },
+        complaintProblemFirstLevel: app.dict('customer.feedbackComplaintDept.firstLevel'),
+        complaintProblemType: app.dict('customer.feedbackComplaintDept.problemType'),
+        complaintProblemSecondary: app.dict('customer.feedbackComplaintDept.secondary'),
         // 质保 feedbackGuarantee
-        guaranteeSource: { 0: '400电话', 1: '媒体平台', 2: '到店来访', 3: '监理上报', 4: '员工上报', 5: '客户回访', 6: 'ERP小程序', 7: '工商', 8: '消协', 9: '上门拜访', 10: '315', 11: '平台私聊', 12: '第三方平台' },
-        guaranteeUpgradeSource: { 0: '无', 1: '315公众平台', 2: '抖音', 3: '小红书', 4: '黑猫', 5: '大众点评', 6: '上门', 7: '超时' },
-        guaranteeCustomerType: { 0: '终身保修客户', 1: '过保客户', 2: '收费客户', 3: '关系客户', 4: '核查确认', 5: '二手房主', 6: '保修2年', 7: '保修5年' },
-        guaranteeDeptType: { 0: '监理', 1: '售后', 2: '质检', 3: '值班' },
-        guaranteeWorkType: { 1: '水工', 2: '电工', 3: '瓦工', 4: '木工', 5: '油工' },
-        guaranteeSvUserStatus: { 0: '是', 1: '否', 2: '调至' },
-        guaranteeRepairResult: { 0: '待修', 1: '完工', 2: '撤销', 3: '无' },
-        guaranteePlumberType: { 0: '卫生间漏水', 1: '下水堵塞/返水', 2: '卫生间反味', 3: '厨房反味', 4: '主管道漏水', 5: '厨房漏水', 6: '下水漏水', 7: '上水管漏水', 8: '软连接漏水', 9: '角阀漏水', 10: '打胶处理', 11: '水流小/水压问题', 12: '更换水件（角阀/软连接/水龙头等）' },
-        guaranteeElectricianType: { 0: '空开跳闸', 1: '灯具不亮/频率闪', 2: '插座/开关不能正常使用', 3: '更换灯具', 4: '更换开关', 5: '更换空开', 6: '网线不通', 7: '网线升级' },
-        guaranteeTilerType: { 0: '瓷砖空鼓', 1: '瓷砖开裂', 2: '瓷砖脱落', 3: '瓷砖崩瓷', 4: '勾缝剂脱落' },
-        guaranteeCarpenterType: { 0: '吊棚石膏板开裂', 1: '窗帘杆/滑道脱落', 2: '窗帘盒脱落', 3: '造型棚下沉', 4: '木作造成脱落' },
-        guaranteePainterType: { 0: '墙面/棚面大白起皮开裂', 1: '第三方漏水大白修复', 2: '人为剐蹭污损维修', 3: '大白返潮/长霉', 4: '油工收尾' },
+        guaranteeSource: app.dict('customer.feedbackGuarantee.source'),
+        guaranteeUpgradeSource: app.dict('customer.feedbackGuarantee.upgradeSource'),
+        guaranteeCustomerType: app.dict('customer.feedbackGuarantee.cutomerType'),
+        guaranteeDeptType: app.dict('customer.feedbackGuarantee.deptType'),
+        guaranteeWorkType: app.dict('customer.feedbackGuarantee.workType'),
+        guaranteeSvUserStatus: app.dict('customer.feedbackGuarantee.svUserStatus'),
+        guaranteeRepairResult: app.dict('customer.feedbackGuarantee.repairResult'),
+        guaranteePlumberType: app.dict('customer.feedbackGuarantee.plumberType'),
+        guaranteeElectricianType: app.dict('customer.feedbackGuarantee.electricianType'),
+        guaranteeTilerType: app.dict('customer.feedbackGuarantee.tilerType'),
+        guaranteeCarpenterType: app.dict('customer.feedbackGuarantee.carpenterType'),
+        guaranteePainterType: app.dict('customer.feedbackGuarantee.painterType'),
         // 返修 repair
-        repairStatus: { 0: '初始', 1: '维修', 2: '完工', 3: '关闭' },
-        repairType: { 0: '款项', 1: '扣款', 2: '成本' },
+        repairStatus: app.dict('customer.repair.status'),
+        repairType: app.dict('customer.repair.type'),
         // 回访 revisit
-        revisitStatus: { 0: '初始', 1: '满意', 2: '一般', 3: '投诉' },
-        revisitType: { 0: '保修', 1: '投诉' },
+        revisitStatus: app.dict('customer.revisit.status'),
+        revisitType: app.dict('customer.revisit.type'),
         // 调研 survey
-        surveyStatus: { 0: '初始', 1: '推送', 2: '处理', 3: '完成' },
-        surveyType: { 0: '文本', 1: '输入框', 2: '单选', 3: '多选', 4: '日期' },
-        surveyOptionChecked: { 0: '已选', 1: '未选' },
+        surveyStatus: app.dict('customer.survey.status'),
+        surveyType: app.dict('customer.survey.surveyType'),
+        surveyOptionChecked: app.dict('customer.surveyOption.checked'),
         // 会员积分 vscoreRecord
-        vscoreRecordType: { 0: '新增', 1: '提取' },
-        vscoreRecordStatus: { 0: '初始', 1: '通过', 2: '拒绝' },
+        vscoreRecordType: app.dict('customer.vscoreRecord.type'),
+        vscoreRecordStatus: app.dict('customer.vscoreRecord.status'),
         // 装修客户 vustomer（含 advance/shared）
-        vustomerStatus: { 0: '有效', 1: '无效' }
+        vustomerStatus: app.dict('customer.vustomer.status')
     };
 
     // ==================== 问卷题型（module='customer' clazz='survey'，画像/调研动态表单用） ====================

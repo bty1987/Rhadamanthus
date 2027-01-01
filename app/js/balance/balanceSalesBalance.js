@@ -8,9 +8,9 @@ layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var state = { page: 1, rows: 10, total: 0 };
     var balanceSales = {};
     var STATUS_INIT = 0;
-    var TYPE = { 0: '定金', 1: '补款', 2: '全款', 3: '定金退', 4: '退款', 5: '全退', 6: '退货单', 7: '补款退', 8: '其他' };
-    var ONETYPE = { 0: '销售', 1: '退货', 2: '全退', 3: '退单' };
-    var SBSTATUS = { 0: '初始', 1: '结算' };
+    var TYPE = app.dict('sales.salesBalance.type');
+    var ONETYPE = app.dict('sales.salesBalance.onetype');
+    var SBSTATUS = app.dict('sales.salesBalance.status');
     if (bsid) {
         app.post(api.balance.queryBalanceSalesByBsid, { 'balanceSales.bsid': bsid }, function (res) { balanceSales = res.balanceSales || {}; });
     }

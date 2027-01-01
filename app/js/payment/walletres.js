@@ -4,7 +4,7 @@ app.ready(function () {
 layui.use(['upload', 'layer', 'jquery'], function () {
     var upload = layui.upload, layer = layui.layer, $ = layui.jquery;
     var ctx = app.params.payment || {};
-    var TYPE = { 0: '身份证', 1: '银行卡', 2: '其他' };
+    var TYPE = app.dict('payment.walletres.type');
     if (!ctx.wid) { $('#resList').html('<p>缺少钱包信息<\/p>'); return; }
     upload.render({ elem: '#btnUpload', url: app.config.media + 'uploadOther.do', accept: 'images', exts: 'jpg|jpeg|png|gif', size: 5120, data: { uploadType: 2 }, before: function () { layer.load(); }, done: function (res) {
         layer.closeAll('loading');

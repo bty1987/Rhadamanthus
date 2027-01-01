@@ -58,7 +58,7 @@ layui.use(['jquery'], function () {
     var html = '';
     $.each(items, function (arId, addReduceItems) {
         var addReduceType = addReduceItems[addReduceItems.length - 1].type;
-        var typeName = addReduceType == 1 ? '减项' : '增项';
+        var typeName = addReduceType == 1 ? app.dict('quotation.addreduce.type')[1] : app.dict('quotation.addreduce.type')[0];
         var addReduceTotal = 0;
         var index = 1;
         html += typeName;

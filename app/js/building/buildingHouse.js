@@ -13,7 +13,7 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
                 { field: 'totalPrice', title: '总价', width: 100, align: 'right', templet: function (d) { return app.formatMoney(d.totalPrice); } },
                 { field: 'discussType', title: '议价', width: 80 },
                 { field: 'decorateDegree', title: '装修', width: 80 },
-                { field: 'status', title: '状态', width: 80, templet: function (d) { return d.status == 0 ? '<span class="layui-badge layui-bg-green">在售</span>' : '<span class="layui-badge layui-bg-gray">已停</span>'; } },
+                { field: 'status', title: '状态', width: 80, templet: function (d) { return '<span class="layui-badge ' + (d.status == 3 ? 'layui-bg-green' : d.status == 0 ? 'layui-bg-blue' : 'layui-bg-gray') + '">' + (app.dict('building.building.status')[d.status] || '---') + '<\/span>'; } },
                 { title: '操作', width: 210, toolbar: '#rowToolbar' } ]] });
         table.on('tool(resultTable)', function (obj) {
             if (obj.event === 'edit') openEdit(obj.data);

@@ -4,7 +4,7 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'layer', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, layer = layui.layer, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, finishIndex: null };
-    function stB(d) { return '<span class="layui-badge ' + (d.status == 0 ? 'layui-bg-gray' : 'layui-bg-green') + '">' + (d.status == 0 ? '初始' : '完结') + '<\/span>'; }
+    function stB(d) { return '<span class="layui-badge ' + (d.status == 1 ? 'layui-bg-green' : 'layui-bg-gray') + '">' + (app.dict('production.productionPlan.status')[d.status] || '---') + '<\/span>'; }
     function pno(d) { return d.production ? d.production.pno : ''; }
     initTable(); query(1);
     function initTable() {

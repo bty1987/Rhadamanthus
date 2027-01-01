@@ -11,9 +11,9 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'upload', 'jquery'], 
         annotateIndex: null, drawingIndex: null, currentWsid: null
     };
 
-    var STATUS_MAP = { 0: '初始', 1: '通过', 2: '驳回', 3: '撤销' };
+    var STATUS_MAP = app.dict('salary.salary.status');
     var statusColor = { 0: 'layui-bg-gray', 1: 'layui-bg-green', 2: 'layui-bg-red', 3: 'layui-bg-orange' };
-    var TYPE_MAP = { 0: '加', 1: '减' };
+    var TYPE_MAP = app.dict('salary.salary.type');
     var SEND_MAP = { 0: '未发送', 1: '待发送', 2: '已发送' };
     var CHECK_MAP = { 0: '初始', 1: '确认' };
     var PLAN_MAP = { 0: '标准', 1: '计划' };

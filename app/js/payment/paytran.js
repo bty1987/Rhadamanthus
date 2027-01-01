@@ -6,9 +6,9 @@ app.ready(function () {
 layui.use(['table', 'laypage', 'laydate', 'layer', 'form', 'jquery'], function () {
     var table = layui.table, laypage = layui.laypage, laydate = layui.laydate, layer = layui.layer, form = layui.form, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0 };
-    var STATUS = { 0: '初始', 1: '已推送', 2: '成功', 3: '失败' };
-    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 2 ? 'layui-bg-green' : d.status == 3 ? 'layui-bg-red' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
-    function attB(d) { return d.atttype == 0 ? '装修' : '主材'; }
+    var STATUS = app.dict('payment.paytran.status');
+    function stB(d) { var s = STATUS[d.status] || ('状态' + d.status); var c = d.status == 1 ? 'layui-bg-green' : d.status == 2 ? 'layui-bg-red' : 'layui-bg-gray'; return '<span class="layui-badge ' + c + '">' + s + '<\/span>'; }
+    function attB(d) { return d.atttype == 0 ? app.dict('payment.paytran.atttype')[0] : app.dict('payment.paytran.atttype')[1]; }
     laydate.render({ elem: '#createTime' });
     initTable(); query(1);
     function initTable() {
@@ -32,7 +32,7 @@ layui.use(['table', 'laypage', 'laydate', 'layer', 'form', 'jquery'], function (
     }
     function rpg() { laypage.render({ elem: 'pagenation', count: state.total, curr: state.page, limit: state.rows, limits: [10, 30], layout: ['count', 'prev', 'page', 'next', 'limit', 'skip'], jump: function (o, f) { state.rows = o.limit; if (!f) query(o.curr); } }); }
     function openPos(v) {
-        var html = '<div class="layui-form" style="padding:20px;"><div class="layui-form-item"><label class="layui-form-label">推送方式</label><div class="layui-input-block"><select id="posWay"><option value="0">微信</option><option value="1">短信</option></select></div></div></div>';
+        var html = '<div class="layui-form" style="padding:20px;"><div class="layui-form-item"><label class="layui-form-label">推送方式</label><div class="layui-input-block"><select id="posWay">' + $.map(app.dictList('payment.receiptType.posway'), function (v) { return '<option value="' + v.key + '">' + v.value + '</option>'; }).join('') + '</select></div></div></div>';
         layer.open({ type: 1, title: 'POS推送 - ' + v.no, content: html, area: ['400px', 'auto'], btn: ['推送', '取消'], yes: function (i) {
             app.post(api.payment.posPay, { 'paytran.ptid': v.ptid, 'paytran.way': $('#posWay').val() }, function () { layer.close(i); app.showAlert(app.info, '推送成功'); query(state.page); });
         } });
@@ -43,7 +43,7 @@ layui.use(['table', 'laypage', 'laydate', 'layer', 'form', 'jquery'], function (
         var html = '<div class="layui-form" style="padding:20px;" id="createForm">'
             + '<div class="layui-form-item"><label class="layui-form-label">装修单号</label><div class="layui-input-block"><input class="layui-input" name="orderId"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">金额</label><div class="layui-input-block"><input class="layui-input" name="money" data-rule="required"></div></div>'
-            + '<div class="layui-form-item"><label class="layui-form-label">业务类型</label><div class="layui-input-block"><select name="atttype"><option value="0">装修</option><option value="1">主材</option></select></div></div>'
+            + '<div class="layui-form-item"><label class="layui-form-label">业务类型</label><div class="layui-input-block"><select name="atttype">' + $.map(app.dictList('payment.paytran.atttype'), function (v) { return '<option value="' + v.key + '">' + v.value + '</option>'; }).join('') + '</select></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">收据名称</label><div class="layui-input-block"><input class="layui-input" name="no" data-rule="required"></div></div>'
             + '<div class="layui-form-item"><label class="layui-form-label">机器编号</label><div class="layui-input-block"><input class="layui-input" name="sn" data-rule="required"></div></div>'
             + '</div>';

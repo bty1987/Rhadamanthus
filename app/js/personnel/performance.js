@@ -4,10 +4,10 @@ layui.use(['table', 'laypage', 'form', 'layer', 'laydate', 'jquery'], function (
     var table = layui.table, laypage = layui.laypage, form = layui.form, layer = layui.layer, laydate = layui.laydate, $ = layui.jquery;
     var state = { page: 1, rows: 10, total: 0, editIndex: null };
 
-    var typeMap = { 0: '月度', 1: '季度', 2: '年度', 3: '其他' };
+    var typeMap = app.dict('personel.performance.type');
     var levelMap = { 0: 'A', 1: 'B', 2: 'C', 3: 'D' };
 
-    app.bindData($('#editForm [name="type"]'), [{ key: 0, value: '月度' }, { key: 1, value: '季度' }, { key: 2, value: '年度' }, { key: 3, value: '其他' }], 'key', 'value', true, function () { form.render('select'); });
+    app.bindData($('#editForm [name="type"]'), app.dictList('personel.performance.type'), 'key', 'value', true, function () { form.render('select'); });
     app.bindData($('#editForm [name="level"]'), [{ key: 0, value: 'A' }, { key: 1, value: 'B' }, { key: 2, value: 'C' }, { key: 3, value: 'D' }], 'key', 'value', true, function () { form.render('select'); });
     laydate.render({ elem: '#editForm [name="startTime"]' });
     laydate.render({ elem: '#editForm [name="endTime"]' });
