@@ -2526,7 +2526,7 @@ var decorationUtils = {
                     $liProperty.appendTo($ulProperty);
                 });
 
-                if (v.status == constant.decoration().decorationService.STATUS_INIT_INT) {
+                if (v.status == constant.decoration().decorationService.SERVICESTATUS_INIT_INT) {
                     $divBtnWrap.append($updateBtn);
                     $divBtnWrap.appendTo($h4);
                 }

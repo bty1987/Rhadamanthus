@@ -36,11 +36,11 @@ jQuery(function($) {
     }, {
         field: "type",
         name: "操作类型",
-        prop: "type",
-        clazz: "red",
-        format: function(v) {
-            return constant.sales().oalesRecord.type.keys[v.type] || "未知";
-        }
+        prop: function(v) {
+            // 字典未补录(131号SQL)时显示原值, 不报错
+            return Constant().valueOf("sales", "oalesRecord", "type", v.type) || v.type;
+        },
+        clazz: "red"
     }, {
         field: "comment",
         name: "操作说明",

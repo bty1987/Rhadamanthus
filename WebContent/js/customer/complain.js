@@ -99,7 +99,7 @@ jQuery(function($) {
             finish: {
                 name: "完结",
                 clazz: "btn-success",
-                show: function(v) { return btnVisible("finish") && (v.status == constant.customer().complain.STATUS_DISPOSE_SHORT); },
+                show: function(v) { return btnVisible("finish") && (v.status == constant.customer().complain.STATUS_HANDLE_INT); },
                 handle: function(v) {
 
                     com.post(api.customer.finishComplain, {"complain.cid": v.cid}, function (res) {
@@ -111,7 +111,7 @@ jQuery(function($) {
             close: {
                 name: "关闭",
                 clazz: "btn-warning",
-                show: function(v) { return btnVisible("close") && (v.status == constant.customer().complain.STATUS_END_SHORT); },
+                show: function(v) { return btnVisible("close") && (v.status == constant.customer().complain.STATUS_END_INT); },
                 handle: function(v) {
 
                     com.post(api.customer.closeComplain, {"complain.cid": v.cid}, function (res) {
