@@ -1682,8 +1682,8 @@
 
                                     if (rt.type == constant.data().quotationRtem.TYPE_CMPREH_INT && cpWidget.length) {
                                         rtem["qfaid"] = cpWidget.attr("data-qfaid");
-                                        // 综合功能区按项目库类型转换计费口径(复用工程量路径 quoItemType): 成本→COST/非业绩→UNACHE/自定义→CUSTOM, 其余COMMON——成本/非业绩项不计管理费税金总额(超优包案)
-                                        rtem["type"] = quote.quoItemType(rt.target.type, constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT);
+                                        // 综合功能区按项目库类型转换计费口径(对齐quotationPart形态传真实areaType): 成本→COST/非业绩→UNACHE不计管理费税金总额(超优包案)
+                                        rtem["type"] = quote.quoItemType(rt.target.type, cpWidget.attr('data-areaType'));
                                         rtem["areaType"] = constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT;
                                         rtem["index"] = cpIndex + 1;
                                     } else if (rt.type == constant.data().quotationRtem.TYPE_CMPREH_INT && !cpWidget.length) {
@@ -2857,8 +2857,8 @@
 
                     if (v.type == constant.data().quotationRtem.TYPE_CMPREH_INT && cpWidget.length) {
                         _quortval["qfaid"] = cpWidget.attr("data-qfaid");
-                        // 综合功能区按项目库类型转换计费口径(复用工程量路径 quoItemType): 成本→COST/非业绩→UNACHE/自定义→CUSTOM, 其余COMMON——成本/非业绩项不计管理费税金总额(超优包案)
-                        _quortval["type"] = quote.quoItemType(v.target.type, constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT);
+                        // 综合功能区按项目库类型转换计费口径(对齐quotationPart形态传真实areaType): 成本→COST/非业绩→UNACHE不计管理费税金总额(超优包案)
+                        _quortval["type"] = quote.quoItemType(v.target.type, cpWidget.attr('data-areaType'));
                         _quortval["areaType"] = constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT;
 
                         quote.addQuoteRtem(_quortval);
@@ -2994,11 +2994,11 @@
                 type = constant.quotation().quotetionFunctionAreaItem.TYPE_UNACHE_INT;
             }
 
-            if (areaType == constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT && itemType == constant.data().quotationItem.TYPE_COST_INT) { // 工程量 && 成本
+            if ((areaType == constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT || areaType == constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT) && itemType == constant.data().quotationItem.TYPE_COST_INT) { // 工程量/综合 && 成本(对齐quotationPart矩阵: 综合功能区成本项同样不计费)
                 type = constant.quotation().quotetionFunctionAreaItem.TYPE_COST_INT;
             }
 
-            if (areaType == constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT && itemType == constant.data().quotationItem.TYPE_UNACHE_INT) { // 工程量 && 非业绩
+            if ((areaType == constant.quotation().quotetionFunctionArea.TYPE_PROJECT_NUM_INT || areaType == constant.quotation().quotetionFunctionArea.TYPE_CMPREH_INT) && itemType == constant.data().quotationItem.TYPE_UNACHE_INT) { // 工程量/综合 && 非业绩
                 type = constant.quotation().quotetionFunctionAreaItem.TYPE_UNACHE_INT;
             }
 
