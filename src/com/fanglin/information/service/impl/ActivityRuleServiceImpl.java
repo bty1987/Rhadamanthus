@@ -76,6 +76,7 @@ public class ActivityRuleServiceImpl implements ActivityRuleService {
 
 		checkActivity(activityRuleVO.getAid());
 		checkAsid(activityRuleVO.getAsid());
+		checkRuleContent(activityRuleVO);
 
 		ActivityRulePO activityRulePO = new ActivityRulePO();
 
@@ -95,6 +96,7 @@ public class ActivityRuleServiceImpl implements ActivityRuleService {
 		ActivityRulePO activityRulePO = checkRule(activityRuleVO.getArId());
 
 		checkAsid(activityRuleVO.getAsid());
+		checkRuleContent(activityRuleVO);
 
 		copyProperties(activityRuleVO, activityRulePO);
 
@@ -146,6 +148,39 @@ public class ActivityRuleServiceImpl implements ActivityRuleService {
 		}
 	}
 
+	// 规则内容校验: 类型/状态取值, 计张规则须有张数, 每满/阶梯行须有大于0的金额(阶梯门槛为0会使净额0的单也发券)
+	private void checkRuleContent(ActivityRuleVO activityRuleVO) throws FLException {
+
+		Short ruleType = activityRuleVO.getRuleType();
+
+		if (ruleType == null || ruleType < ActivityRulePO.RULETYPE_SIGN_INT || ruleType > ActivityRulePO.RULETYPE_OALES_MERGE_INT) {
+			throw new FLException(160069, "活动规则内容错误: 规则类型不正确");
+		}
+
+		Short status = activityRuleVO.getStatus();
+
+		if (status != null && status != ActivityRulePO.STATUS_ENABLED_INT && status != ActivityRulePO.STATUS_DISABLED_INT) {
+			throw new FLException(160069, "活动规则内容错误: 启用状态不正确");
+		}
+
+		if (ruleType == ActivityRulePO.RULETYPE_EVERY_INT && (activityRuleVO.getPerAmount() == null || activityRuleVO.getPerAmount() <= 0)) {
+			throw new FLException(160069, "活动规则内容错误: 每满金额须大于0");
+		}
+
+		if (ruleType == ActivityRulePO.RULETYPE_LADDER_INT && (activityRuleVO.getThreshold() == null || activityRuleVO.getThreshold() <= 0)) {
+			throw new FLException(160069, "活动规则内容错误: 阶梯门槛须大于0");
+		}
+
+		// 场外款并入为纯标记行, 不计张
+		if (ruleType != ActivityRulePO.RULETYPE_OALES_MERGE_INT && (activityRuleVO.getTickets() == null || activityRuleVO.getTickets() <= 0)) {
+			throw new FLException(160069, "活动规则内容错误: 赠券张数须大于0");
+		}
+
+		if (activityRuleVO.getMaxTickets() != null && activityRuleVO.getMaxTickets() < 0) {
+			throw new FLException(160069, "活动规则内容错误: 封顶张数不能小于0");
+		}
+	}
+
 	// 规则行存在性校验
 	private ActivityRulePO checkRule(Long arId) throws FLException {
 
@@ -165,7 +200,11 @@ public class ActivityRuleServiceImpl implements ActivityRuleService {
 	// VO→PO 映射: 包装字段逐一判空回退, 防 null 拆箱(BeanUtil 对 null→primitive 不可靠)
 	private void copyProperties(ActivityRuleVO activityRuleVO, ActivityRulePO activityRulePO) {
 
-		BeanUtil.copyProperties(activityRuleVO, activityRulePO, Arrays.asList("arId", "aid", "createTime", "status", "ruleType", "threshold", "tickets", "maxTickets", "sort"));
+		BeanUtil.copyProperties(activityRuleVO, activityRulePO, Arrays.asList("arId", "aid", "createTime", "status", "ruleType", "threshold", "tickets", "maxTickets", "sort", "perAmount", "atttype"));
+
+		// BeanUtil 跳过 null, 可空列须直接赋值: atttype=null 即通用, perAmount=null 即清空
+		activityRulePO.setPerAmount(activityRuleVO.getPerAmount());
+		activityRulePO.setAtttype(activityRuleVO.getAtttype());
 
 		activityRulePO.setRuleType(activityRuleVO.getRuleType() == null ? 0 : activityRuleVO.getRuleType());
 		activityRulePO.setThreshold(activityRuleVO.getThreshold() == null ? 0L : activityRuleVO.getThreshold());

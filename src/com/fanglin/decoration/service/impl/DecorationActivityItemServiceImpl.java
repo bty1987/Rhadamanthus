@@ -871,6 +871,9 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			}
 		}
 
+		// 该单无适用规则行: 不发券也不回收, 已发券保留(避免误停规则收回客户的券); 同时防空奖品集合拼出 asid in () 致收款/签约链回滚
+		if (appliedRules.isEmpty()) return 0;
+
 		// 场外款并入闸门: 仅活动配置了场外规则行(ruleType=4 纯标记行, 有此行的公司才计算场外, 门槛/基数与主材预存共用, 43号SQL)才并入场外款
 		boolean oalesEnabled = false;
 

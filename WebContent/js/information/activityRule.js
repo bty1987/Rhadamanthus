@@ -99,7 +99,7 @@ jQuery(function($) {
 		$("<td></td>").text(v.maxTickets).appendTo($tr);
 		$("<td></td>").text(v.sort).appendTo($tr);
 
-		var $statusTd = $("<td></td>").text(v.status == 1 ? "停用" : "启用").css("color", v.status == 1 ? "red" : "green").appendTo($tr);
+		var $statusTd = $("<td></td>").text(v.status != 0 ? "停用" : "启用").css("color", v.status != 0 ? "red" : "green").appendTo($tr);
 
 		var $operateTd = $("<td></td>").appendTo($tr);
 
@@ -110,11 +110,11 @@ jQuery(function($) {
 			editActivityRule(v);
 		});
 
-		var $btnStatus = $("<button></button>").addClass("btn btn-minier").text(v.status == 1 ? "启用" : "停用").addClass(v.status == 1 ? "btn-primary" : "btn-danger").css("margin-right", "4px").appendTo($operateTd);
+		var $btnStatus = $("<button></button>").addClass("btn btn-minier").text(v.status != 0 ? "启用" : "停用").addClass(v.status != 0 ? "btn-primary" : "btn-danger").css("margin-right", "4px").appendTo($operateTd);
 
 		$btnStatus.on("click", function() {
 
-			var disable = v.status != 1;
+			var disable = v.status == 0;
 
 			com.post(disable ? api.information.disableActivityRule : api.information.enableActivityRule, {
 				"activityRule.arId": v.arId
