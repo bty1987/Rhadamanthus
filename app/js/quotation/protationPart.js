@@ -75,7 +75,7 @@ layui.use(['table', 'laypage', 'form', 'element', 'layer', 'jquery'], function (
             loadItems();
         });
         app.post(api.quotation.queryPresignProduceByPpid, { 'presignProduce.ppid': protation.ppid }, function (res) { presignProduce = res.presignProduce; }, null, false);
-        app.post(api.approval.queryApproverByType, { 'approver.type': 22 }, function (res) {
+        app.post(api.approval.queryApproverByType, { 'approver.type': 23 }, function (res) {
             var html = '';
             $.each(res.approvers || [], function (i, v) {
                 html += '<div style="margin:2px 0;"><input type="radio" name="approver" value="' + v.userBase.userId + '" title="' + v.userBase.currentName + (v.comment ? ' (' + v.comment + ')' : '') + '"><\/div>';

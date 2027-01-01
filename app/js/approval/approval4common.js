@@ -115,16 +115,16 @@ layui.use(['table', 'laypage', 'form', 'layer', 'jquery'], function () {
         table.render({ elem: '#resultTable', data: [], page: false, limit: 1000, even: true, cols: [cols] });
         // 注入或更新行工具模板
         $('#rowToolbar').remove();
-        var html = '<script type="text/html" id="rowToolbar">';
+        // 与电脑端一致: 初始/客户确认/待确认 且未走钉钉流程的单子才显示按钮
+        var html = '<script type="text/html" id="rowToolbar">{{# if (d.approval && !d.piid && !d.approval.piid && [0, 5, 6].indexOf(d.approval.status) != -1) { }}';
         if (cfg.btns.indexOf('pass') != -1) html += '<button class="layui-btn layui-btn-xs" lay-event="pass">通过</button>';
         if (cfg.btns.indexOf('refuse') != -1) html += '<button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="refuse">拒绝</button>';
-        html += '<\/script>';
+        html += '{{# } }}<\/script>';
         $('body').append(html);
         table.on('tool(resultTable)', function (obj) {
             var v = obj.data;
-            // 仅"初始/已确认"状态且非 send 模式才可操作
             var st = deepGet(v, 'approval.status');
-            if (st != 0 && st != 1 && st != 2) { app.showAlert(app.info, '当前状态不可操作'); return; }
+            if (v.piid || deepGet(v, 'approval.piid') || [0, 5, 6].indexOf(st) == -1) { app.showAlert(app.info, '当前状态不可操作'); return; }
             if (obj.event === 'pass') proapprove(deepGet(v, 'approval.aid'), api.approval.approveApproval, '通过');
             else if (obj.event === 'refuse') proapprove(deepGet(v, 'approval.aid'), api.approval.refuseApproval, '拒绝');
         });

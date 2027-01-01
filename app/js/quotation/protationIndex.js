@@ -21,9 +21,9 @@ layui.use(['table', 'laypage', 'form', 'laydate', 'layer', 'jquery'], function (
     // 下拉数据
     app.post(api.quotation.queryPresignProduce, {}, function (res) { app.bindData($('#produce'), res.presignProduces, 'ppid', 'name', false); form.render('select'); }, null, false);
     app.post(api.quotation.queryQuotationVersion, {}, function (res) { app.bindData($('#version'), res.quotationVersions, 'qvId', 'name', '无'); form.render('select'); }, null, false);
-    // 审批人（type=22）
+    // 审批人（23 预签优惠专用, 与电脑端一致）
     var approvers = [];
-    app.post(api.approval.queryApproverByType, { 'approver.type': 22 }, function (res) {
+    app.post(api.approval.queryApproverByType, { 'approver.type': 23 }, function (res) {
         approvers = res.approvers || [];
         var html = '';
         $.each(approvers, function (i, v) {
