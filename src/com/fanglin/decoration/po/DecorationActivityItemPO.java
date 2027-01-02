@@ -62,10 +62,15 @@ public class DecorationActivityItemPO implements java.io.Serializable {
 	public static final short TYPE_COST_REDPACKAGE_INT = 12; // 优惠额度-红包
 
 	/**
-	 * 券族: 0券/10额度券/20抽奖券 同属"券", 金额/统计类 DAO 口径按整族圈定
-	 * (amountDecorationActivityItem 等方法无论 type 是否传入, 券族逻辑统一支持)
+	 * 券族: 0券/10额度券/20抽奖券/30限量券 同属"券"(个位0), 金额/统计类 DAO 口径按整族圈定
+	 * (amountDecorationActivityItem 等方法无论 type 是否传入, 券族逻辑统一支持; isPayment 计算判断不变)
 	 */
-	public static final Short[] TYPE_COUPON_FAMILY = {TYPE_COUPON_INT, TYPE_COST_COUPON_INT, TYPE_LOTTERY_ACTIVITY_ITEM};
+	public static final Short[] TYPE_COUPON_FAMILY = {TYPE_COUPON_INT, TYPE_COST_COUPON_INT, TYPE_LOTTERY_ACTIVITY_ITEM, TYPE_LIMIT_COUPON_ACTIVITY_ITEM};
+
+	/**
+	 * 物品族: 1物品/11额度物品/31限量物品 同属"物品"(个位1), 同券族整族圈定; 12额度-红包个位2不属于两族
+	 */
+	public static final Short[] TYPE_THING_FAMILY = {TYPE_THING_INT, TYPE_COST_THING_INT, TYPE_LIMIT_THING_ACTIVITY_ITEM};
 
 	public static final short STATUSTYPE_POINTSHOP_INT = 15; // 办理类型: 积分商城
 

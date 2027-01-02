@@ -75,7 +75,8 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 		String sql = "SELECT COALESCE(SUM(money*num), 0) as priceSum FROM decoration.decorationActivityitem WHERE orderId =:orderId AND type IN (:types) AND isPayment =:isPayment AND ((atttype = 0 AND state = 0) OR (atttype = 1 AND state IN (2, 10)))";
 		BigDecimal sqlQuery = (BigDecimal) session().createSQLQuery(sql).setString("orderId", orderId).setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY)).setShort("isPayment", isPayment).uniqueResult();
 
-		return Arith.div(sqlQuery.longValue(), 1000000);
+		// 单位=厘(同上, 与 orderTotalPrice/factPrice 同组)
+		return Arith.div(sqlQuery.longValue(), 1000);
 	}
 
 	@Override
@@ -85,9 +86,11 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 
 		sql.append("SELECT COALESCE(SUM(money*num), 0) AS priceSum FROM decoration.decorationActivityitem WHERE orderId = :orderId AND ((atttype = 0 and state in (:state)) OR (atttype = 1 and state IN (2, 10)))");
 
-		// 券族口径: 传入0/10/20任一值均按整族圈定(券逻辑统一支持), 其余type原样等值
+		// 券族口径: 传入0/10/20/30任一值均按整族圈定(券逻辑统一支持); 物品族: 1/11/31 同款; 其余type原样等值
 		if (type != null) {
 			if (Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY).contains(type)) {
+				sql.append(" AND type IN (:types)");
+			} else if (Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY).contains(type)) {
 				sql.append(" AND type IN (:types)");
 			} else {
 				sql.append(" AND type = :type");
@@ -109,6 +112,8 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 		if (type != null) {
 			if (Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY).contains(type)) {
 				sqlQuery.setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY));
+			} else if (Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY).contains(type)) {
+				sqlQuery.setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY));
 			} else {
 				sqlQuery.setShort("type", type);
 			}
@@ -128,7 +133,8 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 
 		BigDecimal amount = (BigDecimal) sqlQuery.setMaxResults(1).uniqueResult();
 
-		return Arith.div(amount.longValue(), 1000000);
+		// 单位=厘(与 decoration.couponCut/thingCut/factPrice 及前端 tranargs 同组): money(厘)*num(毫)/1000
+		return Arith.div(amount.longValue(), 1000);
 	}
 
 	@Override

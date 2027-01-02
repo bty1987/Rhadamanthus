@@ -13,6 +13,7 @@ package com.fanglin.decoration.dao.impl;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.Arrays;
 import java.util.List;
 
 import org.hibernate.SQLQuery;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fanglin.core.dao.impl.DaoImpl;
 import com.fanglin.decoration.dao.DecorationActivityDao;
+import com.fanglin.decoration.po.DecorationActivityItemPO;
 import com.fanglin.decoration.po.DecorationActivityPO;
 import com.fanglin.utils.Arith;
 
@@ -44,8 +46,15 @@ public class DecorationActivityDaoImpl extends DaoImpl<DecorationActivityPO> imp
 
 		sql.append("select COALESCE(SUM(money*num), 0) as amount from decoration.decorationActivityitem where orderId = :orderId");
 
+		// 券族(0/10/20/30)/物品族(1/11/31)整族圈定, 与 amountDecorationActivityItem 口径一致; 其余type原样等值; isPayment 计算判断不变
 		if (type != null) {
-			sql.append(" and type = :type");
+			if (Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY).contains(type)) {
+				sql.append(" and type in (:types)");
+			} else if (Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY).contains(type)) {
+				sql.append(" and type in (:types)");
+			} else {
+				sql.append(" and type = :type");
+			}
 		}
 
 		if (isPrefor != null) {
@@ -60,7 +69,13 @@ public class DecorationActivityDaoImpl extends DaoImpl<DecorationActivityPO> imp
 		sqlQuery.setString("orderId", orderId);
 
 		if (type != null) {
-			sqlQuery.setShort("type", type);
+			if (Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY).contains(type)) {
+				sqlQuery.setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY));
+			} else if (Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY).contains(type)) {
+				sqlQuery.setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY));
+			} else {
+				sqlQuery.setShort("type", type);
+			}
 		}
 
 		if (isPrefor != null) {
@@ -73,7 +88,8 @@ public class DecorationActivityDaoImpl extends DaoImpl<DecorationActivityPO> imp
 
 		BigDecimal amount = (BigDecimal) sqlQuery.setMaxResults(1).uniqueResult();
 
-		return Arith.div(amount.longValue(), 1000000);
+		// 单位=厘(与 decoration.couponCut/thingCut 及前端 tranargs 同组): money(厘)*num(毫)/1000
+		return Arith.div(amount.longValue(), 1000);
 	}
 
 	@Override
