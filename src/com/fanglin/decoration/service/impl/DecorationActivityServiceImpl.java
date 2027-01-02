@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fanglin.core.interceptor.FLException;
 import com.fanglin.decoration.dao.DecorationActivityDao;
+import com.fanglin.decoration.dao.DecorationActivityItemDao;
 import com.fanglin.decoration.dao.DecorationDao;
 import com.fanglin.decoration.po.DecorationActivityPO;
 import com.fanglin.decoration.po.DecorationPO;
@@ -44,6 +45,9 @@ public class DecorationActivityServiceImpl implements DecorationActivityService 
 
 	@Autowired
 	private DecorationActivityDao decorationActivityDao;
+
+	@Autowired
+	private DecorationActivityItemDao decorationActivityItemDao;
 
 	@Autowired
 	private DecorationDao decorationDao;
@@ -92,7 +96,7 @@ public class DecorationActivityServiceImpl implements DecorationActivityService 
 			throw new FLException(140013, "装修单不存在");
 		}
 
-		long amount = decorationActivityDao.amountDecorationActivity(decorationActivityVO.getOrderId(), decorationActivityItemVO.getType(), decorationActivityItemVO.getIsPrefor(), decorationActivityItemVO.getIsPayment());
+		long amount = decorationActivityItemDao.amountDecorationActivityItem(decorationActivityVO.getOrderId(), decorationActivityItemVO.getType(), decorationActivityItemVO.getIsPrefor(), decorationActivityItemVO.getIsPayment());
 
 		DecorationActivityVO decorationActivity = new DecorationActivityVO();
 

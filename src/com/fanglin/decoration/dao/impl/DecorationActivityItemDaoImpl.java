@@ -27,6 +27,7 @@ import com.fanglin.core.interceptor.FLException;
 import com.fanglin.core.vo.Filter;
 import com.fanglin.decoration.dao.DecorationActivityItemDao;
 import com.fanglin.decoration.po.DecorationActivityItemPO;
+import com.fanglin.decoration.po.DecorationScaleDetailPO;
 import com.fanglin.utils.Arith;
 import com.fanglin.utils.Paging;
 import com.fanglin.utils.DateUtil;
@@ -69,32 +70,17 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 	}
 
 	@Override
-	public long amountDecorationActivityItem(String orderId, short isPayment) {
-
-		// 券族口径: 0券/10额度券/20抽奖券同按券参与优惠合计(抽奖券money恒0, 数值无感但口径统一)
-		String sql = "SELECT COALESCE(SUM(money*num), 0) as priceSum FROM decoration.decorationActivityitem WHERE orderId =:orderId AND type IN (:types) AND isPayment =:isPayment AND ((atttype = 0 AND state = 0) OR (atttype = 1 AND state IN (2, 10)))";
-		BigDecimal sqlQuery = (BigDecimal) session().createSQLQuery(sql).setString("orderId", orderId).setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY)).setShort("isPayment", isPayment).uniqueResult();
-
-		// 🔴Arith.div 定点缩放(×10^3): div(SUM, 1000000)=SUM/1000=厘——除数不可改(历史单位正确的陷阱点)
-		return Arith.div(sqlQuery.longValue(), 1000000);
-	}
-
-	@Override
 	public long amountDecorationActivityItem(String orderId, Short type, Short isPrefor, Short isPayment) {
 
 		StringBuffer sql = new StringBuffer();
 
-		sql.append("SELECT COALESCE(SUM(money*num), 0) AS priceSum FROM decoration.decorationActivityitem WHERE orderId = :orderId AND ((atttype = 0 and state in (:state)) OR (atttype = 1 and state IN (2, 10)))");
+		sql.append("SELECT COALESCE(SUM(money*num), 0) AS priceSum FROM decoration.decorationActivityitem WHERE orderId = :orderId AND ((atttype = 0 and state in (:state)) OR (atttype = 1 and state IN (2, 10))");
 
-		// 券族口径: 传入0/10/20/30任一值均按整族圈定(券逻辑统一支持); 物品族: 1/11/31 同款; 其余type原样等值
+		// 销售收款用掉的券(消耗且配比明细有效)仍计入, 收款/退款前后金额不变; 手动消耗的无配比明细, 不计
+		sql.append(" OR (state = :consume AND daiId IN (SELECT dsd.daiId FROM decoration.decorationscaledetail dsd WHERE dsd.orderId = :orderId AND dsd.status = :valid)))");
+
 		if (type != null) {
-			if (Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY).contains(type)) {
-				sql.append(" AND type IN (:types)");
-			} else if (Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY).contains(type)) {
-				sql.append(" AND type IN (:types)");
-			} else {
-				sql.append(" AND type = :type");
-			}
+			sql.append(" AND MOD(type, :mod) = :category");
 		}
 
 		if (isPrefor != null) {
@@ -110,13 +96,8 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 		sqlQuery.setString("orderId", orderId);
 
 		if (type != null) {
-			if (Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY).contains(type)) {
-				sqlQuery.setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY));
-			} else if (Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY).contains(type)) {
-				sqlQuery.setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_THING_FAMILY));
-			} else {
-				sqlQuery.setShort("type", type);
-			}
+			sqlQuery.setInteger("mod", DecorationActivityItemPO.TYPE_CATEGORY_MOD);
+			sqlQuery.setInteger("category", type % DecorationActivityItemPO.TYPE_CATEGORY_MOD);
 		}
 
 		if (isPrefor != null) {
@@ -130,10 +111,12 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 		List<Short> states = Arrays.asList(DecorationActivityItemPO.STATUS_INIT_INT, DecorationActivityItemPO.STATUS_RECEIVE_INT, DecorationActivityItemPO.STATUS_DELIVERY_INT, DecorationActivityItemPO.STATUS_WAIT_INT, DecorationActivityItemPO.STATUS_UPGRADE_INT, DecorationActivityItemPO.STATUS_VERIFY_INT);
 
 		sqlQuery.setParameterList("state", states);
+		sqlQuery.setShort("consume", DecorationActivityItemPO.STATUS_CONSUME_INT);
+		sqlQuery.setShort("valid", DecorationScaleDetailPO.STATUS_VALID_INT);
 
 		BigDecimal amount = (BigDecimal) sqlQuery.setMaxResults(1).uniqueResult();
 
-		// 🔴Arith.div 为定点缩放除法(结果×10^3): div(SUM, 1000000) = SUM/1000 = 厘(money厘*num毫=元*10^6, /10^3=厘), 与 couponCut/thingCut 存储单位及前端 tranargs 同组——除数不可改
+		// Arith.div 结果自带×1000: div(SUM, 1000000) = SUM/1000 = 厘(money厘*num毫), 除数不可改
 		return Arith.div(amount.longValue(), 1000000);
 	}
 

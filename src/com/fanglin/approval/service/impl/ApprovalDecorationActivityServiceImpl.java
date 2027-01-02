@@ -312,18 +312,17 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 				limitItemPO.setActivityItemName(limitStockPO.getName());
 				limitItemPO.setType(approvalDecorationActivityItemPO.getType());
 				limitItemPO.setAtttype(DecorationActivityItemPO.ATTTYPE_OFFLINE_INT);
-				// 30限量券沿用券行惯例 num=1(同引擎 LT/LD 券行); 31限量物品走 type=1 物品链, 数量=申领件数(毫口径)
-				limitItemPO.setNum(isLadderCoupon ? 1 : approvalDecorationActivityItemPO.getNum());
+				// num 毫口径: 30限量券一条一张=1000; 31限量物品=申领件数
+				limitItemPO.setNum(isLadderCoupon ? 1000 : approvalDecorationActivityItemPO.getNum());
 				// 30限量券=面值(收款抵扣 salespayment 读该值); 31限量物品=奖品库单价(通过时以 awardstock 为准)
 				limitItemPO.setMoney(isLadderCoupon ? approvalDecorationActivityItemPO.getMoney() : limitStockPO.getUnitPrice());
 				limitItemPO.setExpendPrice(0);
 				limitItemPO.setDiscountPrice(0);
-				// 31限量物品: 业绩/金额标志取库存行配置(awardstock.isPrefor/isPayment, 如13157计业绩+不计金额);
-				// 30限量券保持不计(券抵扣走salespayment, 物品优惠统计不含); isStock两类均保持不计——
+				// 业绩/金额标志取奖品库配置; isStock 固定不计:
 				// 库存已在上方审批通过时原子扣减(deductAwardStockNum), 领取/退货链按isStock再扣/再补会双算
-				limitItemPO.setIsPrefor(isLadderCoupon ? DecorationActivityItemPO.ISPREFOR_UNCAL_INT : limitStockPO.getIsPrefor());
+				limitItemPO.setIsPrefor(limitStockPO.getIsPrefor());
 				limitItemPO.setIsStock(DecorationActivityItemPO.ISSTOCK_UNCAL_INT);
-				limitItemPO.setIsPayment(isLadderCoupon ? DecorationActivityItemPO.ISPAYMENT_UNCAL_INT : limitStockPO.getIsPayment());
+				limitItemPO.setIsPayment(limitStockPO.getIsPayment());
 				limitItemPO.setIsAffirm(DecorationActivityItemPO.ISAFFIRM_INIT_INT);
 				limitItemPO.setCreater(limitReceiver);
 				limitItemPO.setCreateTime(DateUtil.getDateToTimestamp(new Date()));
@@ -372,7 +371,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 			decorationActivityItemPO.setIsPayment(awardStockPO.getIsPayment());
 			decorationActivityItemPO.setReceiveTime(approvalPO.getApprovalTime());
 
-			// 额度类 type 服务端按配置覆盖(不信前端); 金额口径统一由 DAO 全量重算判定(见方法尾部 flush+amountDecorationActivityItem): 券族(0/10/20)计入 couponCut, 11/12(额度-物品/红包)不进 couponCut/thingCut
+			// 额度类 type 服务端按配置覆盖(不信前端)
 			ActivityItemPO activityItemPO = costItemMap.get(approvalDecorationActivityItemPO.getAsid());
 
 			if (activityItemPO != null) {
@@ -416,8 +415,7 @@ public class ApprovalDecorationActivityServiceImpl implements ApprovalDecoration
 			decorationActivityDao.update(decorationActivityPO);
 		}
 
-		// 优惠金额统一由 DAO 全量重算(单一计算源, 禁止内联累加造成口径漂移): couponCut=券族(0/10/20), thingCut=物品(1);
-		// 新插行先 flush 推库, 原生 SQL 统计才可见
+		// 优惠金额由 DAO 全量重算; 新插行先 flush, 原生 SQL 统计才可见
 		decorationActivityItemDao.flush();
 
 		long couponCut = decorationActivityItemDao.amountDecorationActivityItem(decorationPO.getOrderId(), DecorationActivityItemPO.TYPE_COUPON_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);

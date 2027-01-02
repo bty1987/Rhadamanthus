@@ -810,6 +810,8 @@ public class MemberServiceImpl implements MemberService {
 			decorationActivityItemDao.save(decorationActivityItemPO);
 		}
 
+		decorationActivityItemService.updateDecorationForCut(orderId);
+
 		PointAccountPO pointAccountPO = pointAccountDao.queryPointAccountByOrderId(decorationPO.getCompany(), decorationPO.getCustomer().getCid(), orderId);
 
 		if (pointAccountPO == null) {
@@ -932,6 +934,8 @@ public class MemberServiceImpl implements MemberService {
 
 		decorationActivityItemDao.save(decorationActivityItemPO);
 
+		decorationActivityItemService.updateDecorationForCut(orderId);
+
 		return 0;
 	}
 
@@ -965,7 +969,7 @@ public class MemberServiceImpl implements MemberService {
 			decorationActivityItemDao.update(decorationActivityItemPO);
 		}
 
-		decorationActivityItemDao.flush();
+		decorationActivityItemService.updateDecorationForCut(orderId);
 
 		long totalo = Arith.mul(memberOrderVO.getSurplusPoint(), 1000000l);
 
@@ -1008,6 +1012,8 @@ public class MemberServiceImpl implements MemberService {
 
 			decorationActivityItemDao.update(decorationActivityItemPO);
 		}
+
+		decorationActivityItemService.updateDecorationForCut(orderId);
 
 		return 0;
 	}
@@ -1186,7 +1192,7 @@ public class MemberServiceImpl implements MemberService {
 	/**
 	 * 积分商城同步行的限量奖品(30/31)管控: 奖品库(asid)任一配置为限量, 或调用方传 type=30/31, 即按限量处理——
 	 * 校验 orderLimit 每单上限/有效期/库存(与申领审批同口径), 原子扣 awardstock, type 按配置覆盖;
-	 * 30 限量券每条一张(num 沿券行惯例=1), 31 限量物品 num 毫口径(1件=1000)
+	 * 30 限量券每条一张, num 均为毫口径(1张/件=1000)
 	 */
 	private void applyLimitItem(String orderId, MemberOrderItemVO memberOrderItemVO, AwardStockPO awardStockPO, DecorationActivityItemPO decorationActivityItemPO) throws FLException {
 
@@ -1221,7 +1227,7 @@ public class MemberServiceImpl implements MemberService {
 		}
 
 		decorationActivityItemPO.setType(limitItemPO.getType());
-		decorationActivityItemPO.setNum(coupon ? 1 : (int) (qty * 1000L));
+		decorationActivityItemPO.setNum((int) (qty * 1000L));
 	}
 
 	// ==================== 手机号前三后四逐项候选(items) ====================

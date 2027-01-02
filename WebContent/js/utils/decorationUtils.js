@@ -1013,9 +1013,9 @@ var decorationUtils = {
                     continue;
                 }
 
-                if (item.type == 0 && [0, 2, 4, 5, 6].indexOf(item.state) != -1 && item.isPrefor == 0) {// 0卷
+                if (item.type % 10 == 0 && [0, 2, 4, 5, 6].indexOf(item.state) != -1 && item.isPrefor == 0) {// 0卷
                     couponCut = utils.accAdd(couponCut, utils.accMul(item.money, item.num));
-                } else if (item.type == 1 && [0, 2, 4, 5, 6].indexOf(item.state) != -1 && item.isPrefor == 0) {// 物品
+                } else if (item.type % 10 == 1 && [0, 2, 4, 5, 6].indexOf(item.state) != -1 && item.isPrefor == 0) {// 物品
                     thingCut = utils.accAdd(thingCut, utils.accMul(item.money, item.num));
                 }
 

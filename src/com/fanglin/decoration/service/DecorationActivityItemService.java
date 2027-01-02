@@ -45,6 +45,9 @@ public interface DecorationActivityItemService {
 
 	public int amountDecorationActivityItem(DecorationVO decorationVO, String userId) throws FLException;
 
+	/** 按 isPayment 全量重算装修单 couponCut/thingCut(已签约同时重算 factPrice), 活动物品增减或状态变化后调用 */
+	public void updateDecorationForCut(String orderId) throws FLException;
+
 	public long pointDecorationActivityItem(DecorationVO decorationVO, String userId) throws FLException;
 
 	public void sendDecorationActivityItem(DecorationActivityItemVO decorationActivityItemVO, String userId) throws FLException;

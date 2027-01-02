@@ -210,7 +210,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		decorationActivityItemPO.setIsStock(awardStockPO.getIsStock());
 		decorationActivityItemPO.setIsPayment(DecorationActivityItemPO.ISPAYMENT_UNCAL_INT);
 
-		// 额度类 type 服务端按配置覆盖(不信前端); 券族口径: 10额度券随券族计入 couponCut 金额, 11/12(额度-物品/红包)不进 couponCut/thingCut 金额口径
+		// 额度类 type 服务端按配置覆盖(不信前端)
 		if (decorationActivityCostService.isCostItem(activityItemPO)) {
 			decorationActivityItemPO.setType(activityItemPO.getType());
 		}
@@ -340,7 +340,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		decorationActivityItemDao.flush();
 
 		if (!manualLottery) {
-			subDecorationForCut(decorationPO, decorationActivityItemPO);
+			updateDecorationForCut(decorationPO);
 		}
 
 		DecorationActivityRecordPO decorationActivityRecordPO = new DecorationActivityRecordPO().init(decorationActivityItemPO.getAid(), decorationActivityItemPO, DecorationActivityItemPO.STATUS_UNVALID_INT, operater, decorationActivityItemVO.getContent());
@@ -444,7 +444,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		decorationActivityRecordDao.save(decorationActivityRecordPO);
 
-		subDecorationForCut(decorationPO, decorationActivityItemPO);
+		updateDecorationForCut(decorationPO);
 
 		return 0;
 	}
@@ -505,7 +505,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		awardRecordDao.save(awardRecordPO);
 
-		subDecorationForCut(decorationPO, decorationActivityItemPO);
+		updateDecorationForCut(decorationPO);
 
 		// 删除类(退款)操作同步 messagecueuing: args=orderId/daiId/designerId
 		messageQueuingDao.save(new MessageCueuingPO().init(decorationActivityItemPO.getOrderId(), "refundDecorationActivityItem", "{\"orderId\":\"" + decorationActivityItemPO.getOrderId() + "\",\"daiId\":\"" + decorationActivityItemPO.getDaiId() + "\"" + (decorationPO.getDesigner() != null ? ",\"designerId\":\"" + decorationPO.getDesigner().getUserId() + "\"" : "") + "}"));
@@ -554,7 +554,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		decorationActivityRecordDao.save(decorationActivityRecordPO);
 
-		subDecorationForCut(decorationPO, decorationActivityItemPO);
+		updateDecorationForCut(decorationPO);
 
 		return 0;
 	}
@@ -598,7 +598,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		decorationActivityRecordDao.save(decorationActivityRecordPO);
 
-		subDecorationForCut(decorationPO, decorationActivityItemPO);
+		updateDecorationForCut(decorationPO);
 
 		return 0;
 	}
@@ -657,7 +657,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 
 		decorationActivityRecordDao.save(decorationActivityRecordPO);
 
-		subDecorationForCut(decorationPO, decorationActivityItemPO);
+		updateDecorationForCut(decorationPO);
 
 		// 生成消息队列数据
 		messageQueuingDao.save(new MessageCueuingPO().init(decorationActivityItemPO.getOrderId(), "consumeDecorationActivityItem", "{\"orderId\":\"" + decorationActivityItemPO.getOrderId() + "\",\"daiId\":\"" + decorationActivityItemPO.getDaiId() + "\",\"status\":\"" + DecorationActivityItemPO.STATUS_VERIFY_INT + "\",\"userId\":\"" + userId + "\",\"event\":\"ACTIVITY_ITEM_VERIFIED\"" + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + buildCcidArgs(decorationActivityItemPO.getOrderId()) + "}"));
@@ -681,14 +681,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 			throw new FLException(140004, "装修单状态不可操作");
 		}
 
-		long couponCut = decorationActivityItemDao.amountDecorationActivityItem(orderId, DecorationActivityItemPO.TYPE_COUPON_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
-		long thingCut = decorationActivityItemDao.amountDecorationActivityItem(orderId, DecorationActivityItemPO.TYPE_THING_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
-
-		decorationPO.setCouponCut(couponCut);
-		decorationPO.setThingCut(thingCut);
-		decorationPO.setFactPrice(Arith.sub(decorationPO.getOrderTotalPrice(), couponCut));
-
-		decorationDao.update(decorationPO);
+		updateDecorationForCut(decorationPO);
 
 		serviceRecordDao.save(new ServiceRecordPO().init(ServiceRecordPO.TYPE_CHANGE_DECORATION_INT, userId, orderId, String.format("统计装修活动项,装修单:%s", orderId)));
 
@@ -809,14 +802,33 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		}
 	}
 
-	private void subDecorationForCut(DecorationPO decorationPO, DecorationActivityItemPO decorationActivityItemPO) {
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void updateDecorationForCut(String orderId) throws FLException {
+
+		DecorationPO decorationPO = decorationDao.queryDecorationByOrderId(orderId);
+
+		if (decorationPO == null) {
+			throw new FLException(140013, "装修单不存在");
+		}
+
+		decorationActivityItemDao.flush();
+
+		updateDecorationForCut(decorationPO);
+	}
+
+	private void updateDecorationForCut(DecorationPO decorationPO) {
 
 		long couponCut = decorationActivityItemDao.amountDecorationActivityItem(decorationPO.getOrderId(), DecorationActivityItemPO.TYPE_COUPON_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
 		long thingCut = decorationActivityItemDao.amountDecorationActivityItem(decorationPO.getOrderId(), DecorationActivityItemPO.TYPE_THING_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
 
 		decorationPO.setCouponCut(couponCut);
 		decorationPO.setThingCut(thingCut);
-		decorationPO.setFactPrice(Arith.sub(decorationPO.getOrderTotalPrice(), couponCut));
+
+		// 未签约无签单额, 不计算实际额(否则为负)
+		if (decorationPO.getOrderTotalPrice() > 0) {
+			decorationPO.setFactPrice(Arith.sub(decorationPO.getOrderTotalPrice(), couponCut));
+		}
 
 		decorationDao.update(decorationPO);
 	}
@@ -1115,7 +1127,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		decorationActivityItemPO.setOrderId(orderId);
 		decorationActivityItemPO.setActivityName(activityPO.getName());
 		decorationActivityItemPO.setActivityItemName(awardStockPO.getName());
-		// 类型: 20=抽奖券(区别于0=活动券, 抽奖券不参与券/物品优惠合计; 引擎发放口径与count/recycle的type过滤三处一致)
+		// 类型: 20=抽奖券(引擎发放口径与count/recycle的type过滤三处一致)
 		decorationActivityItemPO.setType(DecorationActivityItemPO.TYPE_LOTTERY_ACTIVITY_ITEM);
 		decorationActivityItemPO.setState(DecorationActivityItemPO.STATUS_INIT_INT);
 		// atttype=0(线下): 券行不参与线上物品签约自动核销链(banch 仅按 atttype=1 圈行), 避免签约时被误核销
@@ -1310,7 +1322,7 @@ public class DecorationActivityItemServiceImpl implements DecorationActivityItem
 		// (锁持有至调用方事务结束, 覆盖其后的扣库存+插行)
 		decorationActivityItemDao.lockDecorationForLimit(orderId);
 
-		// 30 一行一张(行 num 沿券行惯例=1); 31 num 毫口径(1件=1000)
+		// 30 按行计张; 31 按 num 毫口径折件(1件=1000)
 		long held = decorationActivityItemDao.countLimitHeld(orderId, limitItem.getType(), asid, coupon);
 
 		int orderLimit = limitItem.getOrderLimit() < 1 ? 1 : limitItem.getOrderLimit();

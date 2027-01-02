@@ -343,7 +343,8 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 		messageQueuingDao.save(new MessageCueuingPO().init(orderId, "consumeDecorationActivityItem", "{\"orderId\":\"" + orderId + "\",\"userId\":\"" + createUserId + "\",\"event\":\"ACTIVITY_ITEM_VERIFIED\",\"atttype\":" + DecorationActivityItemPO.ATTTYPE_ONLINE_INT + ",\"targetState\":" + DecorationActivityItemPO.STATUS_VERIFY_INT + (decorationPO.getBusitype() != null ? ",\"busiTypeName\":\"" + decorationPO.getBusitype().getName() + "\"" : "") + buildCcidArgs(orderId) + "}"));
 
 		// 获取当前订单的活动项的总额
-		long couponCut = decorationActivityItemDao.amountDecorationActivityItem(orderId, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
+		long couponCut = decorationActivityItemDao.amountDecorationActivityItem(orderId, DecorationActivityItemPO.TYPE_COUPON_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
+		long thingCut = decorationActivityItemDao.amountDecorationActivityItem(orderId, DecorationActivityItemPO.TYPE_THING_INT, null, DecorationActivityItemPO.ISPAYMENT_CAL_INT);
 
 		// 生成款项金额 = 提交额 - 优惠额 , 装修单签单额 = 提交额
 		long paymentMoney = Arith.sub(sumMoney, couponCut);
@@ -451,6 +452,8 @@ public class DecorationPaymentServiceImpl implements DecorationPaymentService {
 
 		decorationPO.setOrderTotalPrice(sumMoney);
 		decorationPO.setFactPrice(paymentMoney);
+		decorationPO.setCouponCut(couponCut);
+		decorationPO.setThingCut(thingCut);
 
 		decorationDao.update(decorationPO);
 

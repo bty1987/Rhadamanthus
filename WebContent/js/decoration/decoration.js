@@ -2391,22 +2391,22 @@ $(function() {
 
                 var item = decorationActivityItems[i];
 
-                if (item.type == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPrefor == constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT) {// 0卷, 02456状态, 0计业绩
+                if (item.type % 10 == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPrefor == constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT) {// 0卷, 02456状态, 0计业绩
                     couponCut1 = utils.accAdd(couponCut1, utils.accMul(item.money, item.num));
-                } else if (item.type == 1 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPrefor == constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT) {// 1物品, 02456状态, 0计业绩
+                } else if (item.type % 10 == 1 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPrefor == constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT) {// 1物品, 02456状态, 0计业绩
                     thingCut = utils.accAdd(thingCut, utils.accMul(item.money, item.num));
                 }
 
-                // 0卷, 02456状态, 0计金额 (计入金额类型)
-                if (item.type == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPayment == constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT) {
+                // 券, 0计金额 (计入金额类型), 状态口径同后台 couponCut: 线下 0/2/4/5/6/10, 线上 2/10
+                if (item.type % 10 == 0 && (item.atttype == 1 ? [2, 10] : [0, 2, 4, 5, 6, 10]).indexOf(item.state) != -1 && item.isPayment == 0) {
                     couponCut2 = utils.accAdd(couponCut2, utils.accMul(item.money, item.num));
                 }
                 // 0卷, 02456状态, 1不计金额 (不计入金额类型)
-                if (item.type == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPayment == constant.decoration().decorationActivityItem.ISSTATUS_UNCAL_INT) {
+                if (item.type % 10 == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPayment == constant.decoration().decorationActivityItem.ISSTATUS_UNCAL_INT) {
                     couponCut3 = utils.accAdd(couponCut3, utils.accMul(item.money, item.num));
                 }
                 // 0卷, 02456状态, 1不计业绩 (不计入业绩类型)
-                if (item.type == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPrefor == constant.decoration().decorationActivityItem.ISSTATUS_UNCAL_INT) {
+                if (item.type % 10 == 0 && [constant.decoration().decorationActivityItem.STATUS_INIT_INT, constant.decoration().decorationActivityItem.STATUS_RECEIVE_INT, constant.decoration().decorationActivityItem.STATUS_DELIVERY_INT, constant.decoration().decorationActivityItem.STATUS_WAIT_INT, constant.decoration().decorationActivityItem.STATUS_UPGRADE_INT].indexOf(item.state) != -1 && item.isPrefor == constant.decoration().decorationActivityItem.ISSTATUS_UNCAL_INT) {
                     couponCut4 = utils.accAdd(couponCut4, utils.accMul(item.money, item.num));
                 }
 
@@ -2468,9 +2468,9 @@ $(function() {
                 if (item.isPrefor != constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT)
                     continue;
 
-                if (item.type == 0) {// 0卷, 02456状态, 0计业绩
+                if (item.type % 10 == 0) {// 0卷, 02456状态, 0计业绩
                     couponCut = utils.accAdd(couponCut, utils.accMul(item.money, item.num));
-                } else if (item.type == 1) {// 1物品, 02456状态, 0计业绩
+                } else if (item.type % 10 == 1) {// 1物品, 02456状态, 0计业绩
                     thingCut = utils.accAdd(thingCut, utils.accMul(item.money, item.num));
                 }
 
@@ -2548,9 +2548,9 @@ $(function() {
                 if (item.isPrefor != constant.decoration().decorationActivityItem.ISAFFIRM_INITIA_INT)
                     continue;
 
-                if (item.type == 0) { // 0卷, 02456状态, 0计业绩
+                if (item.type % 10 == 0) { // 0卷, 02456状态, 0计业绩
                     couponCut = utils.accAdd(couponCut, utils.accMul(item.money, item.num));
-                } else if (item.type == 1) { // 1物品, 02456状态, 0计业绩
+                } else if (item.type % 10 == 1) { // 1物品, 02456状态, 0计业绩
                     thingCut = utils.accAdd(thingCut, utils.accMul(item.money, item.num));
                 }
             }

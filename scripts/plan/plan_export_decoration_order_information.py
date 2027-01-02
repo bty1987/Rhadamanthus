@@ -218,8 +218,7 @@ class Exporter(Util):
         
         for info in infos:
             
-            # 券族含30限量券/物品族含31限量物品(对齐couponCut/thingCut口径, 失效行已被SQL state门排除)
-            # type个位归类: %10==0 券族(0/10/20/30), %10==1 物品族(1/31); 失效行已被SQL state门排除
+            # type 个位归类: 0券/1物品
             if info[1] % 10 == 0: couponCut += info[0]
             if info[1] % 10 == 1: thingCut += info[0]
             
