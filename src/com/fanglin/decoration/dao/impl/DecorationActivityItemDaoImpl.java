@@ -75,8 +75,8 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 		String sql = "SELECT COALESCE(SUM(money*num), 0) as priceSum FROM decoration.decorationActivityitem WHERE orderId =:orderId AND type IN (:types) AND isPayment =:isPayment AND ((atttype = 0 AND state = 0) OR (atttype = 1 AND state IN (2, 10)))";
 		BigDecimal sqlQuery = (BigDecimal) session().createSQLQuery(sql).setString("orderId", orderId).setParameterList("types", Arrays.asList(DecorationActivityItemPO.TYPE_COUPON_FAMILY)).setShort("isPayment", isPayment).uniqueResult();
 
-		// 单位=厘(同上, 与 orderTotalPrice/factPrice 同组)
-		return Arith.div(sqlQuery.longValue(), 1000);
+		// 🔴Arith.div 定点缩放(×10^3): div(SUM, 1000000)=SUM/1000=厘——除数不可改(历史单位正确的陷阱点)
+		return Arith.div(sqlQuery.longValue(), 1000000);
 	}
 
 	@Override
@@ -133,8 +133,8 @@ public class DecorationActivityItemDaoImpl extends DaoImpl<DecorationActivityIte
 
 		BigDecimal amount = (BigDecimal) sqlQuery.setMaxResults(1).uniqueResult();
 
-		// 单位=厘(与 decoration.couponCut/thingCut/factPrice 及前端 tranargs 同组): money(厘)*num(毫)/1000
-		return Arith.div(amount.longValue(), 1000);
+		// 🔴Arith.div 为定点缩放除法(结果×10^3): div(SUM, 1000000) = SUM/1000 = 厘(money厘*num毫=元*10^6, /10^3=厘), 与 couponCut/thingCut 存储单位及前端 tranargs 同组——除数不可改
+		return Arith.div(amount.longValue(), 1000000);
 	}
 
 	@Override

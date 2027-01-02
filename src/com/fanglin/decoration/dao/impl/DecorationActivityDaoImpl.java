@@ -88,8 +88,8 @@ public class DecorationActivityDaoImpl extends DaoImpl<DecorationActivityPO> imp
 
 		BigDecimal amount = (BigDecimal) sqlQuery.setMaxResults(1).uniqueResult();
 
-		// 单位=厘(与 decoration.couponCut/thingCut 及前端 tranargs 同组): money(厘)*num(毫)/1000
-		return Arith.div(amount.longValue(), 1000);
+		// 🔴Arith.div 定点缩放(×10^3): div(SUM, 1000000)=SUM/1000=厘——除数不可改
+		return Arith.div(amount.longValue(), 1000000);
 	}
 
 	@Override
